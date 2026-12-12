@@ -307,7 +307,7 @@ PROBE void probe_difficulty(int32_t level, const int32_t* player, const int32_t*
 // them would keep last run's freed teams, whose addresses the two sides' allocators reuse differently).
 PROBE void probe_si_mission(const char* name, int32_t on, int32_t localTeam, int32_t localPlayer) {
   std::snprintf(siMission, sizeof siMission, "%s", name);
-  if (siNet == nullptr) siNet = new MultiPlayer;
+  if (siNet == nullptr) siNet = ::new MultiPlayer;  // (not in systemHeap: the original side's is outside it)
   siNet->localTeam = localTeam, siNet->localPlayer = localPlayer;
   events.MPlayer = on != 0 ? siNet : nullptr;
   homeTeam = nullptr;

@@ -223,7 +223,6 @@ class Flow(tf.Finish):
         o.stub_function(mr.PLAY_BETTY, lambda o_: 0, 4)
         live = lambda o_: self.in_activate  # noqa: E731
         o.stub_function(mr.HIDE_TAGS, lambda o_: self.hook_log.append(2) or 0, 0, live)
-        o.stub_function(mr.LEAVE_SESSION, lambda o_: self.hook_log.append(4) or 0, 0, live)
         o.stub_function(mr.GET_PLAYER, lambda o_: self.players.get(s32(o_.arg(0)), 0), 4, live)
         art_dir = self.folder / 'data' / 'art'
         art_dir.mkdir(parents=True, exist_ok=True)

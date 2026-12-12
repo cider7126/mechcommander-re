@@ -587,6 +587,8 @@ AblAddr execHbIsServer(AblAddr routineIdPtr);
 void DebugMissionScriptMessages();
 AblAddr execStandardRoutineCall(AblAddr routineIdPtr);
 
+// MCX.EXE 2.99.7.2601 @ 0x00620cff (Debugger::debugMode's MPlayer->processReceiveList)
+void ablProcessReceiveList();
 struct AblGameState {
   float (*actualTime)();                    // actualTime (0x008093f8), the mission's clock in seconds
   int32_t (*timeLimit)();                   // scenario +0x290, seconds (below 0: none)
@@ -603,7 +605,7 @@ struct AblGameState {
   uint32_t (*timeGetTime)();
   // print's text without the debugger: the tactical map's chat window (Terrain::terrainTacticalMap +0x7bc), its
   void (*chatPrint)(char* text);
-  void (*processReceiveList)();
+  void (*processReceiveList)() = ablProcessReceiveList;  // test seam: 0x00620cff (MC1-282)
 };
 extern AblGameState ablGameState;
 

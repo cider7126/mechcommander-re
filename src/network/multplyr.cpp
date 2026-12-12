@@ -116,7 +116,12 @@ uint32_t networkResult() { return player() != nullptr ? player()->result : 0; }
 GameObject* networkCommanderMover(int32_t commander, int32_t index) {
   const int64_t at = int64_t(commander) * 12 + index;  // 0x6c5fd9, 0x6c6014: +0xc4 + 4 * (commander * 12 + index)
   if (player() == nullptr || at < 0 || at >= NUM_NET_COMMANDERS * 12) return nullptr;  // FIX (A): past the table
-  return (&player()->commanders[0][0])[at];
+  return player()->commanderSlot(int32_t(at));
+}
+
+GameObject*& MultiPlayer::commanderSlot(int32_t at) {
+  if (at < 6 * 12) return (&commanders[0][0])[at];
+  return reinterpret_cast<GameObject*&>(turretRoster[at - 6 * 12]);
 }
 
 int32_t networkTeam() { return player() != nullptr ? player()->localTeam : 0; }
@@ -1365,8 +1370,9 @@ void MultiPlayer::addToPlayerMoverRoster(int32_t player, Mover* mover) {
   if (player < 0 || player >= NUM_NET_COMMANDERS) return;  // FIX (A): docs/fixes.md (MultiPlayer::addToPlayerMoverRoster)
   int32_t i = 0;
   for (; i < 12; i++) {
-    if (commanders[player][i] == nullptr) {
-      commanders[player][i] = mover;
+    GameObject*& slot = commanderSlot(player * 12 + i);  // 0x605a51
+    if (slot == nullptr) {
+      slot = mover;
       break;
     }
   }

@@ -48,7 +48,7 @@ class MultiPlayer {
   int32_t numTurrets = 0;                         // +0x30 the turrets on the roster (0x605aa0)
   Mover* localMovers[12] = {};                    // +0x34 this machine's movers (0x605960, 0x73651b)
   GameObject* roster[24] = {};                    // +0x64 the movers by roster index (0x609101, 0x6059cc)
-  GameObject* commanders[NUM_NET_COMMANDERS][12] = {};  // +0xc4 each commander's movers (0x6c5fd9, 0x6c6014)
+  GameObject* commanders[6][12] = {};             // +0xc4 each commander's movers (0x6c5fd9, 0x6c6014); rows 6 to 10: commanderSlot
   Turret* turretRoster[0x40] = {};                // +0x1e4 the turrets by roster index (0x605aa0)
   int32_t sendingToSelf = 0;                      // +0x2e4 (0x601f51)
   int32_t isServer = 0;                           // +0x2e8 this machine is the server
@@ -88,6 +88,8 @@ class MultiPlayer {
   int32_t numPlayers();
   // MCX.EXE 2.99.7.2601 @ 0x00605810 ?setupLobbyGame@MultiPlayer@@QAEJXZ
   uint32_t setupLobbyGame();
+  // +0xc4 + 4 * at (0x605a51, 0x6c5fd9), at 0 to NUM_NET_COMMANDERS * 12 - 1: from 72, turretRoster's places (+0x1e4)
+  GameObject*& commanderSlot(int32_t at);
   // MCX.EXE 2.99.7.2601 @ 0x00605960 ?addToLocalMovers@MultiPlayer@@QAEXPAVMover@@@Z
   void addToLocalMovers(Mover* mover);
   // MCX.EXE 2.99.7.2601 @ 0x006059c0 ?addToMoverRoster@MultiPlayer@@QAEXPAVMover@@@Z

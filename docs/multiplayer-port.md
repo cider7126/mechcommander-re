@@ -539,7 +539,13 @@ What the code does:
 16 turrets, other objects and 6 commanders with 4 groups each: every function above on random rosters, orders and
 bodies, the handlers directly and through the application callback, comparing the messages' bytes, the calls made
 (the movers' order, chunk and state calls, the groups' orders, `setGroup`, the jump goals, the strikes), MultiPlayer,
-the rosters, the movers' chunk lists and their pilots' order ids and queues (about 25,000 checks). An order to a point
+the rosters, the movers' chunk lists and their pilots' order ids and queues (about 25,000 checks).
+
+**The commanders' rows and the turrets** (MC1-282): MultiPlayer has six rows of 12 movers at +0xc4, one a player,
+and the turret roster right after them at +0x1e4. The code that reads and adds to the rows takes any number: rows 6
+to 10 are the turret roster's first 60 places (`commanderSlot`). `addToPlayerMoverRoster` for a commander of 6 or
+more (a scenario part's commander) puts the mover in the turret roster's first empty place among them, and
+`TacticalOrder::getGroup` and the turret update's target bytes read them back from there. The port keeps this. An order to a point
 (0x11) is only sent there: its unpack asks the terrain, which `TacticalOrder`'s own tests cover. The guards are
 `tests/test_multiplayer_bounds.cpp`'s.
 

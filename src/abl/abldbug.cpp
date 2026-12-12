@@ -20,6 +20,7 @@
 #include "gui/display.h"
 #include "gui/events.h"
 #include "gui/winput.h"
+#include "network/multplyr.h"
 
 char Debugger::message[512];
 
@@ -783,6 +784,11 @@ void Debugger::processCommand(int32_t commandId, char* strParam1, int32_t numPar
     return;
   }
   print(message);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00620cff (Debugger::debugMode's MPlayer->processReceiveList)
+void ablProcessReceiveList() {
+  if (events.MPlayer != nullptr) static_cast<MultiPlayer*>(events.MPlayer)->processReceiveList();  // 0x620d09
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00620c50 ?debugMode@Debugger@@QAEXXZ (Debugger::debugMode)

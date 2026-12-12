@@ -165,7 +165,11 @@ PROBE void probe_ms_now(const uint16_t* st) { std::memcpy(&msNow, st, sizeof msN
 PROBE void probe_ms_global(int32_t k, int32_t v) {
   switch (k) {
     case 0: Solo = v; break;
-    case 1: events.MPlayer = v ? &msNet : nullptr; break;
+    case 1:
+      events.MPlayer = v ? &msNet : nullptr;
+      // MultiPlayer::destroy 0x609400 and delete 0x604e80 logged as 13 (msNet is not on a heap)
+      multiPlayerHooks.deleteMultiPlayer = v ? [](MultiPlayer*) { log({13}); } : nullptr;
+      break;
     case 2: gameOver = v; break;
     case 3: nextGameState = uint32_t(v); break;
     case 4: shell.globalGameSegment = v; break;
@@ -446,6 +450,8 @@ PROBE void probe_mrun_net(int32_t on, int32_t held) {
   msNet = MultiPlayer{};
   msNet.held = held;
   events.MPlayer = on ? &msNet : nullptr;
+  // MultiPlayer::destroy 0x609400 and delete 0x604e80 logged as 13 (msNet is not on a heap)
+  multiPlayerHooks.deleteMultiPlayer = on ? [](MultiPlayer*) { log({13}); } : nullptr;
 }
 
 // The scenario's script name (+0x160) and noise (+0x29c).

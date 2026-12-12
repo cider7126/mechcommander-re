@@ -1927,3 +1927,11 @@ When a mission ends the game writes the next mission's starting force from what 
   (a building, say) it is a number made from the target's part id, which the other machines read as a roster place
   too. So on the other machines a turret shooting at something that isn't a unit can show as aiming at some other
   unit or turret, or at nothing.
+
+## Units of a seventh commander in a multiplayer game (MC1-282)
+
+- The multiplayer code keeps a list of 12 units for each of six players, and the list of every turret right after
+  them. A mission part that belongs to a commander numbered 6 or more (in a network game) is put into the turret list
+  instead, in its first empty place among the first 60, after the turrets already there. A turret added later goes in
+  at the turrets' count and writes over it; until then the turrets' updates would treat that unit as a turret if the
+  count reached its place. Whether any multiplayer map has such a commander is not checked.

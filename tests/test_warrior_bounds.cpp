@@ -1375,10 +1375,10 @@ TEST(warrior_commander_mover_past_a_row) {
   auto* const a = reinterpret_cast<GameObject*>(uintptr_t(0x1000));
   auto* const b = reinterpret_cast<GameObject*>(uintptr_t(0x2000));
   mp->commanders[1][0] = a;
-  mp->commanders[NUM_NET_COMMANDERS - 1][11] = b;
+  mp->commanderSlot(NUM_NET_COMMANDERS * 12 - 1) = b;
   mp->roster[23] = b;
   EXPECT(networkCommanderMover(0, 12) == a && networkCommanderMover(1, 0) == a);
-  EXPECT(networkCommanderMover(NUM_NET_COMMANDERS - 1, 11) == b);
+  EXPECT(networkCommanderMover(NUM_NET_COMMANDERS - 1, 11) == b && mp->turretRoster[59] == reinterpret_cast<Turret*>(b));
   EXPECT(networkCommanderMover(NUM_NET_COMMANDERS - 1, 12) == nullptr);
   EXPECT(networkCommanderMover(0, -1) == nullptr);
   events.MPlayer = saved;

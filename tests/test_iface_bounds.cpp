@@ -802,9 +802,13 @@ TEST(iface_handle_event_keys_and_lance) {
   Terrain::terrainTacticalMap = map;
   map->chatWindow = nullptr;
   h.networked();
+  static int32_t shownType = -1;
+  shownType = -1;
+  tacticalMapHooks.setDisplayType = [](TacticalMap*, int32_t type) { shownType = type; };  // (the map has no windows)
   key.scanCode = 0x17;
   in->handleEvent(&key);
-  EXPECT(events.FirstReturn == 0 && in->field24c == 0);
+  EXPECT(events.FirstReturn == 0 && in->field24c == 0 && shownType == 3);
+  tacticalMapHooks.setDisplayType = nullptr;
   events.MPlayer = nullptr;
   Terrain::terrainTacticalMap = nullptr;
   map->~TacticalMap();

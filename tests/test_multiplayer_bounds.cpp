@@ -544,3 +544,17 @@ TEST(multiplayer_orders_without_commander_or_groups) {
   int32_t parts[1] = {7};
   EXPECT(p.sendPlayerOrder(0, &order, 0, 1, parts, 0, nullptr, 0) == 0 && pilotless->orders == 0);
 }
+
+// 0x00620cff: the ABL debugger's loop gives MPlayer's messages a turn (processReceiveList, which asserts with no
+// session manager), none with no MPlayer.
+TEST(multiplayer_abl_debugger_receives) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.sessionManager = nullptr;
+  ablGameState.processReceiveList();
+  EXPECT(asserts == 1);
+  events.MPlayer = nullptr;
+  ablGameState.processReceiveList();
+  EXPECT(asserts == 1);
+}

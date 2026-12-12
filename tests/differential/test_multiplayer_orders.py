@@ -4,7 +4,7 @@
 
 Each game makes a SessionManager and a MultiPlayer on both sides (test_multiplayer.py's harness), runs the three
 inits, then sets up 24 movers with their pilots, 16 turrets, 4 other objects and 6 commanders with 4 groups each, and
-makes random calls: the roster adders, processReceiveList, sendPlayerOrder, sendPlayerMoverGroup, sendPlayerArtillery,
+makes random calls: the roster adders (players 6 to 10 writing over the turret roster, as the original's rows from +0xc4 do), processReceiveList, sendPlayerOrder, sendPlayerMoverGroup, sendPlayerArtillery,
 the mover, turret, weapon fire and critical hit senders, updateClients, compareTacOrderId, the eight handlers on random
 bodies, and the application callback on their kinds. After each: the DirectPlay calls with the messages' bytes, the
 calls logged in order, the manager, MultiPlayer's words and rosters, the movers (their chunks, their pilots' order ids
@@ -159,6 +159,7 @@ class Orders(mt.Net):
                 self.labels[group] = 400 + 4 * c + g
             self.groups.append(row)
         self.objects = {v: k for k, v in self.labels.items()}
+        self.turret_set = set(self.turrets)
         self.by_part = {}
 
     def float_code(self, fn, pops):
@@ -452,7 +453,7 @@ def roster_ok(t, mp, pilots=True):
 def turrets_ok(t, mp):
     o = t.o
     n = o.r32(mp + 0x30)
-    return n <= 64 and all(o.r32(mp + 0x1e4 + 4 * i) for i in range(n))
+    return n <= 64 and all(o.r32(mp + 0x1e4 + 4 * i) in t.turret_set for i in range(n))  # (no mover put there)
 
 
 def send_order(t, r, mp, pm, ws):
@@ -611,7 +612,7 @@ def handler_ok(t, mp, kind, body):
         if server:
             return True
         turrets = [o.r32(mp + 0x1e4 + 4 * (body[9 + i] >> 2)) for i in range(body[8])]
-        return turrets_ok(t, mp) and all(x and o.r32(x + 0x124) < 4 for x in turrets)  # (list 1's 8 places)
+        return turrets_ok(t, mp) and all(x in t.turret_set and o.r32(x + 0x124) < 4 for x in turrets)  # (list 1's 8)
     return True
 
 
@@ -704,7 +705,7 @@ def game(t, r, number):
         elif k == 1 and n < 24:
             call10(t, 1, ADD_ROSTER, (t.movers[i],), mp, pm, a_=[100 + i])
         elif k == 2:
-            c = r.randrange(6)
+            c = r.randrange(11)  # (6 to 10: the rows over the turret roster, +0x1e4)
             call10(t, 2, ADD_PLAYER, (c, t.movers[i]), mp, pm, a_=[c, 100 + i])
         elif k == 3:
             same(ws + ' processReceiveList', *call10(t, 3, RECEIVE, (), mp, pm)[:2])

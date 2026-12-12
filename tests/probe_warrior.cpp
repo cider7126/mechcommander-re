@@ -519,7 +519,7 @@ PROBE void probe_mw_answers(int32_t isMultiplayer, int32_t isServer, Mover* cons
   player.isServer = isServer;
   for (int32_t i = 0; i < 24; i++) player.roster[i] = slotAt(i);
   for (int32_t c = 0; c < NUM_NET_COMMANDERS; c++)  // +0xc4 follows the roster in the original's memory
-    for (int32_t i = 0; i < 12; i++) player.commanders[c][i] = slotAt(24 + int64_t(c) * 12 + i);
+    for (int32_t i = 0; i < 12; i++) player.commanderSlot(c * 12 + i) = slotAt(24 + int64_t(c) * 12 + i);
   events.MPlayer = isMultiplayer ? &player : nullptr;
 }
 // A plain block of systemHeap's (a path, a name), or a request in PathManager's pool (the manager's block plus its
