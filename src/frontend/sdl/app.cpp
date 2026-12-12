@@ -14,6 +14,9 @@
 #include "build_info.h"
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
+#include "frontend/sdl/net_enet.h"
+#include "LinkUp/dpobject.h"
+#include "LinkUp/sessionmanager.h"
 #include "gui/asystem.h"
 #include "fixes/fixes.h"
 #include "gui/debugstart.h"
@@ -154,6 +157,13 @@ int run_app(const AppOptions& options) {
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
   useSdlDisplay();
   useSdlAudio();
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* {
+    return new DirectPlay3([](bool hosting) {
+      sdlfe::NetOptions o;
+      if (hosting) o.port = sdlfe::kDefaultPort;
+      return std::unique_ptr<net::Transport>(new sdlfe::EnetTransport(o));
+    });
+  };
   const CrashHooks savedCrashHooks = crashHooks;
   if (const char* base = SDL_GetBasePath()) executablePath = std::string(base) + mcg::program_name();
   crashHooks.exePath = sdlExePath;

@@ -18,6 +18,7 @@ struct NetOptions {
   uint16_t port = 0;
   double loss = 0;
   uint32_t delay_ms = 0;
+  uint32_t timeout_ms = 0;
   std::function<void()> while_waiting;
   int32_t discovery_port = kDiscoveryPort;
 };
@@ -27,6 +28,7 @@ class EnetTransport : public net::Transport {
   explicit EnetTransport(NetOptions o = {});
   ~EnetTransport() override;
   bool ok() const { return host_ != nullptr; }
+  void abandon();
   uint16_t port() const;
 
   bool host(const net::SessionDesc& desc) override;

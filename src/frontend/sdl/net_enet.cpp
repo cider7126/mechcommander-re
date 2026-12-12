@@ -32,6 +32,7 @@ enum Kind : uint8_t {
   kDesc = 15,
 };
 constexpr uint32_t kProtocol = 1;
+constexpr uint32_t kGoodbye = 1;
 
 struct Writer {
   std::vector<uint8_t> b;
@@ -291,7 +292,7 @@ struct EnetTransport::Impl {
     if (o.while_waiting) o.while_waiting();
   }
   void on_frame(ENetPeer* from, uint8_t channel, const uint8_t* d, size_t n);
-  void on_disconnect(ENetPeer* p);
+  void on_disconnect(ENetPeer* p, uint32_t why);
   void service(uint32_t ms);
 };
 
@@ -328,6 +329,13 @@ EnetTransport::EnetTransport(NetOptions o) : impl_(std::make_unique<Impl>()) {
     return 1;
   };
   intercepts().emplace_back(impl_->host, impl_.get());
+}
+
+void EnetTransport::abandon() {
+  if (!impl_->host) return;
+  enet_host_destroy(impl_->host);
+  impl_->host = nullptr;
+  host_ = nullptr;
 }
 
 EnetTransport::~EnetTransport() {
@@ -412,7 +420,7 @@ void EnetTransport::close() {
   Impl& m = *impl_;
   if (!m.host) return;
   for (ENetPeer* p = m.host->peers; p < &m.host->peers[m.host->peerCount]; ++p)
-    if (p->state != ENET_PEER_STATE_DISCONNECTED) enet_peer_disconnect(p, 0);
+    if (p->state != ENET_PEER_STATE_DISCONNECTED) enet_peer_disconnect(p, kGoodbye);
   enet_host_flush(m.host);
   m.players.clear(), m.groups.clear(), m.inbox.clear();
   m.opened = m.hosting = false;
@@ -534,6 +542,7 @@ void EnetTransport::Impl::service(uint32_t ms) {
     first = false;
     switch (ev.type) {
       case ENET_EVENT_TYPE_CONNECT: {
+        if (o.timeout_ms) enet_peer_timeout(ev.peer, 0, o.timeout_ms, o.timeout_ms);
         if (ev.peer == to_host && !welcomed) {
           Writer w;
           w.u8(kHello), w.u32(kProtocol), w.str(desc.password);
@@ -552,7 +561,7 @@ void EnetTransport::Impl::service(uint32_t ms) {
         enet_packet_destroy(ev.packet);
         break;
       case ENET_EVENT_TYPE_DISCONNECT:
-        on_disconnect(ev.peer);
+        on_disconnect(ev.peer, ev.data);
         break;
       default:
         break;
@@ -798,7 +807,7 @@ void EnetTransport::Impl::on_frame(ENetPeer* from, uint8_t channel, const uint8_
 }
 
 // FIX (A): docs/multiplayer-port.md section 4, the host leaving.
-void EnetTransport::Impl::on_disconnect(ENetPeer* p) {
+void EnetTransport::Impl::on_disconnect(ENetPeer* p, uint32_t why) {
   if (p == to_host && !welcomed) {
     to_host = nullptr;
     return;
@@ -814,6 +823,19 @@ void EnetTransport::Impl::on_disconnect(ENetPeer* p) {
     net::SystemEvent e;
     e.kind = net::kSysDestroyPlayerOrGroup, e.player_type = net::kPlayerTypePlayer, e.id = gone;
     event(e);
+  }
+  bool others = false;
+  for (auto& [id, q] : players) others = others || (id != local_id && q.announced);
+  if (why != kGoodbye && !hosting && opened && local_id && !others) {
+    players.clear(), groups.clear();
+    opened = false;
+    local_id = host_id = 0;
+    to_host = nullptr;
+    desc = {};
+    net::SystemEvent lost;
+    lost.kind = net::kSysSessionLost;
+    event(lost);
+    return;
   }
   if (gone == host_id && opened && local_id) {
     uint32_t lowest = local_id;

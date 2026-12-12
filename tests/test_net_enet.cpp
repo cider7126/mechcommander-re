@@ -151,6 +151,7 @@ TEST(net_enet_the_host_leaves_and_another_takes_over) {
     return b.has_event(net::kSysDestroyPlayerOrGroup, 1) && c.has_event(net::kSysDestroyPlayerOrGroup, 1);
   }));
   EXPECT(b.has_event(net::kSysHost, 0) && !c.has_event(net::kSysHost, 0));
+  EXPECT(!b.has_event(net::kSysSessionLost, 0) && !c.has_event(net::kSysSessionLost, 0));
   EXPECT(b.t->is_host(2) && c.t->is_host(2));
   const uint8_t hi[4] = {0x1f, 0, 4, 0};
   EXPECT(c.t->send(2, hi, 4, false) && b.t->send(3, hi, 4, true));
@@ -166,6 +167,36 @@ TEST(net_enet_the_host_leaves_and_another_takes_over) {
   EXPECT(pump({&b, &c, &e}, [&] { return c.has_event(net::kSysCreatePlayerOrGroup, 4); }));
   EXPECT(b.t->destroy_player(4));
   EXPECT(pump({&b, &c, &e}, [&] { return e.has_event(net::kSysDestroyPlayerOrGroup, 4); }));
+}
+
+TEST(net_enet_a_joiner_cut_off_loses_the_session) {
+  NetOptions oa = loopback();
+  oa.timeout_ms = 400;
+  Machine a(oa);
+  NetOptions ob = loopback();
+  ob.timeout_ms = 400;
+  ob.while_waiting = running({&a});
+  Machine b(ob);
+  EXPECT(a.t->host(session("Cut")) && a.t->create_player("Ann", "Ann") == 1);
+  EXPECT(b.t->join(at(*a.t), "") && b.t->create_player("Bob", "Bob") == 2);
+  EXPECT(pump({&a, &b}, [&] { return a.has_event(net::kSysCreatePlayerOrGroup, 2); }));
+  a.t->abandon();
+  const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+  while (!b.has_event(net::kSysSessionLost, 0) && std::chrono::steady_clock::now() < until) b.t->service(5), b.drain();
+  EXPECT(b.has_event(net::kSysDestroyPlayerOrGroup, 1) && b.has_event(net::kSysSessionLost, 0));
+  EXPECT(!b.has_event(net::kSysHost, 0));
+  const uint8_t hi[2] = {1, 2};
+  EXPECT(!b.t->send(1, hi, 2, false));
+  Machine c(oa);
+  NetOptions od = ob;
+  od.while_waiting = running({&c});
+  Machine d(od);
+  EXPECT(c.t->host(session("Bye")) && c.t->create_player("Cy", "Cy") == 1);
+  EXPECT(d.t->join(at(*c.t), "") && d.t->create_player("Di", "Di") == 2);
+  EXPECT(pump({&c, &d}, [&] { return c.has_event(net::kSysCreatePlayerOrGroup, 2); }));
+  c.t->close();
+  EXPECT(pump({&c, &d}, [&] { return d.has_event(net::kSysHost, 0); }));
+  EXPECT(!d.has_event(net::kSysSessionLost, 0) && d.t->is_host(2));
 }
 
 TEST(net_enet_session_desc_the_lock_the_password_and_full) {

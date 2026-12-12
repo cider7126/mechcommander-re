@@ -33,12 +33,13 @@ void MessageTagger::Clear() {
 void DebugColor(uint8_t, uint8_t, uint8_t) {}
 
 // MCX.EXE 2.99.7.2601 @ 0x0074d540 ?TimeStamp@@YAKXZ (TimeStamp): never called; preserved.
-uint32_t TimeStamp() {
-  // FIX (A): docs/fixes.md (linkUpCounter): timeGetTime 0x0077a304 (import).
-  const uint32_t now = uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(
-                                    std::chrono::steady_clock::now().time_since_epoch())
-                                    .count());
-  return now - StartTime;
+uint32_t TimeStamp() { return linkUpMilliseconds() - StartTime; }
+
+// FIX (A): docs/fixes.md (linkUpCounter): timeGetTime 0x0077a304 (import).
+uint32_t linkUpMilliseconds() {
+  return uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now().time_since_epoch())
+                      .count());
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0074d810 ?InitLinkUpHeap@@YAXXZ (InitLinkUpHeap)

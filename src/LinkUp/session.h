@@ -4,24 +4,6 @@
 #include "LinkUp/linkedlist.h"
 #include "LinkUp/linkup.h"
 
-// FIX (A): docs/fixes.md (DPSESSIONDESC2).
-struct DPSESSIONDESC2 {
-  uint32_t dwSize = 0;                     // +0x00
-  uint32_t dwFlags = 0;                    // +0x04
-  LinkUpGuid guidInstance;                 // +0x08
-  LinkUpGuid guidApplication;              // +0x18
-  uint32_t dwMaxPlayers = 0;               // +0x28
-  uint32_t dwCurrentPlayers = 0;           // +0x2c
-  const char* lpszSessionNameA = nullptr;  // +0x30
-  const char* lpszPasswordA = nullptr;     // +0x34
-  uint32_t dwReserved1 = 0;                // +0x38
-  uint32_t dwReserved2 = 0;                // +0x3c
-  uint32_t dwUser1 = 0;                    // +0x40
-  uint32_t dwUser2 = 0;                    // +0x44
-  uint32_t dwUser3 = 0;                    // +0x48
-  uint32_t dwUser4 = 0;                    // +0x4c
-};
-constexpr uint32_t DPSESSION_PASSWORDREQUIRED = 0x400;
 
 class FIDPSession {
  public:

@@ -221,6 +221,41 @@ The differential test `tests/differential/test_linkup_lists.py` runs each of the
 `tests/differential/test_linkup_records.py` runs each against the original, the files on both sides in a folder of
 their own.
 
+### SessionManager's life and connections (N4)
+
+`src/LinkUp/sessionmanager.cpp` (MC1-271) ports `SessionManager`'s constructor, destructor and `destroy`, the
+DirectPlay object's making and release, the empty-message queue, the connections and the global pointer:
+
+- **The constructor** makes the DirectPlay object (and lists its connections) before it sets `thisAppGUID`, so
+  `EnumConnections` is asked with the old GUID. It makes six message lists, a player iterator, a 0xc header (word
+  0x1006) and a 0xd800-byte verify buffer in LinkUp's heap, split in six 0x2400 parts. It leaves the connection-type
+  bits (+0x140) unset, so they start as whatever the heap block held, and the `SetConnectionType` ORs land on that.
+- **The destructor** removes the links of every list but not what they hold: connections, sessions, players, groups
+  and files stay in LinkUp's heap. `destroy` never frees the verify buffer, so each manager keeps 0xd800 bytes; the
+  heap's 1,900,000 bytes hold about 34.
+- **Connections**: `SetConnectionType` maps the service provider's GUID to a type (TCP/IP 1, IPX 2, serial 4, modem 8,
+  the one at 0x00784a38 0x10). `AddConnection` refuses a callback for another manager with a message box ("Wrong
+  object receiving callback"). `SetCurrentConnection` remakes the object when a connection is already set; the
+  original then hands DirectPlay the buffer it found before the remake, which the remake freed (fixed, docs/fixes.md).
+  `ConnectTCP` builds a compound address (the service provider and the `DPAID_INet` text) through the lobby.
+- **`ReportError`** answers 0 for no error and 1 for any other. The original also copies one of 50 DirectPlay error
+  texts into a buffer nothing reads; the port leaves the texts out.
+- `SessionManagerReceiveThread` (the thread's entry) is never called.
+
+The **DirectPlay3 object** (`src/LinkUp/dpobject.cpp`, FIX (A)) offers one connection, "Internet TCP/IP Connection
+For DirectPlay". `InitializeConnection` takes the address from the compound address (empty: the LAN search);
+`EnumSessions` (flags 0xd1 as `GetSessions` asks) answers each session found with an instance GUID made from its
+address, then once more with DPESC_TIMEDOUT; `Open` hosts or joins the session of that GUID; players, groups, data,
+the session's description and `Send` are the transport's. `Receive` lays each transport event out as DirectPlay's
+DPMSG_ structure with the names after it, and keeps a message the buffer was too small for. The object is made
+through `sessionManagerHooks.createDirectPlay`, which the front end sets to one on `EnetTransport` (port 27940 when
+hosting).
+
+`tests/differential/test_sessionmanager.py` runs the ported functions against the original, with DirectPlay, the
+lobby and COM as recording stubs on both sides; `tests/test_dpobject.cpp` runs the object and a manager over the
+transport on loopback (a host and a joiner, the search, a wrong password, the system messages, a buffer too small,
+the session lost), and `HomeDirectory` in the write folder.
+
 ## 3. The game's messages
 
 `MultiPlayerApplicationCallback` (0x006046a0) handles each message by its type. All but 0x19, 0x1a and 0x22 are
@@ -302,8 +337,10 @@ What changed from MW3's:
 - **At most 6 players** (`FIDPSession`'s limit), checked when hosting, when changing the description and in the
   search's answers; the protocol's words are `MCGR?` and `MCGR!`, and the shim's variables `MCG_NET_LOSS` and
   `MCG_NET_DELAY`.
-- **DPSYS_SESSIONLOST is not made yet.** DirectPlay sends it when the local machine loses the session; N4 decides when
-  the transport says so (all links gone while not hosting).
+- **DPSYS_SESSIONLOST** (N4): a joined machine whose last link to another player drops without a goodbye loses the
+  session: the transport clears its players and groups, closes, and sends DPSYS_SESSIONLOST. A player leaving says
+  goodbye (ENet's disconnect data 1), so a host that leaves cleanly migrates instead; the host never loses its own
+  session.
 
 `--host` and `--join ADDR[:PORT]` are parsed by `net::parseNetStart` (N1) and given to `mcg` in N8. A thin `DirectPlay3` object
 (the slots of section 1, in a FIX (A) file) turns LinkUp's calls into the transport's and the transport's events into
