@@ -212,7 +212,7 @@ add_library(mcgcore STATIC
   src/Sound/radio.cpp
   src/network/multplyr.cpp
   src/network/netstart.cpp
-  src/LinkUp/dpmessage.cpp
+  src/LinkUp/dpgroup.cpp src/LinkUp/dpmessage.cpp src/LinkUp/filetransfer.cpp src/LinkUp/session.cpp
   src/LinkUp/dpplayer.cpp
   src/LinkUp/linkedlist.cpp
   src/LinkUp/linkup.cpp

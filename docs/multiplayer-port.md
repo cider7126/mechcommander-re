@@ -192,6 +192,35 @@ decompiled code).
 The differential test `tests/differential/test_linkup_lists.py` runs each of them against the original, the five
 `FLinkedList::Del`s included.
 
+### LinkUp's other records (N3)
+
+`src/LinkUp/` (MC1-270) adds the rest of LinkUp's records:
+
+- **`FIDPGroup`** (0x168 bytes, in LinkUp's heap): the id, the short name (64 characters copied with `strncpy` into
+  64 bytes, so a 64-character name runs on into the long name), the long name, the flags, the group's data and the
+  players in it, a list of ids each in a 4-byte block of its own. Adding a player already in it, or removing one
+  not in it, does nothing and answers 0. The destructor frees the ids but not the group's data, which stays in the
+  heap until it is destroyed. The constructor with a name leaves the data pointer unset (the port's is null).
+- **`FIDPSession`**: DirectPlay's session description, the name (63 characters at most; "No name" when none) and the
+  password (63). Setting no password clears the password flag (0x400) but leaves the description pointing at the
+  empty password buffer. Building one from a description keeps its size, flags, both GUIDs, the player counts and
+  the first two user words; the reserved words and the last two user words start at 0.
+- **`FIDPNetworkProtocol`** (0x14c bytes): the names, the connection buffer and the protocol type (-1 until set).
+  Clearing a list of them frees each connection buffer twice (`destroy`, then the destructor's `destroy`); the heap
+  finds the second block already free and leaves it.
+- **`FileTransferInfo`** (0x28 bytes): a file sent or received in 100-byte pieces, at `HomeDirectory` (the folder
+  the game started in, 0x0080a418) + `\` + the folder + the name. Each piece is a type-8 message: a 9-byte header
+  and the bytes, and the transfer ends at a piece whose last byte is 0 (or an empty one). The opening message is
+  type 7: the size, the transfer's id and the name followed by the folder, with a `\` between them unless the
+  folder starts with one.
+- **`InitLinkUpHeap`** makes LinkUp's heap once (1,900,000 bytes, named "LinkUP") and sets its +0x2c word to 1.
+  `UserHeap::malloc` loads that word (0x00648054) and compares it (0x006481c1), but an unconditional jump follows
+  the compare, so it changes nothing. `DestroyLinkUpHeap` frees the heap.
+- `DebugColor` and `TimeStamp` are never called.
+
+`tests/differential/test_linkup_records.py` runs each against the original, the files on both sides in a folder of
+their own.
+
 ## 3. The game's messages
 
 `MultiPlayerApplicationCallback` (0x006046a0) handles each message by its type. All but 0x19, 0x1a and 0x22 are
