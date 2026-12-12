@@ -103,11 +103,8 @@ struct BriefingScreenHooks {
   int32_t (*isChannelPlaying)(int32_t channel) = briefIsChannelPlaying;  // stands for SoundSystem::isChannelPlaying 0x0073a6c0
   void (*showSessionScreen)(int32_t show) = nullptr;       // stands for the screen at Logistics +0x50c, vtable +0xfc
   void (*removeLobbyTimers)() = nullptr;           // stands for the screens at Logistics +0x4e4 and +0x4e8: RemoveTimer 7 and 8, +0x4c0 cleared
-  int32_t (*homeTeamCount)() = nullptr;            // stands for MultiPlayer::playersOnHomeTeam 0x006086c0, its count at +8
-  int32_t (*team)() = nullptr;                     // stands for MPlayer +0x2f8
   void (*sendReadyForBattle)() = nullptr;          // stands for MultiPlayer::sendReadyForBattle 0x00606b60
   void (*sendChat)(uint32_t to, const char* text) = nullptr;  // stands for MultiPlayer::sendChat 0x00606690
-  const char* (*localPlayerName)() = nullptr;      // stands for the name at [[MPlayer +4] +0xc8] +4
 };
 extern BriefingScreenHooks briefingScreenHooks;
 

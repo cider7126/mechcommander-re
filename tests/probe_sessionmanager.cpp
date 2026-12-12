@@ -14,7 +14,15 @@
 #include "LinkUp/linkup.h"
 #include "LinkUp/session.h"
 #include "LinkUp/sessionmanager.h"
+#include "Lib/Inifile.h"
+#include "gui/asystem.h"
+#include "gui/events.h"
+#include "logistics/loggen.h"
+#include "logistics/logistics.h"
+#include "main.h"
 #include "mission/mission.h"
+#include "mission/scenario.h"
+#include "network/multplyr.h"
 
 #define PROBE extern "C" __attribute__((visibility("default")))
 
@@ -179,6 +187,8 @@ int32_t smSendResult = 0;
 uint32_t smMs = 0;
 std::deque<std::pair<uint32_t, std::vector<uint8_t>>> smInbox;
 std::string smEnumName;
+uint32_t smGroupStep = 0;  // (MC1-275: each group made its own id)
+std::vector<std::pair<std::vector<uint32_t>, std::string>> smFoundSessions;
 void logText(const char* text) {
   for (const char* c = text ? text : ""; *c; ++c) smLog.push_back(uint8_t(*c));
   smLog.push_back(0xffffffff);
@@ -201,6 +211,10 @@ struct ProbeDp6 : IDirectPlay3 {
   int32_t EnumConnections(const LinkUpGuid*, DPENUMCONNECTIONSCALLBACK, void*, uint32_t) override {
     smEvents.push_back(1);
     return 0;
+  }
+  // As ProbeDp's (MC1-275: connectIPX and connectInternet).
+  int32_t InitializeConnection(const void* connection, uint32_t flags) override {
+    return ProbeDp().InitializeConnection(connection, flags);
   }
   // The test's inbox (probe_sm7_inbox), as the original's Receive stand-in gives it.
   int32_t Receive(uint32_t* from, uint32_t*, uint32_t, void* data, uint32_t* size) override {
@@ -232,6 +246,7 @@ struct ProbeDp6 : IDirectPlay3 {
     logText(name->lpszShortNameA);
     smLog.push_back(name->lpszLongNameA ? 1 : 0);
     *id = smNextId;
+    smNextId += smGroupStep;
     return smDpResult;
   }
   int32_t CreatePlayer(uint32_t* id, const DPNAME* name, void*, const void* data, uint32_t size,
@@ -272,6 +287,19 @@ struct ProbeDp6 : IDirectPlay3 {
                                context != nullptr ? 1u : 0u, flags});
     logGuid(&desc->guidInstance);
     logGuid(&desc->guidApplication);
+    // the sessions found (probe_mp_enum_sessions, MC1-275), each through the callback
+    for (auto& [words, name] : smFoundSessions) {
+      DPSESSIONDESC2 found;
+      found.dwSize = words[0], found.dwFlags = words[1];
+      std::memcpy(&found.guidInstance, &words[2], 16);
+      std::memcpy(&found.guidApplication, &words[6], 16);
+      found.dwMaxPlayers = words[10], found.dwCurrentPlayers = words[11];
+      found.lpszSessionNameA = name.c_str();
+      found.lpszPasswordA = nullptr;
+      found.dwUser1 = words[16], found.dwUser2 = words[17], found.dwUser3 = words[18], found.dwUser4 = words[19];
+      uint32_t wait = 0;
+      callback(&found, &wait, 0, context);
+    }
     return smDpResult;
   }
   int32_t Open(const DPSESSIONDESC2* desc, uint32_t flags) override {
@@ -725,3 +753,271 @@ PROBE int32_t probe_sm7_call(SessionManager* m, int32_t op, uint32_t a, uint32_t
     default: return -999;
   }
 }
+
+// ---- MC1-275 (N8): MultiPlayer (tests/differential/test_multiplayer.py)
+namespace {
+uint32_t mpLobbyResult = 0;
+Mission mpMission;
+Scenario* mpScenario = nullptr;
+int32_t mpLogistics = 0;  // (globalLogPtr's stand-in: only its presence is read)
+aObject* mpScreens[4] = {};
+template <uint32_t Code>
+void mpHandler(uint32_t from, const void* body) {
+  uint32_t word;
+  std::memcpy(&word, body, 4);
+  smLog.insert(smLog.end(), {Code, from, word});
+}
+aObject* mpScreen(uint32_t index) { return index >= 1 && index <= 3 ? mpScreens[index] : nullptr; }
+uint32_t mpScreenIndex(aObject* screen) {
+  for (uint32_t i = 1; i <= 3; ++i)
+    if (screen == mpScreens[i]) return i;
+  return screen ? 9 : 0;
+}
+// The original's offsets of MultiPlayer's words the test sets and compares (test_multiplayer.py WORDS).
+uint32_t* mpWord(MultiPlayer* p, uint32_t offset) {
+  switch (offset) {
+    case 0x0c: return &p->allPlayerGroup;
+    case 0x10: return &p->innerSphereGroup;
+    case 0x14: return &p->clanGroup;
+    case 0x18: return reinterpret_cast<uint32_t*>(&p->teamTarget);
+    case 0x1c: return &p->enemyGroup;
+    case 0x20: return &p->serverId;
+    case 0x24: return &p->hostId;
+    case 0x28: return &p->x28;
+    case 0x2c: return reinterpret_cast<uint32_t*>(&p->numMovers);
+    case 0x30: return reinterpret_cast<uint32_t*>(&p->numTurrets);
+    case 0x2e4: return reinterpret_cast<uint32_t*>(&p->sendingToSelf);
+    case 0x2e8: return reinterpret_cast<uint32_t*>(&p->isServer);
+    case 0x2ec: return reinterpret_cast<uint32_t*>(&p->isHost);
+    case 0x2f0: return reinterpret_cast<uint32_t*>(&p->hostLeft);
+    case 0x2f4: return reinterpret_cast<uint32_t*>(&p->localPlayer);
+    case 0x2f8: return reinterpret_cast<uint32_t*>(&p->localTeam);
+    case 0x3cc: return reinterpret_cast<uint32_t*>(&p->inMission);
+    case 0x3d0: return reinterpret_cast<uint32_t*>(&p->held);
+    case 0x3d4: return &p->result;
+    case 0x414: return &p->x414;
+    case 0x418: return reinterpret_cast<uint32_t*>(&p->moverUpdateFrequency);
+    case 0x420: return &p->x420;
+    case 0x424: return reinterpret_cast<uint32_t*>(&p->turretUpdateFrequency);
+    case 0x42c: return &p->x42c;
+    case 0x430: return &p->x430;
+    case 0x434: return reinterpret_cast<uint32_t*>(&p->worldStateUpdateFrequency);
+    case 0x438: return reinterpret_cast<uint32_t*>(&p->numWeaponHitChunks);
+    case 0x143c: return &p->x143c;
+    default: break;
+  }
+  if (offset >= 0x39c && offset < 0x3b4) return reinterpret_cast<uint32_t*>(&p->checkedIn[(offset - 0x39c) / 4]);
+  if (offset >= 0x3b4 && offset < 0x3cc) return reinterpret_cast<uint32_t*>(&p->sessionCheckedIn[(offset - 0x3b4) / 4]);
+  if (offset >= 0x3d8 && offset < 0x408) return &p->playerGroups[(offset - 0x3d8) / 8][(offset - 0x3d8) / 4 % 2];
+  return nullptr;
+}
+}  // namespace
+
+PROBE void probe_mp_setup() {
+  if (systemHeap == nullptr) {
+    systemHeap = new UserHeap;
+    systemHeap->init(0x400000, "SystemHeap");
+  }
+  for (auto& screen : mpScreens) screen = static_cast<aObject*>(::operator new(sizeof(aObject)));
+  MultiPlayerHooks& h = multiPlayerHooks;
+  h = {};
+  h.handleAppPlayerCheckIn = mpHandler<0x601ea0>;
+  h.handleAppChat = [](FIDPMessage* m, void* data) {
+    smLog.insert(smLog.end(), {0x601df0, m->fromId, data ? 1u : 0u});
+  };
+  h.sendChat = [](MultiPlayer*, uint32_t to, const char* text) {
+    smLog.insert(smLog.end(), {0x606690, to});
+    logText(text);
+  };
+  h.sendPlayerSetup = [](MultiPlayer*, uint32_t to, uint32_t server, uint32_t is, uint32_t clan, int32_t a,
+                         int32_t b) {
+    smLog.insert(smLog.end(), {0x6068b0, to, server, is, clan, uint32_t(a), uint32_t(b)});
+  };
+  h.sendStartScenario = [](MultiPlayer* p, uint32_t* ids, const char* text) {
+    smLog.insert(smLog.end(), {0x606f70, ids == reinterpret_cast<uint32_t*>(p->checkedIn) ? 1u : 0u});
+    logText(text);
+  };
+  h.handleAppPlayerSetup = mpHandler<0x601f90>;
+  h.handleAppPlayerCheckInReceipt = mpHandler<0x6020f0>;
+  h.handleAppStartPlanning = mpHandler<0x602190>;
+  h.handleAppStartScenario = mpHandler<0x6023b0>;
+  h.handleAppEndScenario = mpHandler<0x602590>;
+  h.handleAppPlayerOrder = mpHandler<0x6025b0>;
+  h.handleAppPlayerMoverGroup = mpHandler<0x603040>;
+  h.handleAppPlayerArtillery = mpHandler<0x6031a0>;
+  h.handleAppMoverUpdate = mpHandler<0x603270>;
+  h.handleAppTurretUpdate = mpHandler<0x603440>;
+  h.handleAppMoverWeaponFireUpdate = mpHandler<0x603590>;
+  h.handleAppTurretWeaponFireUpdate = mpHandler<0x603650>;
+  h.handleAppMoverCriticalHitUpdate = mpHandler<0x603730>;
+  h.handleAppWeaponHitUpdate = mpHandler<0x6038a0>;
+  h.handleAppWorldStateUpdate = mpHandler<0x603b20>;
+  h.handleAppPlayerUpdate = mpHandler<0x603f80>;
+  h.handleAppReadyForBattle = mpHandler<0x6021b0>;
+  h.handleAppFileInquiry = mpHandler<0x604070>;
+  h.handleAppFileReport = mpHandler<0x604160>;
+  h.handleAppLoadMission = mpHandler<0x6041c0>;
+  h.handleAppStart = mpHandler<0x604200>;
+  h.handleAppJoinTeam = mpHandler<0x602260>;
+  h.handleAppSwitchScreen = mpHandler<0x602380>;
+  h.handleAppRPUpdate = mpHandler<0x6022b0>;
+  h.handleAppTechbaseChange = mpHandler<0x602330>;
+  h.handleDeployForceMessage = mpHandler<0x6fdbd0>;
+  h.handleRemoveForceMessage = mpHandler<0x6fde30>;
+  h.handlePrepareScenarioMessage = [] { smLog.push_back(0x6fe670); };
+  h.handleLostPlayer = [](uint32_t id, int32_t teammate) {
+    smLog.insert(smLog.end(), {0x6fe570, id, uint32_t(teammate)});
+  };
+  h.someoneCheckedIn = [] { smLog.push_back(0x70ef90); };
+  h.cancelBool = [](int32_t) {};
+  logScreenHooks.destroyMultiplayer = [] { smLog.push_back(0x6f0b60); };
+  sessionManagerHooks.setupLobbyConnection = [](SessionManager*, void (*status)(), void (*done)()) {
+    smLog.insert(smLog.end(), {0x750c00, status == ShowConnectStatus ? 1u : status ? 2u : 0u,
+                               done == DestroyConnectStatusWindow ? 1u : done ? 2u : 0u});
+    return mpLobbyResult;
+  };
+}
+PROBE void probe_mp_lobby_result(uint32_t result) { mpLobbyResult = result; }
+PROBE MultiPlayer* probe_mp_new(SessionManager* m) {
+  auto* p = new MultiPlayer;
+  p->sessionManager = m;
+  events.MPlayer = p;
+  return p;
+}
+PROBE void probe_mp_delete(MultiPlayer* p) {
+  delete p;
+  events.MPlayer = nullptr;
+}
+PROBE SessionManager* probe_mp_manager(MultiPlayer* p) { return static_cast<SessionManager*>(p->sessionManager); }
+PROBE void probe_mp_set_manager(MultiPlayer* p, SessionManager* m) { p->sessionManager = m; }
+PROBE void probe_mp_set(MultiPlayer* p, uint32_t offset, uint32_t value) {
+  if (offset == 0x41c) p->x41c = int16_t(value);
+  else if (offset == 0x428) p->x428 = int16_t(value);
+  else if (offset >= 0x64 && offset < 0xc4) p->roster[(offset - 0x64) / 4] = nullptr;
+  else if (uint32_t* w = mpWord(p, offset)) *w = value;
+}
+PROBE void probe_mp_names(MultiPlayer* p, const char* session, const char* player) {
+  std::memcpy(p->sessionName, session, 0x50);
+  std::memcpy(p->playerName, player, 0x50);
+}
+// The words test_multiplayer.py mp_state reads from the original, in its order.
+PROBE int32_t probe_mp_state(MultiPlayer* p, uint32_t* out, const uint32_t* offsets, int32_t count) {
+  int32_t n = 0;
+  out[n++] = p->sessionManager ? 1 : 0;
+  out[n++] = p->messageBuffer ? 1 : 0;
+  for (int32_t i = 0; i < count; ++i) {
+    const uint32_t offset = offsets[i];
+    if (offset == 0x41c) out[n++] = uint16_t(p->x41c);
+    else if (offset == 0x428) out[n++] = uint16_t(p->x428);
+    else out[n++] = *mpWord(p, offset);
+  }
+  for (GameObject* g : p->roster) out[n++] = g ? 1 : 0;
+  for (int32_t i = 0; i < 6; ++i)
+    for (GameObject* g : p->commanders[i]) out[n++] = g ? 1 : 0;
+  for (const char* text : {p->sessionName, p->playerName}) {
+    for (int32_t i = 0; i < 0x50 && text[i]; ++i) out[n++] = uint8_t(text[i]);
+    out[n++] = 0xffffffff;
+  }
+  out[n++] = p->chatCallback == multiPlayerHooks.handleAppChat && p->chatCallback ? 1 : p->chatCallback ? 2 : 0;
+  return n;
+}
+// The globals: NumLANPlayers, isMPlayerGame, BadSessionCounter, scenarioPrepared, LastConnectionType, whackTimer,
+// EventsToMissionResultsScreen, a startup pak file, globalLogPtr, the current, session, main and file screens (0 none,
+// 1 to 3), screenState, missionNumber, the mission (0 none), its over, the scenario's noise (-1 none), the three
+// broadcast frequencies' bits; read (set 0) or set (1).
+PROBE void probe_mp_world(int32_t set, uint32_t* w) {
+  if (set) {
+    NumLANPlayers = int32_t(w[0]), isMPlayerGame = int32_t(w[1]), BadSessionCounter = int32_t(w[2]);
+    scenarioPrepared = int32_t(w[3]), LastConnectionType = w[4], whackTimer = int32_t(w[5]);
+    events.EventsToMissionResultsScreen = int32_t(w[6]);
+    shell.startupPakFile = w[7] ? const_cast<char*>("startup.pak") : nullptr;
+    globalLogPtr = w[8] ? &mpLogistics : nullptr;
+    logFields.currentScreen = mpScreen(w[9]), logFields.sessionScreen = mpScreen(w[10]);
+    logFields.mainScreen = mpScreen(w[11]), logFields.fileScreenA = mpScreen(w[12]);
+    logFields.screenState = int32_t(w[13]), logFields.missionNumber = int32_t(w[14]);
+    events.mission = w[15] ? &mpMission : nullptr;
+    mpMission.over = int32_t(w[16]);
+    if (int32_t(w[17]) < 0) {
+      events.scenario = nullptr;
+    } else {
+      if (mpScenario == nullptr) mpScenario = new Scenario;
+      mpScenario->noise = int32_t(w[17]);
+      events.scenario = mpScenario;
+    }
+    std::memcpy(MultiplayBroadcastFrequencies, w + 18, 12);
+    return;
+  }
+  w[0] = uint32_t(NumLANPlayers), w[1] = uint32_t(isMPlayerGame), w[2] = uint32_t(BadSessionCounter);
+  w[3] = uint32_t(scenarioPrepared), w[4] = LastConnectionType, w[5] = uint32_t(whackTimer);
+  w[6] = uint32_t(events.EventsToMissionResultsScreen), w[7] = shell.startupPakFile ? 1 : 0;
+  w[8] = globalLogPtr ? 1 : 0;
+  w[9] = mpScreenIndex(logFields.currentScreen), w[10] = mpScreenIndex(logFields.sessionScreen);
+  w[11] = mpScreenIndex(logFields.mainScreen), w[12] = mpScreenIndex(logFields.fileScreenA);
+  w[13] = uint32_t(logFields.screenState), w[14] = uint32_t(logFields.missionNumber);
+  w[15] = events.mission ? 1 : 0, w[16] = uint32_t(mpMission.over);
+  w[17] = events.scenario ? uint32_t(events.scenario->noise) : 0xffffffff;
+  std::memcpy(w + 18, MultiplayBroadcastFrequencies, 12);
+}
+PROBE int32_t probe_mp_callbacks(SessionManager* m) {
+  return (m->applicationCallback == MultiPlayerApplicationCallback ? 1 : 0) |
+         (m->systemCallback == MultiPlayerSystemCallback ? 2 : 0) |
+         (m->fileCallback == MultiPlayerFileReceivedCallback ? 4 : 0) |
+         (m->applicationContext == 0 && m->systemContext == 0 && m->fileContext == 0 ? 8 : 0);
+}
+
+// The N8 calls by number (test_multiplayer.py); text and text2 null for the session's own names.
+PROBE int32_t probe_mp_call(MultiPlayer* p, int32_t op, uint32_t a, uint32_t b, const char* text, const char* text2,
+                            FIDPMessage* message, const uint8_t* bytes) {
+  switch (op) {
+    case 0: p->init(); return 0;
+    case 1: return p->init(0x7d000, 0x100, 0x64);
+    case 2: p->initUpdateFrequencies(); return 0;
+    case 3: {  // init(FitIniFile*) on file text's [Multiplayer] block
+      FitIniFile file;
+      if (file.open(text, READ, 50) != 0 || file.seekBlock("Multiplayer") != 0) return -999;
+      const int32_t result = p->init(&file);
+      file.close();
+      return result;
+    }
+    case 4: return p->numPlayers();
+    case 5: return int32_t(p->setupLobbyGame());
+    case 6: return p->connectIPX();
+    case 7: return p->connectInternet(text);
+    case 8: return p->createSession(text, text2, int32_t(a));
+    case 9: return p->joinSession(text, text2);
+    case 10: return p->sendToHost(const_cast<uint8_t*>(bytes), int32_t(a), int32_t(b));
+    case 11: p->setServer(a); return 0;
+    case 12: return p->playersInSession();
+    case 13:
+    case 14: {  // the team's group id (0: none)
+      FLinkedList<uint32_t>* team = op == 13 ? p->playersOnHomeTeam() : p->playersOnEnemyTeam();
+      if (team == nullptr) return 0;
+      for (FLink<FIDPGroup>* at = probe_mp_manager(p)->groups.head; at; at = at->next)
+        if (&at->data->players == team) return int32_t(at->data->id);
+      return -1;
+    }
+    case 15: return p->isMyTeammate(a);
+    case 16: return p->allPlayersCheckedIn();
+    case 17: p->switchServers(); return 0;
+    case 18: p->playerLeftGame(a); return 0;
+    case 19: p->leaveSession(); return 0;
+    case 20: p->resetForNewGame(); return 0;
+    case 21: p->initStartupParameters(); return 0;
+    case 22: p->destroy(); return 0;
+    case 23: handleSysCreatePlayer(bytes); return 0;
+    case 24: handleSysAddPlayerToGroup(bytes); return 0;
+    case 25: handleAppNewServer(a, bytes); return 0;
+    case 26: handleLocalPlayerRemoved(a, bytes); return 0;
+    case 27: MultiPlayerSystemCallback(message, 0); return 0;
+    case 28: MultiPlayerApplicationCallback(message, 0); return 0;
+    case 29: LostConnectionDialogExit(); return 0;
+    case 30: MultiPlayerFileSentCallback(text, 0); MultiPlayerFileReceivedCallback(text, 0); return 0;
+    default: return -999;
+  }
+}
+PROBE void probe_mp_unmake() { sessionManagerMade = 0; }
+PROBE void probe_mp_enum_sessions(const uint32_t* words, const char* name) {
+  if (!words) return smFoundSessions.clear();
+  smFoundSessions.emplace_back(std::vector<uint32_t>(words, words + 20), name);
+}
+PROBE void probe_mp_group_step(uint32_t step) { smGroupStep = step; }

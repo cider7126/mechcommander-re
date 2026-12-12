@@ -26,6 +26,7 @@
 #include "main.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
+#include "network/multplyr.h"
 
 BriefingHooks briefingHooks;
 void briefDrawScreenButtons() { Logistics().drawScreenButtons(); }
@@ -666,7 +667,7 @@ void BriefingScreen::drawBackground() {
   if (multiplayer()) {
     const double n = double(vertices);
     const float scale = float(std::sqrt(n * n + n * n) * double(metersPerVertex) * 0.0017667844522968198);
-    const int32_t first = briefingScreenHooks.team != nullptr && briefingScreenHooks.team() == 1 ? 6 : 0;
+    const int32_t first = networkTeam() == 1 ? 6 : 0;
     const auto marker = [&](int32_t zone, int32_t rowY) {
       const float x = logFields.mpPosition(first + 2 * zone), y = logFields.mpPosition(first + 2 * zone + 1);
       const double k = 0.7071067690849304;
@@ -783,7 +784,7 @@ void BriefingScreen::mpCalcTonnages() {
     int32_t total = 0;
     LogMech* mech = nullptr;
     LogVehicle* vehicle = nullptr;
-    const bool home = group == 1 && briefingScreenHooks.homeTeamCount != nullptr && briefingScreenHooks.homeTeamCount() == 2;
+    const bool home = group == 1 && networkHomeTeamCount() == 2;
     const auto sum = [&]() {
       for (int32_t i = 0; i < 4; ++i) {
         const int32_t slot = group * 4 + i;
@@ -1249,7 +1250,7 @@ void BriefingScreen::handleEvent(aEvent* event) {
         char format[0xc8];
         cLoadString(thisInstance, 0x379, format, 199);
         char message[0x100];
-        const char* name = briefingScreenHooks.localPlayerName != nullptr ? briefingScreenHooks.localPlayerName() : "";
+        const char* name = networkLocalPlayerName();
         std::snprintf(message, sizeof message, format, name);
         if (briefingScreenHooks.sendChat != nullptr) briefingScreenHooks.sendChat(0, message);
         return;

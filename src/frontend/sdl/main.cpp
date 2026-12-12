@@ -8,6 +8,7 @@
 
 #include "build_info.h"
 #include "frontend/sdl/app.h"
+#include "network/transport.h"
 
 namespace {
 
@@ -20,6 +21,8 @@ void usage() {
       "  --game DIR             the game's install folder (default: the current folder)\n"
       "  --write-dir DIR        where the game writes its files (default: this program's user folder)\n"
       "  --original             the game's own bugs left as they were (the settings file's bugfixes = 0)\n"
+      "  --host                 host network games on the default port\n"
+      "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
       "  --frames N             quit by itself after N steps of 1/30 s (tests)\n"
       "  --script FILE          the real start, driven by FILE: lines 'FRAME click X Y', 'FRAME shot', 'FRAME win N' (the\n"
       "                         mission's result N), 'FRAME quit' (debug)\n"
@@ -158,6 +161,16 @@ int main(int argc, char** argv) {
         return 2;
       }
       (a[2] == 'f' ? options.frames : options.screenshotFrame) = v;
+      continue;
+    }
+    int next = i;
+    std::string netError;
+    if (net::parseNetStart(argc, argv, &next, &net::netStartOption, &netError)) {
+      if (!netError.empty()) {
+        std::fprintf(stderr, "mcg: %s (mcg --help)\n", netError.c_str());
+        return 2;
+      }
+      i = next - 1;
       continue;
     }
     if (std::strncmp(a, "--", 2) == 0) {

@@ -394,7 +394,7 @@ PROBE void probe_res_interface(int32_t rate) { mrInterface()->scrollStart = int1
 
 // ---- init and activate's worlds ----
 namespace {
-std::vector<int32_t> mrHookLog;      // 2 hide tags, 4 leave session, 5 the tactical map's child removed
+std::vector<int32_t> mrHookLog;      // 2 hide tags, 5 the tactical map's child removed
 void MrTacticalMap::removeChild(aObject*) { mrHookLog.push_back(5); }
 std::vector<SensorSystem*> mrSensors;
 std::vector<std::vector<MoverArmorLocation>> mrArmor;
@@ -410,7 +410,6 @@ PROBE int32_t probe_res_make_init(int32_t addChild) {
   missionResultsHooks = MissionResultsHooks{};
   missionResultsHooks.sound = mrSound;
   mrInterface();
-  missionResultsHooks.leaveSession = [](void*) { mrHookLog.push_back(4); };
   interfaceHooks.called = [](uint32_t address, int32_t, int32_t, int32_t, int32_t) {
     if (address == 0x6d2ba0) mrHookLog.push_back(2);
   };
@@ -515,7 +514,8 @@ PROBE int32_t probe_res_misc(int32_t* out) {
   out[2] = interfaceUpdateCallback != nullptr;
   out[3] = scenarioCallback != nullptr;
   out[4] = mrMultiPlayer.held;
-  return 5;
+  out[5] = mrMultiPlayer.localPlayer;
+  return 6;
 }
 
 PROBE void probe_res_mission_over(int32_t over) { mrMission.over = over; }

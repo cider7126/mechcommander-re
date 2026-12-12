@@ -2403,7 +2403,7 @@ void InterfaceObject::CallStrike(int32_t strikeType, vector_3d* position, GameOb
   const int32_t seconds = crt_ftol(time);
   if (events.MPlayer != nullptr && !isNetworkServer()) {
     if (multiPlayerHooks.sendPlayerArtillery)
-      multiPlayerHooks.sendPlayerArtillery(static_cast<MultiPlayer*>(events.MPlayer)->field20, int32_t(kind), where,
+      multiPlayerHooks.sendPlayerArtillery(static_cast<MultiPlayer*>(events.MPlayer)->serverId, int32_t(kind), where,
                                            seconds);
     return;
   }

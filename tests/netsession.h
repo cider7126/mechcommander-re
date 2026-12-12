@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <initializer_list>
 
+#include "LinkUp/dpgroup.h"
 #include "LinkUp/dpmessage.h"
 #include "LinkUp/dpplayer.h"
 #include "LinkUp/linkup.h"
@@ -51,6 +52,24 @@ inline FIDPPlayer* testSessionAdd(uint32_t id, int32_t number, const char* name,
   m.players.Add(p);
   if (local) m.localPlayer = p;
   return p;
+}
+
+// The manager's one group: id, with count players (ids 1 to count); 0 leaves no group.
+inline void testSessionGroup(uint32_t id, int32_t count) {
+  SessionManager& m = testSessionManager();
+  while (m.groups.head) {
+    FIDPGroup* g = m.groups.head->data;
+    m.groups.Del(g);
+    delete g;
+  }
+  if (id == 0) return;
+  auto* group = new FIDPGroup;
+  group->id = id;
+  for (int32_t i = 0; i < count; ++i) {
+    uint32_t pid = uint32_t(i + 1);
+    group->AddPlayer(pid);
+  }
+  m.groups.Add(group);
 }
 
 // Players "P<id>" numbered id % 6, and the local one.

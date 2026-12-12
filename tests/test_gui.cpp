@@ -128,6 +128,19 @@ class Handler : public aObject {
 
 // addChild: no object (the original reads its parent first) and a 256th child (past the list, once the player
 // ignores the assert); child(-1); an iconized object drawn with no icon; SetBit on an object grown past its port.
+
+// MPlayer for the logistics screens: team, home team's count (its group 0x77), the local player "Pilot".
+static MultiPlayer& guiNetwork(int32_t team, int32_t home) {
+  static MultiPlayer net;
+  net.localTeam = team;
+  net.teamTarget = 0x77;
+  testSessionClear();
+  testSessionAdd(1, 0, "Pilot", true);
+  testSessionGroup(0x77, home);
+  net.sessionManager = &testSessionManager();
+  return net;
+}
+
 TEST(gui_object_guards) {
   Gui g;
   const std::string dir = std::string(MCG_TEST_TMP) + "/gui_object_guards";
@@ -2762,9 +2775,6 @@ TEST(gui_logistics_l12_guards) {
   briefingScreenHooks.setUpPurchaseScreen = [](int32_t) { ++hooked; };
   briefingScreenHooks.setUpRepairScreen = [](int32_t) { ++hooked; };
   briefingScreenHooks.setUpMainScreen = [](int32_t) { ++hooked; };
-  briefingScreenHooks.team = [] { return 1; };
-  briefingScreenHooks.homeTeamCount = [] { return 2; };
-  briefingScreenHooks.localPlayerName = [] { return "Pilot"; };
   briefingScreenHooks.sendReadyForBattle = [] { ++hooked; };
   briefingScreenHooks.sendChat = [](uint32_t, const char*) { ++hooked; };
   briefingScreenHooks.startScenario = [](char*) { ++hooked; };
@@ -2849,7 +2859,7 @@ TEST(gui_logistics_l12_guards) {
   screen->drawTonnageBar();
 
   // Positions far off the map: the markers are clipped, the lines too.
-  events.MPlayer = &g;
+  events.MPlayer = &guiNetwork(1, 2);
   logFields.deploySlot[12] = logFields.deploySlot[13] = logFields.deploySlot[14] = logFields.deploySlot[15] = 0;
   const float far[] = {1e9f, -1e9f, 3e38f, -3e38f, 0.0f, 1e-30f, 700.0f, -700.0f, 1e20f, 50.0f, -1e12f, 2.5f};
   for (int32_t i = 0; i < 4; ++i) {
@@ -2995,11 +3005,6 @@ TEST(gui_logistics_l13_guards) {
   briefingHooks = BriefingHooks();
   const BriefingScreenHooks savedScreenHooks = briefingScreenHooks;
   briefingScreenHooks = BriefingScreenHooks();
-  static int32_t homeTeam = 0;
-  homeTeam = 0;
-  briefingScreenHooks.team = [] { return 1; };
-  briefingScreenHooks.homeTeamCount = [] { return homeTeam; };
-  briefingScreenHooks.localPlayerName = [] { return "Pilot"; };
   briefingScreenHooks.sendReadyForBattle = [] {};
   briefingScreenHooks.sendChat = [](uint32_t, const char*) {};
   briefingScreenHooks.startScenario = [](char*) {};
@@ -3022,7 +3027,8 @@ TEST(gui_logistics_l13_guards) {
   logScreenHooks.counter = [] { return slideClock += 90; };
   logScreenHooks.frequency = [] { return 1000u; };
   const MissionHooks savedMissionHooks = missionHooks;
-  missionHooks.deleteMultiPlayer = [](void*) { ++switched; };
+  const MultiPlayerHooks savedNetHooks = multiPlayerHooks;
+  multiPlayerHooks.deleteMultiPlayer = [](MultiPlayer*) { ++switched; };
   static char* scenarioList[1] = {const_cast<char*>("scenario")};
   static Mission guardMission;
   guardMission.scenarios = scenarioList;
@@ -3113,11 +3119,11 @@ TEST(gui_logistics_l13_guards) {
   writeMission("scenario", 6, 4);
   log.getCurrentMission();
   log.setUpBriefingScreen(0);
-  events.MPlayer = &g;
+  events.MPlayer = &guiNetwork(1, 0);
   logFields.networkMission = const_cast<char*>("scenario");
   writeMission("scenario", 7, 9);
   log.getCurrentMission();
-  homeTeam = 2;
+  guiNetwork(1, 2);
   log.getCurrentMission();
   log.setUpBriefingScreen(1);
   briefing->chatTimer = 1;
@@ -3207,6 +3213,7 @@ TEST(gui_logistics_l13_guards) {
   briefingScreenHooks = savedScreenHooks;
   logScreenHooks = savedSwitch;
   missionHooks = savedMissionHooks;
+  multiPlayerHooks = savedNetHooks;
   events.mission = savedMission;
   briefingBoxHooks = savedBox;
   logGenHooks = savedLog;
@@ -3346,6 +3353,139 @@ TEST(gui_logistics_l18_guards) {
 // MC1-241: Logistics::loadCampaign with wild input (ASan): the multiplayer branch with a home team of no players and a resource
 // text that is not a number, and a single-player campaign with components, pilots and a mission number the master file lacks
 // (FIX (A), docs/fixes.md Logistics::loadCampaign).
+// N8 (MC1-275): MultiPlayer's dialogs on the logistics screens' ReusableDialog: the connect status window (0x00601070,
+// 0x00601190), a player leaving on the session screen (0x00608960: "%s %s", 15 seconds, cancelBool; a leaving player
+// not found gives an empty name, docs/fixes.md MultiPlayer::playerLeftGame), and the local player removed (0x00604300:
+// back to the main screen, the dialog's OK runs LostConnectionDialogExit).
+TEST(gui_multiplayer_dialogs) {
+  Gui g;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/gui_multiplayer_dialogs/";
+  std::filesystem::create_directories(dir);
+  setWriteFolder(dir);
+  writePicture(dir + "bh_okay.tga", 20, 10, 5);
+  writePicture(dir + "bg_okay.tga", 20, 10, 6);
+  writePicture(dir + "dbox_top.tga", 30, 8, 5);
+  writePicture(dir + "dbox_middle.tga", 30, 4, 6);
+  writePicture(dir + "dbox_bottom.tga", 30, 8, 7);
+  const std::filesystem::path savedDir = std::filesystem::current_path();
+  std::filesystem::current_path(dir);
+  std::vector<uint8_t> fontData = dotFont();
+  aFont dots;
+  dots.data = fontData.data();
+  for (int i = 0; i < 256; ++i) dots.colors[i] = uint8_t(i);
+  const GuiFonts savedFonts = guiFonts;
+  for (auto& row : guiFonts.fonts)
+    for (auto& f : row) f = &dots;
+  guiFonts.lgBlackFont = guiFonts.lgGreyFont = guiFonts.lgWhiteFont = guiFonts.blackFont = guiFonts.greenFont = &dots;
+  guiFonts.medBlackFont = guiFonts.medWhiteFont = guiFonts.medRedFont = guiFonts.medBlueFont = &dots;
+  guiFonts.redFont = guiFonts.blueFont = guiFonts.yellowDropFont = &dots;
+  static int asserts = 0;
+  asserts = 0;
+  const AssertHooks savedHooks = assertHooks;
+  assertHooks.showDialog = [](const char*, uint32_t) {
+    ++asserts;
+    assertState.errorReturn = ERROR_RETURN_IGNORE;
+  };
+  const LogGenHooks savedLog = logGenHooks;
+  logGenHooks.playSample = [](uint32_t) { return int32_t(0); };
+  logGenHooks.updateDisplay = [] { return 0; };
+  const LogScreenHooks savedScreenHooks = logScreenHooks;
+  static int destroyed = 0;
+  destroyed = 0;
+  logScreenHooks.activateTgaPalette = [](const char*) {};
+  logScreenHooks.destroyMultiplayer = [] { ++destroyed; };
+  const MultiPlayerHooks savedMp = multiPlayerHooks;
+  multiPlayerHooks.cancelBool = [](int32_t) {};
+  const bool hadApplication = application != nullptr;
+  if (!hadApplication) application = new aSystem;
+  const LogisticsFields savedFields = logFields;
+  void* const savedGlobalLog = globalLogPtr;
+  void* const savedPlayer = events.MPlayer;
+  Mission* const savedMission = events.mission;
+  const int32_t savedLobby = launchedFromLobby, savedLan = NumLANPlayers, savedWhack = whackTimer;
+  const int32_t savedPrepared = scenarioPrepared;
+  static int logistics = 0;
+  globalLogPtr = &logistics;
+  logisticsHeap = new UserHeap;
+  EXPECT(logisticsHeap->init(0x100000, "LogisticsHeap") == 0);
+  events.mission = nullptr;
+  launchedFromLobby = 0;
+  NumLANPlayers = 2;
+  whackTimer = 0;
+  scenarioPrepared = 0;
+  logFields.reusableDialog = new ReusableDialog;
+  EXPECT(logFields.reusableDialog->init(0, 0, 0, 0, nullptr) == 0);
+  ReusableDialog* dialog = logFields.reusableDialog;
+  auto* window = new lObject;
+  lObject* savedWindow = static_cast<lObject*>(events.screenWindow);
+  events.screenWindow = window;
+  auto* session = new lObject;
+  session->init(0, 0, 0x280, 0x1e0, nullptr, nullptr);
+  auto* main = new lObject;
+  main->init(0, 0, 0x280, 0x1e0, nullptr, nullptr);
+  logFields.sessionScreen = session;
+  logFields.mainScreen = main;
+  logFields.currentScreen = session;
+  logFields.screenState = 8;
+  static MultiPlayer net;
+  net.sessionManager = &testSessionClear();
+  testSessionAdd(1, 0, "Pilot", true);
+  testSessionAdd(2, 1, "Ann");
+  net.held = net.inMission = 0;
+  events.MPlayer = &net;
+
+  ShowConnectStatus();
+  EXPECT(application->grabbedObject() == dialog && dialog->showing != 0 && dialog->callbackRoutine == nullptr);
+  EXPECT(dialog->button1->showing == 0 && dialog->button2->showing == 0);
+  DestroyConnectStatusWindow();
+  EXPECT(application->grabbedObject() == nullptr && dialog->showing == 0 && dialog->twoButton == 1);
+  EXPECT(dialog->button1->showing != 0 && dialog->button2->showing != 0);
+
+  net.playerLeftGame(2);
+  EXPECT(application->grabbedObject() == dialog && dialog->text != nullptr && std::strncmp(dialog->text, "Ann ", 4) == 0);
+  EXPECT(dialog->timeout == 15000 && dialog->twoButton == 0 && dialog->callbackRoutine == multiPlayerHooks.cancelBool);
+  EXPECT(dialog->button1->callback()->execRoutine == nullptr && dialog->button1->disabled == 0 && NumLANPlayers == 1);
+  dialog->deactivate(1);
+  net.playerLeftGame(9);
+  EXPECT(application->grabbedObject() == dialog && dialog->text != nullptr && dialog->text[0] == ' ' && asserts == 0);
+  dialog->deactivate(1);
+
+  handleLocalPlayerRemoved(1, nullptr);
+  EXPECT(destroyed == 1 && logFields.currentScreen == main && logFields.screenState == 1 && whackTimer == 1);
+  EXPECT(session->showing == 0 && main->showing != 0 && net.localPlayer == -1);
+  EXPECT(application->grabbedObject() == dialog && dialog->callbackRoutine == nullptr && dialog->timeout == 0);
+  EXPECT(dialog->button1->callback()->execRoutine == LostConnectionDialogExit && dialog->twoButton == 0);
+  dialog->deactivate(1);
+  EXPECT(asserts == 0);
+
+  testSessionClear();
+  delete dialog;
+  delete session;
+  delete main;
+  delete window;
+  events.screenWindow = savedWindow;
+  logisticsHeap->walkHeap();
+  EXPECT(logisticsHeap->heapState == 0);
+  logisticsHeap->destroy();
+  delete logisticsHeap;
+  logisticsHeap = nullptr;
+  logFields = savedFields;
+  globalLogPtr = savedGlobalLog;
+  events.MPlayer = savedPlayer;
+  events.mission = savedMission;
+  launchedFromLobby = savedLobby, NumLANPlayers = savedLan, whackTimer = savedWhack, scenarioPrepared = savedPrepared;
+  multiPlayerHooks = savedMp;
+  logScreenHooks = savedScreenHooks;
+  logGenHooks = savedLog;
+  assertHooks = savedHooks;
+  guiFonts = savedFonts;
+  if (!hadApplication) {
+    delete application;
+    application = nullptr;
+  }
+  std::filesystem::current_path(savedDir);
+}
+
 TEST(gui_logistics_l14_guards) {
   Gui g;
   const std::string dir = std::string(MCG_TEST_TMP) + "/gui_logistics_l14_guards/";
@@ -3393,8 +3533,6 @@ TEST(gui_logistics_l14_guards) {
   campaignHooks.initAgain = [](char*) { ++calls; };
   const BriefingScreenHooks savedScreenHooks = briefingScreenHooks;
   briefingScreenHooks = BriefingScreenHooks();
-  briefingScreenHooks.team = [] { return 1; };
-  briefingScreenHooks.homeTeamCount = [] { return 0; };
   const LogScreenHooks savedSwitch = logScreenHooks;
   logScreenHooks = LogScreenHooks();
   logScreenHooks.setUpInventory = [](LogInvScreen*, int32_t) { ++calls; };
@@ -3429,7 +3567,7 @@ TEST(gui_logistics_l14_guards) {
   Mission* const savedMissionPtr = events.mission;
   static Mission guardMission;
   events.mission = &guardMission;
-  events.MPlayer = &guardMission;
+  events.MPlayer = &guiNetwork(1, 0);
   Logistics log;
   EXPECT(log.loadCampaign(const_cast<char*>("mp"), const_cast<char*>(".pkk"), 0, 0) == 0);
   EXPECT(calls > 0);

@@ -272,6 +272,7 @@ add_executable(mcgtests
   tests/test_calendar_bounds.cpp
   tests/test_move_bounds.cpp
   tests/test_linkup_bounds.cpp
+  tests/test_multiplayer_bounds.cpp
   tests/test_collision_bounds.cpp
   tests/test_effects_bounds.cpp
   tests/test_shots_bounds.cpp

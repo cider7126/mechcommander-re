@@ -333,7 +333,6 @@ PROBE void probe_abl_run_setup(const int32_t* kinds) {
     return 1;
   };
   ablGameState.tickCount = [] { return runState.tick; };
-  ablGameState.isServer = [] { return runState.server; };
   // A network game's message, recorded among the stand-ins' calls as -2, code, param.
   ablGameState.addMissionScriptMessageChunk = [](int32_t code, int32_t param) {
     records.push_back(-2);
@@ -414,6 +413,7 @@ PROBE int probe_abl_execute_child(uint32_t module, uint32_t params, uint32_t fun
 PROBE void probe_abl_run_server(int server) {
   runState.server = server;
   testMultiPlayer().isServer = server;
+  events.MPlayer = server != 0 ? static_cast<void*>(&testMultiPlayer()) : nullptr;
 }
 
 // ABLi_createParamList(n), then each parameter set (kinds[i] 1 ABLi_setIntegerParam, 2 ABLi_setRealParam, else

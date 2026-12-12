@@ -45,6 +45,7 @@
 #include "main.h"
 #include "sprite/actor.h"
 #include "sprite/bactor.h"
+#include "network/multplyr.h"
 
 AblGameHooks ablGameHooks;
 
@@ -1140,7 +1141,7 @@ bool isMover(GameObject* object) {
 }
 // A network game's client (MPlayer set, its +0x2e8 not): the server deals the damage.
 bool networkClient() {
-  return hooks.networkGame && hooks.networkGame() && !(ablGameState.isServer && ablGameState.isServer());
+  return hooks.networkGame && hooks.networkGame() && !isNetworkServer();
 }
 bool networkGame() { return hooks.networkGame && hooks.networkGame(); }
 

@@ -21,7 +21,6 @@ class MissionResultsScreen;
 
 struct MissionResultsHooks {
   void (*sound)(int32_t betty, uint32_t sample) = nullptr;  // FIX (A): docs/fixes.md (MissionResultsScreen): sees each sample played, for the tests
-  void (*leaveSession)(void* multiPlayer) = nullptr;       // stands for MultiPlayer::leaveSession 0x00608fc0
 };
 
 extern MissionResultsHooks missionResultsHooks;
@@ -109,9 +108,6 @@ struct MissionHooks {
   void (*lobbyFailedDialog)(void* log, const char* text) = missionLobbyFailedDialog;
   // MissionLogisticsBridge::missionResultsStartingFitWriter 0x007111e0 (the real writer by default)
   int32_t (*writeBridge)(char* name) = missionWriteBridge;
-  int32_t (*setupLobbyGame)(void* net) = nullptr;  // stands for MultiPlayer::setupLobbyGame 0x00605810 (MC1-171)
-  // stands for MultiPlayer::destroy 0x00609400 and delete 0x00604e80 (MC1-171)
-  void (*deleteMultiPlayer)(void* net) = nullptr;
   void (*logisticsChat)(class FIDPMessage* message, void* data) = nullptr;  // stands for LogisticsChatCallback 0x006fe650 (MC1-211)
   void (*checkForCDInDrive)(int32_t planet, int32_t flag) = nullptr;  // stands for checkForCDInDrive 0x00758da0 (MC1-191)
   void (*killTheGame)() = nullptr;  // stands for killTheGame 0x00758d50 (MC1-191)

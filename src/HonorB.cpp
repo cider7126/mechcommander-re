@@ -41,6 +41,8 @@
 #include "mission/scenario.h"
 #include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
+#include "LinkUp/sessionmanager.h"
+#include "network/multplyr.h"
 
 int32_t ScreenSaverActive = 0;
 int32_t LowPowerActive = 0;
@@ -114,8 +116,7 @@ void cycleColors() {
 // MCX.EXE 2.99.7.2601 @ 0x00758d50 ?killTheGame@@YAXXZ (killTheGame)
 void killTheGame() {
   if (events.MPlayer != nullptr) {
-    // FIX (A): docs/fixes.md (killTheGame): MultiPlayer's destroy and delete 0x00609400, 0x00604e80 (MC1-171).
-    if (missionHooks.deleteMultiPlayer) missionHooks.deleteMultiPlayer(events.MPlayer);
+    deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
     events.MPlayer = nullptr;
   }
   MouseTimerKill();
@@ -377,10 +378,18 @@ int32_t userInit() {
   colorCallback = new aCallback;
   colorCallback->setExec(cycleColors);
   application->addCallback(colorCallback);
-  // 0x0075a73f to 0x0075a7e0: MPlayer made, MultiPlayer::init, WasLaunchedFromLobby, and the MultiPlayer destroyed and
-  // removed when not launched from a lobby. FIX (A): docs/fixes.md (userInit): MC1-171's.
-  events.MPlayer = nullptr;
-  launchedFromLobby = 0;
+  auto* player = new MultiPlayer;  // 0x0075a73f
+  if (player != nullptr) player->init();
+  events.MPlayer = player;
+  Assert(player != nullptr, 0, " Unable to create MultiPlayer object ");
+  player->init(0x7d000, 0x100, 0x64);
+  if (sessionManagerHooks.wasLaunchedFromLobby(static_cast<SessionManager*>(player->sessionManager)) != 0) {
+    launchedFromLobby = 1;
+  } else {
+    launchedFromLobby = 0;
+    deleteMultiPlayer(player);
+    events.MPlayer = nullptr;
+  }
   events.mission = new Mission;
   const int32_t result = events.mission->init(shell.globalGameSegment != 0 ? missionName : campaignFile);
   if (result != 0) Fatal(uint32_t(result), "Error initializing mission.", nullptr);
@@ -409,8 +418,7 @@ void userDestroy() {
     colorCallback = nullptr;
   }
   if (events.MPlayer != nullptr) {
-    // FIX (A): docs/fixes.md (killTheGame): MultiPlayer's destroy and delete (MC1-171).
-    if (missionHooks.deleteMultiPlayer) missionHooks.deleteMultiPlayer(events.MPlayer);
+    deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
     events.MPlayer = nullptr;
   }
   FastFileFini();

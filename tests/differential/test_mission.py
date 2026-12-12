@@ -29,6 +29,7 @@ from unicorn.x86_const import UC_X86_REG_EBP, UC_X86_REG_EIP
 sys.path.insert(0, str(Path(__file__).parent))
 from fastfiles import scratch  # noqa: E402
 from heaps import s32  # noqa: E402
+from netsession import make_manager  # noqa: E402
 from original import finish  # noqa: E402
 from test_missionres import Results  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
@@ -51,7 +52,7 @@ MISSION_INIT, INIT_AGAIN, SETUP_SEGMENT, SMALL_INIT, DESTROY, RUN = (0x00729b90,
                                                                     0x0072ac80, 0x0072af00)
 PLAY_SCENARIO, RUN_MISSION, UPDATE_MOUSE = 0x00729ae0, 0x00729b40, 0x006c88a0
 LOG_INIT, LOG_DESTROY, LOG_CURRENT, LOG_SHOW = 0x006edcc0, 0x006f0d90, 0x006fc810, 0x006f1a20
-LOBBY_SETUP, RECEIVE_LIST, CD_CHECK, KILL_GAME = 0x00605810, 0x006065e0, 0x00758da0, 0x00758d50
+LOBBY_CONNECTION, RECEIVE_LIST, CD_CHECK, KILL_GAME = 0x00750c00, 0x006065e0, 0x00758da0, 0x00758d50
 START_MOVIE = 0x00614390
 LOBBY_DIALOG, LOBBY_DIALOG_END = 0x0072a319, 0x0072a3c7  # after cLoadString; ReusableDialog::activate's return
 GET_SYSTEM_TIME, GET_DRIVE_TYPE, POST_MESSAGE = 0x0077a0f8, 0x0077a0ec, 0x0077a298
@@ -141,6 +142,8 @@ class MissionTest(Results):
         (self.folder / 'data' / 'missions').mkdir(parents=True, exist_ok=True)
         self.netblock = o.alloc(0x1000)
         o.write(self.netblock, bytes(0x1000))
+        self.manager = make_manager(o)
+        o.u32(self.manager + 0xb0, 0x10)  # (connectionType: setupLobbyGame reads no player list)
         self.mblock = o.alloc(0x48)
         self.mlog, self.mtext, self.closes = [], [], 0
         self.next = (0, 0, 0, b'')
@@ -179,7 +182,7 @@ class MissionTest(Results):
         o.stub_function(LOG_DESTROY, lambda o_: log(4), 0)
         o.stub_function(LOG_CURRENT, lambda o_: log(2), 0)
         o.stub_function(LOG_SHOW, lambda o_: log(3, o_.arg(0), o_.arg(1)), 8)
-        o.stub_function(LOBBY_SETUP, lambda o_: (log(12), self.lobby)[1], 0)
+        o.stub_function(LOBBY_CONNECTION, lambda o_: (log(12), self.lobby)[1], 8)  # SetupLobbyConnection (N5)
         o.stub_function(RECEIVE_LIST, lambda o_: log(16), 0)
         o.stub_function(CD_CHECK, lambda o_: log(14, o_.arg(0), o_.arg(1)), 0)
         o.stub_function(KILL_GAME, lambda o_: log(15), 0)
@@ -236,7 +239,7 @@ class MissionTest(Results):
         elif a == 'components':
             o.u32(0x007dd054, self.netblock if v else 0)
         elif a == 'session':
-            o.u32(self.netblock + 4, self.netblock if v else 0)
+            o.u32(self.netblock + 4, self.manager if v else 0)
         elif a == 'held':
             o.u32(self.netblock + 0x3d0, u(v))
         elif a == 'smacker_window':
@@ -420,9 +423,11 @@ def init_cases(t):
         t.ms_write('msn', mission_file()), t.ms_write('camp', campaign())
         t.put_global(16, 1)
         t.put_global(1, 1)
+        t.put_global(20, 1)
         t.ms_results(lobby, 0, 0)
         t.ms_call(0, 'msn', what=f'init: a lobby game, its setup returning {lobby}')
         t.put_global(1, 0)
+        t.put_global(20, 0)
         t.ms_end(f'the lobby game {lobby}')
     t.ms_results(0, 0, 0)
     # A game segment: the campaign file named directly, its segment read.

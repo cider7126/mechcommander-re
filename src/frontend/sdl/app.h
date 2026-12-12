@@ -28,5 +28,7 @@ struct AppOptions {
 };
 
 int run_app(const AppOptions& options);
+// DirectPlay3 over ENet for LinkUp's SessionManager (docs/multiplayer-port.md section 4).
+void useNetDirectPlay();
 
 }

@@ -573,7 +573,7 @@ PROBE void probe_if_world3(const int32_t* w, const uint8_t* master) {
   if (next() != 0) {
     auto* mp = ::new (ifMPlayerStore) MultiPlayer;
     mp->isServer = next();
-    mp->field20 = uint32_t(next());
+    mp->serverId = uint32_t(next());
     for (int32_t r = 0; r < 6; r++)
       for (int32_t i = 0; i < 12; i++) {
         const int32_t k = next();

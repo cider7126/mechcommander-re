@@ -76,7 +76,7 @@ SIGNATURES = {
 }
 EV_LEFT_DOWN, EV_LEFT_UP, EV_CHAR, EV_TIMER = 1, 4, 10, 19
 INIT, ACTIVATE = 0x0072c5b0, 0x0072e820
-REMOVE_CALLBACK, HIDE_TAGS, GET_PLAYER, LEAVE_SESSION = 0x00614840, 0x006d2ba0, 0x00754f20, 0x00608fc0
+REMOVE_CALLBACK, HIDE_TAGS, GET_PLAYER = 0x00614840, 0x006d2ba0, 0x00754f20
 TACTICAL_MAP, CLAN_LIST, INNER_LIST, FIRE, ART_PATH = 0x00809ef4, 0x007e371c, 0x007e3720, 0x00809470, 0x007ab080
 # The pictures init and activate read by name, with their sizes.
 PICTURES = {'mr_bkgd.tga': (560, 444), 'mrm_bkgd.tga': (560, 444), 'mr_ms00.tga': (120, 30), 'mr_ms01.tga': (107, 18),
@@ -142,7 +142,6 @@ class Results(Boxes):
         self.mover_vt = 0
         live = lambda o_: self.in_activate  # noqa: E731 (the stand-ins are for activate's calls only)
         o.stub_function(HIDE_TAGS, lambda o_: self.hook_log.append(2) or 0, 0, live)
-        o.stub_function(LEAVE_SESSION, lambda o_: self.hook_log.append(4) or 0, 0, live)
         # No session manager: no player (FIX (A), docs/fixes.md (networkSessionManager): the original reads through 0).
         o.stub_function(GET_PLAYER, lambda o_: 0, 4, lambda o_: self.in_activate and o_.ecx == 0)
         self.manager = make_manager(o)
@@ -272,13 +271,13 @@ class Results(Boxes):
         n = p.probe_res_hook_log(buf)
         if list(buf[:n]) != self.hook_log:
             self.fail(f'{what}: the hooks called: port {list(buf[:n])}, original {self.hook_log}')
-        misc = (I32 * 5)()
+        misc = (I32 * 6)()
         p.probe_res_misc(misc)
         want = [s32(o.r32(FIRE)), s32(o.r32(0x0080878c)), int(o.r32(0x00808788) != 0), int(o.r32(0x00808784) != 0)]
-        want.append(s32(o.r32(self.mplayer + 0x3d0)))
-        if list(misc[:5]) != want:
-            self.fail(f'{what}: somethingOnFire, EventsToMissionResultsScreen and the two callbacks: port '
-                      f'{list(misc[:5])}, original {want}')
+        want += [s32(o.r32(self.mplayer + 0x3d0)), s32(o.r32(self.mplayer + 0x2f4))]  # held; -1: leaveSession ran
+        if list(misc[:6]) != want:
+            self.fail(f'{what}: somethingOnFire, EventsToMissionResultsScreen, the two callbacks, held and the local '
+                      f'player: port {list(misc[:6])}, original {want}')
         for w, k in self.warriors.items():
             buf = (I32 * 9)()
             self.probe.probe_res_warrior_state(k, buf)

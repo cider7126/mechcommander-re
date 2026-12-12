@@ -126,6 +126,8 @@ int32_t DirectPlay3::InitializeConnection(const void* connection, uint32_t) {
     p = d + n;
   }
   if (!tcp) return DPERR_UNSUPPORTED;
+  // FIX (A): docs/fixes.md (DirectPlay3::InitializeConnection): --join.
+  if (address.empty() && net::netStartOption.mode == net::NetStart::kJoin) address = net::netStartOption.address;
   address_ = address;
   initialized_ = true;
   return DP_OK;

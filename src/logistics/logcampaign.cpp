@@ -22,6 +22,7 @@
 #include "main.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
+#include "network/multplyr.h"
 
 CampaignHooks campaignHooks;
 
@@ -418,7 +419,7 @@ void Logistics::setUpOldPurchasing(const char* purchaseFile) {
 
 // MCX.EXE 2.99.7.2601 @ 0x006f48c0 ?loadQuickStart@Logistics@@QAEXPAVFitIniFile@@@Z (Logistics::loadQuickStart)
 void Logistics::loadQuickStart(FitIniFile* file) {
-  const int32_t team = briefingScreenHooks.team();
+  const int32_t team = networkTeam();  // MPlayer +0x2f8
   curDeployTonnage = 0;
   if (file->seekBlock("HammerDown1") == 0) logFields.noTonnageLimit = 1;
   char text[256];
@@ -641,8 +642,8 @@ int32_t Logistics::loadCampaign(const char* name, const char* ext, int32_t fromS
     Assert(result == 0, 0, "No mission file in save game file!", nullptr);
     result = file.readIdULong("PlanningTime", logFields.planningTime);
     if (result != 0) logFields.planningTime = logFields.defaultPlanningTime;
-    const int32_t team = briefingScreenHooks.team();
-    const int32_t homeTeam = briefingScreenHooks.homeTeamCount();
+    const int32_t team = networkTeam();  // MPlayer +0x2f8
+    const int32_t homeTeam = networkHomeTeamCount();  // 0x006f5371
     const int32_t points = int32_t(std::atol(campaignHooks.mpResourceText(team)));
     // FIX (A): docs/fixes.md (Logistics::loadCampaign): no player on the home team (the original divides by zero)
     ResourcePoints = homeTeam != 0 ? points / homeTeam : points;

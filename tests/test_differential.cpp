@@ -58,6 +58,7 @@ TEST(diff_linkup_records) { EXPECT(run_script("test_linkup_records.py")); }
 TEST(diff_sessionmanager) { EXPECT(run_script("test_sessionmanager.py")); }
 TEST(diff_session_players) { EXPECT(run_script("test_session_players.py")); }
 TEST(diff_session_messages) { EXPECT(run_script("test_session_messages.py")); }
+TEST(diff_multiplayer) { EXPECT(run_script("test_multiplayer.py")); }
 TEST(diff_routines) { EXPECT(run_script("test_routines.py")); }
 TEST(diff_vfx) { EXPECT(run_script("test_vfx.py")); }
 TEST(diff_vfx_shapes) { EXPECT(run_script("test_vfx_shapes.py")); }

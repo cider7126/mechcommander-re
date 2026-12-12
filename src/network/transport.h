@@ -100,5 +100,6 @@ struct NetStart {
   std::string address;
 };
 bool parseNetStart(int argc, char** argv, int* i, NetStart* out, std::string* error);
+extern NetStart netStartOption;
 
 }

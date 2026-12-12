@@ -334,7 +334,7 @@ int32_t Mission::init(char* name) {
   }
   Assert(events.MPlayer != nullptr, 0, nullptr, nullptr);
   state = 3;
-  if (missionHooks.setupLobbyGame && missionHooks.setupLobbyGame(events.MPlayer) != 0) {
+  if (static_cast<MultiPlayer*>(events.MPlayer)->setupLobbyGame() != 0) {
     char text[0xfe];
     cLoadString(thisInstance, 0x370, text, 0xfe);
     if (missionHooks.lobbyFailedDialog) missionHooks.lobbyFailedDialog(globalLogPtr, text);
@@ -827,7 +827,7 @@ void Mission::EndScenario() {
     if (missionHooks.showLogScreen) missionHooks.showLogScreen(log, 1, 1);
     if (netPlayer()->held == 0) return;  // +0x3d0
     if (isMPlayerGame != 0 && missionHooks.killTheGame) missionHooks.killTheGame();
-    if (events.MPlayer != nullptr && missionHooks.deleteMultiPlayer) missionHooks.deleteMultiPlayer(events.MPlayer);
+    if (events.MPlayer != nullptr) deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
     events.MPlayer = nullptr;
     return;
   }
@@ -1794,7 +1794,7 @@ int32_t MissionResultsScreen::activate() {
   }
   if (MultiPlayer* const network = static_cast<MultiPlayer*>(events.MPlayer)) {  // 0x72f7b0
     if (network->sessionManager != nullptr && events.mission != nullptr && events.mission->over != 0) {
-      if (missionResultsHooks.leaveSession) missionResultsHooks.leaveSession(network);
+      network->leaveSession();
       network->held = 1;  // +0x3d0
     }
   }

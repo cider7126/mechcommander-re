@@ -28,6 +28,7 @@
 #include "mission/scenario.h"
 #include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
+#include "network/multplyr.h"
 
 namespace fs = std::filesystem;
 
@@ -386,12 +387,12 @@ TEST(honorb_kill_the_game) {
   static int deleted = 0;
   static void* seen = nullptr;
   deleted = 0;
-  MissionHooks savedMission = missionHooks;
-  missionHooks.deleteMultiPlayer = [](void* net) {
+  const MultiPlayerHooks savedHooks = multiPlayerHooks;
+  multiPlayerHooks.deleteMultiPlayer = [](MultiPlayer* net) {
     deleted++;
     seen = net;
   };
-  int marker = 0;
+  MultiPlayer marker;
   events.MPlayer = &marker;
   killTheGame();
   EXPECT(deleted == 1 && seen == &marker);
@@ -400,5 +401,5 @@ TEST(honorb_kill_the_game) {
   deleted = 0;
   killTheGame();
   EXPECT(deleted == 0 && exits == 2);
-  missionHooks = savedMission;
+  multiPlayerHooks = savedHooks;
 }

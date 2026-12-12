@@ -11,6 +11,7 @@
 #include "abl/ablgen.h"
 #include "crt/fixed.h"
 #include "crt/ftol.h"
+#include "network/multplyr.h"
 
 int32_t globalMissionValues[50] = {};             // 0x00808bc4
 int32_t CurMultiplayCode = 0;                     // 0x007d86d8
@@ -33,7 +34,7 @@ AblAddr oneArgument() {
   return execExpression();
 }
 float actualTime() { return ablGameState.actualTime ? ablGameState.actualTime() : 0.0f; }
-bool isServer() { return ablGameState.isServer && ablGameState.isServer(); }
+bool isServer() { return isNetworkServer(); }  // MPlayer and its +0x2e8
 // The source file's name for the debugger's reports. FIX (A): with no file number (-1: a module compiled before
 const char* debugSourceFile() {
   return FileNumber < 0 ? "" : str(ABLModule::at(CurModule)->getSourceFile(FileNumber));

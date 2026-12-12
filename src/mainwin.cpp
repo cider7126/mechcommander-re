@@ -14,6 +14,7 @@
 #include "gui/mouse.h"
 #include "main.h"
 #include "mission/mission.h"
+#include "network/multplyr.h"
 
 using namespace winstub;
 
@@ -287,7 +288,7 @@ int32_t ProcessException(EXCEPTION_POINTERS* pointers) {
     std::memcpy(&SavedExceptRec, pointers->ExceptionRecord, 0x14 * 4);
     std::memcpy(&SavedContext, pointers->ContextRecord, 0x33 * 4);
     if (events.MPlayer != nullptr) {
-      if (missionHooks.deleteMultiPlayer) missionHooks.deleteMultiPlayer(events.MPlayer);
+      deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
       events.MPlayer = nullptr;
     }
     MouseTimerKill();

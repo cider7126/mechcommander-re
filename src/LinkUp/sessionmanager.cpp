@@ -429,7 +429,10 @@ int32_t SessionManager::CreatePlayer(const char* name) {
   const int32_t result = directPlay->CreatePlayer(&localId, &playerName, xb4, nullptr, 0, 0);
   if (result == 0) {
     emptyQueue->Head();
-    for (int32_t i = 0; i < 900; ++i) emptyQueue->Add(new FIDPMessage(localId, 0x200));
+    for (int32_t i = 0; i < 900; ++i) {
+      if (linkUpHeap->totalCoreLeft() < 0x40000) break;  // FIX (A): docs/fixes.md (SessionManager::CreatePlayer).
+      emptyQueue->Add(new FIDPMessage(localId, 0x200));
+    }
     if (isServer) {
       serverId = localId;
       std::memcpy(x_a8 + 8, &localId, 4);

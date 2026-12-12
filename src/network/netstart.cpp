@@ -4,6 +4,8 @@
 
 namespace net {
 
+NetStart netStartOption;
+
 bool parseNetStart(int argc, char** argv, int* i, NetStart* out, std::string* error) {
   const char* a = argv[*i];
   const bool host = std::strcmp(a, "--host") == 0, join = std::strcmp(a, "--join") == 0;

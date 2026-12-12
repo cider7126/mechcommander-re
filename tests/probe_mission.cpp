@@ -27,6 +27,7 @@
 #include "gui/winput.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
+#include "netsession.h"
 #include "network/multplyr.h"
 #include "iface/iface.h"
 #include "logistics/loggen.h"
@@ -124,11 +125,10 @@ void hooks() {
     if (address == 0x6d01c0) log({10});
     if (address == 0x6d0320) log({11});
   };
-  h.setupLobbyGame = [](void*) {
+  sessionManagerHooks.setupLobbyConnection = [](SessionManager*, void (*)(), void (*)()) {
     log({12});
-    return msLobbyResult;
+    return uint32_t(msLobbyResult);
   };
-  h.deleteMultiPlayer = [](void*) { log({13}); };
   h.logisticsChat = logisticsChat;
   h.checkForCDInDrive = [](int32_t planet, int32_t flag) { log({14, planet, flag}); };
   h.killTheGame = []() { log({15}); };
@@ -184,7 +184,10 @@ PROBE void probe_ms_global(int32_t k, int32_t v) {
     case 17: MasterComponentList = v ? reinterpret_cast<MasterComponent*>(&msNet) : nullptr; break;
     case 18: events.EventsToMissionResultsScreen = v; break;
     case 19: isMPlayerGame = v; break;
-    case 20: msNet.sessionManager = v ? &msNet : nullptr; break;
+    case 20:
+      msNet.sessionManager = v ? &testSessionClear() : nullptr;
+      if (v) testSessionManager().connectionType = 0x10;  // (setupLobbyGame reads no player list)
+      break;
     case 21: msNet.held = v; break;
     case 22: events.CurPlanet = v; break;
     case 23: application->smackerWindow = v ? reinterpret_cast<aSmackerWindow*>(&msNet) : nullptr; break;

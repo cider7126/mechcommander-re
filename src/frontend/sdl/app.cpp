@@ -129,6 +129,16 @@ void sdlMemoryStatus(CrashMemory* memory) {
 }
 }  // namespace
 
+void useNetDirectPlay() {
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* {
+    return new DirectPlay3([](bool hosting) {
+      sdlfe::NetOptions o;
+      if (hosting) o.port = sdlfe::kDefaultPort;
+      return std::unique_ptr<net::Transport>(new sdlfe::EnetTransport(o));
+    });
+  };
+}
+
 int run_app(const AppOptions& options) {
   // FIX (A): docs/fixes.md (the game's folder, --game).
   std::error_code ec;
@@ -157,13 +167,7 @@ int run_app(const AppOptions& options) {
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
   useSdlDisplay();
   useSdlAudio();
-  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* {
-    return new DirectPlay3([](bool hosting) {
-      sdlfe::NetOptions o;
-      if (hosting) o.port = sdlfe::kDefaultPort;
-      return std::unique_ptr<net::Transport>(new sdlfe::EnetTransport(o));
-    });
-  };
+  useNetDirectPlay();
   const CrashHooks savedCrashHooks = crashHooks;
   if (const char* base = SDL_GetBasePath()) executablePath = std::string(base) + mcg::program_name();
   crashHooks.exePath = sdlExePath;

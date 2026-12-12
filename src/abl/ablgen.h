@@ -595,7 +595,6 @@ struct AblGameState {
   int32_t (*warriorStatus)(uint32_t id);    // its +0x34
   int (*getTimer)(int16_t id, uint32_t* startTime, uint32_t* duration);
   uint32_t (*tickCount)();
-  int (*isServer)();                        // MPlayer and its +0x2e8
   void (*addMissionScriptMessageChunk)(int32_t code, int32_t param);
   // relativePositionToPoint (0x006b8fb0, ai\Move): the point at angle and distance from point.
   void (*relativePositionToPoint)(float result[3], const float point[3], float angle, float distance,

@@ -107,7 +107,7 @@ class Screen(tbr.Brief):
         o.stub_function(REMOVE_TIMER, self.remove_timer, 8)
         o.stub_function(SET_CURSOR, lambda o_: 0, 4)
         o.stub_function(SEND_CHAT, lambda o_: (self.l12log.extend([70, s32(o_.arg(0)), *self.text(o_.arg(1))]), 0)[1], 8)
-        o.stub_function(HOME_TEAM, lambda o_: (self.l12log.append(71), self.home)[1], 0)
+        o.stub_function(HOME_TEAM, lambda o_: self.home, 0)  # (the port's runs: tests/netsession.h)
         o.stub_function(SHOW_SCREEN, lambda o_: (self.l12log.extend([75, s32(o_.arg(0))]), 0)[1], 4)
         o.stub_function(LOAD_STRING, self.load_string, 0)
         self.home = o.alloc(0x20)

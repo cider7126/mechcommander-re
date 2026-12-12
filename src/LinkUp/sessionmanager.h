@@ -19,6 +19,11 @@ struct SessionManagerHooks {
   void (*disableCallerID)() = nullptr;                      // 0x0074d560
   void (*reEnableCallerID)() = nullptr;                     // 0x0074d6d0
   int32_t (*enableDialupNetworking)(uint32_t autodial) = nullptr;  // 0x00750390
+  // stands for SessionManager::WasLaunchedFromLobby 0x00750b60 (N5): not lobbied
+  int32_t (*wasLaunchedFromLobby)(SessionManager*) = [](SessionManager*) { return 0; };
+  // stands for SessionManager::SetupLobbyConnection 0x00750c00 (N5): DPERR_NOTLOBBIED
+  uint32_t (*setupLobbyConnection)(SessionManager*, void (*status)(), void (*done)()) =
+      [](SessionManager*, void (*)(), void (*)()) { return 0x8877042eu; };
 };
 extern SessionManagerHooks sessionManagerHooks;
 

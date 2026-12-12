@@ -20,6 +20,7 @@
 #include "mission/mission.h"
 #include "mission/scenario.h"
 #include "Sound/soundsys.h"
+#include "network/multplyr.h"
 
 LogScreenHooks logScreenHooks;
 
@@ -77,7 +78,7 @@ int32_t Logistics::setUpMainScreen(int32_t keepPrevious) {
   showLogScreen(1, 1);
   if (events.MPlayer != nullptr) {
     if (logFields.requiredAssigned != 0 && logScreenHooks.destroyMultiplayer) logScreenHooks.destroyMultiplayer();
-    if (events.MPlayer != nullptr && missionHooks.deleteMultiPlayer) missionHooks.deleteMultiPlayer(events.MPlayer);
+    if (events.MPlayer != nullptr) deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
     BriefingScreen* briefing = logFields.briefingScreen;
     events.MPlayer = nullptr;
     briefing->chatTimer = 0;
@@ -401,9 +402,9 @@ void Logistics::getCurrentMission() {
     result = file->readIdString("BriefingFile", briefingFile, 0x7f);
   } else {
     // FIX (A): docs/fixes.md (Logistics::getCurrentMission): a home team of no players divides by zero in the original
-    const int32_t homeTeam = briefingScreenHooks.homeTeamCount();
+    const int32_t homeTeam = networkHomeTeamCount();  // 0x006fc8f6
     if (homeTeam != 0) maxDeployTonnage = maxDeployTonnage / homeTeam;
-    std::snprintf(key, sizeof key, "%s", briefingScreenHooks.team() == 0 ? "ISBriefingFile" : "ClanBriefingFile");
+    std::snprintf(key, sizeof key, "%s", networkTeam() == 0 ? "ISBriefingFile" : "ClanBriefingFile");
     result = file->readIdString(key, briefingFile, 0x7f);
   }
   Assert(result == 0, 0, " Could not find BriefingFile variable in mission file ", nullptr);

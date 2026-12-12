@@ -286,8 +286,7 @@ What the code does:
   players, and stays there, freed, when it is deleted; `GetPlayer` finds no player whose id is in `playerIds`.
 - **Memory**: `CreatePlayer` adds 900 messages of 0x200 bytes to the empty queue (460,800 bytes of LinkUp's
   1,900,000) every time it succeeds; neither `LeaveSession` nor the destructor frees them (the queue's destructor
-  frees only its links). Whether hosting or joining several games in one run exhausts LinkUp's heap depends on what
-  N5 and N7 do with the heap between games: open, for N8's live check.
+  frees only its links). Hosting or joining a fourth game in one run exhausted LinkUp's heap: N8 guards it (see N8).
 - `CreatePlayer`'s `DPNAME` leaves `dwFlags` as the stack had it; DirectPlay ignored it, the port's is 0.
 
 The hooks that stood for N6 are gone: `chatHooks` (`localPlayerId`, `playerName`, `playerColorIndex`),
@@ -350,6 +349,63 @@ the six verify buffers, the four message lists, the files received and the count
 loopback with N1's loss shim at 5%, sends 100 numbered guaranteed messages from each to each and the host's 100 to
 everyone, and checks all 800 arrive once and in order with every copy acknowledged. The guards are
 `tests/test_linkup_bounds.cpp`'s.
+
+### MultiPlayer's life and session (N8)
+
+`src/network/multplyr.cpp` (MC1-275) ports `MultiPlayer`'s game side of a session: new and delete (from the system
+heap) with `destroy`, the three `init`s (the one from a FIT file, 0x006053f0, sits only in slot 0 of the vtable
+0x0077a3c8, its one copy in the exe, and no call through the slot was found), the update frequencies from
+`prefs.cfg`, the start-up parameters, `connectInternet` (0x00606200) and `sendToHost` (0x00606620) and
+`resetForNewGame` (0x00608fe0) (never called: none of the three addresses is in the exe's bytes or its disassembly;
+ported and preserved), `createSession`, `joinSession`, `leaveSession`, `setupLobbyGame`, `setServer`, the system
+handlers (`handleSysCreatePlayer`, `handleSysAddPlayerToGroup`, `handleAppNewServer`), `playerLeftGame` with the
+server's take-over of the movers, `handleLocalPlayerRemoved` and `LostConnectionDialogExit`, the three callbacks
+(system, application, files), `ShowConnectStatus` and `DestroyConnectStatusWindow`, the counts and teams
+(`numPlayers`, `playersOnHomeTeam`, `allPlayersCheckedIn`). `userInit` makes MPlayer and deletes it when no lobby
+launched the game (as the exe); `userDestroy`, `killTheGame` and `Mission::EndScenario` delete it.
+
+Retired: `userInit`'s MultiPlayer FIX row; `missionHooks.setupLobbyGame` and `deleteMultiPlayer`;
+`missionResultsHooks.leaveSession`; `logMainHooks.leaveSession`; `briefingScreenHooks.homeTeamCount`, `team` and
+`localPlayerName` (the briefing screen reads MPlayer: `networkTeam`, `networkHomeTeamCount`,
+`networkLocalPlayerName`); `AblGameState`'s `isServer`.
+
+**Stand-ins kept** (`multiPlayerHooks` in `multplyr.h`, each "stands for" its address): they are test seams for code
+not ported yet, not fixes, and null does nothing.
+
+| Hook | Retired by |
+|---|---|
+| `handleAppChat`, `sendChat`, `sendPlayerSetup`, `sendStartScenario`, `handleAppPlayerCheckIn`, `handleAppPlayerSetup`, `handleAppPlayerCheckInReceipt`, `handleAppStartPlanning`, `handleAppStartScenario`, `handleAppEndScenario`, `handleAppPlayerUpdate`, `handleAppReadyForBattle`, `handleAppFileInquiry`, `handleAppFileReport`, `handleAppLoadMission`, `handleAppStart`, `handleAppJoinTeam`, `handleAppSwitchScreen`, `handleAppRPUpdate`, `handleAppTechbaseChange` | N9 |
+| `sendPlayerArtillery`, `handleAppPlayerOrder`, `handleAppPlayerMoverGroup`, `handleAppPlayerArtillery`, `handleAppMoverUpdate`, `handleAppTurretUpdate`, `handleAppMoverWeaponFireUpdate`, `handleAppTurretWeaponFireUpdate`, `handleAppMoverCriticalHitUpdate` | N10 |
+| `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate` | N11 |
+| `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer`, `someoneCheckedIn` (Logistics and the session screen) | M2b (milestone 4, not filed yet) |
+| `cancelBool` (`CancelBool` 0x006fe430) | M3 (milestone 4, not filed yet) |
+| `sessionManagerHooks.wasLaunchedFromLobby` (answers 0) and `setupLobbyConnection` (answers `DPERR_NOTLOBBIED`) | N5 (MC1-272) |
+
+`multiPlayerHooks.deleteMultiPlayer` is a test seam only: null runs `destroy` and delete.
+
+What the code does:
+
+- **A removed player** (type 9, sent by a server when a player falls 127 messages behind): `ProcessApplicationMessages`
+  hands it to `handleLocalPlayerRemoved` and answers -1 with it still at the head of the list. The handler leaves the
+  session, which zeroes the manager's local id, and `ProcessMessages` returns at once without a local id, so the
+  message is never handled again; the next game's `CreatePlayer` starts afresh. Between missions the screens go back to
+  the main screen; the dialog's OK runs `LostConnectionDialogExit`, which deletes MPlayer (or ends the game when a
+  lobby launched it).
+- **The heap**: the connect screen's Cancel leaves the session but keeps MPlayer and its manager, and every
+  `CreatePlayer` adds 900 messages (460,800 bytes) that `LeaveSession` keeps. On the fourth host or join in one run
+  LinkUp's heap (1,900,000 bytes) ran out and the next message's buffer was null. The port stops adding messages while
+  less than 256 KB is left, so the queue stays at about 2,700 (FIX (A)).
+- **A lost player**: `playerLeftGame` counts the LAN players down, ends the mission when too few are left, shows a
+  dialog on the session screen and file screen ("%s %s": the name and string 0x35f, or 0x365 from a lobby, gone after
+  15 seconds), and passes the server on to the next in `playerOrder`; a new server puts the roster's movers under its
+  AI.
+
+`tests/differential/test_multiplayer.py` runs 24 games against the original (hosting, joining, players arriving and
+leaving, every handler and callback, the inits from FIT files, lost connections), comparing MultiPlayer's fields, the
+world it touches and every call it makes (about 13,800 checks). `tests/test_dpobject.cpp` hosts one MultiPlayer eight
+times over loopback (the heap) and joins one with `--join`'s address to a host that removes it (type 9 handled once, a
+chat sent after it never handled, the host sees it go). `tests/test_gui.cpp` `gui_multiplayer_dialogs` shows the
+dialogs on a real `ReusableDialog`; the guards are `tests/test_multiplayer_bounds.cpp`'s.
 
 ## 3. The game's messages
 
@@ -437,7 +493,11 @@ What changed from MW3's:
   goodbye (ENet's disconnect data 1), so a host that leaves cleanly migrates instead; the host never loses its own
   session.
 
-`--host` and `--join ADDR[:PORT]` are parsed by `net::parseNetStart` (N1) and given to `mcg` in N8. A thin `DirectPlay3` object
+`--host` and `--join ADDR[:PORT]` are parsed by `net::parseNetStart` (N1) into `net::netStartOption` by `mcg` (N8).
+`--host` does nothing more. With `--join`, a TCP/IP connection made with no address takes it (`DirectPlay3::InitializeConnection`,
+FIX (A)): the connect screen's `DoTheTCPThang` (0x00703bc0) calls `ConnectTCP("")`, and nothing calls
+`MultiPlayer::connectInternet`. The options are stored but only reach play once M1b ports the connect screen; a
+straight-to-lobby start would be an upgrade in `src/upgrades`, off by default. A thin `DirectPlay3` object
 (the slots of section 1, in a FIX (A) file) turns LinkUp's calls into the transport's and the transport's events into
 DPSYS_ messages in LinkUp's receive buffers, so `SessionManager` keeps the exe's code paths.
 
@@ -507,7 +567,7 @@ registry calls answer "not available". `dpdialog.cpp` is ported and never called
 
 **The lobby launch.** `WasLaunchedFromLobby` answers no (no `DirectPlayLobbyCreateA`): `userInit` goes on as when no
 lobby started it, and `launchedFromLobby` stays 0. `SetupLobbyConnection` is ported and unreachable. A `--join` on the
-command line covers starting straight into a game, as in MW3.
+command line gives the connect screen its address (section 4).
 
 **Ports.** MW3 uses UDP 27930 (game) and 27931 (discovery). MC's are UDP 27940 (game) and 27941 (discovery), so
 both rebuilds can run on one machine (decision 718). Internet play needs the host's port forwarded; UPnP mapping, as in
@@ -575,7 +635,4 @@ stories M1b, M2, M2b, M3 and M3b; they wait on N6 and N8 for real sessions, and 
 
 - Whether the guaranteed layer's timings need a floor or a cap on a fast LAN (LinkUp measured 1999's modems and LANs):
   kept as the exe has them (N7's loopback test shows them holding at 5% loss; see N7 for where they give way).
-- A removed player's "removed" message (type 9) stays at the head of the application list and comes back each frame
-  (`ProcessApplicationMessages` answers -1 without taking it off): the game must leave the session on it. N8's
-  handler decides; check that it does.
 - MC1-219 (the ABL debugger's network callback) waits on N8.

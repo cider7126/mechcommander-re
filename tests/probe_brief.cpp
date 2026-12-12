@@ -26,6 +26,8 @@
 #include <map>
 #include <string>
 #include "mission/scenario.h"
+#include "netsession.h"
+#include "network/multplyr.h"
 
 #define PROBE extern "C" __attribute__((visibility("default")))
 
@@ -324,7 +326,7 @@ namespace {
 BriefingScreen* fsScreen = nullptr;
 lObject* fsWindow = nullptr;
 std::vector<int32_t> fsLog;
-char fsMp[0x400];
+MultiPlayer fsNet;
 aObject* fsSaved = nullptr;
 int32_t fsChannel = 0, fsTeam = 0, fsHome = 0, fsSlot = 0;
 std::string fsMission, fsName;
@@ -365,17 +367,11 @@ PROBE void probe_s12_world(const char* terrain, const char* mission, int32_t ski
   };
   h.showSessionScreen = [](int32_t s) { fsPush({75, s}); };
   h.removeLobbyTimers = []() { fsPush({76, 7, 76, 8}); };
-  h.homeTeamCount = []() {
-    fsPush({71});
-    return fsHome;
-  };
-  h.team = []() { return fsTeam; };
   h.sendReadyForBattle = []() { fsPush({69}); };
   h.sendChat = [](uint32_t to, const char* text) {
     fsPush({70, int32_t(to), int32_t(std::strlen(text))});
     for (const char* c = text; *c != 0; ++c) fsPush({uint8_t(*c)});
   };
-  h.localPlayerName = []() { return fsName.c_str(); };
   logGenHooks.updateDisplay = []() {
     fsPush({68});
     return int32_t(0);
@@ -389,8 +385,14 @@ PROBE void probe_s12_hover(int32_t k, const char* pixels) {
   *slot[k] = port;
 }
 PROBE void probe_s12_mp(int32_t on, int32_t team, int32_t home, const char* name, int32_t channel) {
-  events.MPlayer = on != 0 ? static_cast<void*>(fsMp) : nullptr;
+  events.MPlayer = on != 0 ? static_cast<void*>(&fsNet) : nullptr;
   fsTeam = team, fsHome = home, fsName = name, fsChannel = channel;
+  fsNet.localTeam = team;
+  fsNet.teamTarget = 0x77;  // (its home team's group)
+  testSessionClear();
+  testSessionAdd(1, 0, name, true);
+  testSessionGroup(0x77, home);
+  fsNet.sessionManager = &testSessionManager();
 }
 PROBE void probe_s12_pos(int32_t i, uint32_t bits) {
   float f;
@@ -727,7 +729,7 @@ PROBE void probe_s13_hooks() {
   h.setUpPurchase = [](LogInvScreen*, int32_t mode) { fsPush({85, mode}); };
   h.selectMech = [](LogInvScreen*, LogMech* m) { fsPush({86, int32_t(m != nullptr)}); };
   h.selectVehicle = [](LogInvScreen*, LogVehicle* v) { fsPush({87, int32_t(v != nullptr)}); };
-  missionHooks.deleteMultiPlayer = [](void*) { fsPush({89}); };
+  multiPlayerHooks.deleteMultiPlayer = [](MultiPlayer*) { fsPush({89}); };
   briefingScreenHooks.showSessionScreen = [](int32_t show) { logFields.chatWindow->ShowGUIWindow(show); };
   briefingScreenHooks.removeLobbyTimers = []() {
     if (s13Purchase->timerOn != 0) {

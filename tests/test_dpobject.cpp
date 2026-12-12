@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <set>
@@ -19,6 +20,11 @@
 #include "Lib/writefolder.h"
 #include "check.h"
 #include "frontend/sdl/net_enet.h"
+#include "gui/events.h"
+#include "logistics/logistics.h"
+#include "main.h"
+#include "mission/mission.h"
+#include "network/multplyr.h"
 
 namespace {
 using sdlfe::EnetTransport;
@@ -261,7 +267,9 @@ TEST(dpobject_session_manager_connects) {
     }
   };
   static Recording* made = nullptr;
-  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return made = new Recording(f.make()); };
+  static int makes = 0;
+  makes = 0;
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return ++makes, made = new Recording(f.make()); };
   LinkUpGuid app;
   app.data1 = 0x12345678;
   auto* m = new SessionManager(app);
@@ -269,10 +277,9 @@ TEST(dpobject_session_manager_connects) {
   EXPECT(!SessionManager::ReleaseGlobalPointer(m) && SessionManager::ReleaseGlobalPointer(&f));
   EXPECT(m->connections.count == 1 && m->connectionTypes == 1 && m->GetConnections()->Head()->protocolType == 1);
   EXPECT(m->connectionType == -1 && m->SetCurrentConnection(1) == 0 && m->connectionType == 1 && sessionsAsked == 1);
-  DirectPlay3* first = made;
-  const void* old = m->connections.Head()->connection;
-  EXPECT(m->SetCurrentConnection(1) == 0 && made != first && sessionsAsked == 2 && m->connections.count == 1);
-  EXPECT(made->given == m->connections.Head()->connection && made->given != old);
+  const int firstMakes = makes;
+  EXPECT(m->SetCurrentConnection(1) == 0 && makes == firstMakes + 1 && sessionsAsked == 2 && m->connections.count == 1);
+  EXPECT(made->given == m->connections.Head()->connection);
   m->ConnectTCP("127.0.0.1:1");
   EXPECT(m->connectionType == 1 && leaves == 2);
   Session s;
@@ -464,4 +471,179 @@ TEST(dpobject_guaranteed_messages_under_loss) {
   sessionManagerHooks = {};
   DestroyLinkUpHeap();
   linkUpHeap = before;
+}
+
+// N8 (MC1-275): one MultiPlayer hosting, leaving and hosting again over loopback, as the connect screen's Cancel
+// (0x007037d8) leaves it: each CreatePlayer adds 900 messages to the empty queue that LeaveSession keeps
+// (docs/multiplayer-port.md section 8, the heap).
+namespace {
+int32_t mpAsserts = 0;
+std::string mpLastAssert;
+struct MpWorld {
+  UserHeap* savedLinkUp = linkUpHeap;
+  UserHeap* savedSystem = systemHeap;
+  void* savedPlayer = events.MPlayer;
+  const AssertHooks savedAsserts = assertHooks;
+  const MultiPlayerHooks savedHooks = multiPlayerHooks;
+  const LogScreenHooks savedScreen = logScreenHooks;
+  void* savedLog = globalLogPtr;
+  const std::filesystem::path savedDir = std::filesystem::current_path();
+  MpWorld() {
+    // (initUpdateFrequencies reads prefs.cfg where the game runs)
+    const std::filesystem::path dir = std::filesystem::path(MCG_TEST_TMP) / "dpobject_multiplayer";
+    std::filesystem::create_directories(dir);
+    std::FILE* prefs = std::fopen((dir / "prefs.cfg").string().c_str(), "wb");
+    std::fputs("FITini\r\n[Multiplayer]\r\nf MoverUpdateFrequency = 0.25\r\nFITend\r\n", prefs);
+    std::fclose(prefs);
+    std::filesystem::current_path(dir);
+    linkUpHeap = nullptr;
+    systemHeap = new UserHeap;
+    systemHeap->init(0x100000, "SystemHeap");
+    mpAsserts = 0;
+    assertHooks.showDialog = [](const char* text, uint32_t) {
+      ++mpAsserts;
+      mpLastAssert = text ? text : "";
+      assertState.errorReturn = ERROR_RETURN_IGNORE;
+    };
+    globalLogPtr = nullptr;
+  }
+  ~MpWorld() {
+    std::filesystem::current_path(savedDir);
+    sessionManagerHooks = {};
+    if (linkUpHeap) DestroyLinkUpHeap();
+    linkUpHeap = savedLinkUp;
+    delete systemHeap;
+    systemHeap = savedSystem;
+    events.MPlayer = savedPlayer;
+    assertHooks = savedAsserts;
+    multiPlayerHooks = savedHooks;
+    logScreenHooks = savedScreen;
+    globalLogPtr = savedLog;
+  }
+};
+// userInit's making of MPlayer (0x0075a73f) and its manager (init(a, b, c) makes one when none is made).
+MultiPlayer* makeMultiPlayer() {
+  sessionManagerMade = 0;
+  auto* p = new MultiPlayer;
+  p->init();
+  events.MPlayer = p;
+  EXPECT(p->init(0x7d000, 0x100, 0x64) == 0 && p->sessionManager != nullptr && p->messageBuffer != nullptr);
+  return p;
+}
+SessionManager* managerOf(MultiPlayer* p) { return static_cast<SessionManager*>(p->sessionManager); }
+}  // namespace
+
+TEST(dpobject_multiplayer_hosts_again_and_again) {
+  MpWorld world;
+  static Fixture f;
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new DirectPlay3(f.make()); };
+  MultiPlayer* p = makeMultiPlayer();
+  SessionManager* m = managerOf(p);
+  const uint32_t start = linkUpHeap->totalCoreLeft();
+  int32_t hosted = 0;
+  for (int32_t cycle = 0; cycle < 8; ++cycle) {
+    // (the connect screen's TCP/IP choice, DoTheTCPThang 0x00703bc0, then Host)
+    EXPECT(p->connectInternet("") == 0 && m->connectionType == 1);
+    const int32_t asserts = mpAsserts;
+    const int32_t result = p->createSession("Game", "Host", 6);
+    if (result != 0 || mpAsserts != asserts) break;
+    // (without the guard, the fourth: 2700 messages, 260,848 bytes left, and the next one's buffer null)
+    EXPECT(linkUpHeap->totalCoreLeft() >= 0x3f000 && m->emptyQueue->count <= 2700);
+    ++hosted;
+    EXPECT(p->isServer == 1 && p->isHost == 1 && p->serverId == m->localId && p->allPlayerGroup != 0);
+    p->leaveSession();
+    EXPECT(m->localId == 0 && p->isServer == 0 && p->serverId == 0);
+  }
+  EXPECT(hosted == 8 && start > 0x1c0000);
+  deleteMultiPlayer(p);
+  events.MPlayer = nullptr;
+}
+
+// N8 (MC1-275): a host and a joining MultiPlayer over loopback (the joiner's address from --join); the host removes the joiner (type 9) and sends it a
+// chat line after: the joiner's handleLocalPlayerRemoved (0x00604300) leaves the session once, the message left at the
+// head of the application list is not handled again (ProcessMessages ends at once without a local id), the chat after
+// it never comes, the host sees the joiner go, and the lost connection's exit deletes MPlayer
+// (docs/multiplayer-port.md section 8).
+TEST(dpobject_multiplayer_removed_player_leaves_once) {
+  MpWorld world;
+  static Fixture fs[2];
+  static int32_t making = 0;
+  static SessionManager* host = nullptr;
+  static MultiPlayer* p = nullptr;
+  static int32_t removed = 0, chats = 0;
+  removed = chats = 0;
+  for (int32_t i = 0; i < 2; ++i)
+    fs[i].waiting = [i] {
+      SessionManager* other = i == 0 ? (p ? managerOf(p) : nullptr) : host;
+      if (other && other->directPlay) service(*dpOf(other));
+    };
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new DirectPlay3(fs[making].make()); };
+  logScreenHooks.destroyMultiplayer = [] { ++removed; };
+  multiPlayerHooks.handleAppChat = [](FIDPMessage*, void*) { ++chats; };
+  LinkUpGuid app;
+  app.data1 = 0x275;
+  InitLinkUpHeap();
+  sessionManagerMade = 0;
+  making = 0;
+  host = new SessionManager(app);
+  making = 1;
+  p = makeMultiPlayer();
+  SessionManager* m = managerOf(p);
+  making = 0;
+  host->ConnectTCP("");
+  DPSESSIONDESC2 desc{};
+  desc.dwSize = 0x50;
+  desc.dwFlags = DPSESSION_KEEPALIVE | DPSESSION_MIGRATEHOST;
+  desc.dwMaxPlayers = 6;
+  desc.guidApplication = app;
+  desc.lpszSessionNameA = "Game";
+  FIDPSession hosted(desc);
+  EXPECT(host->HostSession(hosted, "Host") == 0);
+  const std::string there = at(*dpOf(host));
+  auto frame = [&] {
+    for (SessionManager* x : {host, m})
+      if (x->directPlay) service(*dpOf(x));
+    host->ProcessMessages();
+    m->ProcessMessages();
+  };
+  // the connect screen's TCP/IP choice gives no address (ConnectTCP(""), 0x00703bc0): mcg's --join gives it
+  making = 1;
+  const net::NetStart savedStart = net::netStartOption;
+  net::netStartOption.mode = net::NetStart::kJoin;
+  net::netStartOption.address = there;
+  EXPECT(p->connectInternet("") == 0);
+  net::netStartOption = savedStart;
+  int32_t joined = -1;
+  for (int32_t tries = 0; tries < 40 && joined != 0; ++tries) {
+    frame();
+    joined = p->joinSession("Game", "Ann");
+  }
+  EXPECT(joined == 0 && m->localId != 0);  // (the server's id comes with the system information: serverId 0 yet)
+  const auto deadline = [](int32_t s) { return std::chrono::steady_clock::now() + std::chrono::seconds(s); };
+  auto numbered = [&] {
+    for (SessionManager* x : {host, m})
+      if (x->x138 == 0 || x->players.count != 2) return false;
+    return true;
+  };
+  for (auto end = deadline(30); !numbered() && std::chrono::steady_clock::now() < end;) frame();
+  EXPECT(numbered());
+  // the host's type 9 to the joiner, then a chat line (type 0xd)
+  uint8_t remove[10] = {9, 0x10};
+  host->SendMessageToPlayerGuaranteed(m->localId, remove, 10, 1);
+  uint8_t chat[12] = {0xd, 0x10, 0, 0, 0, 0, 0, 0, 'h', 'i', 0};
+  host->SendMessageToPlayerGuaranteed(m->localId, chat, 12, 1);
+  for (auto end = deadline(30); removed == 0 && std::chrono::steady_clock::now() < end;) frame();
+  for (auto end = std::chrono::steady_clock::now() + std::chrono::seconds(2); std::chrono::steady_clock::now() < end;)
+    frame();
+  EXPECT(removed == 1 && chats == 0);
+  EXPECT(m->localId == 0 && m->localPlayer == nullptr && p->localPlayer == -1 && p->serverId == 0);
+  EXPECT(LastConnectionType == 1 && events.MPlayer == p);
+  for (auto end = deadline(10); host->players.count != 1 && std::chrono::steady_clock::now() < end;) frame();
+  EXPECT(host->players.count == 1);
+  delete host;
+  host = nullptr;
+  launchedFromLobby = 0;
+  LostConnectionDialogExit();
+  EXPECT(events.MPlayer == nullptr && linkUpHeap == nullptr);
+  p = nullptr;
 }

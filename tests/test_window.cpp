@@ -21,6 +21,7 @@
 #include "Lib/Heap.h"
 #include "Lib/ffile.h"
 #include "Lib/writefolder.h"
+#include "LinkUp/sessionmanager.h"
 #include "Smacker/smacker.h"
 #include "Vfx/canvas.h"
 #include "Vfx/sprites.h"
@@ -1353,6 +1354,7 @@ TEST(mcg_shows_units_of_each_kind_on_a_map) {
 
 namespace {
 int honorbStages = 0;
+bool sawNoMPlayer = false;
 bool sawMission = false, sawSound = false, sawColors = false, sawGameSystem = false, sawDebugger = false;
 aCallback* honorbQuit = nullptr;
 int honorbFrames = 0;
@@ -1363,6 +1365,7 @@ int32_t honorbUserInit() {
   const int32_t callbacksBefore = application->numCallbacks;
   const int32_t result = userInit();
   honorbStages |= 2;
+  sawNoMPlayer = events.MPlayer == nullptr && launchedFromLobby == 0;  // 0x0075a7a0: made, deleted when not lobbied
   sawMission = events.mission != nullptr;
   sawSound = soundSystem != nullptr;
   sawColors = colorCallback != nullptr && colorCallback->execRoutine == cycleColors &&
@@ -1416,7 +1419,7 @@ fs::path linkedGame(const char* name, const std::string& systemCfg) {
 int runHonorB(const fs::path& game, const fs::path& write) {
   honorbStages = 0;
   honorbFrames = 0;
-  sawMission = sawSound = sawColors = sawGameSystem = sawDebugger = false;
+  sawMission = sawSound = sawColors = sawGameSystem = sawDebugger = sawNoMPlayer = false;
   GameSystemWindow = nullptr;  // the original never lets go of it (docs/discoveries.md): the last run's is gone
   const fs::path before = fs::current_path();
   fs::current_path(game);
@@ -1424,6 +1427,7 @@ int runHonorB(const fs::path& game, const fs::path& write) {
   setWriteFolder(write.string());
   EXPECT(loadStringResources("MCX.EXE"));
   sdlfe::useSdlDisplay();
+  sdlfe::useNetDirectPlay();
   installHonorB();
   gameHooks.systemInit = honorbSystemInit;
   gameHooks.userInit = honorbUserInit;
@@ -1432,6 +1436,7 @@ int runHonorB(const fs::path& game, const fs::path& write) {
   const int code = WinMain(line);
   display = headlessDisplay();
   gameHooks = GameHooks{};
+  sessionManagerHooks.createDirectPlay = nullptr;
   setWriteFolder("");
   fs::current_path(before);
   SDL_Quit();
@@ -1449,7 +1454,7 @@ TEST(mcg_starts_and_shuts_down_with_the_originals_own_functions) {
   fs::remove_all(write);
   const auto before = folderSize(install());
   EXPECT(runHonorB(install(), write) == 0);
-  EXPECT(honorbStages == 7);
+  EXPECT(honorbStages == 7 && sawNoMPlayer);
   EXPECT(sawMission && sawSound && sawColors);
   EXPECT(!sawGameSystem && !sawDebugger);
   // Everything made is gone again.
@@ -1659,7 +1664,7 @@ void startWithDebugWindows(const char* name, bool gameSystem, bool debugger) {
   const int code = runHonorB(game, write);
   assertHooks = savedAsserts;
   EXPECT(code == 0);
-  EXPECT(honorbStages == 7);
+  EXPECT(honorbStages == 7 && sawNoMPlayer);
   EXPECT(reports.empty() != gameSystem);
   for (const auto& r : reports) EXPECT(r.find("Number of Children NOT Zero") != std::string::npos);
   EXPECT(sawGameSystem == gameSystem);
