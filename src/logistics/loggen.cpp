@@ -1,4 +1,8 @@
 #include "logistics/loggen.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/session.h"
+#include "LinkUp/sessionmanager.h"
+#include "network/multplyr.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -33,7 +37,6 @@ void logActivatePalette(const uint8_t* rgb, int32_t first, int32_t count) { appl
 void logActivateGamePalette(int32_t a, int32_t b) { gamePalette->activate(a, b); }
 
 LogGenHooks logGenHooks;
-GameListHooks gameListHooks;
 LogisticsFields logFields;
 GenericScreenCallbacks genericScreenCallbacks;
 SplashHooks splashHooks;
@@ -743,16 +746,17 @@ void GameList::draw() {
   lines = 0;
   for (int32_t& line : highlightLine) line = -1;
   std::memset(textBuffer, 0, 0x1000);
-  if (events.MPlayer != nullptr && gameListHooks.findSession != nullptr) {
+  SessionManager* manager = networkSessionManager();  // FIX (A): docs/fixes.md (networkSessionManager).
+  if (manager != nullptr) {
     for (int32_t i = 0; i < numGames; ++i) {
-      GameListSession session;
-      if (!gameListHooks.findSession(guids[i], &session)) continue;
+      FIDPSession* session = manager->FindMatchingSession(reinterpret_cast<const LinkUpGuid*>(guids[i]));
+      if (session == nullptr) continue;
       char text[256];
-      const int32_t free = session.maxPlayers - session.numPlayers;
+      const int32_t free = int32_t(session->desc.dwMaxPlayers - session->desc.dwCurrentPlayers);
       if (free == 0) {
-        std::snprintf(text, sizeof text, "%s\tFULL", session.name);
+        std::snprintf(text, sizeof text, "%s\tFULL", session->desc.lpszSessionNameA);
       } else {
-        std::snprintf(text, sizeof text, "%s\t%d", session.name, free);
+        std::snprintf(text, sizeof text, "%s\t%d", session->desc.lpszSessionNameA, free);
       }
       if (i == selected) {
         Print(text, 0x1f);
@@ -790,18 +794,20 @@ void GameList::handleEvent(aEvent* event) {
     parent->handleEvent(&sent);
   } else if (event->type == 0x13) {
     numGames = 0;
-    if (events.MPlayer != nullptr && gameListHooks.sessions != nullptr) {
-      GameListSession list[64];
-      const int32_t count = gameListHooks.sessions(list, 64);
-      for (int32_t k = 0; k < count; ++k) {
-        GameListSession& session = list[k];
-        if (IsSessionDeleted(session.guid)) break;
-        if (session.playerCount < 1) {
+    SessionManager* manager = networkSessionManager();
+    if (manager != nullptr) {
+      FLinkedList<FIDPSession>* sessions = manager->GetSessions();
+      for (FLink<FIDPSession>* link = sessions->head; link != nullptr && link->data != nullptr; link = link->next) {
+        FIDPSession* session = link->data;
+        const auto* guid = reinterpret_cast<const uint32_t*>(&session->desc.guidInstance);
+        if (IsSessionDeleted(guid)) break;
+        if (manager->GetPlayers(session)->count < 1) {
           // FIX (A): docs/fixes.md (GameList::handleEvent): the 64 entries the lists hold.
-          if (nextDeletedSession < 64) std::memcpy(deletedSessions[nextDeletedSession++], session.guid, 16);
+          if (nextDeletedSession < 64) std::memcpy(deletedSessions[nextDeletedSession++], guid, 16);
         } else if (numGames < 64) {
-          std::memcpy(guids[numGames++], session.guid, 16);
+          std::memcpy(guids[numGames++], guid, 16);
         }
+        Assert(1, 0, nullptr);
       }
       int32_t i = 0;
       for (; i < numGames; ++i) {
@@ -2202,10 +2208,10 @@ void LogChatWindow::handleNetworkMessage(uint32_t from, const void* message) {
 // MCX.EXE 2.99.7.2601 @ 0x0070b2a0 LogChatWindow::processChatString
 void LogChatWindow::processChatString(uint32_t from, const char* text, int32_t kind) {
   const char* name = "?";
-  if (from != 0 && chatHooks.playerName) name = chatHooks.playerName(from);
+  FIDPPlayer* player = networkPlayer(from);  // FIX (A): docs/fixes.md (networkSessionManager).
+  if (from != 0 && player) name = player->shortName;
   if (kind == -1) kind = 6;
-  int32_t colorIndex = 0;
-  if (from != 0 && chatHooks.playerColorIndex) colorIndex = chatHooks.playerColorIndex(from);
+  int32_t colorIndex = player ? player->playerNumber : 0;
   char line[2048];
   // FIX (A): docs/fixes.md (LogChatWindow::processChatString): the color index is kept inside chatColor.
   if (colorIndex < 0 || colorIndex >= 8) colorIndex = 0;

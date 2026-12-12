@@ -1,4 +1,6 @@
 #include "Camera/camera.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/sessionmanager.h"
 
 #include <cmath>
 #include <cstdio>
@@ -721,10 +723,9 @@ void viewWindow::display() {
     // FIX (A): docs/fixes.md (viewWindow::display).
     Camera* cam = GetCamera();
     void* session = events.MPlayer != nullptr && cameraHooks.session ? cameraHooks.session() : nullptr;
-    if (cam != nullptr && cam->id == 1 && session != nullptr && events.displayProfileData == 2 &&
-        cameraHooks.sessionStats) {
+    if (cam != nullptr && cam->id == 1 && session != nullptr && events.displayProfileData == 2) {
       char text[256];
-      if (cameraHooks.sessionStats(session, text) == 0) {
+      if (static_cast<SessionManager*>(session)->GetStats(text) == 0) {
         lineFont->scaled = 0;
         lineFont->scale = 1.0f;
         lineFont->print(0xb4, 0x48, text, 0xfe, globalPane);

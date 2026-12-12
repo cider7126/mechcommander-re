@@ -37,9 +37,9 @@ level, at most three times, and sets `skillPoints[2]` from the sensor's contacts
 ## What is hooked
 
 `MissionResultsHooks` (mission.h): `GetMechIconFromID` (`0x006d34d0`) and
-its icon's port (`InterfaceObject` isn't ported), `SessionManager::GetPlayerNumber` (`0x00754f20`),
+its icon's port (`InterfaceObject` isn't ported),
 `MultiPlayer::leaveSession` (`0x00608fc0`), and `sound`, which only sees the two sound calls for the tests (FIX (A)). `InterfaceObject::HideTags`
-(`0x006d2ba0`) is called through `interfaceHideTags` (MC1-215). The fields are real: `MultiPlayer::sessionManager` (+0x04) and `held`
+(`0x006d2ba0`) is called through `interfaceHideTags` (MC1-215). The players' names are `SessionManager::GetPlayerNumber`'s (`0x00754f20`, MC1-273). The fields are real: `MultiPlayer::sessionManager` (+0x04) and `held`
 (+0x3d0, set to 1 after leaving), `TacticalMap::text` (+0x73c) read from `Terrain::terrainTacticalMap`;
 `interfaceUpdateCallback` (`0x00808788`) and `scenarioCallback` (`0x00808784`) are taken off the application and
 deleted by the screen's own code.

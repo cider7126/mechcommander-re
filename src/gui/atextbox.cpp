@@ -1,4 +1,6 @@
 #include "gui/atextbox.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/sessionmanager.h"
 #include "network/multplyr.h"
 
 #include <cstdio>
@@ -636,7 +638,7 @@ void aChatInput::handleEvent(aEvent* e) {
             if (chatHooks.sendChat) chatHooks.sendChat(uint32_t(networkTeamTarget()), text);
             kind = 4;
           }
-          if (chatHooks.localPlayerId) from = chatHooks.localPlayerId();
+          from = networkLocalPlayerId();  // inline in 0x00618130: MPlayer +0x4 +0xc8 +0x184
           if (window) window->processChatString(from, text, kind);
         }
         std::memset(text, 0, 0xff);
@@ -727,10 +729,10 @@ void aChatWindow::handleNetworkMessage(uint32_t from, const void* message) {
 
 void aChatWindow::processChatString(uint32_t from, const char* s, int32_t kind) {
   const char* name = "?";
-  if (from != 0 && chatHooks.playerName) name = chatHooks.playerName(from);
+  FIDPPlayer* player = networkPlayer(from);  // FIX (A): docs/fixes.md (networkSessionManager).
+  if (from != 0 && player) name = player->shortName;
   if (kind == -1) kind = 6;
-  int32_t colorIndex = 0;
-  if (from != 0 && chatHooks.playerColorIndex) colorIndex = chatHooks.playerColorIndex(from);
+  const int32_t colorIndex = player ? player->playerNumber : 0;
   char line[2048];
   // FIX (A): docs/fixes.md (aChatWindow::processChatString).
   std::snprintf(line, sizeof line, "%%fc%d%s: %%fc%d%s", playerColor[colorIndex], name, kind, s);

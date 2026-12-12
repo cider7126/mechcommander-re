@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "Appear/apprtype.h"
+#include "netsession.h"
 #include "Camera/camera.h"
 #include "Camera/camlist.h"
 #include "Color/Color.h"
@@ -1237,8 +1238,8 @@ TEST(scninit_finish_check_in) {
   handled = 0, from = 0;
   multiPlayerHooks.handleAppPlayerCheckIn = [](uint32_t id, const void*) { from = id, handled++; };
   multiPlayerHooks.sendMessageToServerGuaranteed = [](void*, void*, uint32_t) { handled += 100; };
-  multiPlayerHooks.localPlayerId = [](void*) -> uint32_t { return 77; };
   MultiPlayer net;
+  net.sessionManager = &testSessionPlayers({77}, 77);
   net.isServer = 1;
   EXPECT(net.sendPlayerCheckIn() == 0 && handled == 0);
   uint8_t message[10] = {};

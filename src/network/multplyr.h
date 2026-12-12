@@ -54,9 +54,6 @@ struct MultiPlayerHooks {
   void (*handleAppPlayerCheckIn)(uint32_t from, const void* message) = nullptr;  // stands for handleAppPlayerCheckIn 0x00601ea0 (MC1-171)
   // stands for SessionManager::SendMessageToServerGuaranteed 0x007541b0 (MC1-171)
   void (*sendMessageToServerGuaranteed)(void* sessionManager, void* message, uint32_t size) = nullptr;
-  uint32_t (*localPlayerId)(void* sessionManager) = nullptr;  // stands for SessionManager +0xc8, then its +0x184 (MC1-171)
-  // stands for SessionManager::GetPlayerNumber 0x00754f20 (MC1-171): the player's record, its name at +4
-  const char* (*getPlayerNumber)(void* sessionManager, int32_t player) = nullptr;
   // stands for MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-171)
   void (*sendPlayerArtillery)(uint32_t player, int32_t kind, vector_3d position, int32_t seconds) = nullptr;
 };
@@ -79,3 +76,13 @@ GameObject* networkCommanderMover(int32_t commander, int32_t index);
 // The call each handleWeaponHit (and the mine's hit) makes through MPlayer (0x007a9e2c) to 0x00606040.
 // FIX (A): no MPlayer, nothing is sent (the original calls through address 0).
 void sendWeaponHitChunk(GameObject* target, _WeaponShotInfo* shot, int32_t refit);
+
+// MPlayer's SessionManager (+0x4) and what is read of it: its local player's id (+0xc8, then +0x184), GetPlayer
+// 0x0074f2c0 and GetPlayerNumber 0x00754f20. FIX (A): docs/fixes.md (networkSessionManager).
+class SessionManager;
+class FIDPPlayer;
+SessionManager* networkSessionManager();
+uint32_t sessionLocalPlayerId(void* sessionManager);
+uint32_t networkLocalPlayerId();
+FIDPPlayer* networkPlayer(uint32_t id);
+FIDPPlayer* networkPlayerNumber(int32_t number);

@@ -207,20 +207,6 @@ struct LogGenHooks {
 };
 extern LogGenHooks logGenHooks;
 
-// A session in the game list: SessionManager::GetSessions' FIDPSession's guid (+0xc), maximum (+0x2c), players (+0x30)
-// and name (+0x34); players is GetPlayers' count (+0x8).
-struct GameListSession {
-  uint32_t guid[4];
-  int32_t maxPlayers;
-  int32_t numPlayers;
-  const char* name;
-  int32_t playerCount;
-};
-struct GameListHooks {
-  int32_t (*sessions)(GameListSession* out, int32_t max) = nullptr;  // stands for SessionManager::GetSessions 0x0074f6b0
-  bool (*findSession)(const uint32_t guid[4], GameListSession* out) = nullptr;  // stands for FindMatchingSession
-};
-extern GameListHooks gameListHooks;
 
 extern const char* EmptyFile;  // 0x0080864c
 extern uint32_t deletedSessions[64][4];  // 0x008080d0

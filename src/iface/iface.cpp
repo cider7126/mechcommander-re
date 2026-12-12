@@ -1,4 +1,6 @@
 #include "iface/iface.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/sessionmanager.h"
 
 #include <cstdio>
 #include <cstring>
@@ -1815,9 +1817,10 @@ void playerName(GameObject* object, char* out, size_t room) {
     }
   }
   out[0] = 0;
-  if (row == -1 || multiPlayerHooks.getPlayerNumber == nullptr) return;
-  if (multiPlayerHooks.getPlayerNumber(mp->sessionManager, row) != nullptr)
-    std::snprintf(out, room, "%s", multiPlayerHooks.getPlayerNumber(mp->sessionManager, row) + 4);
+  if (row == -1) return;
+  auto* manager = static_cast<SessionManager*>(mp->sessionManager);
+  FIDPPlayer* player = manager != nullptr ? manager->GetPlayerNumber(row) : nullptr;  // FIX (A): docs/fixes.md (networkSessionManager).
+  if (player != nullptr) std::snprintf(out, room, "%s", player->shortName);
 }
 
 void setCursor(int32_t type) { application->SetCurrentCursor(type); }  // 0x615690

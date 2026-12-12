@@ -229,9 +229,16 @@ TEST(dpobject_session_manager_connects) {
   InitLinkUpHeap();
   const uint32_t left = linkUpHeap->totalCoreLeft();
   static Fixture f;
+  static int sessionsAsked = 0, leaves = 0;
   struct Recording : DirectPlay3 {
     using DirectPlay3::DirectPlay3;
+    ~Recording() override { ++leaves; }
     const void* given = nullptr;
+    int32_t EnumSessions(const DPSESSIONDESC2* desc, uint32_t timeout, DPENUMSESSIONSCALLBACK2 callback,
+                         void* context, uint32_t flags) override {
+      if (callback == enumSessionsCallback) return ++sessionsAsked, DP_OK;
+      return DirectPlay3::EnumSessions(desc, timeout, callback, context, flags);
+    }
     int32_t InitializeConnection(const void* connection, uint32_t flags) override {
       given = connection;
       return DirectPlay3::InitializeConnection(connection, flags);
@@ -248,9 +255,6 @@ TEST(dpobject_session_manager_connects) {
   };
   static Recording* made = nullptr;
   sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return made = new Recording(f.make()); };
-  static int sessionsAsked = 0, leaves = 0;
-  sessionManagerHooks.getSessions = [](SessionManager*) { return ++sessionsAsked, 0; };
-  sessionManagerHooks.leaveSession = [](SessionManager*) { return ++leaves, 0; };
   LinkUpGuid app;
   app.data1 = 0x12345678;
   auto* m = new SessionManager(app);

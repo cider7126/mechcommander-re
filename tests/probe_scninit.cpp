@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "Appear/apprtype.h"
+#include "netsession.h"
 #include "Camera/camera.h"
 #include "Camera/camlist.h"
 #include "Color/Color.h"
@@ -679,7 +680,7 @@ PROBE void probe_sg_net(int32_t isServer, uint32_t playerId, int32_t preset) {
   for (int32_t& v : net->checkedIn) v = preset;
   static uint32_t id;
   id = playerId;
-  multiPlayerHooks.localPlayerId = [](void*) { return id; };
+  net->sessionManager = &testSessionPlayers({id}, id);
   multiPlayerHooks.handleAppPlayerCheckIn = [](uint32_t from, const void* message) {
     sgNetLog.push_back({1, from, uint32_t(static_cast<const uint8_t*>(message) - sgMessage), 0, 0});
   };

@@ -17,6 +17,8 @@
 #include <vector>
 
 #include "Camera/camera.h"
+#include "netsession.h"
+#include "network/multplyr.h"
 #include "Color/Color.h"
 #include "HonorB.h"
 #include "Lib/File.h"
@@ -959,31 +961,39 @@ TEST(gui_logistics_controls_guards) {
   scroll->tab->parent = scroll;
   mcfix::options().bugFixes = savedFixes;
 
-  // The game list: 100 sessions each of which is empty (the deleted list holds 64) or has players (the games, 64).
+  // The game list: 100 sessions each of which is empty (the deleted list holds 64) or has players (the games, 64),
+  // from a SessionManager whose DirectPlay reports them.
   static int32_t sessionCount = 0;
   static int32_t withPlayers = 0;
   static int32_t roundBase = 0;
-  const GameListHooks savedGames = gameListHooks;
-  gameListHooks.sessions = [](GameListSession* out, int32_t max) {
-    EXPECT(max == 64);
-    for (int32_t k = 0; k < sessionCount; ++k) {
-      out[k] = GameListSession{};
-      out[k].guid[0] = uint32_t(k + 1 + 1000 * withPlayers + 100000 * roundBase);
-      out[k].maxPlayers = 4;
-      out[k].numPlayers = k & 3;
-      out[k].playerCount = withPlayers;
-      out[k].name = "game";
+  struct Sessions : TestDirectPlay {
+    int32_t EnumSessions(const DPSESSIONDESC2*, uint32_t, DPENUMSESSIONSCALLBACK2 callback, void* context,
+                         uint32_t) override {
+      for (int32_t k = 0; k < sessionCount; ++k) {
+        DPSESSIONDESC2 d;
+        d.dwSize = sizeof d;
+        const uint32_t first = uint32_t(k + 1 + 1000 * withPlayers + 100000 * roundBase);
+        std::memcpy(&d.guidInstance, &first, 4);
+        d.dwMaxPlayers = 4;
+        d.dwCurrentPlayers = uint32_t(k & 3);
+        d.lpszSessionNameA = "game";
+        uint32_t timeout = 0;
+        if (!callback(&d, &timeout, 0, context)) break;
+      }
+      return DP_OK;
     }
-    return sessionCount;
+    int32_t EnumPlayers(const LinkUpGuid*, DPENUMPLAYERSCALLBACK2 callback, void* context, uint32_t) override {
+      DPNAME name;
+      for (int32_t k = 0; k < withPlayers; ++k) callback(uint32_t(k + 1), DPPLAYERTYPE_PLAYER, &name, 0, context);
+      return DP_OK;
+    }
   };
-  gameListHooks.findSession = [](const uint32_t*, GameListSession* out) {
-    *out = GameListSession{};
-    out->maxPlayers = 4;
-    out->numPlayers = 4;
-    out->name = "game";
-    return true;
-  };
-  char mplayer = 0;
+  Sessions sessions;
+  SessionManager& manager = testSessionClear();
+  IDirectPlay3* const savedDirectPlay = manager.directPlay;
+  manager.directPlay = &sessions;
+  MultiPlayer mplayer;
+  mplayer.sessionManager = &manager;
   void* const savedMPlayer = events.MPlayer;
   events.MPlayer = &mplayer;
   const int32_t savedDeleted = nextDeletedSession;
@@ -1011,7 +1021,9 @@ TEST(gui_logistics_controls_guards) {
   games->getSelectedGame();
   nextDeletedSession = savedDeleted;
   events.MPlayer = savedMPlayer;
-  gameListHooks = savedGames;
+  FIDPSession::ClearList(manager.sessions);
+  testSessionClear();
+  manager.directPlay = savedDirectPlay;
 
   // The slider as wide as its thumb, a range of nothing and its ends, clicked, dragged and let go.
   auto* slider = new lSlider;

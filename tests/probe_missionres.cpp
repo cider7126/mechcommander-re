@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "Camera/camera.h"
+#include "netsession.h"
 #include "Color/Color.h"
 #include "Lib/Heap.h"
 #include "Object/mover.h"
@@ -400,7 +401,6 @@ std::vector<std::vector<MoverArmorLocation>> mrArmor;
 std::vector<std::vector<MoverBodyLocation>> mrBody;
 ObjectQueueNode* mrClan = nullptr;
 ObjectQueueNode* mrInner = nullptr;
-alignas(8) uint8_t mrPlayers[16][0x80];
 }  // namespace
 
 PROBE void probe_res_artpath(const char* dir) { std::snprintf(artPath, sizeof artPath, "%s", dir); }
@@ -411,7 +411,6 @@ PROBE int32_t probe_res_make_init(int32_t addChild) {
   missionResultsHooks.sound = mrSound;
   mrInterface();
   missionResultsHooks.leaveSession = [](void*) { mrHookLog.push_back(4); };
-  missionResultsHooks.playerFromNumber = [](int32_t n) -> void* { return n >= 0 && n < 16 ? mrPlayers[n] : nullptr; };
   interfaceHooks.called = [](uint32_t address, int32_t, int32_t, int32_t, int32_t) {
     if (address == 0x6d2ba0) mrHookLog.push_back(2);
   };
@@ -426,12 +425,13 @@ PROBE int32_t probe_res_make_init(int32_t addChild) {
   return result;
 }
 
+// Player n (numbered n, id n + 1) of MPlayer's session manager; player 0 starts the list again.
 PROBE void probe_res_player(int32_t n, const char* name) {
-  std::memset(mrPlayers[n], 0, sizeof mrPlayers[n]);
-  std::snprintf(reinterpret_cast<char*>(mrPlayers[n]) + 4, 0x70, "%s", name);
+  if (n == 0) testSessionClear();
+  testSessionAdd(uint32_t(n + 1), n, name);
 }
 PROBE void probe_res_session(int32_t on) {
-  mrMultiPlayer.sessionManager = on ? &mrMultiPlayer : nullptr;
+  mrMultiPlayer.sessionManager = on ? &testSessionManager() : nullptr;
   mrMultiPlayer.held = 0;
 }
 PROBE void probe_res_tactical_text(aObject* text) {

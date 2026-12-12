@@ -154,6 +154,7 @@ int32_t DirectPlay3::EnumSessions(const DPSESSIONDESC2* desc, uint32_t, DPENUMSE
     d.lpszSessionNameA = game.name.c_str();
     d.dwUser1 = game.user[0], d.dwUser2 = game.user[1], d.dwUser3 = game.user[2], d.dwUser4 = game.user[3];
     found_[key(d.guidInstance)] = game.address;
+    counts_[key(d.guidInstance)] = game.players;
     uint32_t timeout = 0;
     if (!callback(&d, &timeout, 0, context)) return DP_OK;
   }
@@ -236,7 +237,19 @@ int32_t DirectPlay3::enumMembers(bool groups, uint32_t group, DPENUMPLAYERSCALLB
   return DP_OK;
 }
 
-int32_t DirectPlay3::EnumPlayers(const LinkUpGuid*, DPENUMPLAYERSCALLBACK2 callback, void* context, uint32_t flags) {
+int32_t DirectPlay3::EnumPlayers(const LinkUpGuid* instance, DPENUMPLAYERSCALLBACK2 callback, void* context,
+                                 uint32_t flags) {
+  if (instance && (flags & DPENUMPLAYERS_SESSION)) {
+    auto at = counts_.find(key(*instance));
+    if (at == counts_.end()) return DPERR_NOSESSIONS;
+    for (uint32_t i = 0; i < at->second; ++i) {
+      DPNAME name;
+      name.dwSize = sizeof name;
+      name.lpszShortNameA = name.lpszLongNameA = "";
+      if (!callback(i + 1, DPPLAYERTYPE_PLAYER, &name, 0, context)) break;
+    }
+    return DP_OK;
+  }
   return enumMembers(false, 0, callback, context, flags);
 }
 

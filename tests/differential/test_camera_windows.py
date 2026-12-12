@@ -43,6 +43,7 @@ import test_widgets as tw  # noqa: E402
 tw.W, tw.H = 640, 480  # before test_widget_boxes reads them
 import test_widget_boxes as wb  # noqa: E402
 from heaps import s32  # noqa: E402
+from unicorn import UC_HOOK_CODE  # noqa: E402
 from original import finish  # noqa: E402
 from test_widgets import CLASSES, TITLE_WINDOWS, Fail, u  # noqa: E402
 
@@ -128,7 +129,10 @@ class CamWin(wb.Boxes):
         self.manager = o.r32(self.mplayer + 4)  # the network game's session manager, taken away and put back
         o.stub_function(SCENARIO_RENDER, lambda o_: self.log.extend([7, self.index(o_.arg(0))]), 4)
         o.stub_function(HIDE_TAGS, lambda o_: self.log.append(6), 0)
-        o.stub_function(GET_STATS, self.get_stats, 4)
+        o.uc.hook_add(UC_HOOK_CODE, lambda *_: self.seen.update(stats=self.seen['stats'] + 1), begin=GET_STATS,
+                      end=GET_STATS)
+        self.session = o.alloc(0xd4)
+        o.u32(self.manager + 0xc4, 7)
         self.mission = o.alloc(0x300)
         o.write(self.mission, bytes(0x300))
         self.interface = o.alloc(0x10)
@@ -151,12 +155,6 @@ class CamWin(wb.Boxes):
         self.compare_all('camera setup')
 
     # --- the stand-ins ---
-    def get_stats(self, o):
-        self.log.extend([8, int(o.ecx == self.manager)])
-        self.seen['stats'] += 1
-        o.write(o.arg(0), b'STATS %d\0' % self.stats)
-        return u(self.stats)
-
     def target(self, t):
         return -1 if t == 0 else t - self.targets if self.targets <= t < self.targets + 8 else -2
 
@@ -301,6 +299,7 @@ class CamWin(wb.Boxes):
             o.u32(THE_INTERFACE, self.interface if a else 0)
             o.u32(PROFILE_DATA, u(b))
             self.stats = c
+            o.u32(self.manager + 0xac, 0 if c else self.session)
         elif op == CAM_FIELD:
             if a < 0:
                 if b == 0:

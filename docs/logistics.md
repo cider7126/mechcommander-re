@@ -200,9 +200,9 @@ Quirks kept (docs/discoveries.md has the ones that change play):
   only their type and two fields: the rest is the original's stack.
 
 What the port stands in for (FIX (A), docs/fixes.md): the sound, `UpdateDisplay`, `Cancel` (M1's) and
-`GetCaretBlinkTime` go through `LogGenHooks`; the sessions (`SessionManager`'s linked lists, M3's) through
-`GameListHooks`, so the session path (the list read, the games and the left sessions) is tested only in
-`gui_logistics_controls_guards` (ASan), not against the original.
+`GetCaretBlinkTime` go through `LogGenHooks`. The sessions are MPlayer's `SessionManager`'s (MC1-273):
+`diff_logistics_controls` gives both sides the same sessions (the original's lists, the port's through a DirectPlay
+that reports them) and compares the list read, the games and the left sessions.
 
 The four picture setters (`lButton::setUpPicture`, `setOverPicture`, `setGrayPicture`, `setDownPicture`) share one routine, `loadPicture`: the old picture's port is freed, a new one is read from the file, and a failure frees the new one again and leaves the slot empty.
 

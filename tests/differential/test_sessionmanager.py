@@ -1,4 +1,5 @@
-"""SessionManager's life, connections and queues (MC1-271) against the original x86.
+"""SessionManager's life, connections and queues (MC1-271) against the original x86. The destructor's
+LeaveSession and SetCurrentConnection's GetSessions run on both sides (MC1-273): GetSessions' EnumSessions logged.
 
     .venv/bin/python tests/differential/test_sessionmanager.py
 """
@@ -21,7 +22,7 @@ SM_NEW, SM_CTOR, SM_CREATE_DP, SM_DESTROY_DP = 0x74dd70, 0x74ddb0, 0x74e900, 0x7
 SM_QUEUE_ADD, SM_QUEUE_GET, SM_ENUM_CB, SM_SET_TYPE, SM_ADD_CONNECTION = 0x74ea00, 0x74ea40, 0x74eaf0, 0x74eb30, 0x74ec80
 SM_SET_CURRENT, SM_CONNECT_TCP, SM_GET_CONNECTIONS, SM_GLOBAL, SM_RELEASE, SM_REPORT = (0x750260, 0x750490, 0x7514e0,
                                                                                     0x7546b0, 0x7546d0, 0x7560a0)
-LEAVE_SESSION, GET_SESSIONS, LOBBY_CREATE = 0x74fb50, 0x751750, 0x775818
+LOBBY_CREATE = 0x775818
 QPF, TIME_GET_TIME, CO_INIT, CO_UNINIT, CO_CREATE = 0x77a0a0, 0x77a304, 0x77a32c, 0x77a328, 0x77a324
 MESSAGE_BOX, FORMAT_MESSAGE, REG_OPEN, REG_QUERY, REG_SET, REG_CLOSE = (0x77a29c, 0x77a108, 0x77a01c, 0x77a020,
                                                                        0x77a018, 0x77a010)
@@ -68,13 +69,12 @@ class Manager(lr.Records):
         o.stub_import(REG_QUERY, lambda o: 2, 24)
         o.stub_import(REG_SET, lambda o: 2, 24)
         o.stub_import(REG_CLOSE, lambda o: 0, 4)
-        o.stub_function(LEAVE_SESSION, lambda o: (self.events.append(4), 0)[1])
-        o.stub_function(GET_SESSIONS, lambda o: (self.events.append(5), 0)[1])
         o.stub_function(LOBBY_CREATE, self.lobby_create, 20)
         self.dp_vtable = o.alloc(0x100)
         o.stub_import(self.dp_vtable + 0x08, self.dp_release, 4)
         o.stub_import(self.dp_vtable + 0x8c, self.dp_enum_connections, 20)
         o.stub_import(self.dp_vtable + 0x98, self.dp_initialize, 12)
+        o.stub_import(self.dp_vtable + 0x34, lambda o: (self.events.append(5), 0)[1], 24)
         self.lobby = o.alloc(4)
         lobby_vtable = o.alloc(0x80)
         o.u32(self.lobby, lobby_vtable)

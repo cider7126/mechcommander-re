@@ -3,6 +3,7 @@
 #include <csetjmp>
 #include "iface/iface.h"
 #include "netplayer.h"
+#include "netsession.h"
 #include <cstdint>
 #include <cstdlib>
 
@@ -4428,7 +4429,6 @@ int32_t wgDummy = 0;  // what a non-null scenario or network game points at (onl
 // The chat's network side and SMUTI, as test_widget_boxes.py's stubs: sends logged (3, to, the text's bytes, -1),
 // the team 0x77, this player 0x1234, a player's name "P<id>" and color index id % 6; SMUTI's height 8 a 60
 // characters, and the text's bytes written on row y from x when there is a port.
-std::map<uint32_t, std::string> wgNames;
 int32_t wgSmuti(uint8_t* text, aPort* port, int32_t x, int32_t y) {
   const int32_t n = int32_t(std::strlen(reinterpret_cast<char*>(text)));
   if (port) {
@@ -4583,7 +4583,7 @@ Terrain* cwLand = nullptr;
 CameraList* cwList = nullptr;
 int32_t cwStats = 0;
 int32_t cwSession = 1;  // the network game has a session manager (MPlayer's +4)
-int32_t cwSessionAt = 0;  // its address, as the hook hands it on
+FIDPSession cwCurrentSession;
 uint8_t cwScaleDummy[4];
 }  // namespace
 
@@ -5317,13 +5317,7 @@ PROBE void probe_wg_more_setup(const uint8_t* const* datas, const int32_t* sizes
     wgLog.push_back(-1);
   };
   testMultiPlayer().teamTarget = 0x77;
-  chatHooks.localPlayerId = [] { return uint32_t(0x1234); };
-  chatHooks.playerName = [](uint32_t id) {
-    std::string& s = wgNames[id];
-    s = "P" + std::to_string(id);
-    return s.c_str();
-  };
-  chatHooks.playerColorIndex = [](uint32_t id) { return int32_t(id % 6); };
+  testMultiPlayer().sessionManager = &testSessionPlayers({0, 1, 7, 12, 0x1234}, 0x1234);
   chatHooks.smutiProcess = wgSmuti;
   interfaceHooks.handleEvent = [](aEvent* e) { wgLog.insert(wgLog.end(), {4, e->type}); };
   floatHelpHooks.miscTerrainScreenPos = [](GameObject* o, vector_2d& at) {
@@ -6220,6 +6214,7 @@ PROBE int32_t probe_wg_op(int32_t op, int32_t i, int32_t a, int32_t b, int32_t c
       events.theInterface = a ? &probeInterface : nullptr;
       events.displayProfileData = b;
       cwStats = c;
+      testSessionManager().currentSession = c ? nullptr : &cwCurrentSession;
       return 0;
     case 143: {  // camera a's field b set to c (floats: c's bits), or a global (a -1)
       float f;
@@ -6285,12 +6280,8 @@ PROBE void probe_cw_setup(int32_t verticesBlockSide, int32_t blocksMapSide, int3
   Terrain::blocksMapSide = blocksMapSide;
   std::memcpy(&Terrain::metersPerVertex, &metersPerVertexBits, 4);
   cameraHooks.scenarioRender = [](aObject* w) { wgLog.insert(wgLog.end(), {7, wgIndex(w)}); };
-  cameraHooks.session = []() -> void* { return cwSession ? &cwSessionAt : nullptr; };
-  cameraHooks.sessionStats = [](void* s, char* t) {
-    wgLog.insert(wgLog.end(), {8, s == &cwSessionAt ? 1 : 0});
-    std::snprintf(t, 256, "STATS %d", cwStats);
-    return cwStats;
-  };
+  cameraHooks.session = []() -> void* { return cwSession ? &testSessionManager() : nullptr; };
+  testSessionManager().serverId = 7;
   interfaceHooks.called = [](uint32_t address, int32_t, int32_t, int32_t, int32_t) {
     if (address == 0x6d2ba0) wgLog.push_back(6);
   };
@@ -6928,12 +6919,8 @@ PROBE void probe_ch_setup(const int32_t* colors) {
     for (int32_t k = 0; k < 3; ++k)
       guiFonts.fonts[c][k] = (c >= 8 && k == 2) ? nullptr : &wgFonts[(c / 2 + k) % 2];
   for (int32_t k = 0; k < 8; ++k) logFields.chatColor[k] = colors[k];
-  chatHooks.playerName = [](uint32_t id) {
-    std::string& s = wgNames[id];
-    s = "P" + std::to_string(id);
-    return s.c_str();
-  };
-  chatHooks.playerColorIndex = [](uint32_t id) { return int32_t(id % 6); };
+  testMultiPlayer().sessionManager = &testSessionPlayers({0, 1, 7, 12, 0x1234}, 0x1234);
+  events.MPlayer = &testMultiPlayer();
 }
 
 // A splash screen made from a FIT file: its index among the made objects (-1 if the file did not open).
@@ -6974,6 +6961,49 @@ PROBE void probe_ivb_fonts() {
 
 // MC1-230's: the sound and display the controls call, the Cancel key and the caret, logged as (7, bite), (8), (9) and
 // the caret's 530 ms; the font table filled with the two fonts; the empty file's text.
+// The game list's sessions: MPlayer (on) and its session manager, whose DirectPlay reports n sessions of 8 words
+// each (the guid's four, the maximum, the players it says, the players enumerated, the name's index in lcNames); the
+// deleted sessions none.
+namespace {
+const char* const lcNames[] = {"Alpha", "Bravo game", "c", "A session with a long name"};
+std::vector<uint32_t> lcSessions;
+struct LcDirectPlay : TestDirectPlay {
+  int32_t EnumSessions(const DPSESSIONDESC2*, uint32_t, DPENUMSESSIONSCALLBACK2 callback, void* context,
+                       uint32_t) override {
+    for (size_t k = 0; k + 8 <= lcSessions.size(); k += 8) {
+      DPSESSIONDESC2 d;
+      d.dwSize = sizeof d;
+      std::memcpy(&d.guidInstance, &lcSessions[k], 16);
+      d.dwMaxPlayers = lcSessions[k + 4];
+      d.dwCurrentPlayers = lcSessions[k + 5];
+      d.lpszSessionNameA = lcNames[lcSessions[k + 7] & 3];
+      uint32_t timeout = 0;
+      if (!callback(&d, &timeout, 0, context)) break;
+    }
+    return DP_OK;
+  }
+  int32_t EnumPlayers(const LinkUpGuid* instance, DPENUMPLAYERSCALLBACK2 callback, void* context, uint32_t) override {
+    for (size_t k = 0; k + 8 <= lcSessions.size(); k += 8) {
+      if (!instance || std::memcmp(instance, &lcSessions[k], 16) != 0) continue;
+      DPNAME name;
+      for (uint32_t i = 0; i < lcSessions[k + 6]; ++i) callback(i + 1, DPPLAYERTYPE_PLAYER, &name, 0, context);
+      break;
+    }
+    return DP_OK;
+  }
+};
+LcDirectPlay lcDirectPlay;
+}  // namespace
+PROBE void probe_lc_sessions(int32_t on, int32_t n, const uint32_t* words) {
+  lcSessions.assign(words, words + 8 * n);
+  SessionManager& manager = testSessionClear();
+  manager.directPlay = &lcDirectPlay;
+  manager.GetSessions();
+  testMultiPlayer().sessionManager = &manager;
+  events.MPlayer = on ? &testMultiPlayer() : nullptr;
+  nextDeletedSession = 0;
+}
+
 PROBE void probe_lc_setup() {
   wgMaskPosted = true;
   logGenHooks.playSample = [](uint32_t bite) {

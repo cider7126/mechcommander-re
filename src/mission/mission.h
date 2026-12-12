@@ -20,7 +20,6 @@ class UserHeap;
 class MissionResultsScreen;
 
 struct MissionResultsHooks {
-  void* (*playerFromNumber)(int32_t number) = nullptr;     // stands for SessionManager::GetPlayerNumber 0x754f20 (the player's name at +4)
   void (*sound)(int32_t betty, uint32_t sample) = nullptr;  // FIX (A): docs/fixes.md (MissionResultsScreen): sees each sample played, for the tests
   void (*leaveSession)(void* multiPlayer) = nullptr;       // stands for MultiPlayer::leaveSession 0x00608fc0
 };

@@ -256,6 +256,53 @@ lobby and COM as recording stubs on both sides; `tests/test_dpobject.cpp` runs t
 transport on loopback (a host and a joiner, the search, a wrong password, the system messages, a buffer too small,
 the session lost), and `HomeDirectory` in the write folder.
 
+### Sessions, players and groups (N6)
+
+`src/LinkUp/sessionmanager.cpp` (MC1-273) ports who is in the game, as LinkUp tracks it: the enumeration callbacks
+(sessions, players, groups), the finds (`GetPlayer`, `GetGroup`, `GetPlayerNumber`, `FindMatchingSession`),
+`CreatePlayer`, `HostSession`, `JoinSession`, `LockSession`, `LeaveSession`, the groups (create, add, remove, data),
+`RemovePlayerWithID` and `RemovePlayerFromGame`, the session list (`ClearSessionList`, `GetSessions`), `GetPlayers`,
+`EnumeratePlayers`, `GetGroups`, `ProcessSystemMessages` with `HandlePreSystemMessage` and `HandlePostSystemMessage`,
+the player numbers (`GivePlayerAnID`), `AddPlayerOrGroup`, `PlayerOrGroupLeaving` (the server's successor),
+`DeletePlayerOrGroup`, `StartGame`, `SwitchServers`, the system information message, `GetProfileData`, `GetStats`
+and `OutputSessionManagerStats` (never called; preserved). The guaranteed sends, `SendPlayersInGroupMessages`, the
+caller-id calls and the dial-up are N5's and N7's, called through `sessionManagerHooks` until then.
+
+What the code does:
+
+- **Player numbers** (0 to 5, +0x5d8) are what the game shows as the player's slot and chat color. The server gives
+  each joiner the lowest free number (`GivePlayerAnID`: the numbers in use sorted, the first gap, else one past the
+  last) and sends it a 0x21-byte message (0x1002): the six ids by number and the joiner's own number. From a lobby
+  the numbers come from `newPlayerNumbers` (0x0080a660) instead.
+- **The server's successor**: when the server leaves, the next is the first player in `playerOrder` (+0xb7c) whose
+  number `GetPlayerNumber` finds active. `GetPlayerNumber` answers the first player with that number only, so an
+  inactive one hides an active one with the same number. `SwitchServers` (the host handing over before the game)
+  picks the player reporting the most memory, over 100,000 bytes (each player sends `GlobalMemoryStatus`'s physical
+  memory when it joins: 0x100b).
+- **Quirks kept**: a player enumerated twice leaks the second record (and the original leaves its critical section
+  held); `GetGroups` for a session enumerates that session's players with the groups' callback; a group deleted is
+  only taken off the list (the record stays); `DeletePlayerOrGroup` sets every `playerIds` slot that is not -1 to the
+  deleted id; a joiner added before the ids are given (+0x138 clear) is kept in the list at +0x7c as well as the
+  players, and stays there, freed, when it is deleted; `GetPlayer` finds no player whose id is in `playerIds`.
+- **Memory**: `CreatePlayer` adds 900 messages of 0x200 bytes to the empty queue (460,800 bytes of LinkUp's
+  1,900,000) every time it succeeds; neither `LeaveSession` nor the destructor frees them (the queue's destructor
+  frees only its links). Whether hosting or joining several games in one run exhausts LinkUp's heap depends on what
+  N5 and N7 do with the heap between games: open, for N8's live check.
+- `CreatePlayer`'s `DPNAME` leaves `dwFlags` as the stack had it; DirectPlay ignored it, the port's is 0.
+
+The hooks that stood for N6 are gone: `chatHooks` (`localPlayerId`, `playerName`, `playerColorIndex`),
+`gameListHooks`, `multiPlayerHooks` (`localPlayerId`, `getPlayerNumber`), `missionResultsHooks.playerFromNumber`,
+`cameraHooks.sessionStats`, and N4's `sessionManagerHooks.leaveSession` and `getSessions`. Their callers read
+MPlayer's manager through `networkSessionManager` (`src/network/multplyr.cpp`), which answers none outside a network
+game (docs/fixes.md).
+
+`tests/differential/test_session_players.py` makes managers on both sides and drives every function at random
+(DirectPlay's calls, the N5/N7 calls and the system callback logged with their bytes; DirectPlay's `EnumPlayers`
+reporting a player by a tail call into the callback), comparing the players, groups, sessions, ids and LinkUp's
+globals after each call. `diff_logistics_controls` compares `GameList` with sessions, and the chat, interface,
+mission results, camera and check-in tests read real managers on both sides (`tests/netsession.h`,
+`tests/differential/netsession.py`). The guards are `tests/test_linkup_bounds.cpp`'s.
+
 ## 3. The game's messages
 
 `MultiPlayerApplicationCallback` (0x006046a0) handles each message by its type. All but 0x19, 0x1a and 0x22 are

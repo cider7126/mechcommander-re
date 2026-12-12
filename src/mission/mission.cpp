@@ -1,5 +1,7 @@
 // mission\mission.cpp (L:\mcx\mission\mission.cpp).
 #include "mission/mission.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/sessionmanager.h"
 
 #include <chrono>
 #include <cmath>
@@ -1773,12 +1775,12 @@ int32_t MissionResultsScreen::activate() {
     int16_t shown = 0;
     for (int32_t k = 0; k < 6; ++k) {  // 0x72f65a
       if (commanders[k].score < 0) continue;
-      void* const player = missionResultsHooks.playerFromNumber ? missionResultsHooks.playerFromNumber(commanders[k].id) : nullptr;
+      FIDPPlayer* const player = networkPlayerNumber(commanders[k].id);  // FIX (A): docs/fixes.md (networkSessionManager).
       if (player == nullptr) continue;
       std::snprintf(line, sizeof line, "%i.", k + 1);
       const int32_t y = shown * 0xc + 0xbe;
       aFont::writeString(guiFonts.medBlueFont, port()->frame(), 0x1a, y, reinterpret_cast<uint8_t*>(line), -1);
-      aFont::writeString(guiFonts.medWhiteFont, port()->frame(), 0x28, y, static_cast<uint8_t*>(player) + 4, 0x68);
+      aFont::writeString(guiFonts.medWhiteFont, port()->frame(), 0x28, y, reinterpret_cast<uint8_t*>(player->shortName), 0x68);
       std::snprintf(line, sizeof line, "%i", commanders[k].score);
       aFont::writeString(guiFonts.medWhiteFont, port()->frame(), 0xcc, y, reinterpret_cast<uint8_t*>(line), -1);
       ++shown;

@@ -272,7 +272,7 @@ interface's main window that holds the one or two view panes.
   could.
 - `display` (while the mission runs, up to `scenarioEndTurn`) has `Scenario::render` draw into it, then on camera
   1's view in a network game that has a session (`MPlayer`'s `+4`) with `displayProfileData` 2 prints the session's
-  statistics (`SessionManager::GetStats`, the `sessionStats` hook) at (180, 72). Then its children, the
+  statistics (`SessionManager::GetStats`) at (180, 72). Then its children, the
   interface's drag box (`AG_StatusBar` style 0x109, remembered; once it goes, the last one is wiped with style
   0x10a), and its frame in color 0x10.
 - `drawBox` draws four lines on its pane; a side of -1 is its edge (0, or width/height less one).
@@ -385,7 +385,8 @@ call: the port's FIX (A). The order of the sums of squares (x, z, y or x, y, z) 
   cases above; `Camera::init`'s whole terrain-window branch (the terrain has no windows on either side, so
   `newWindow` answers none: modes 0 and 1, the `partNumber`/`objectClassId` copy, the home side's units and
   `settled` are untested; a working terrain window needs a loaded map, `drawing.py`'s); and the hooks
-  `useViewWindows` fills (`Camera::init(FIT)`'s view windows). The insides of `Scenario::render`,
-  `SessionManager::GetStats` and `InterfaceObject::HideTags` are stood in for and logged.
+  `useViewWindows` fills (`Camera::init(FIT)`'s view windows). The insides of `Scenario::render` and
+  `InterfaceObject::HideTags` are stood in for and logged; `SessionManager::GetStats` runs on both sides (MC1-273), a
+  client's line naming its server, player 7.
 
 The debug start's map view uses the camera too (`mcg --show-map m0101`, docs/shell.md).

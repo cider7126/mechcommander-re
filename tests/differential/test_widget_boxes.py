@@ -41,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import test_widgets as tw  # noqa: E402
+from netsession import make_manager  # noqa: E402
 from heaps import s32  # noqa: E402
 from original import STUBS, finish  # noqa: E402
 from test_widgets import CLASSES, SLOT, TITLE_WINDOWS, Fail, Round, Widgets, random_text, u  # noqa: E402
@@ -176,15 +177,10 @@ class Boxes(Widgets):
         o.u32(GLOBAL_PANE, pane)
         # The network game: its session manager's own player (+200, its id at +0x184), the team at +0x18.
         self.mplayer = o.alloc(0x40)
-        manager, me = o.alloc(0x100), o.alloc(0x200)
-        o.u32(self.mplayer + 4, manager)
+        o.u32(self.mplayer + 4, make_manager(o, [(pid, pid % 6, b'P%d' % pid) for pid in (0, 1, 7, 12, 0x1234)], 0x1234))
         o.u32(self.mplayer + 0x18, 0x77)
-        o.u32(manager + 200, me)
-        o.u32(me + 0x184, 0x1234)
-        self.players = {}
         self.scenario = o.alloc(0x10)
         o.stub_function(SEND_CHAT, self.send_chat, 8)
-        o.stub_function(GET_PLAYER, self.get_player, 4)
         o.stub_function(SMUTI_PROCESS, self.smuti, 16)
         o.stub_function(INTERFACE_EVENT, lambda o_: self.log.extend([4, s32(o_.r32(o_.arg(0)))]), 4)
         o.stub_function(MISC_SCREEN_POS, self.terrain_pos, 4)
@@ -253,15 +249,6 @@ class Boxes(Widgets):
     def send_chat(self, o):
         text = o.read(o.arg(1), 0x100).split(b'\0')[0]
         self.log.extend([3, s32(o.arg(0)), *text, -1])
-
-    def get_player(self, o):
-        pid = o.arg(0)
-        if pid not in self.players:
-            pl = o.alloc(0x600)
-            o.write(pl + 4, f'P{pid}'.encode() + b'\0')
-            o.u32(pl + 0x5d8, pid % 6)
-            self.players[pid] = pl
-        return self.players[pid]
 
     def smuti(self, o):
         text = o.read(o.arg(0), 0x1000).split(b'\0')[0]

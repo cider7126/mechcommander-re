@@ -14,10 +14,16 @@ class FileTransferInfo;
 class SessionManager;
 
 struct SessionManagerHooks {
-  int32_t (*leaveSession)(SessionManager*) = nullptr;  // 0x0074fb50 SessionManager::LeaveSession
-  int32_t (*getSessions)(SessionManager*) = nullptr;   // 0x00751750 SessionManager::GetSessions
   uint32_t (*receiveThread)(SessionManager*) = nullptr;  // 0x00752030 SessionManager::ReceiveThread
   IDirectPlay3* (*createDirectPlay)() = nullptr;  // FIX (A): stands for CoCreateInstance 0x0077a324 (import)
+  void (*sendMessageToServerGuaranteed)(SessionManager*, void* message, uint32_t size) = nullptr;  // 0x007541b0
+  void (*sendMessageToPlayerGuaranteed)(SessionManager*, uint32_t to, void* message, uint32_t size,
+                                        int32_t now) = nullptr;  // 0x00753f80
+  void (*sendMessageToGroupGuaranteed)(SessionManager*, uint32_t group, void* message, uint32_t size) = nullptr;  // 0x00753470
+  void (*sendPlayersInGroupMessages)(SessionManager*, uint32_t player) = nullptr;  // 0x007531c0
+  void (*disableCallerID)() = nullptr;                      // 0x0074d560
+  void (*reEnableCallerID)() = nullptr;                     // 0x0074d6d0
+  int32_t (*enableDialupNetworking)(uint32_t autodial) = nullptr;  // 0x00750390
 };
 extern SessionManagerHooks sessionManagerHooks;
 
@@ -49,9 +55,9 @@ class SessionManager {
   void* xb4 = nullptr;                           // +0xb4
   void* xb8 = nullptr;                           // +0xb8
   uint32_t xbc = 0;                              // +0xbc
-  uint32_t xc0 = 0;                              // +0xc0
-  uint32_t xc4 = 0;                              // +0xc4
-  FIDPPlayer* xc8 = nullptr;                     // +0xc8
+  uint32_t localId = 0;                          // +0xc0
+  uint32_t serverId = 0;                         // +0xc4
+  FIDPPlayer* localPlayer = nullptr;             // +0xc8
   uint32_t xcc = 0;                              // +0xcc
   uint32_t xd0 = 0, xd4 = 0;                     // +0xd0, +0xd4
   uint32_t xd8 = 0, xdc = 0;                     // +0xd8, +0xdc
@@ -59,10 +65,11 @@ class SessionManager {
   uint32_t xe8 = 0;                              // +0xe8
   uint32_t autodial = 0;                         // +0xec
   uint32_t x110 = 0, x114 = 0;                   // +0x110, +0x114
-  uint32_t x118 = 0, x11c = 0;                   // +0x118, +0x11c
+  void (*systemCallback)(FIDPMessage*, uintptr_t) = nullptr;  // +0x118
+  uintptr_t systemContext = 0;                   // +0x11c
   uint32_t x120 = 0, x124 = 0;                   // +0x120, +0x124
   uint32_t x128 = 0, x12c = 0;                   // +0x128, +0x12c
-  uint32_t x130 = 0;                             // +0x130
+  uint32_t isServer = 0;                         // +0x130
   uint32_t x134 = 0;                             // +0x134
   uint32_t x138 = 0;                             // +0x138
   IDirectPlay3* directPlay = nullptr;            // +0x13c
@@ -100,12 +107,62 @@ class SessionManager {
   static uint32_t DisableDialupNetworking();
   static SessionManager* GetGlobalPointer(void* owner);
   static int32_t ReleaseGlobalPointer(void* owner);
+
+  static int32_t AddSession(SessionManager* manager, const DPSESSIONDESC2* desc, uint32_t* timeout, uint32_t flags,
+                            void* context);
+  static int32_t NewPlayerEnumeration(SessionManager* manager, uint32_t id, uint32_t playerType, const DPNAME* name,
+                                      uint32_t flags);
+  static int32_t NewGroupEnumeration(SessionManager* manager, uint32_t id, const DPNAME* name, uint32_t flags);
+  FIDPGroup* GetGroup(uint32_t id);
+  FIDPPlayer* GetPlayer(uint32_t id);
+  int32_t CreatePlayer(const char* name);
+  int32_t HostSession(FIDPSession& session, const char* name);
+  FIDPSession* FindMatchingSession(const LinkUpGuid* instance);
+  int32_t JoinSession(const LinkUpGuid* instance, const char* name);
+  void SendSystemInformation();
+  int32_t ReadyToChooseServer();
+  void ProcessSystemInfoMessage(const uint8_t* message, uint32_t from);
+  int32_t LockSession();
+  int32_t LeaveSession();
+  void CreateGroup(uint32_t* id, const char* name, const void* data, uint32_t size, uint32_t flags);
+  int32_t AddPlayerToGroup(uint32_t group, uint32_t player);
+  int32_t RemovePlayerWithID(uint32_t id);
+  int32_t RemovePlayerFromGame(FIDPPlayer* player);
+  int32_t RemovePlayerFromGroup(uint32_t group, uint32_t player);
+  void SetGroupData(uint32_t group, const void* data, uint32_t size, uint32_t flags);
+  void ClearSessionList();
+  FLinkedList<FIDPSession>* GetSessions();
+  FLinkedList<FIDPPlayer>* GetPlayers(FIDPSession* session);
+  void EnumeratePlayers(FIDPSession* session);
+  FLinkedList<FIDPGroup>* GetGroups(FIDPSession* session);
+  int32_t ProcessSystemMessages();
+  void StartGame();
+  void SwitchServers();
+  int32_t GetAverageBandwidth(int32_t* bandwidth);
+  void GivePlayerAnID(FIDPPlayer* player);
+  void AddPlayerOrGroup(uint32_t playerType, uint32_t id, uint32_t parent, const DPNAME* name, uint32_t flags);
+  FIDPPlayer* GetPlayerNumber(int32_t number);
+  void PlayerOrGroupLeaving(uint32_t playerType, uint32_t id);
+  void DeletePlayerOrGroup(uint32_t playerType, uint32_t id);
+  void HandlePreSystemMessage(FIDPMessage* message);
+  void HandlePostSystemMessage(FIDPMessage* message);
+  void GetProfileData(char* text);
+  int32_t GetStats(char* text);
 };
 
 uint32_t SessionManagerReceiveThread(void* manager);
 int32_t enumConnectionsCallback(const LinkUpGuid* serviceProvider, void* connection, uint32_t size,
                                 const DPNAME* name, uint32_t flags, void* context);
+int32_t enumSessionsCallback(const DPSESSIONDESC2* desc, uint32_t* timeout, uint32_t flags, void* context);
+int32_t EnumPlayersCallback(uint32_t id, uint32_t playerType, const DPNAME* name, uint32_t flags, void* context);
+int32_t EnumGroupsCallback(uint32_t id, uint32_t playerType, const DPNAME* name, uint32_t flags, void* context);
+int32_t comparePlayerNumbers(const void* a, const void* b);
+void OutputSessionManagerStats();
 
 extern uint32_t sessionManagerMade;   // 0x0080a680
 extern SessionManager* sessionManager;  // 0x0080a684
 extern void* sessionManagerOwner;     // 0x0080a688
+extern uint32_t newPlayerNumbers[6];  // 0x0080a660
+extern int32_t sessionLocked;         // 0x0080a694
+extern int32_t DisabledCallerID;      // 0x0080a698
+extern int32_t removingPlayer;        // 0x0080a69c

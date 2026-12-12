@@ -138,7 +138,6 @@ struct CameraHooks {
   void (*destroyMainHolder)() = nullptr;  // inline in 0x006b0330 (CameraList::destroy)
   void (*scenarioRender)(aObject* window) = cameraScenarioRender;  // stands for Scenario::render 0x0072fc30
   void* (*session)() = nullptr;  // inline in 0x006ad680 (viewWindow::display)
-  int32_t (*sessionStats)(void* session, char* text) = nullptr;  // stands for SessionManager::GetStats 0x00756cf0
   uint32_t (*inverseProject)(Camera* camera, vector_2d& screen, vector_3d& world) = nullptr;  // stands for Camera::inverseProject 0x006ae7d0 (the callers' tests)
 };
 extern CameraHooks cameraHooks;

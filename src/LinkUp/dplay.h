@@ -126,6 +126,7 @@ constexpr int32_t DPERR_INVALIDGROUP = static_cast<int32_t>(0x8877009bu);
 constexpr int32_t DPERR_NOCONNECTION = static_cast<int32_t>(0x887700aau);
 constexpr int32_t DPERR_NOMESSAGES = static_cast<int32_t>(0x887700beu);
 constexpr int32_t DPERR_NOSESSIONS = static_cast<int32_t>(0x887700dcu);
+constexpr uint32_t DPENUMPLAYERS_SESSION = 0x80;
 constexpr int32_t DPERR_UNINITIALIZED = static_cast<int32_t>(0x8877015eu);
 constexpr int32_t DPERR_INVALIDPASSWORD = static_cast<int32_t>(0x88770154u);
 constexpr int32_t DPERR_NOTLOBBIED = static_cast<int32_t>(0x8877042eu);

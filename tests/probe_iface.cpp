@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "Color/Color.h"
+#include "netsession.h"
 #include "Lib/Packet.h"
 #include "Object/comndr.h"
 #include "Object/mover.h"
@@ -578,11 +579,12 @@ PROBE void probe_if_world3(const int32_t* w, const uint8_t* master) {
         const int32_t k = next();
         mp->commanders[r][i] = k < 0 ? nullptr : ifUnits[k];
       }
-    for (int32_t r = 0; r < 6; r++) std::snprintf(ifPlayerNames[r], sizeof ifPlayerNames[r], "....Player %d", r);
-    multiPlayerHooks.getPlayerNumber = [](void*, int32_t row) -> const char* {
-      note({0x754f20, row});
-      return row >= 0 && row < 6 && row != 4 ? ifPlayerNames[row] : nullptr;
-    };
+    testSessionClear();
+    for (int32_t r = 0; r < 6; r++) {
+      std::snprintf(ifPlayerNames[r], sizeof ifPlayerNames[r], "....Player %d", r);
+      if (r != 4) testSessionAdd(uint32_t(r + 1), r, ifPlayerNames[r]);
+    }
+    mp->sessionManager = &testSessionManager();
     multiPlayerHooks.sendPlayerArtillery = [](uint32_t player, int32_t kind, vector_3d where, int32_t seconds) {
       int32_t xyz[3];
       std::memcpy(xyz, &where, 12);

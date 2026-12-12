@@ -31,6 +31,7 @@ from original import exe_path, finish  # noqa: E402
 from test_cloadstring import LOADSTRINGA, table as string_table  # noqa: E402
 from test_widget_boxes import Boxes, SCROLL_TEXT  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
+from netsession import make_manager, set_players  # noqa: E402
 from heaps import s32  # noqa: E402
 from fastfiles import scratch  # noqa: E402
 
@@ -142,7 +143,9 @@ class Results(Boxes):
         live = lambda o_: self.in_activate  # noqa: E731 (the stand-ins are for activate's calls only)
         o.stub_function(HIDE_TAGS, lambda o_: self.hook_log.append(2) or 0, 0, live)
         o.stub_function(LEAVE_SESSION, lambda o_: self.hook_log.append(4) or 0, 0, live)
-        o.stub_function(GET_PLAYER, lambda o_: self.players.get(s32(o_.arg(0)), 0), 4, live)
+        # No session manager: no player (FIX (A), docs/fixes.md (networkSessionManager): the original reads through 0).
+        o.stub_function(GET_PLAYER, lambda o_: 0, 4, lambda o_: self.in_activate and o_.ecx == 0)
+        self.manager = make_manager(o)
         # The pictures by name (artPath empty: the folder is the current one).
         art = scratch('test_missionres_art')
         made = random.Random(188)
@@ -799,14 +802,10 @@ def run_activate_round(t, r, rnd):
             r.choice([clan, inner, inner, clan]).append(k)
         t.set_callsign(k, True)
     t.set_lists(clan, inner)
+    set_players(t.o, t.manager, [(n + 1, n, b'Player %d' % n) for n in range(16)])
     for n in range(16):
-        base = t.o.alloc(0x80)
-        t.o.write(base, bytes(0x80))
-        label = f'Player {n}'.encode()
-        t.o.write(base + 4, label + b'\0')
-        t.players[n] = base
-        t.probe.probe_res_player(n, label)
-    t.o.u32(t.mplayer + 4, r.choice([0, 0x1000]))
+        t.probe.probe_res_player(n, b'Player %d' % n)
+    t.o.u32(t.mplayer + 4, r.choice([0, t.manager]))
     t.o.u32(t.mplayer + 0x3d0, 0)
     t.probe.probe_res_session(t.o.r32(t.mplayer + 4) != 0)
     t.set_interface([(r.randrange(0, 40), r.choice([8, 16, 40]), r.choice([8, 30, 47]), r.randrange(1000))

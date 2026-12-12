@@ -67,6 +67,7 @@ from pathlib import Path
 from unicorn.x86_const import UC_X86_REG_ESP
 
 sys.path.insert(0, str(Path(__file__).parent))
+from netsession import make_manager  # noqa: E402
 from heaps import SYSTEM_HEAP  # noqa: E402
 from fastfiles import FAST_FILES, FF_INIT, MAX_FAST_FILES, NUM_FAST_FILES, archives, scratch  # noqa: E402
 from original import ROOT, exe_path, finish  # noqa: E402
@@ -811,13 +812,7 @@ class Iface(Gui):
             self.log.extend([SEND_ARTILLERY] + [s32(o_.arg(i)) for i in range(6)])
             return 0
         o.stub_function(SEND_ARTILLERY, artillery, 0x18)
-        self.records = [self.cstr(f'....Player {r}') for r in range(6)]
 
-        def player(o_):
-            row = s32(o_.arg(0))
-            self.log.extend([GET_PLAYER, row])
-            return self.records[row] if 0 <= row < 6 and row != 4 else 0
-        o.stub_function(GET_PLAYER, player, 4)
         self.teams = [o.alloc(0x40) for _ in range(3)]
         self.tiles = o.alloc(SIDE * SIDE * 8)
         self.sight = [(o.alloc(0x20), o.alloc(0x20), o.alloc(SIDE * SIDE)) for _ in range(2)]
@@ -831,6 +826,8 @@ class Iface(Gui):
         self.empty_node, self.mech_nodes = o.alloc(0x20), [o.alloc(0x20), o.alloc(0x20)]
         self.commanders = [o.alloc(0xa0) for _ in range(2)]
         self.mplayer, self.master = o.alloc(0x400), o.alloc(MASTER_SIZE)
+        # Its session manager: players numbered 0 to 5 but 4, named "....Player <n>".
+        self.manager = make_manager(o, [(r + 1, r, b'....Player %d' % r) for r in range(6) if r != 4])
         self.building = o.alloc(UNIT_SIZE)
         o.u32(self.building, self.mvt)
         o.u32(self.building + U_TYPE, o.alloc(0x40))
@@ -1061,7 +1058,7 @@ class Iface(Gui):
             mp = self.mplayer
             o.write(mp, bytes(0x400))
             server, field20 = int(r.random() < 0.3), r.randrange(8)
-            o.u32(mp + 4, o.alloc(0x10))
+            o.u32(mp + 4, self.manager)
             o.u32(mp + 0x2e8, server)
             o.u32(mp + 0x20, field20)
             w += [server, field20]

@@ -151,9 +151,6 @@ void ScenarioChatCallback(FIDPMessage* message, void* data);
 
 struct ChatHooks {
   void (*sendChat)(uint32_t to, const char* text) = nullptr;  // stands for MultiPlayer::sendChat 0x00606690
-  uint32_t (*localPlayerId)() = nullptr;  // inline in 0x00618130: MPlayer +0x4 (the session manager) +0xc8 +0x184
-  const char* (*playerName)(uint32_t id) = nullptr;  // stands for SessionManager::GetPlayer 0x0074f2c0 (+0x4 the name)
-  int32_t (*playerColorIndex)(uint32_t id) = nullptr;  // stands for SessionManager::GetPlayer 0x0074f2c0 (+0x5d8 the color)
   int32_t (*smutiProcess)(uint8_t* text, aPort* port, int32_t x, int32_t y) = nullptr;  // stands for SMUTI::process 0x00728ed0
   void (*scenarioChat)(FIDPMessage* message) = nullptr;  // stands for ScenarioChatCallback 0x00617d80
 };

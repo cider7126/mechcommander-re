@@ -10,6 +10,8 @@
 #include "Object/turret.h"
 #include "Object/wchunk.h"
 #include "gui/events.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/sessionmanager.h"
 
 // MCX.EXE 2.99.7.2601 @ 0x00605f50 ?addWeaponHitChunk@MultiPlayer@@QAEJPAVWeaponHitChunk@@@Z (MultiPlayer::addWeaponHitChunk)
 // FIX (A): docs/fixes.md (MultiPlayer::addWeaponHitChunk).
@@ -50,6 +52,24 @@ int32_t MultiPlayer::addWeaponHitChunk(GameObject* target, _WeaponShotInfo* shot
 }
 
 bool inNetworkGame() { return events.MPlayer != nullptr; }
+
+SessionManager* networkSessionManager() {
+  return events.MPlayer != nullptr ? static_cast<SessionManager*>(static_cast<MultiPlayer*>(events.MPlayer)->sessionManager)
+                                   : nullptr;
+}
+uint32_t sessionLocalPlayerId(void* sessionManager) {
+  auto* manager = static_cast<SessionManager*>(sessionManager);
+  return manager != nullptr && manager->localPlayer != nullptr ? manager->localPlayer->id : 0;
+}
+uint32_t networkLocalPlayerId() { return sessionLocalPlayerId(networkSessionManager()); }
+FIDPPlayer* networkPlayer(uint32_t id) {
+  SessionManager* manager = networkSessionManager();
+  return manager != nullptr ? manager->GetPlayer(id) : nullptr;
+}
+FIDPPlayer* networkPlayerNumber(int32_t number) {
+  SessionManager* manager = networkSessionManager();
+  return manager != nullptr ? manager->GetPlayerNumber(number) : nullptr;
+}
 
 bool isNetworkServer() { return events.MPlayer != nullptr && static_cast<MultiPlayer*>(events.MPlayer)->isServer != 0; }
 
@@ -100,7 +120,7 @@ int32_t MultiPlayer::sendPlayerCheckIn() {
   if (isServer != 0) {
     if (multiPlayerHooks.handleAppPlayerCheckIn != nullptr)
       multiPlayerHooks.handleAppPlayerCheckIn(
-          multiPlayerHooks.localPlayerId != nullptr ? multiPlayerHooks.localPlayerId(sessionManager) : 0, message);
+          sessionLocalPlayerId(sessionManager), message);
   } else if (multiPlayerHooks.sendMessageToServerGuaranteed != nullptr) {
     multiPlayerHooks.sendMessageToServerGuaranteed(sessionManager, message, 10);
   }

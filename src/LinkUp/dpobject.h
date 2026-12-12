@@ -56,6 +56,7 @@ class DirectPlay3 : public IDirectPlay3 {
   bool initialized_ = false;
   std::string address_;
   std::map<std::string, std::string> found_;
+  std::map<std::string, uint32_t> counts_;
   std::vector<net::FoundGame> games_;
   net::Packet pending_;
   bool hasPending_ = false;

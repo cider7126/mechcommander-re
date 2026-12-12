@@ -15,10 +15,10 @@ fields), the application (the timers, the object with the mouse), the log (the e
 display updates, Cancel), the objects' ports' pixels and the screen's, and every 8 calls the three heaps.
 
 What the port stands in for (hooks, docs/fixes.md): the sound (SoundSystem::playDigitalSample 0x73a6f0), UpdateDisplay
-(0x61e2e0), Cancel (0x703650) and GetCaretBlinkTime are stubs on both sides, logged. Left out: the game list's
-sessions (SessionManager's lists: the original walks FLinkedLists, the port a flat array; MPlayer is null on both
-sides, so no session is ever found), checked in gui_logistics_guards' bounds tests under the address sanitizer, and
-a mouse move on the scroll text's tab while it is grabbed (the original takes the box's field at +0x4c8 as an
+(0x61e2e0), Cancel (0x703650) and GetCaretBlinkTime are stubs on both sides, logged. The game list's sessions
+(MC1-273): each round a network game or none, its session manager's sessions on both sides (the original's
+GetSessions and GetPlayers stood in for with lists of the same sessions, the port's real ones over a DirectPlay that
+reports them; FindMatchingSession runs on both). Left out: a mouse move on the scroll text's tab while it is grabbed (the original takes the box's field at +0x4c8 as an
 aScrollTextObject's tab: FIX (A), docs/fixes.md).
 """
 import ctypes
@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import test_widgets as tw  # noqa: E402
 import test_logistics_panes as tp  # noqa: E402
 from heaps import s32  # noqa: E402
+from netsession import make_manager  # noqa: E402
 from original import finish  # noqa: E402
 from test_widgets import CLASSES, Fail, u  # noqa: E402
 from test_logistics_panes import LOBJ_NEW, Panes, Round, W, H, info  # noqa: E402
@@ -56,7 +57,11 @@ CALLS = {
     424: (0x006e6dd0, 'a'), 425: (0x006e6e50, ''), 426: (0x006e6f70, 'ab'), 427: (0x006e7090, 'atb', 'r'),
     440: (0x006e77b0, 'a'),
 }
-SIGNATURES = {'probe_lc_setup': ([], None)}
+SIGNATURES = {'probe_lc_setup': ([], None), 'probe_lc_sessions': ([I32, I32, ctypes.POINTER(ctypes.c_uint32)], None)}
+# MC1-273: the game list's sessions. MPlayer, SessionManager::GetSessions and GetPlayers (stood in for: their own
+# test is test_sessionmanager.py), the names probe_lc_sessions gives.
+MPLAYER, GET_SESSIONS, GET_PLAYERS = 0x007a9e2c, 0x00751750, 0x00751850
+SESSION_NAMES = [b'Alpha', b'Bravo game', b'c', b'A session with a long name']
 
 
 class Controls(Panes):
@@ -92,6 +97,45 @@ class Controls(Panes):
         for k in range(30):
             o.u32(FONT_TABLE + 4 * k, self.fonts_at[k % 2])
         p.probe_lc_setup()
+        self.mplayer = o.alloc(0x400)
+        o.write(self.mplayer, bytes(0x400))
+        self.manager = make_manager(o)
+        o.u32(self.mplayer + 4, self.manager)
+        self.player_lists = {}
+        o.stub_function(GET_SESSIONS, lambda o_: self.manager + 0x14, 0)
+        o.stub_function(GET_PLAYERS, lambda o_: self.player_lists.get(o_.arg(0), 0), 4)
+        self.seen.update(sessions=0, listed=0)
+
+    def set_sessions(self, on, sessions):
+        """sessions: (guid words, maximum, players it says, players enumerated, name index)."""
+        o = self.o
+        head = tail = 0
+        self.player_lists = {}
+        for guid, most, says, count, name in sessions:
+            s = o.alloc(0xd4)
+            o.write(s, bytes(0xd4))
+            o.write(s + 0xc, struct.pack('<4I', *guid))
+            o.u32(s + 0x2c, most)
+            o.u32(s + 0x30, says)
+            text = o.alloc(0x40)
+            o.write(text, SESSION_NAMES[name] + b'\0')
+            o.u32(s + 0x34, text)
+            players = o.alloc(0x10)
+            o.write(players, struct.pack('<4I', 0, 0, count, 0))
+            self.player_lists[s] = players
+            link = o.alloc(0x10)
+            o.write(link, struct.pack('<4I', 0, 0, s, 0))
+            if tail:
+                o.u32(tail + 4, link)
+            else:
+                head = link
+            tail = link
+        o.write(self.manager + 0x14, struct.pack('<4I', tail, head, len(sessions), head))
+        o.u32(MPLAYER, self.mplayer if on else 0)
+        o.u32(DELETED, 0)
+        words = [w for guid, most, says, count, name in sessions for w in (*guid, most, says, count, name)]
+        self.probe.probe_lc_sessions(on, len(sessions), (ctypes.c_uint32 * max(len(words), 1))(*words))
+        self.seen['sessions'] += len(sessions) if on else 0
 
     def on_event(self, o):
         e = o.read(o.arg(1), 0x28)
@@ -131,6 +175,8 @@ class Controls(Panes):
                   sat(0x4f0), sat(0x4f4)]
         if c == GAMES:
             v += [sat(0x8f8), sat(0x8fc)]
+            if at(0x4d4) and any(n in o.read(at(0x4d4), 0x1000) for n in SESSION_NAMES[:2] + SESSION_NAMES[3:]):
+                self.seen['listed'] += 1
             v += list(struct.unpack('<256i', o.read(a + 0x4f8, 0x400)))
             v += list(struct.unpack('<4i', o.read(a + 0x900, 16)))
             v.append(s32(r32(DELETED)))
@@ -270,6 +316,14 @@ def run_round(t, r, rnd, calls):
     rd = Round(t, calls)
     t.tick = r.randrange(1 << 31)
     t.probe.probe_wg_tick(t.tick)
+    # The game list's sessions: a network game or none; guids few and small, so they repeat (the deleted list's
+    # break) and the guids set by hand (op 431) seldom find one.
+    sessions = []
+    for first in r.sample(range(1, 10), r.randrange(0, 7)):
+        most = r.choice([2, 4, 6])
+        sessions.append(((first, 0, 0, r.choice([0, 1])), most, r.randrange(0, most + 1), r.choice([0, 1, 1, 2]),
+                         r.randrange(4)))
+    t.set_sessions(r.random() < 0.7, sessions)
     kinds = list(MINE)
     r.shuffle(kinds)
     made = {}
@@ -451,7 +505,7 @@ def main():
         finish(False, f'FAIL: {e}')
     s = t.seen
     finish(True, f'OK: the logistics controls, {calls} calls in {rounds} rounds ({s["clicks"]} mouse events, '
-                 f'{s["keys"]} keys, {s["prints"]} prints, {s["deleted"]} objects deleted by a call, '
+                 f'{s["keys"]} keys, {s["prints"]} prints, {s["sessions"]} sessions, {s["listed"]} game lists drawn with sessions, {s["deleted"]} objects deleted by a call, '
                  f'{s["lpixels"]} logistics pixel compares, {s["heaps"]} heap compares), against the original')
 
 

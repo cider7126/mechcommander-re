@@ -30,6 +30,7 @@ import test_logistics_panes as tp  # noqa: E402
 import test_logistics_dialogs as td  # noqa: E402
 import test_logistics_screens as ts  # noqa: E402
 from test_smuti import make_text  # noqa: E402
+from netsession import make_manager  # noqa: E402
 from heaps import s32  # noqa: E402
 from original import finish  # noqa: E402
 from test_widgets import CLASSES, Fail, u  # noqa: E402
@@ -75,22 +76,11 @@ class Chat(ts.Screens):
         for k, color in enumerate(self.colors):
             o.u32(o.r32(0x00808634) + LOGISTICS_COLORS + 4 * k, color)
         p.probe_ch_setup((I32 * 8)(*self.colors))
-        # The network game: GetPlayer's stand-in (name P<id>, color id % 6), MPlayer's session manager.
+        # The network game: MPlayer's session manager, its players P<id> numbered id % 6.
         mplayer = o.alloc(0x40)
-        o.u32(mplayer + 4, o.alloc(0x100))
+        o.u32(mplayer + 4, make_manager(o, [(pid, pid % 6, b'P%d' % pid) for pid in (0, 1, 7, 12, 0x1234)], 0x1234))
         o.u32(tb.EVENT_GLOBALS[3], mplayer)
-        self.players = {}
-        o.stub_function(tb.GET_PLAYER, self.get_player, 4)
         self.seen.update(messages=0, strings=0, resizes=0, resets=0)
-
-    def get_player(self, o):
-        pid = o.arg(0)
-        if pid not in self.players:
-            pl = o.alloc(0x600)
-            o.write(pl + 4, f'P{pid}'.encode() + b'\0')
-            o.u32(pl + 0x5d8, pid % 6)
-            self.players[pid] = pl
-        return self.players[pid]
 
     def orig_state(self, a):
         v = super().orig_state(a)
