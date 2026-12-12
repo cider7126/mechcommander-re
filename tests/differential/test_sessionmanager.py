@@ -83,7 +83,7 @@ class Manager(lr.Records):
         o.stub_import(lobby_vtable + 0x38, self.lobby_compound, 20)
 
     def qpf(self, o):
-        o.u32(o.arg(0), 1000000000 & 0xffffffff)
+        o.u32(o.arg(0), 1000000)
         o.u32(o.arg(0) + 4, 0)
         return 1
 

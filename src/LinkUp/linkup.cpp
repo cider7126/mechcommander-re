@@ -18,7 +18,7 @@ void clearThisAppGuid() { thisAppGUID = LinkUpGuid{}; }
 // FIX (A): QueryPerformanceCounter 0x0077a0ac (import).
 uint32_t linkUpCounter() {
   if (linkUpHooks.counter) return linkUpHooks.counter();
-  return uint32_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+  return uint32_t(std::chrono::duration_cast<std::chrono::microseconds>(
                       std::chrono::steady_clock::now().time_since_epoch())
                       .count());
 }
@@ -37,6 +37,7 @@ uint32_t TimeStamp() { return linkUpMilliseconds() - StartTime; }
 
 // FIX (A): docs/fixes.md (linkUpCounter): timeGetTime 0x0077a304 (import).
 uint32_t linkUpMilliseconds() {
+  if (linkUpHooks.milliseconds) return linkUpHooks.milliseconds();
   return uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(
                       std::chrono::steady_clock::now().time_since_epoch())
                       .count());

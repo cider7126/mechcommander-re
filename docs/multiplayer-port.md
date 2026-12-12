@@ -265,8 +265,8 @@ the session lost), and `HomeDirectory` in the write folder.
 `EnumeratePlayers`, `GetGroups`, `ProcessSystemMessages` with `HandlePreSystemMessage` and `HandlePostSystemMessage`,
 the player numbers (`GivePlayerAnID`), `AddPlayerOrGroup`, `PlayerOrGroupLeaving` (the server's successor),
 `DeletePlayerOrGroup`, `StartGame`, `SwitchServers`, the system information message, `GetProfileData`, `GetStats`
-and `OutputSessionManagerStats` (never called; preserved). The guaranteed sends, `SendPlayersInGroupMessages`, the
-caller-id calls and the dial-up are N5's and N7's, called through `sessionManagerHooks` until then.
+and `OutputSessionManagerStats` (never called; preserved). The caller-id calls and the dial-up are N5's, called
+through `sessionManagerHooks` until then; the guaranteed sends and `SendPlayersInGroupMessages` are N7's (below).
 
 What the code does:
 
@@ -302,6 +302,54 @@ reporting a player by a tail call into the callback), comparing the players, gro
 globals after each call. `diff_logistics_controls` compares `GameList` with sessions, and the chat, interface,
 mission results, camera and check-in tests read real managers on both sides (`tests/netsession.h`,
 `tests/differential/netsession.py`). The guards are `tests/test_linkup_bounds.cpp`'s.
+
+### Messages: the guaranteed layer (N7)
+
+`src/LinkUp/sessionmanager.cpp` (MC1-274) ports sending and receiving: `SendMessageA` (DirectPlay's `Send`, cut at
+0x200 bytes), `BroadcastMessage`, `SendMessageToServer`, the guaranteed sends to a player, a group and the server,
+`SetupMessageSendCounts`, `SendMessageFromInfo`, the pre-id lists (`SendPreIDGuaranteedMessages`), `ProcessMessages`
+with `ReceiveThread` (called from it: no thread), `RTProcessApplicationMessage`, `RTHandleNewGuaranteedMessage`,
+`RTGetIDFromPlayerNumber`, `RTGetPlayer`, the resends (`UpdateGuaranteedMessages`, `UpdatePlayerGuaranteedMessages`),
+`ProcessGuaranteedMessages`, `ProcessApplicationMessages`, `HandleApplicationMessage` (types 2, 3, 5 to 8, 0xa to 0xc),
+pings and latencies (`SendPing` with its sort, `HandlePingUpdate`, `SendLatencyInfo`, `ProcessLatencyMessage`,
+`TallyLatencies`), `SendPlayersInGroupMessages`, `GetPlayerListForGroup`, `BroadcastFile` and the file pieces.
+`SendVerifies` (0x00751b70), `ShiftPointerArray` (0x00751d50) and `UpdateFilesToSend` (0x00752bc0) are never called
+(no call, jump, pointer or address bytes in the exe): ported and preserved. So a file is announced and received, but
+the sender never sends its pieces.
+
+What the code does:
+
+- **Each frame** (`ProcessMessages`): the server pings every 2 seconds (+0xb98); everything waiting is received, each
+  sender's acknowledgements gathered (40 a frame at most: past that a guaranteed message is dropped unacknowledged and
+  waits for its resend) and sent; the verify lists resent where due; the system messages handled; then the
+  application's messages, and each sender's guaranteed ones in count order.
+- **Resends**: a copy is resent when its player's resend time (+0x5e8, 1,500 ms) times its tries has passed since it
+  was last sent: 1.5, then 3, then 4.5 seconds and so on. A sent copy whose send failed is dated one resend time
+  early (from `timeGetTime`, against the counter's ticks, as the exe). A player whose oldest unacknowledged count is
+  more than 127 behind its next is removed from the game (type 9). The receiver takes a count up to 127 ahead of the
+  next it expects and holds it until the gap fills.
+- **Where it gives way**: at five messages a second to each player the loopback test delivers everything at 5% loss
+  each way; at 10% a message lost four times running (about one in 800) waits 9 seconds, 127 more go out, and the
+  player is dropped. The exe's numbers stay (Open).
+- **Pings**: the server sends the other players' numbers sorted by average latency (type 10, VC6's qsort); the
+  others keep them as `playerOrder`, the server's successors. Latencies are each player's last five round trips.
+- **Files**: the begin (type 7) names the file and its folder under `HomeDirectory`; the pieces (type 8) end with a
+  zero byte; the receiver tells the file callback (+0x128) when one is complete.
+- **The transport**: ENet's packet throttle is held at full for every peer (`net_enet.cpp`), or ENet itself threw
+  away LinkUp's unreliable datagrams whenever the round trip varied (under load: hundreds of resends a run and
+  players dropped at 5% loss). LinkUp's own resends are the only loss control.
+
+`multiPlayerHooks.sendMessageToServerGuaranteed` is gone: `MultiPlayer::sendPlayerCheckIn` calls the manager.
+
+`tests/differential/test_session_messages.py` makes managers with players, numbers and groups on both sides and calls
+every N7 function at random, with DirectPlay's `Send` logged byte for byte and its `Receive` answering an inbox of the
+other players' messages (guaranteed ones near the expected counts, acknowledgements of what was sent, the id message,
+pings, removals, file begins and pieces), the clocks moved on; it compares every verify list, the incoming messages,
+the six verify buffers, the four message lists, the files received and the counters (32 calls, about 20,000 checks).
+`dpobject_guaranteed_messages_under_loss` (`tests/test_dpobject.cpp`) hosts and joins three managers over ENet on
+loopback with N1's loss shim at 5%, sends 100 numbered guaranteed messages from each to each and the host's 100 to
+everyone, and checks all 800 arrive once and in order with every copy acknowledged. The guards are
+`tests/test_linkup_bounds.cpp`'s.
 
 ## 3. The game's messages
 
@@ -483,7 +531,8 @@ a struct onto a buffer.
 - **The 0x200 cap.** `SendMessageA` truncates longer messages, as the exe does. `WorldStateChunk::pack` and the update
   builders size their messages under it. The truncation is kept and logged in the tests.
 - **Timers.** `QueryPerformanceCounter` ticks and `TicksPerMS` set the resend and ping clocks. The port's counter
-  keeps the exe's 32-bit wrap (the low part only is compared).
+  keeps the exe's 32-bit wrap (the low part only is compared), counting microseconds (N7: in nanoseconds it wrapped
+  every 4.3 seconds and a third resend never came).
 
 ## 6. Tests
 
@@ -525,5 +574,8 @@ stories M1b, M2, M2b, M3 and M3b; they wait on N6 and N8 for real sessions, and 
 ## Open
 
 - Whether the guaranteed layer's timings need a floor or a cap on a fast LAN (LinkUp measured 1999's modems and LANs):
-  kept as the exe has them unless a test shows a problem.
+  kept as the exe has them (N7's loopback test shows them holding at 5% loss; see N7 for where they give way).
+- A removed player's "removed" message (type 9) stays at the head of the application list and comes back each frame
+  (`ProcessApplicationMessages` answers -1 without taking it off): the game must leave the session on it. N8's
+  handler decides; check that it does.
 - MC1-219 (the ABL debugger's network callback) waits on N8.

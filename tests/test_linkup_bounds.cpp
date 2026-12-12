@@ -106,12 +106,14 @@ struct OwnManager {
       spAsserts += std::string(assertState.exceptionText ? assertState.exceptionText : "") + "\n";
       assertState.errorReturn = ERROR_RETURN_IGNORE;
     };
-    sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new TestDirectPlay; };
-    auto send = [](SessionManager*, uint32_t, void* message, uint32_t size, int32_t) {
-      const auto* b = static_cast<const uint8_t*>(message);
-      spSent.emplace_back(b, b + size);
+    struct Recording : TestDirectPlay {
+      int32_t Send(uint32_t, uint32_t, uint32_t, const void* data, uint32_t size) override {
+        const auto* b = static_cast<const uint8_t*>(data);
+        spSent.emplace_back(b, b + size);
+        return DP_OK;
+      }
     };
-    sessionManagerHooks.sendMessageToPlayerGuaranteed = send;
+    sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new Recording; };
     spAsserts.clear();
     spSent.clear();
     m = new SessionManager(LinkUpGuid{});
@@ -226,4 +228,136 @@ TEST(linkup_network_session_manager_none) {
   testSessionClear();
   EXPECT(networkLocalPlayerId() == 0);
   events.MPlayer = saved;
+}
+
+// MC1-274's guards (docs/fixes.md, SessionManager): the guaranteed layer past its messages and objects.
+namespace {
+FIDPMessage* messageOf(uint32_t from, const std::vector<uint8_t>& bytes, uint32_t room) {
+  auto* message = new FIDPMessage(from, room);
+  message->SetMessageBuffer(bytes.data(), uint32_t(bytes.size()));
+  message->fromId = from;
+  return message;
+}
+}  // namespace
+
+// 0x007521b0: an acknowledgement counting more entries than its message holds (the original reads on past it).
+TEST(linkup_acknowledgement_past_the_message) {
+  OwnManager own;
+  own.m->x138 = 1;
+  own.m->localPlayer = own.add(1, 0);
+  FIDPPlayer* from = own.add(2, 1);
+  auto* sent = new FIDPMessage(2, 0x10);
+  const uint8_t bytes[8] = {0x20, 0x10, 0, 7, 0, 0, 0, 0};
+  sent->SetMessageBuffer(bytes, sizeof bytes);
+  from->AddToVerifyList(sent);
+  // (its bytes in a buffer of their own, so ASan sees a read past them; LinkUp's heap is one block to it)
+  FIDPMessage* ack = messageOf(2, {1, 0, 0xff, 7, 0, 0, 0, 0, 0}, 0x10);
+  uint8_t* const heapBytes = ack->buffer;
+  std::vector<uint8_t> tight(ack->buffer, ack->buffer + 9);
+  ack->buffer = tight.data(), ack->bufferSize = 9;
+  own.m->RTProcessApplicationMessage(ack);
+  ack->buffer = heapBytes, ack->bufferSize = 0x10;
+  EXPECT(from->verifyList.count == 0);
+}
+
+// 0x007521b0: the id message naming a server number past it, and (from a lobby) a sender numbered past six: the
+// original reads past the message and writes past the verify buffers.
+TEST(linkup_id_message_past_the_message_and_buffers) {
+  for (int32_t lobby : {0, 1}) {
+    OwnManager own;
+    launchedFromLobby = lobby;
+    own.m->localPlayer = own.add(1, -1);
+    FIDPPlayer* from = own.add(2, 9);
+    own.m->serverId = 77;
+    std::vector<uint8_t> id(0x21);
+    id[0] = 2, id[1] = 0x10, id[2] = 1, id[8] = 1, id[0x20] = 0xff;
+    if (lobby == 0) id[12] = 2;
+    const std::vector<uint8_t> verify(own.m->verifyBuffer, own.m->verifyBuffer + 0xd800);
+    own.m->RTProcessApplicationMessage(messageOf(2, id, 0x21));
+    EXPECT(own.m->serverId == 77 && own.m->x138 == 1 && own.m->localPlayer->playerNumber == 0);
+    EXPECT(lobby ? from->playerNumber == 9 && std::memcmp(verify.data(), own.m->verifyBuffer, 0xd800) == 0
+                 : from->playerNumber == 1 && own.m->verifyBuffers[1][2] == uint8_t(verify[0x2400 + 2] + 1));
+    launchedFromLobby = 0;
+  }
+}
+
+// 0x00752f80, 0x00753140: the ping with more than six other players (the original's message holds them on past its
+// numbers) and a number no player has (the original's sort reads through 0).
+TEST(linkup_ping_past_six_players) {
+  OwnManager own;
+  own.m->x138 = 1;
+  own.m->isServer = 1;
+  own.m->localPlayer = own.add(1, 0);
+  for (uint32_t i = 0; i < 8; ++i) own.add(10 + i, i < 5 ? int32_t(i + 1) : 40 + int32_t(i));
+  EXPECT(own.m->SendPing() == 0 && spAsserts.find("nPlayers is incorrect") != std::string::npos);
+  EXPECT(spSent.size() == 8);
+  for (const auto& m : spSent) EXPECT(m.size() == 15 && m[8] == 6);
+}
+
+// 0x007531c0: a group of more players than the 300-byte message holds (the original writes on past it).
+TEST(linkup_players_in_group_past_the_message) {
+  OwnManager own;
+  own.m->x138 = 1;
+  own.m->localPlayer = own.add(1, 0);
+  own.add(5, 1);
+  DPNAME name;
+  name.lpszShortNameA = "g";
+  auto* group = new FIDPGroup(100, 0, &name, 0);
+  for (uint32_t id = 1000; id < 1080; ++id) group->AddPlayer(id);
+  own.m->groups.Add(group);
+  own.m->SendPlayersInGroupMessages(5);
+  EXPECT(spSent.size() == 1 && spSent[0].size() == 0x24);
+  uint32_t first;
+  std::memcpy(&first, spSent[0].data() + 0xc, 4);
+  EXPECT(first == 1000);
+}
+
+// 0x0074ea40's callers: the empty queue run out (the original takes a message from nothing and writes through 0).
+TEST(linkup_sends_with_the_empty_queue_out) {
+  OwnManager own;
+  own.m->localPlayer = own.add(1, 0);
+  EXPECT(own.m->emptyQueue->count == 0);
+  uint8_t message[0xc] = {0x10};
+  own.m->SendMessageToServerGuaranteed(message, 0xc);
+  own.m->SendMessageToPlayerGuaranteed(2, message, 0xc, 1);
+  own.m->SendMessageToServer(message, 0xc);
+  own.m->SendMessageToGroupGuaranteed(0, message, 0xc);
+  EXPECT(own.m->x54->count == 0 && own.m->x58->count == 0 && own.m->ReceiveThread() == 0);
+  own.m->x138 = 1;
+  FIDPPlayer* to = own.add(2, 1);
+  own.m->SendMessageToPlayerGuaranteed(2, message, 0xc, 1);
+  EXPECT(spSent.size() == 1 && to->verifyList.count == 0);
+}
+
+// 0x007539d0, 0x00753c10: a group that isn't there, a latency from no player (the original reads through 0).
+TEST(linkup_group_list_and_latency_from_no_one) {
+  OwnManager own;
+  FLinkedList<FIDPPlayer> list;
+  own.m->GetPlayerListForGroup(404, &list);
+  EXPECT(list.count == 0);
+  const uint8_t latency[12] = {0x0c, 0x10, 0, 0, 0, 0, 0, 0, 40};
+  own.m->ProcessLatencyMessage(latency, 77);
+  EXPECT(spSent.empty());
+}
+
+// 0x007558d0, 0x00756030: a file's begin with no end to its text or no name, a piece under 9 bytes, a ping of 200
+// numbers (the original reads past the message, through 0, before it, and writes past playerOrder).
+TEST(linkup_application_messages_past_their_bytes) {
+  OwnManager own;
+  own.m->localPlayer = own.add(1, 0);
+  own.add(2, 1);
+  std::vector<uint8_t> unended(0x10, 0x41);
+  unended[0] = 7, unended[1] = 0;
+  own.m->HandleApplicationMessage(messageOf(2, unended, 0x10));
+  std::vector<uint8_t> begin(0x10, 0);
+  begin[0] = 7, begin[7] = '\\', begin[8] = '\\';
+  own.m->HandleApplicationMessage(messageOf(2, begin, 0x10));
+  own.m->HandleApplicationMessage(messageOf(2, {8, 0, 0, 0, 0}, 0x10));
+  EXPECT(own.m->filesToReceive.count == 0);
+  own.m->serverId = 2;
+  own.m->lastCounter = 0x1234;
+  std::vector<uint8_t> ping(9 + 200, 3);
+  ping[0] = 10, ping[1] = 0, ping[8] = 200;
+  own.m->HandleApplicationMessage(messageOf(2, ping, uint32_t(ping.size())));
+  EXPECT(own.m->playerOrder[5] == 3 && own.m->lastCounter == 0x1234);
 }

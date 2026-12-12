@@ -1,12 +1,16 @@
 #include <cstdint>
 #include <cstring>
+#include <deque>
+#include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Lib/Heap.h"
 #include "LinkUp/dpgroup.h"
 #include "LinkUp/dpmessage.h"
 #include "LinkUp/dpplayer.h"
+#include "LinkUp/filetransfer.h"
 #include "LinkUp/linkup.h"
 #include "LinkUp/session.h"
 #include "LinkUp/sessionmanager.h"
@@ -97,7 +101,7 @@ PROBE int32_t probe_sm_state(SessionManager* m, uint32_t* out) {
   out[n++] = m->xb4 ? 1 : 0;
   out[n++] = m->xb8 ? 1 : 0;
   const uint32_t words[] = {m->xbc,  m->localId,  m->serverId,  m->xcc,  m->xd0,  m->xd8,  m->xe0,  m->autodial,
-                            m->x110, m->x114, m->systemCallback ? 1u : 0u, uint32_t(m->systemContext), m->x120, m->x124, m->x128, m->x12c,
+                            m->applicationCallback ? 1u : 0u, uint32_t(m->applicationContext), m->systemCallback ? 1u : 0u, uint32_t(m->systemContext), m->x120, m->x124, m->fileCallback ? 1u : 0u, uint32_t(m->fileContext),
                             m->isServer, m->x134, m->x138, m->xb44, m->lastCounter, m->xb98};
   for (uint32_t w : words) out[n++] = w;
   out[n++] = m->directPlay ? 1 : 0;
@@ -171,6 +175,9 @@ std::vector<uint32_t> smLog;
 int32_t smDpResult = 0;
 uint32_t smNextId = 0;
 uint32_t smEnumId = 0;
+int32_t smSendResult = 0;
+uint32_t smMs = 0;
+std::deque<std::pair<uint32_t, std::vector<uint8_t>>> smInbox;
 std::string smEnumName;
 void logText(const char* text) {
   for (const char* c = text ? text : ""; *c; ++c) smLog.push_back(uint8_t(*c));
@@ -195,7 +202,23 @@ struct ProbeDp6 : IDirectPlay3 {
     smEvents.push_back(1);
     return 0;
   }
-  int32_t Receive(uint32_t*, uint32_t*, uint32_t, void*, uint32_t*) override { return DPERR_NOMESSAGES; }
+  // The test's inbox (probe_sm7_inbox), as the original's Receive stand-in gives it.
+  int32_t Receive(uint32_t* from, uint32_t*, uint32_t, void* data, uint32_t* size) override {
+    if (smInbox.empty()) return DPERR_NOMESSAGES;
+    auto& [sender, bytes] = smInbox.front();
+    *from = sender;
+    const uint32_t room = *size;
+    *size = uint32_t(bytes.size());
+    if (room < bytes.size()) return DPERR_BUFFERTOOSMALL;
+    std::memcpy(data, bytes.data(), bytes.size());
+    smInbox.pop_front();
+    return DP_OK;
+  }
+  int32_t Send(uint32_t from, uint32_t to, uint32_t flags, const void* data, uint32_t size) override {
+    smLog.insert(smLog.end(), {0x68, from, to, flags, size});
+    logBytes(data, size);
+    return smSendResult;
+  }
   int32_t AddPlayerToGroup(uint32_t group, uint32_t player) override {
     smLog.insert(smLog.end(), {0x0c, group, player});
     return smDpResult;
@@ -297,23 +320,7 @@ void systemCallbackLog(FIDPMessage* message, uintptr_t context) {
 
 PROBE void probe_sm6_setup() {
   sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new ProbeDp6; };
-  sessionManagerHooks.sendMessageToServerGuaranteed = [](SessionManager*, void* message, uint32_t size) {
-    smLog.insert(smLog.end(), {0x7541b0, size});
-    logBytes(message, size);
-  };
-  sessionManagerHooks.sendMessageToPlayerGuaranteed = [](SessionManager*, uint32_t to, void* message, uint32_t size,
-                                                         int32_t now) {
-    smLog.insert(smLog.end(), {0x753f80, to, size, uint32_t(now)});
-    logBytes(message, size);
-  };
-  sessionManagerHooks.sendMessageToGroupGuaranteed = [](SessionManager*, uint32_t group, void* message,
-                                                        uint32_t size) {
-    smLog.insert(smLog.end(), {0x753470, group, size});
-    logBytes(message, size);
-  };
-  sessionManagerHooks.sendPlayersInGroupMessages = [](SessionManager*, uint32_t player) {
-    smLog.insert(smLog.end(), {0x7531c0, player});
-  };
+  linkUpHooks.milliseconds = [] { return smMs; };
   sessionManagerHooks.disableCallerID = [] { smLog.push_back(0x74d560); };
   sessionManagerHooks.reEnableCallerID = [] { smLog.push_back(0x74d6d0); };
   sessionManagerHooks.enableDialupNetworking = [](uint32_t autodial) {
@@ -536,6 +543,185 @@ PROBE int32_t probe_sm6_call(SessionManager* m, int32_t op, uint32_t a, uint32_t
     case 34: return m->GetStats(out);
     case 35: OutputSessionManagerStats(); return 0;
     case 36: return m->RemovePlayerFromGame(atIndex(m->players, int32_t(a)));
+    default: return -999;
+  }
+}
+
+// ---- MC1-274 (N7): the guaranteed layer (tests/differential/test_session_messages.py)
+namespace {
+void applicationCallbackLog(FIDPMessage* message, uintptr_t context) {
+  smLog.insert(smLog.end(), {0x110, message->fromId, message->dataSize, uint32_t(context)});
+  logBytes(message->buffer, message->dataSize);
+}
+void fileCallbackLog(const char* fileName, uintptr_t context) {
+  smLog.insert(smLog.end(), {0x128, uint32_t(context)});
+  logText(fileName);
+}
+void fileDoneLog(const char* fileName, uintptr_t context) {
+  smLog.insert(smLog.end(), {0x24, uint32_t(context)});
+  logText(fileName);
+}
+void putMessage(const std::function<void(uint32_t)>& put, const FIDPMessage* m) {
+  for (uint32_t v : {m->dataSize, m->playerId, m->fromId, m->sendTime, m->firstSendTime, m->resendCount,
+                     m->inVerifyList})
+    put(v);
+  const uint32_t n = m->dataSize < m->bufferSize ? m->dataSize : m->bufferSize;
+  for (uint32_t i = 0; i < n; ++i) put(m->buffer[i]);
+  put(0xffffffff);
+}
+}  // namespace
+
+PROBE void probe_sm7_send_result(int32_t result) { smSendResult = result; }
+PROBE void probe_sm7_ms(uint32_t ms) { smMs = ms; }
+PROBE void probe_sm7_inbox(uint32_t from, const uint8_t* bytes, uint32_t size) {
+  smInbox.emplace_back(from, std::vector<uint8_t>(bytes, bytes + size));
+}
+PROBE int32_t probe_sm7_inbox_left() { return int32_t(smInbox.size()); }
+PROBE void probe_sm7_inbox_clear() { smInbox.clear(); }
+PROBE void probe_sm7_msg_from(FIDPMessage* message, uint32_t from) { message->fromId = from; }
+PROBE void probe_sm7_msg_to(FIDPMessage* message, uint32_t to) { message->playerId = to; }
+PROBE void probe_sm7_zero_allocs(int32_t on) { heapZeroAllocations = on != 0; }
+PROBE void probe_sm7_verify_bytes(SessionManager* m, uint8_t* out) { std::memcpy(out, m->verifyBuffer, 0xd800); }
+// field 0 the application callback (context value, 0 none), 1 the file callback, 2 xb98, 3 lastCounter, 4 xb44,
+// 5 serverId.
+PROBE void probe_sm7_set(SessionManager* m, int32_t field, uint32_t value) {
+  switch (field) {
+    case 0: m->applicationCallback = value ? applicationCallbackLog : nullptr, m->applicationContext = value; break;
+    case 1: m->fileCallback = value ? fileCallbackLog : nullptr, m->fileContext = value; break;
+    case 2: m->xb98 = value; break;
+    case 3: m->lastCounter = value; break;
+    case 4: m->xb44 = value; break;
+    default: m->serverId = value; break;
+  }
+}
+// Player `index`'s field: 0 x5e0, 1 x5e8, 2 latencies[0..4] (value: index << 24 | latency), 3 nextIncoming.
+PROBE void probe_sm7_player_set(SessionManager* m, int32_t index, int32_t field, uint32_t value) {
+  FIDPPlayer* p = atIndex(m->players, index);
+  switch (field) {
+    case 0: p->x5e0 = value; break;
+    case 1: p->x5e8 = value; break;
+    case 2: p->latencies[value >> 24] = int32_t(value & 0xffffff); break;
+    default: p->nextIncoming = uint8_t(value); break;
+  }
+}
+PROBE void probe_sm7_list_add(SessionManager* m, int32_t list, FIDPMessage* message) {
+  FIDPMsgList* lists[] = {m->applicationMessages, m->x50, m->x54, m->x58, m->emptyQueue};
+  if (list == 4) m->AddMessageToEmptyQueue(message);
+  else lists[list]->Add(message);
+}
+// What test_session_messages.py n7_state reads of the original.
+PROBE int32_t probe_sm7_state(SessionManager* m, uint32_t* out) {
+  int32_t n = 0;
+  std::function<void(uint32_t)> put = [&](uint32_t v) { out[n++] = v; };
+  auto text = [&](const char* s) {
+    for (const char* c = s ? s : ""; *c; ++c) put(uint8_t(*c));
+    put(0xffffffff);
+  };
+  for (FLink<FIDPPlayer>* at = m->players.head; at; at = at->next) {
+    FIDPPlayer* p = at->data;
+    put(uint32_t(p->verifyList.count));
+    for (FLink<FIDPMessage>* v = p->verifyList.head; v; v = v->next) putMessage(put, v->data);
+    for (uint32_t v : {uint32_t(p->latencyIndex), uint32_t(p->latencies[0]), uint32_t(p->latencies[1]),
+                       uint32_t(p->latencies[2]), uint32_t(p->latencies[3]), uint32_t(p->latencies[4]),
+                       uint32_t(p->averageLatency), uint32_t(p->nextToProcess), uint32_t(p->nextIncoming),
+                       uint32_t(p->incomingCount), p->x5e0, p->x5e8})
+      put(v);
+    for (uint32_t i = 0; i < 0x100; ++i)
+      if (p->incoming[i]) put(i), putMessage(put, p->incoming[i]);
+    put(0xffffffff);
+  }
+  for (uint8_t* b : m->verifyBuffers) {
+    const uint32_t size = 3 + uint32_t(b[2]) * 6;
+    for (uint32_t i = 0; i < size; ++i) put(b[i]);
+    put(0xffffffff);
+  }
+  for (FIDPMsgList* list : {m->applicationMessages, m->x50, m->x54, m->x58}) {
+    put(uint32_t(list->count));
+    for (FIDPMsgLink* at = list->head; at; at = at->next) putMessage(put, at->message);
+  }
+  for (FLinkedList<FileTransferInfo>* list : {&m->filesToSend, &m->filesToReceive}) {
+    put(uint32_t(list->count));
+    for (FLink<FileTransferInfo>* at = list->head; at; at = at->next) {
+      FileTransferInfo* f = at->data;
+      put(f->transferId), put(f->fileSize), put(f->done ? 1 : 0);
+      text(f->fileName);
+      text(f->directory);
+    }
+  }
+  for (uint32_t v : {m->xb44, m->lastCounter, m->xb98, uint32_t(inReceiveThread), uint32_t(m->emptyQueue->count)})
+    put(v);
+  return n;
+}
+// The N7 calls by number (test_session_messages.py); `bytes` (0x200) in and out for the sends' messages.
+PROBE int32_t probe_sm7_call(SessionManager* m, int32_t op, uint32_t a, uint32_t b, uint32_t c, FIDPMessage* message,
+                             const char* text, const char* text2, uint8_t* bytes) {
+  auto player = [&](uint32_t i) { return int32_t(i) < 0 ? nullptr : atIndex(m->players, int32_t(i)); };
+  switch (op) {
+    case 0: return m->SendVerifies();
+    case 1: m->ProcessMessages(); return 0;
+    case 2: m->ProcessGuaranteedMessages(); return 0;
+    case 3: return m->ProcessApplicationMessages();
+    case 4: return m->ReceiveThread();
+    case 5: m->RTProcessApplicationMessage(message); return 0;
+    case 6: m->RTHandleNewGuaranteedMessage(message, player(a)); return 0;
+    case 7: return int32_t(m->RTGetIDFromPlayerNumber(int32_t(a)));
+    case 8: return indexIn(m->players, m->RTGetPlayer(a));
+    case 9: m->UpdatePlayerGuaranteedMessages(player(a), b); return 0;
+    case 10: m->UpdateGuaranteedMessages(); return 0;
+    case 11: m->UpdateFilesToSend(); return 0;
+    case 12: {  // a: 0 the players, else that group's
+      if (a == 0) {
+        m->SetupMessageSendCounts(bytes, &m->players);
+        return 0;
+      }
+      FLinkedList<FIDPPlayer> list;
+      m->GetPlayerListForGroup(a, &list);
+      m->SetupMessageSendCounts(bytes, &list);
+      while (list.head) list.Del(list.head->data);
+      return 0;
+    }
+    case 13: return m->SendPing();
+    case 14: m->SendPlayersInGroupMessages(a); return 0;
+    case 15: m->SendPreIDGuaranteedMessages(); return 0;
+    case 16: m->SendMessageToGroupGuaranteed(a, bytes, b); return 0;
+    case 17: {  // the list's players as indexes, into bytes
+      FLinkedList<FIDPPlayer> list;
+      m->GetPlayerListForGroup(a, &list);
+      int32_t k = 0;
+      for (FLink<FIDPPlayer>* at = list.head; at; at = at->next) bytes[k++] = uint8_t(indexIn(m->players, at->data));
+      while (list.head) list.Del(list.head->data);
+      return k;
+    }
+    case 18: return int32_t(m->TallyLatencies());
+    case 19: m->ProcessLatencyMessage(bytes, a); return 0;
+    case 20: m->SendLatencyInfo(); return 0;
+    case 21: m->SendMessageToPlayerGuaranteed(a, bytes, b, int32_t(c)); return 0;
+    case 22: m->SendMessageToServerGuaranteed(bytes, b); return 0;
+    case 23: m->BroadcastMessage(bytes, b); return 0;
+    case 24: m->SendMessageToServer(bytes, b); return 0;
+    case 25: return m->SendMessageA(a, bytes, b);
+    case 26: return m->BroadcastFile(text, text2, c ? fileDoneLog : nullptr);
+    case 27: m->SendMessageFromInfo(message); return 0;
+    case 28: m->HandleApplicationMessage(message); return 0;
+    case 29: m->HandlePingUpdate(message); return 0;
+    case 30: {  // ShiftPointerArray on ten words (bytes), from a, last b
+      void* words[10];
+      for (int32_t i = 0; i < 10; ++i) {
+        uint32_t w;
+        std::memcpy(&w, bytes + 4 * i, 4);
+        words[i] = reinterpret_cast<void*>(uintptr_t(w));
+      }
+      ShiftPointerArray(words, int32_t(a), int32_t(b));
+      for (int32_t i = 0; i < 10; ++i) {
+        const uint32_t w = uint32_t(reinterpret_cast<uintptr_t>(words[i]));
+        std::memcpy(bytes + 4 * i, &w, 4);
+      }
+      return 0;
+    }
+    case 31: {
+      const int32_t x = int32_t(a), y = int32_t(b);
+      return comparePlayerLatencies(&x, &y);
+    }
     default: return -999;
   }
 }

@@ -1881,3 +1881,12 @@ When a mission ends the game writes the next mission's starting force from what 
   of the 50 you have, and at 50 it says you are full. Buying a mech or vehicle while at 50 is refused.
 - A part's info line in the purchase screen reads "0.0 m" for most parts that are not weapons, in the
   original too.
+
+## Sending a mission to a player who lacks it (MC1-274)
+
+- The network code can announce a file to the other players and write it on their side as its pieces arrive, and the
+  game announces a mission this way when a joining player lacks it. But the part that cuts the file into pieces and
+  sends them (`UpdateFilesToSend`) is never called anywhere in the game, so the announced file is never sent: the
+  joiner gets an empty file and nothing more.
+- Messages that must arrive are resent after 1.5 seconds, then 3, then 4.5 and so on. A player who falls 127 such
+  messages behind is dropped from the game, so on a link losing about one packet in ten a busy game can drop a player.

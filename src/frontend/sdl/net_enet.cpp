@@ -543,6 +543,8 @@ void EnetTransport::Impl::service(uint32_t ms) {
     switch (ev.type) {
       case ENET_EVENT_TYPE_CONNECT: {
         if (o.timeout_ms) enet_peer_timeout(ev.peer, 0, o.timeout_ms, o.timeout_ms);
+        // FIX (A): docs/multiplayer-port.md (N7, the transport).
+        enet_peer_throttle_configure(ev.peer, ENET_PEER_PACKET_THROTTLE_INTERVAL, 0, 0);
         if (ev.peer == to_host && !welcomed) {
           Writer w;
           w.u8(kHello), w.u32(kProtocol), w.str(desc.password);

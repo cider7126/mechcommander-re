@@ -1,13 +1,18 @@
 // FIX (A): docs/multiplayer-port.md section 4 (the DirectPlay3 object).
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "Lib/Heap.h"
+#include "LinkUp/dpmessage.h"
 #include "LinkUp/dpobject.h"
+#include "LinkUp/dpplayer.h"
 #include "LinkUp/linkup.h"
 #include "LinkUp/session.h"
 #include "LinkUp/sessionmanager.h"
@@ -20,12 +25,14 @@ using sdlfe::EnetTransport;
 
 struct Fixture {
   std::function<void()> waiting;
+  double loss = 0;
   DirectPlay3::MakeTransport make() {
     return [this](bool) {
       sdlfe::NetOptions o;
       o.bind = "127.0.0.1";
       o.discovery_port = 0;
       o.timeout_ms = 400;
+      o.loss = loss;
       o.while_waiting = [this] {
         if (waiting) waiting();
       };
@@ -258,7 +265,7 @@ TEST(dpobject_session_manager_connects) {
   LinkUpGuid app;
   app.data1 = 0x12345678;
   auto* m = new SessionManager(app);
-  EXPECT(TicksPerMS == 1000000 && thisAppGUID == app && SessionManager::GetGlobalPointer(&f) == m);
+  EXPECT(TicksPerMS == 1000 && thisAppGUID == app && SessionManager::GetGlobalPointer(&f) == m);
   EXPECT(!SessionManager::ReleaseGlobalPointer(m) && SessionManager::ReleaseGlobalPointer(&f));
   EXPECT(m->connections.count == 1 && m->connectionTypes == 1 && m->GetConnections()->Head()->protocolType == 1);
   EXPECT(m->connectionType == -1 && m->SetCurrentConnection(1) == 0 && m->connectionType == 1 && sessionsAsked == 1);
@@ -293,4 +300,168 @@ TEST(dpobject_home_directory_is_the_write_folder) {
   m->SetHomeDirectory(std::string(0x300, 'x').c_str());
   EXPECT(std::string(HomeDirectory).size() == 0x1ff);
   HomeDirectory[0] = 0;
+}
+
+// N7 over loopback under N1's loss shim (MC1-274): a host and two joiners, their ids given by the host's id message,
+// then numbered guaranteed messages each to each and the host's to everyone, every one arriving once and in order
+// (docs/multiplayer-port.md section 7).
+namespace {
+struct Arrived {
+  int32_t receiver;
+  uint8_t sender, way;
+  uint32_t seq;
+};
+std::vector<Arrived> arrived;
+std::set<std::vector<uint8_t>> firstSends;
+int32_t resends = 0;
+// Each machine's DirectPlay, counting the numbered messages' sends again (resends).
+struct Counting : DirectPlay3 {
+  using DirectPlay3::DirectPlay3;
+  int32_t Send(uint32_t from, uint32_t to, uint32_t flags, const void* data, uint32_t size) override {
+    const auto* b = static_cast<const uint8_t*>(data);
+    if (size == 14 && (b[0] | (b[1] & 3) << 8) == 0x20) {
+      std::vector<uint8_t> key(b + 8, b + 14);
+      key.push_back(uint8_t(to)), key.push_back(uint8_t(from));
+      if (!firstSends.insert(key).second) ++resends;
+    }
+    return DirectPlay3::Send(from, to, flags, data, size);
+  }
+};
+void onApplication(FIDPMessage* message, uintptr_t receiver) {
+  const uint8_t* b = message->buffer;
+  if ((b[0] | (b[1] & 3) << 8) != 0x20 || message->dataSize != 14) return;
+  uint32_t seq;
+  std::memcpy(&seq, b + 10, 4);
+  arrived.push_back({int32_t(receiver), b[8], b[9], seq});
+}
+DirectPlay3* dpOf(SessionManager* m) { return static_cast<DirectPlay3*>(m->directPlay); }
+}  // namespace
+
+TEST(dpobject_guaranteed_messages_under_loss) {
+  UserHeap* before = linkUpHeap;
+  linkUpHeap = nullptr;
+  InitLinkUpHeap();
+  // (the pace: five a second to each player; a spread past 127 unacknowledged drops the player, IsVerifyListFull)
+  constexpr int32_t kPlayers = 3, kMessages = 100, kGapMs = 200;
+  const double loss = std::getenv("MCG_TEST_LOSS") ? std::atof(std::getenv("MCG_TEST_LOSS")) : 0.05;
+  static Fixture fs[kPlayers];
+  static SessionManager* m[kPlayers] = {};
+  static int32_t making = 0;
+  for (int32_t i = 0; i < kPlayers; ++i) {
+    fs[i].loss = loss;
+    fs[i].waiting = [i] {
+      for (int32_t j = 0; j < kPlayers; ++j)
+        if (j != i && m[j] && m[j]->directPlay) service(*dpOf(m[j]));
+    };
+  }
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new Counting(fs[making].make()); };
+  LinkUpGuid app;
+  app.data1 = 0x274;
+  // three machines' managers in one process: the original makes one (0x0080a680), the global the host's
+  for (making = 0; making < kPlayers; ++making) {
+    sessionManagerMade = 0;
+    m[making] = new SessionManager(app);
+  }
+  sessionManager = m[0];
+  arrived.clear();
+  firstSends.clear();
+  resends = 0;
+  making = 0;
+  m[0]->ConnectTCP("");
+  DPSESSIONDESC2 desc{};
+  desc.dwSize = 0x50;
+  desc.dwFlags = DPSESSION_KEEPALIVE | DPSESSION_MIGRATEHOST;
+  desc.dwMaxPlayers = 6;
+  desc.guidApplication = app;
+  desc.lpszSessionNameA = "Game";
+  FIDPSession hosted(desc);
+  EXPECT(m[0]->HostSession(hosted, "Host") == 0);
+  const std::string there = at(*dpOf(m[0]));
+  auto frame = [&] {
+    for (int32_t i = 0; i < kPlayers; ++i) {
+      if (m[i]->directPlay) service(*dpOf(m[i]));
+      m[i]->ProcessMessages();
+    }
+  };
+  for (making = 1; making < kPlayers; ++making) {
+    SessionManager* j = m[making];
+    j->ConnectTCP(there.c_str());
+    for (int32_t tries = 0; tries < 20 && j->GetSessions()->count == 0; ++tries) frame();
+    EXPECT(j->sessions.count == 1);
+    if (j->sessions.count != 1) return;
+    EXPECT(j->JoinSession(&j->sessions.head->data->desc.guidInstance, making == 1 ? "Ann" : "Bob") == 0);
+  }
+  // the ids: every manager with every player numbered, the id message taken (+0x138)
+  auto numbered = [&] {
+    for (SessionManager* x : m) {
+      if (x->x138 == 0 || x->players.count != kPlayers) return false;
+      for (FLink<FIDPPlayer>* l = x->players.head; l; l = l->next)
+        if (l->data->playerNumber < 0 || l->data->playerNumber > 5 || l->data->x5e4 == 0) return false;
+    }
+    return true;
+  };
+  const auto deadline = [](int32_t s) { return std::chrono::steady_clock::now() + std::chrono::seconds(s); };
+  for (auto end = deadline(30); !numbered() && std::chrono::steady_clock::now() < end;) frame();
+  EXPECT(numbered());
+  for (int32_t i = 0; i < kPlayers; ++i) {
+    m[i]->applicationCallback = onApplication;
+    m[i]->applicationContext = uintptr_t(i);
+  }
+  // each sends kMessages to each other player (way 0) and the host kMessages to everyone (way 1), a few a frame
+  uint32_t sent = 0;
+  for (uint32_t seq = 0; seq < uint32_t(kMessages); ++seq) {
+    for (int32_t i = 0; i < kPlayers; ++i) {
+      for (int32_t k = 0; k < kPlayers; ++k) {
+        if (k == i) continue;
+        uint8_t message[14] = {0x20, 0, 0, 0, 0, 0, 0, 0, uint8_t(i), 0};
+        std::memcpy(message + 10, &seq, 4);
+        m[i]->SendMessageToPlayerGuaranteed(m[k]->localId, message, 14, 1);
+        ++sent;
+      }
+    }
+    uint8_t message[14] = {0x20, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+    std::memcpy(message + 10, &seq, 4);
+    m[0]->SendMessageToGroupGuaranteed(0, message, 14);
+    sent += kPlayers - 1;
+    for (auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(kGapMs);
+         std::chrono::steady_clock::now() < end;)
+      frame();
+  }
+  auto waiting = [&] {
+    int32_t n = 0;
+    for (SessionManager* x : m)
+      for (FLink<FIDPPlayer>* l = x->players.head; l; l = l->next) n += l->data->verifyList.count;
+    return n;
+  };
+  for (auto end = deadline(120); (arrived.size() < sent || waiting() > 0) && std::chrono::steady_clock::now() < end;)
+    frame();
+  // every (sender, receiver, way) in order, each once
+  uint32_t next[kPlayers][kPlayers][2] = {};
+  bool inOrder = true;
+  for (const Arrived& a : arrived) {
+    uint32_t& want = next[a.sender][a.receiver][a.way];
+    if (a.seq != want) inOrder = false;
+    want = a.seq + 1;
+  }
+  std::fprintf(stderr, "guaranteed under loss %.2f: %zu of %u arrived, %d resent, %d unverified\n", loss,
+               arrived.size(), sent, resends, waiting());
+  EXPECT(arrived.size() == sent && inOrder && waiting() == 0 && (loss == 0 || resends > 0));
+  if (arrived.size() != sent || waiting() != 0)  // (each machine's view of the others, for a failure)
+    for (int32_t i = 0; i < kPlayers; ++i)
+      for (FLink<FIDPPlayer>* l = m[i]->players.head; l; l = l->next) {
+        const FIDPPlayer* p = l->data;
+        const FIDPMessage* v = p->verifyList.head ? p->verifyList.head->data : nullptr;
+        std::fprintf(stderr, "  machine %d, player %u: number %d, active %u, %d unacknowledged (oldest count %d, %u tries, "
+                     "%u ms), next %u, %u held, empty queue %d\n", i, p->id, p->playerNumber, p->x5e4,
+                     p->verifyList.count, v ? v->buffer[2 + p->playerNumber] : -1, v ? v->inVerifyList : 0,
+                     v ? (linkUpCounter() - v->sendTime) / TicksPerMS : 0, p->nextIncoming, p->incomingCount,
+                     m[i]->emptyQueue->count);
+      }
+  for (int32_t i = kPlayers - 1; i >= 0; --i) {
+    delete m[i];
+    m[i] = nullptr;
+  }
+  sessionManagerHooks = {};
+  DestroyLinkUpHeap();
+  linkUpHeap = before;
 }

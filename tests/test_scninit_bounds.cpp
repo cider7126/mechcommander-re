@@ -1198,14 +1198,12 @@ TEST(scninit_finish_network_without_teams) {
   Saved saved;
   static MultiPlayer net;
   static uint8_t message[0x20];
-  static int32_t sent;
   net = MultiPlayer{};
   std::memset(message, 0xcd, sizeof message);
-  sent = 0;
   net.messageBuffer = message, net.localPlayer = 3, net.localTeam = 1;
-  multiPlayerHooks.sendMessageToServerGuaranteed = [](void*, void* m, uint32_t size) {
-    sent += m == message && size == 10;
-  };
+  SessionManager& manager = testSessionClear();
+  net.sessionManager = &manager;
+  const int32_t held = manager.x58->count;
   static Team* clan;
   static Commander* second;
   static Commander* home;
@@ -1223,7 +1221,10 @@ TEST(scninit_finish_network_without_teams) {
                            "ul NumClanObjectives = 1\r\n" + objectiveBlock(0) + objectiveBlock(1) +
                            "[Commander:1]\r\nl NumSmallStrikes = 4\r\n";
   runFinish(worldDir("finish_network", partsFit(more)));
-  EXPECT(finishRun.result == 0 && finishRun.table && !finishRun.eye && sent == 1);
+  EXPECT(finishRun.result == 0 && finishRun.table && !finishRun.eye && manager.x58->count == held + 1);
+  const FIDPMessage* sent = manager.x58->head->message;
+  for (FIDPMsgLink* at = manager.x58->head; at; at = at->next) sent = at->message;
+  EXPECT(sent->dataSize == 10 && std::memcmp(sent->buffer, message, 10) == 0);
   EXPECT(net.chatCallback != nullptr && message[0] == 0x0f && message[1] == 0x10 && message[8] == 3 && message[9] == 1);
   EXPECT(message[2] == 0 && message[7] == 0 && message[10] == 0xcd);
   EXPECT(!reported(" Incorrect # of objectives "));
@@ -1237,12 +1238,17 @@ TEST(scninit_finish_check_in) {
   static int32_t handled;
   handled = 0, from = 0;
   multiPlayerHooks.handleAppPlayerCheckIn = [](uint32_t id, const void*) { from = id, handled++; };
-  multiPlayerHooks.sendMessageToServerGuaranteed = [](void*, void*, uint32_t) { handled += 100; };
   MultiPlayer net;
   net.sessionManager = &testSessionPlayers({77}, 77);
+  const int32_t held = testSessionManager().x58->count;
   net.isServer = 1;
   EXPECT(net.sendPlayerCheckIn() == 0 && handled == 0);
   uint8_t message[10] = {};
   net.messageBuffer = message;
   EXPECT(net.sendPlayerCheckIn() == 0 && handled == 1 && from == 77 && message[0] == 0x0f && message[1] == 0x10);
+  EXPECT(testSessionManager().x58->count == held);
+  net.isServer = 0;
+  EXPECT(net.sendPlayerCheckIn() == 0 && handled == 1 && testSessionManager().x58->count == held + 1);
+  net.sessionManager = nullptr;  // (no session manager: nothing sent, docs/fixes.md)
+  EXPECT(net.sendPlayerCheckIn() == 0 && handled == 1 && testSessionManager().x58->count == held + 1);
 }

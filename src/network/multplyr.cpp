@@ -121,8 +121,8 @@ int32_t MultiPlayer::sendPlayerCheckIn() {
     if (multiPlayerHooks.handleAppPlayerCheckIn != nullptr)
       multiPlayerHooks.handleAppPlayerCheckIn(
           sessionLocalPlayerId(sessionManager), message);
-  } else if (multiPlayerHooks.sendMessageToServerGuaranteed != nullptr) {
-    multiPlayerHooks.sendMessageToServerGuaranteed(sessionManager, message, 10);
+  } else if (sessionManager != nullptr) {  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn).
+    static_cast<SessionManager*>(sessionManager)->SendMessageToServerGuaranteed(message, 10);
   }
   return 0;
 }

@@ -52,8 +52,6 @@ class MultiPlayer {
 
 struct MultiPlayerHooks {
   void (*handleAppPlayerCheckIn)(uint32_t from, const void* message) = nullptr;  // stands for handleAppPlayerCheckIn 0x00601ea0 (MC1-171)
-  // stands for SessionManager::SendMessageToServerGuaranteed 0x007541b0 (MC1-171)
-  void (*sendMessageToServerGuaranteed)(void* sessionManager, void* message, uint32_t size) = nullptr;
   // stands for MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-171)
   void (*sendPlayerArtillery)(uint32_t player, int32_t kind, vector_3d position, int32_t seconds) = nullptr;
 };

@@ -1,10 +1,12 @@
 #pragma once
 // The SessionManager the tests put at MPlayer +0x4: made once in LinkUp's heap on a DirectPlay that answers nothing,
-// its connection TCP, its players given as tests/differential/netsession.py gives the original's.
+// its connection TCP, its empty queue filled, its players given as tests/differential/netsession.py gives the
+// original's.
 #include <cstdint>
 #include <cstdio>
 #include <initializer_list>
 
+#include "LinkUp/dpmessage.h"
 #include "LinkUp/dpplayer.h"
 #include "LinkUp/linkup.h"
 #include "LinkUp/session.h"
@@ -21,6 +23,7 @@ inline SessionManager& testSessionManager() {
     sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new TestDirectPlay; };
     auto* made = new SessionManager(LinkUpGuid{});
     made->connectionType = 1;  // TCP, as after SetCurrentConnection
+    for (int32_t i = 0; i < 100; ++i) made->emptyQueue->Add(new FIDPMessage(0, 0x200));  // as a session's start
     sessionManagerHooks = saved;
     return made;
   }();

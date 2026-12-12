@@ -33,7 +33,7 @@ FileTransferInfo::FileTransferInfo(uint32_t messagePlayer, uint32_t toPlayer, co
   }
   message = new FIDPMessage(messagePlayer, 0x200);
   message->playerId = toPlayer;
-  x24 = 0;
+  done = nullptr;
   buffer = static_cast<uint8_t*>(linkUpHeap->malloc(600));
 }
 

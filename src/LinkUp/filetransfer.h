@@ -18,7 +18,7 @@ class FileTransferInfo {
   char* directory = nullptr;       // +0x18
   uint32_t fileSize = 0;           // +0x1c
   uint32_t x20 = 0;                // +0x20
-  uint32_t x24 = 0;                // +0x24
+  void (*done)(const char* fileName, uintptr_t) = nullptr;  // +0x24
 
   FileTransferInfo(uint32_t messagePlayer, uint32_t toPlayer, const char* name, const char* folder, uint32_t size,
                    TransferType type);

@@ -672,6 +672,7 @@ namespace {
 uint8_t sgMessage[0x400];
 std::vector<std::array<uint32_t, 5>> sgNetLog;
 }
+int32_t sgHeld = 0;
 PROBE void probe_sg_net(int32_t isServer, uint32_t playerId, int32_t preset) {
   MultiPlayer* const net = static_cast<MultiPlayer*>(events.MPlayer);
   std::memset(sgMessage, 0xcd, sizeof sgMessage);
@@ -684,13 +685,21 @@ PROBE void probe_sg_net(int32_t isServer, uint32_t playerId, int32_t preset) {
   multiPlayerHooks.handleAppPlayerCheckIn = [](uint32_t from, const void* message) {
     sgNetLog.push_back({1, from, uint32_t(static_cast<const uint8_t*>(message) - sgMessage), 0, 0});
   };
-  multiPlayerHooks.sendMessageToServerGuaranteed = [](void*, void* message, uint32_t size) {
-    sgNetLog.push_back({2, uint32_t(static_cast<uint8_t*>(message) - sgMessage), size, 0, 0});
-  };
+  sgHeld = testSessionManager().x58->count;
 }
 // The message's first 16 bytes, checkedIn[6], the chat callback (1 ScenarioChatCallback), then the log.
 PROBE int32_t probe_sg_net_state(uint8_t* message, int32_t* checked, uint32_t* log, int32_t room) {
   const MultiPlayer* const net = static_cast<MultiPlayer*>(events.MPlayer);
+  // the check-ins sent to the server: held in the manager's server list (the message's copy, from messageBuffer)
+  SessionManager& manager = testSessionManager();
+  int32_t i = 0;
+  for (FIDPMsgLink* at = manager.x58->head; at; at = at->next)
+    if (i++ >= sgHeld) sgNetLog.push_back({2, 0, at->message->dataSize, 0, 0});
+  while (manager.x58->count > 0) {  // (back to the empty queue)
+    manager.emptyQueue->Add(manager.x58->Head());
+    manager.x58->TossHead();
+  }
+  sgHeld = 0;
   std::memcpy(message, sgMessage, 16);
   std::memcpy(checked, net->checkedIn, sizeof net->checkedIn);
   int32_t n = 0;

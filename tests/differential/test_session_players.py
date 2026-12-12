@@ -49,7 +49,7 @@ CLEAR_SESSIONS, GET_SESSIONS, GET_PLAYERS, ENUM_PLAYERS, GET_GROUPS = 0x751510, 
 PROCESS_SYSTEM, START, SWITCH, BANDWIDTH, GIVE_ID, ADD_POG = 0x751d90, 0x752f00, 0x753e50, 0x754680, 0x754700, 0x754880
 GET_NUMBER, LEAVING, DELETE_POG, PROFILE, OUTPUT_STATS, GET_STATS = (0x754f20, 0x754fc0, 0x7550d0, 0x7569f0, 0x756b80,
                                                                      0x756cf0)
-SEND_SERVER, SEND_PLAYER, SEND_GROUP, SEND_IN_GROUP = 0x7541b0, 0x753f80, 0x753470, 0x7531c0
+DPERR_NOMESSAGES, DPERR_BUFFERTOOSMALL = 0x887700be, 0x8877001e
 DISABLE_CID, REENABLE_CID, DIALUP = 0x74d560, 0x74d6d0, 0x750390
 MEMORY_STATUS, CREATE_EVENT, CLOSE_HANDLE = 0x77a098, 0x77a104, 0x77a0a4
 ML_ADD = 0x74ce00
@@ -65,6 +65,7 @@ SIGNATURES = {
     'probe_sm6_player_verify': ([P, I32, P], None), 'probe_sm6_system_add': ([P, P], None),
     'probe_sm6_create_message': ([P, U32, U32, U32, U32, S, S], None),
     'probe_sm6_enum_player': ([U32, S], None), 'probe_sm6_fresh_heap': ([], None),
+    'probe_sm7_send_result': ([I32], None), 'probe_sm7_ms': ([U32], None), 'probe_sm7_inbox': ([U32, PU8, U32], None),
     'probe_sm6_call': ([P, I32, U32, U32, U32, U32, S, PU8, ctypes.c_char_p], I32),
 }
 SET_FIELDS = {0: 0xb0, 1: 0x130, 2: 0x138, 3: 0xec, 4: 0xe8, 5: 0xc0}
@@ -102,13 +103,13 @@ class Players(sm.Manager):
         o.stub_import(v + 0x60, self.dp_open, 12)
         o.stub_import(v + 0x6c, self.dp_set_group_data, 20)
         o.stub_import(v + 0x7c, lambda o: self.logged([0x7c, o.r32(o.arg(1) + 4), o.arg(2)]), 12)
-        o.stub_function(SEND_SERVER, lambda o: self.logged([SEND_SERVER, o.arg(1)] + self.bytes_at(o.arg(0), o.arg(1))),
-                        8)
-        o.stub_function(SEND_PLAYER, lambda o: self.logged([SEND_PLAYER, o.arg(0), o.arg(2), o.arg(3)] +
-                                                           self.bytes_at(o.arg(1), o.arg(2))), 16)
-        o.stub_function(SEND_GROUP, lambda o: self.logged([SEND_GROUP, o.arg(0), o.arg(2)] +
-                                                          self.bytes_at(o.arg(1), o.arg(2))), 12)
-        o.stub_function(SEND_IN_GROUP, lambda o: self.logged([SEND_IN_GROUP, o.arg(0)]), 4)
+        # Send: logged with its bytes; Receive: the test's inbox (MC1-274)
+        self.send_result = 0
+        self.ms = 0
+        self.inbox = []
+        o.stub_import(v + 0x68, self.dp_send, 24)
+        o.stub_import(v + 0x64, self.dp_receive, 24)
+        o.stub_import(sm.TIME_GET_TIME, lambda o: self.ms, 0)
         o.stub_function(DISABLE_CID, lambda o: self.logged([DISABLE_CID]), 0)
         o.stub_function(REENABLE_CID, lambda o: self.logged([REENABLE_CID]), 0)
         o.stub_function(DIALUP, lambda o: self.logged([DIALUP, o.arg(0)]), 0)
@@ -126,6 +127,45 @@ class Players(sm.Manager):
         self.log += [w & 0xffffffff for w in words]
         self.sent[words[0] & 0xffffffff] = self.sent.get(words[0] & 0xffffffff, 0) + 1
         return self.dp_result
+
+    def dp_send(self, o):
+        self.log += [0x68, o.arg(1), o.arg(2), o.arg(3), o.arg(5)] + self.bytes_at(o.arg(4), o.arg(5))
+        self.sent[0x68] = self.sent.get(0x68, 0) + 1
+        return self.send_result
+
+    def dp_receive(self, o):
+        if not self.inbox:
+            return DPERR_NOMESSAGES
+        frm, data = self.inbox[0]
+        o.u32(o.arg(1), frm)
+        room = o.r32(o.arg(5))
+        o.u32(o.arg(5), len(data))
+        if room < len(data):
+            return DPERR_BUFFERTOOSMALL
+        o.write(o.arg(4), data)
+        self.inbox.pop(0)
+        return 0
+
+    def set_send_result(self, result):
+        self.send_result = result
+        self.p.probe_sm7_send_result(ctypes.c_int32(result & 0xffffffff).value)
+
+    def set_ms(self, ms):
+        self.ms = ms & 0xffffffff
+        self.p.probe_sm7_ms(self.ms)
+
+    def receive_later(self, frm, data):
+        self.inbox.append((frm, bytes(data)))
+        self.p.probe_sm7_inbox(frm, (U8 * max(len(data), 1))(*data), len(data))
+
+    def fill_queue(self, a, m, mid, count):
+        """count new 0x200-byte messages into the empty queue on both sides; the next message id."""
+        for _ in range(count):
+            mid += 1
+            ma, pm = self.new_msg(mid, 0x200, b'')
+            self.o.call(sm.SM_QUEUE_ADD, ecx=a, stack_args=(ma,))
+            self.p.probe_sm_queue_add(m, pm)
+        return mid
 
     def bytes_at(self, a, n):
         return list(self.o.read(a, n)) + [END] if a else [END]
@@ -353,7 +393,7 @@ def game(t, r, number):
         p.probe_sm6_set(m, 6, 0x55)
     guids = [bytes(r.randrange(256) for _ in range(16)) for _ in range(4)]
     creates = 0
-    mid = 9000 + 1000 * number
+    mid = t.fill_queue(a, m, 100000 * (number + 1), 300)
     t.check6(what + ' set', a, m)
     for step in range(r.randrange(80, 160)):
         w = f'{what} step {step}'
@@ -367,6 +407,8 @@ def game(t, r, number):
         session = o.r32(a + 0xac)
         pid = r.choice(PLAYER_IDS)
         name = lr.text_bytes(r, r.choice([0, 3, 12, 0x7e]))  # (longer: the block's last byte, MC1-269)
+        if o.r32(o.r32(a + 0x44) + 4) < 40:  # (the sends take messages from the empty queue: the original reads through 0)
+            mid = t.fill_queue(a, m, mid, 100)
         if k <= 3:  # a player enumerated
             if pid == o.r32(a + 0xc0) and local or len(players) >= 6:
                 continue

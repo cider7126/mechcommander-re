@@ -7,11 +7,13 @@
 #include "Lib/Heap.h"
 #include "Lib/aError.h"
 #include "Lib/writefolder.h"
+#include "crt/qsort.h"
 #include "LinkUp/dpgroup.h"
 #include "LinkUp/dpmessage.h"
 #include "LinkUp/dpobject.h"
 #include "LinkUp/linkup.h"
 #include "LinkUp/dpplayer.h"
+#include "LinkUp/filetransfer.h"
 #include "LinkUp/session.h"
 #include "gui/asystem.h"
 #include "mission/mission.h"
@@ -25,6 +27,7 @@ uint32_t newPlayerNumbers[6] = {};         // 0x0080a660
 int32_t sessionLocked = 0;                 // 0x0080a694
 int32_t DisabledCallerID = 0;              // 0x0080a698
 int32_t removingPlayer = 0;                // 0x0080a69c
+int32_t inReceiveThread = 0;               // 0x0080a67c
 
 // MCX.EXE 2.99.7.2601 @ 0x0074dd60 ?SessionManagerReceiveThread@@YGKPAX@Z (SessionManagerReceiveThread): never called; preserved.
 uint32_t SessionManagerReceiveThread(void* manager) {
@@ -41,7 +44,7 @@ void SessionManager::operator delete(void* block) { linkUpHeap->free(block); }
 // MCX.EXE 2.99.7.2601 @ 0x0074ddb0 ??0SessionManager@@QAE@U_GUID@@@Z (SessionManager::SessionManager)
 SessionManager::SessionManager(LinkUpGuid application) {
   Assert(sessionManagerMade == 0, 0, nullptr);
-  TicksPerMS = 1000000;  // FIX (A): docs/fixes.md (linkUpCounter): QueryPerformanceFrequency 0x0077a0a0 (import).
+  TicksPerMS = 1000;  // FIX (A): docs/fixes.md (linkUpCounter): QueryPerformanceFrequency 0x0077a0a0 (import).
   sessionManagerOwner = nullptr;
   sessionManagerMade = 1;
   sessionManager = this;
@@ -78,10 +81,13 @@ SessionManager::SessionManager(LinkUpGuid application) {
     playerIds[i] = -1;
     playerOrder[i] = i;
   }
-  x110 = x114 = 0;
+  applicationCallback = nullptr;
+  applicationContext = 0;
   systemCallback = nullptr;
   systemContext = 0;
-  x120 = x124 = x128 = x12c = 0;
+  x120 = x124 = 0;
+  fileCallback = nullptr;
+  fileContext = 0;
   playerIterator = new SessionListIterator{&players, players.head};
   verifyBuffer = static_cast<uint8_t*>(linkUpHeap->malloc(0xd800));
   for (int32_t i = 0; i < 6; ++i) verifyBuffers[i] = verifyBuffer + i * 0x2400;
@@ -485,8 +491,7 @@ void SessionManager::SendSystemInformation() {
   const uint32_t totalPhys = memoryTotalPhys;  // FIX (A): docs/fixes.md (memoryStatus): GlobalMemoryStatus 0x0077a098 (import).
   std::memcpy(message + 8, &totalPhys, 4);
   if (isServer == 0) {
-    if (sessionManagerHooks.sendMessageToServerGuaranteed)
-      sessionManagerHooks.sendMessageToServerGuaranteed(this, message, 0xc);
+    SendMessageToServerGuaranteed(message, 0xc);
   } else {
     localPlayer->x5ec = totalPhys;
   }
@@ -600,8 +605,7 @@ int32_t SessionManager::RemovePlayerFromGame(FIDPPlayer* player) {
   std::memcpy(message, &kind, 2);
   const uint32_t id = player->id;
   std::memcpy(message + 8, &id, 4);
-  if (sessionManagerHooks.sendMessageToPlayerGuaranteed)
-    sessionManagerHooks.sendMessageToPlayerGuaranteed(this, player->id, message, 0xc, 1);
+  SendMessageToPlayerGuaranteed(player->id, message, 0xc, 1);
   player->x5e4 = 0;
   linkUpHeap->free(message);
   removingPlayer = 0;
@@ -718,8 +722,7 @@ void SessionManager::StartGame() {
   for (int32_t i = 0; i < 6; ++i) message[2 + i] = 0;
   const uint16_t kind = 0x1005;
   std::memcpy(message, &kind, 2);
-  if (sessionManagerHooks.sendMessageToGroupGuaranteed)
-    sessionManagerHooks.sendMessageToGroupGuaranteed(this, 0, message, 8);
+  SendMessageToGroupGuaranteed(0, message, 8);
   x134 = 1;
 }
 
@@ -743,8 +746,7 @@ void SessionManager::SwitchServers() {
     serverId = best->id;
     isServer = 0;
     std::memcpy(x_a8 + 8, &serverId, 4);
-    if (sessionManagerHooks.sendMessageToGroupGuaranteed)
-      sessionManagerHooks.sendMessageToGroupGuaranteed(this, 0, x_a8, 0xc);
+    SendMessageToGroupGuaranteed(0, x_a8, 0xc);
   }
 }
 
@@ -842,12 +844,11 @@ void SessionManager::AddPlayerOrGroup(uint32_t playerType, uint32_t id, uint32_t
     p = link ? link->data : nullptr;
   }
   if (launchedFromLobby == 0) {
-    if (sessionManagerHooks.sendMessageToPlayerGuaranteed)
-      sessionManagerHooks.sendMessageToPlayerGuaranteed(this, player->id, message, 0x21, 1);
-  } else if (sessionManagerHooks.sendMessageToGroupGuaranteed) {
-    sessionManagerHooks.sendMessageToGroupGuaranteed(this, 0, message, 0x21);
+    SendMessageToPlayerGuaranteed(player->id, message, 0x21, 1);
+  } else {
+    SendMessageToGroupGuaranteed(0, message, 0x21);
   }
-  if (sessionManagerHooks.sendPlayersInGroupMessages) sessionManagerHooks.sendPlayersInGroupMessages(this, player->id);
+  SendPlayersInGroupMessages(player->id);
   ::operator delete(message);
 }
 
@@ -1003,4 +1004,739 @@ int32_t SessionManager::GetStats(char* text) {
     }
   }
   return 0;
+}
+
+namespace {
+uint16_t messageKind(const void* message) {
+  uint16_t kind;
+  std::memcpy(&kind, message, 2);
+  return kind;
+}
+void setMessageKind(void* message, uint16_t kind) { std::memcpy(message, &kind, 2); }
+void resetVerifies(uint8_t* const (&buffers)[6]) {
+  for (int32_t i = 0; i < 6; ++i) {
+    setMessageKind(buffers[i], 1);
+    buffers[i][2] = 0;
+  }
+}
+}  // namespace
+
+// MCX.EXE 2.99.7.2601 @ 0x0074d4a0: a static initializer (__xc_a entry 0x00789060).
+void initThisAppGuid() { clearThisAppGuid(); }
+namespace {
+[[maybe_unused]] const bool thisAppGuidCleared = (initThisAppGuid(), true);  // 0x00789060
+}  // namespace
+
+// MCX.EXE 2.99.7.2601 @ 0x00751b70 ?SendVerifies@SessionManager@@IAEHXZ (SessionManager::SendVerifies): never called; preserved.
+int32_t SessionManager::SendVerifies() {
+  for (int32_t i = 0; i < 6; ++i) {
+    if (verifyBuffers[i][2] == 0) continue;
+    FIDPPlayer* player = GetPlayerNumber(i);
+    if (player) SendMessageA(player->id, verifyBuffers[i], uint32_t(verifyBuffers[i][2]) * 6 + 3);
+  }
+  resetVerifies(verifyBuffers);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00751c70 ?ProcessMessages@SessionManager@@QAEXXZ (SessionManager::ProcessMessages)
+void SessionManager::ProcessMessages() {
+  if (localId == 0) return;
+  if (x138 != 0 && players.count > 1 && isServer != 0) {
+    const uint32_t now = linkUpCounter();  // FIX (A): docs/fixes.md (linkUpCounter): QueryPerformanceCounter 0x0077a0ac (import).
+    if (lastCounter < now) {
+      SendPing();
+      lastCounter = now + xb98 * TicksPerMS;
+    }
+  }
+  ReceiveThread();
+  UpdateGuaranteedMessages();
+  if (ProcessSystemMessages() == -1) return;
+  ProcessApplicationMessages();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00751d50 ?ShiftPointerArray@@YAXPAPAXHH@Z (ShiftPointerArray): never called; preserved.
+void ShiftPointerArray(void** array, int32_t from, int32_t last) {
+  std::memmove(array + from, array + from + 1, size_t(last - from) * sizeof(void*));
+  array[last] = nullptr;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00751e50 ?ProcessGuaranteedMessages@SessionManager@@IAEXXZ (SessionManager::ProcessGuaranteedMessages)
+void SessionManager::ProcessGuaranteedMessages() {
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player != localPlayer) {
+      while (FIDPMessage* message = player->NextMessageToProcess()) {
+        if (!message->buffer) {
+          delete message;
+          continue;
+        }
+        HandleApplicationMessage(message);
+        if ((messageKind(message->buffer) & 0x3ff) == 9) return;
+      }
+    }
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00751fa0 ?ProcessApplicationMessages@SessionManager@@IAEHXZ (SessionManager::ProcessApplicationMessages)
+int32_t SessionManager::ProcessApplicationMessages() {
+  const int32_t count = applicationMessages->Size();
+  for (FIDPMessage* message = applicationMessages->Head(); message; message = applicationMessages->Head()) {
+    HandleApplicationMessage(message);
+    if ((messageKind(message->buffer) & 0x3ff) == 9) return -1;
+    applicationMessages->TossHead();
+  }
+  ProcessGuaranteedMessages();
+  return count;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752030 ?ReceiveThread@SessionManager@@IAEKXZ (SessionManager::ReceiveThread)
+int32_t SessionManager::ReceiveThread() {
+  if (!localPlayer) return -1;
+  inReceiveThread = 1;
+  resetVerifies(verifyBuffers);
+  int32_t result;
+  do {
+    FIDPMessage* message = GetMessageFromEmptyQueue();
+    if (!message) return 0;  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+    result = message->ReceiveMessage(directPlay);
+    if (result != 0) {
+      AddMessageToEmptyQueue(message);
+    } else if (message->fromId == 0) {
+      systemMessages->Add(message);
+    } else {
+      RTProcessApplicationMessage(message);
+    }
+  } while (result == 0);
+  for (int32_t i = 0; i < 6; ++i) {
+    if (verifyBuffers[i][2] == 0) continue;
+    SendMessageA(RTGetIDFromPlayerNumber(i), verifyBuffers[i], uint32_t(verifyBuffers[i][2]) * 6 + 3);
+  }
+  inReceiveThread = 0;
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007521b0 ?RTProcessApplicationMessage@SessionManager@@IAEXPAVFIDPMessage@@@Z (SessionManager::RTProcessApplicationMessage)
+void SessionManager::RTProcessApplicationMessage(FIDPMessage* message) {
+  FIDPPlayer* from = RTGetPlayer(message->fromId);
+  if (!from) {
+    AddMessageToEmptyQueue(message);
+    return;
+  }
+  uint8_t* const header = message->buffer;
+  const uint16_t kind = messageKind(header);
+  auto idAt = [&](int32_t i) {
+    uint32_t id;
+    std::memcpy(&id, header + 8 + 4 * i, 4);
+    return id;
+  };
+  if (x138 != 0) {
+    if ((kind & 0x1000) == 0 || (kind & 0x3ff) == 9) {
+      if ((kind & 0x3ff) != 1) {
+        applicationMessages->Add(message);
+        return;
+      }
+      for (int32_t i = 0; i < int32_t(header[2]); ++i) {
+        const int64_t at = int64_t(localPlayer->playerNumber) + i * 6 + 3;
+        if (at < 0 || at >= int64_t(message->bufferSize)) break;  // FIX (A): docs/fixes.md (SessionManager::RTProcessApplicationMessage).
+        FIDPMessage* verified = from->RemoveFromVerifyList(header[at]);
+        if (verified) AddMessageToEmptyQueue(verified);
+      }
+      AddMessageToEmptyQueue(message);
+      return;
+    }
+    RTHandleNewGuaranteedMessage(message, from);
+    return;
+  }
+  if ((kind & 0x3ff) != 2) {
+    if ((kind & 0x1000) == 0 || (kind & 0x3ff) == 9) applicationMessages->Add(message);
+    else if (launchedFromLobby == 0) x50->Add(message);
+    else AddMessageToEmptyQueue(message);
+    return;
+  }
+  const int32_t had = players.count;
+  if (launchedFromLobby == 0) {
+    FLink<FIDPPlayer>* link = players.head;
+    FIDPPlayer* p = link ? link->data : nullptr;
+    while (p) {
+      int32_t number = -1;
+      for (int32_t i = 0; i < 6; ++i)
+        if (idAt(i) == p->id) {
+          number = i;
+          break;
+        }
+      p->playerNumber = number;
+      p->x5e4 = 1;
+      if (p->playerNumber > 5) return;
+      Assert(link != nullptr, 0, nullptr);
+      link = link->next;
+      p = link ? link->data : nullptr;
+    }
+  } else {
+    for (int32_t i = 0; i < 6; ++i) {
+      if (idAt(i) == 0) continue;
+      FIDPPlayer* p = GetPlayer(idAt(i));
+      if (!p) {
+        newPlayerNumbers[i] = idAt(i);
+      } else {
+        p->playerNumber = i;
+        p->x5e4 = 1;
+      }
+    }
+  }
+  // FIX (A): docs/fixes.md (SessionManager::RTProcessApplicationMessage): the server's number past the message.
+  if (8 + 4 * uint32_t(header[0x20]) + 4 <= message->bufferSize) serverId = idAt(header[0x20]);
+  if (localPlayer->playerNumber == -1) {
+    AddMessageToEmptyQueue(message);
+    return;
+  }
+  x138 = 1;
+  if (launchedFromLobby == 0) {
+    int32_t walked = 0;
+    FLink<FIDPPlayer>* link = players.head;
+    FIDPPlayer* p = link ? link->data : nullptr;
+    while (p) {
+      if (p->playerNumber == -1) {
+        GivePlayerAnID(p);
+        if (p->playerNumber < 0 || p->playerNumber > 5) return;
+      }
+      Assert(link != nullptr, 0, nullptr);
+      link = link->next;
+      p = link ? link->data : nullptr;
+      ++walked;
+    }
+    if (walked < had) return;
+  }
+  const uint8_t count = header[localPlayer->playerNumber + 2];
+  from->HandleIncomingMessage(message, count);
+  from->NextMessageToProcess();
+  // FIX (A): docs/fixes.md (SessionManager::RTProcessApplicationMessage): the sender's verify buffer.
+  uint8_t* verify = from->playerNumber == -1 ? verifyBuffer
+                    : from->playerNumber >= 0 && from->playerNumber < 6 ? verifyBuffers[from->playerNumber]
+                                                                         : nullptr;
+  if (verify) {
+    const uint32_t at = 3 + uint32_t(verify[2]) * 6;
+    for (int32_t i = 0; i < 6; ++i) verify[at + i] = 0;
+    verify[int64_t(at) + from->playerNumber] = count;
+    ++verify[2];
+  }
+  AddMessageToEmptyQueue(message);
+  const int32_t waiting = x50->Size();
+  for (int32_t i = 0; i < waiting; ++i) {
+    FIDPMessage* held = x50->Head();
+    FIDPPlayer* sender = RTGetPlayer(held->fromId);
+    if (!sender) AddMessageToEmptyQueue(held);
+    else RTHandleNewGuaranteedMessage(held, sender);
+    x50->TossHead();
+  }
+  SendPreIDGuaranteedMessages();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752740 ?RTHandleNewGuaranteedMessage@SessionManager@@IAEXPAVFIDPMessage@@PAVFIDPPlayer@@@Z (SessionManager::RTHandleNewGuaranteedMessage)
+void SessionManager::RTHandleNewGuaranteedMessage(FIDPMessage* message, FIDPPlayer* player) {
+  int32_t kept = 0;
+  const uint8_t count = message->buffer[2 + localPlayer->playerNumber];
+  if (!player || player->playerNumber >= 6 || player->playerNumber < 0) return;
+  uint8_t* verify = verifyBuffers[player->playerNumber];
+  if (verify[2] < 0x28) {
+    const uint32_t at = 3 + uint32_t(verify[2]) * 6;
+    for (int32_t i = 0; i < 6; ++i) verify[at + i] = 0;
+    verify[at + uint32_t(player->playerNumber)] = count;
+    ++verify[2];
+    kept = player->HandleIncomingMessage(message, count);
+  }
+  if (kept == 0) AddMessageToEmptyQueue(message);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752860 ?RTGetIDFromPlayerNumber@SessionManager@@IAEKH@Z (SessionManager::RTGetIDFromPlayerNumber)
+uint32_t SessionManager::RTGetIDFromPlayerNumber(int32_t number) {
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player->playerNumber == number) return player->id;
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752910 ?RTGetPlayer@SessionManager@@IAEPAVFIDPPlayer@@K@Z (SessionManager::RTGetPlayer)
+FIDPPlayer* SessionManager::RTGetPlayer(uint32_t id) {
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player->id == id) return player;
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+  return nullptr;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007529b0 ?UpdatePlayerGuaranteedMessages@SessionManager@@IAEXPAVFIDPPlayer@@K@Z (SessionManager::UpdatePlayerGuaranteedMessages)
+void SessionManager::UpdatePlayerGuaranteedMessages(FIDPPlayer* player, uint32_t now) {
+  player->verifyList.current = player->verifyList.head;
+  const int32_t count = player->verifyList.count;
+  for (int32_t i = 0; i < count; ++i) {
+    FIDPMessage* message = player->verifyList.ReadAndNext();
+    const bool due = player->x5e8 * message->inVerifyList < (now - message->sendTime) / TicksPerMS;
+    if ((player->x5e4 != 0 || (messageKind(message->buffer) & 0x3ff) == 9) && due) {
+      SendMessageA(player->id, message->buffer, message->dataSize);
+      message->resendCount = 1;
+      ++message->inVerifyList;
+      message->sendTime = now;
+      if (message->resendCount == 0) message->firstSendTime = message->sendTime;
+    }
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752b10 ?UpdateGuaranteedMessages@SessionManager@@IAEXXZ (SessionManager::UpdateGuaranteedMessages)
+void SessionManager::UpdateGuaranteedMessages() {
+  const uint32_t now = linkUpCounter();  // FIX (A): docs/fixes.md (linkUpCounter): QueryPerformanceCounter 0x0077a0ac (import).
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player != localPlayer) UpdatePlayerGuaranteedMessages(player, now);
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752bc0 ?UpdateFilesToSend@SessionManager@@IAEXXZ (SessionManager::UpdateFilesToSend): never called; preserved.
+void SessionManager::UpdateFilesToSend() {
+  const int32_t count = filesToSend.count;
+  filesToSend.current = filesToSend.head;
+  for (int32_t i = 0; i < count; ++i) {
+    FileTransferInfo* file = filesToSend.current->data;
+    const int32_t done = file->PrepareNextMessage();
+    SendMessageFromInfo(file->message);
+    if (done == 0) continue;
+    filesToSend.Del(file);
+    if (file->done) file->done(file->fileName, 0);
+    delete file;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752df0 ?SetupMessageSendCounts@SessionManager@@IAEXPAUFIGuaranteedMessageHeader@@PAV?$FLinkedList@VFIDPPlayer@@@@@Z (SessionManager::SetupMessageSendCounts)
+void SessionManager::SetupMessageSendCounts(uint8_t* message, FLinkedList<FIDPPlayer>* list) {
+  FLink<FIDPPlayer>* link = list->head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player != localPlayer && player->x5e4 != 0 && player->playerNumber != -1 && player->playerNumber < 6) {
+      ++player->sendCount;
+      message[player->playerNumber + 2] = player->sendCount;
+    }
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+  setMessageKind(message, messageKind(message) | 0x800 | 0x1000);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00752f80 ?SendPing@SessionManager@@IAEHXZ (SessionManager::SendPing)
+int32_t SessionManager::SendPing() {
+  uint8_t message[0x100] = {};  // FIX (A): docs/fixes.md (SessionManager::SendPing).
+  setMessageKind(message, messageKind(message) | 10);
+  if (isServer == 0) {
+    SendMessageToGroupGuaranteed(0, message, 9);
+    return 0;
+  }
+  int32_t numbers[6];
+  uint32_t count = 0;
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    // FIX (A): docs/fixes.md (SessionManager::SendPing): six numbers.
+    if (player != localPlayer && count < 6) numbers[count++] = player->playerNumber;
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+  Assert(count == uint32_t(players.count - 1), 0, "nPlayers is incorrect");
+  crt_qsort(numbers, count, 4, comparePlayerLatencies);
+  message[8] = uint8_t(count);
+  for (uint32_t i = 0; i < count; ++i) message[9 + i] = uint8_t(numbers[i]);
+  SendMessageToGroupGuaranteed(0, message, uint32_t(message[8]) + 9);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753140
+int comparePlayerLatencies(const void* a, const void* b) {
+  SessionManager* manager = SessionManager::GetGlobalPointer(nullptr);
+  FIDPPlayer* first = manager ? manager->GetPlayerNumber(*static_cast<const int32_t*>(a)) : nullptr;
+  FIDPPlayer* second = manager ? manager->GetPlayerNumber(*static_cast<const int32_t*>(b)) : nullptr;
+  if (!first || !second) return 0;  // FIX (A): docs/fixes.md (SessionManager::SendPing).
+  if (second->AverageLatency() < first->AverageLatency()) return 1;
+  if (first->AverageLatency() < second->AverageLatency()) return -1;
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007531c0 ?SendPlayersInGroupMessages@SessionManager@@IAEXK@Z (SessionManager::SendPlayersInGroupMessages)
+void SessionManager::SendPlayersInGroupMessages(uint32_t player) {
+  auto* message = static_cast<uint8_t*>(linkUpHeap->malloc(300));
+  groups.current = groups.head;
+  for (int32_t i = 0; i < groups.count; ++i) {
+    std::memset(message, 0, 300);
+    setMessageKind(message, (messageKind(message) & 0xfc00) | 3);
+    FIDPGroup* group = groups.ReadAndNext();
+    std::memcpy(message + 8, &group->id, 4);
+    group->players.current = group->players.head;
+    for (int32_t k = 0; k < group->players.count; ++k) {
+      uint32_t* id = group->players.ReadAndNext();
+      if (0xc + 4 * k + 4 > 300) continue;  // FIX (A): docs/fixes.md (SessionManager::SendPlayersInGroupMessages).
+      std::memcpy(message + 0xc + 4 * k, id, 4);
+    }
+    if (player == 0) SendMessageToGroupGuaranteed(0, message, 0x24);
+    else SendMessageToPlayerGuaranteed(player, message, 0x24, 1);
+  }
+  linkUpHeap->free(message);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753360 ?SendPreIDGuaranteedMessages@SessionManager@@IAEXXZ (SessionManager::SendPreIDGuaranteedMessages)
+void SessionManager::SendPreIDGuaranteedMessages() {
+  x54->Head();
+  int32_t count = x54->Size();
+  for (int32_t i = 0; i < count; ++i) {
+    FIDPMessage* message = x54->Head();
+    SendMessageFromInfo(message);
+    AddMessageToEmptyQueue(message);
+    x54->TossHead();
+  }
+  count = x58->Size();
+  x58->Head();
+  for (int32_t i = 0; i < count; ++i) {
+    FIDPMessage* message = x58->Head();
+    if ((messageKind(message->buffer) & 0x1000) == 0) SendMessageToServer(message->buffer, message->dataSize);
+    else SendMessageToServerGuaranteed(message->buffer, message->dataSize);
+    x58->TossHead();
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753470 ?SendMessageToGroupGuaranteed@SessionManager@@QAEXKPAUFIGuaranteedMessageHeader@@K@Z (SessionManager::SendMessageToGroupGuaranteed)
+void SessionManager::SendMessageToGroupGuaranteed(uint32_t group, void* message, uint32_t size) {
+  if (x138 == 0) {
+    if (launchedFromLobby != 0) return;
+    FIDPMessage* held = GetMessageFromEmptyQueue();
+    if (!held) return;  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+    setMessageKind(message, messageKind(message) | 0x800);
+    held->SetMessageBuffer(message, size);
+    held->playerId = group;
+    x54->Add(held);
+    return;
+  }
+  FLinkedList<FIDPPlayer> members;
+  FLinkedList<FIDPPlayer>* list = &players;
+  if (group != 0) {
+    list = &members;
+    GetPlayerListForGroup(group, list);
+  }
+  if (sessionLocked == 0 || launchedFromLobby == 0) {
+    FLink<FIDPPlayer>* link = list->head;
+    FIDPPlayer* player = link ? link->data : nullptr;
+    while (player) {
+      if (player != localPlayer) SendMessageToPlayerGuaranteed(player->id, message, size, 1);
+      Assert(link != nullptr, 0, nullptr);
+      link = link->next;
+      player = link ? link->data : nullptr;
+    }
+  } else {
+    FLink<FIDPPlayer>* link = list->head;
+    FIDPPlayer* player = link ? link->data : nullptr;
+    while (player) {
+      if (player != localPlayer && player->IsVerifyListFull()) RemovePlayerFromGame(player);
+      Assert(link != nullptr, 0, nullptr);
+      link = link->next;
+      player = link ? link->data : nullptr;
+    }
+    SetupMessageSendCounts(static_cast<uint8_t*>(message), list);
+    if (SendMessageA(group, message, size) == 0) {
+      link = list->head;
+      player = link ? link->data : nullptr;
+      while (player) {
+        if (player->x5e4 != 0 && player != localPlayer) {
+          const uint32_t id = player->id;
+          FIDPMessage* copy = GetMessageFromEmptyQueue();
+          if (copy) {  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+            setMessageKind(message, messageKind(message) & 0xf7ff);
+            copy->SetMessageBuffer(message, size);
+            copy->playerId = id;
+            player->AddToVerifyList(copy);
+          }
+        }
+        Assert(link != nullptr, 0, nullptr);
+        link = link->next;
+        player = link ? link->data : nullptr;
+      }
+    }
+  }
+  if (group != 0)
+    while (members.head) members.Del(members.head->data);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007539d0 ?GetPlayerListForGroup@SessionManager@@IAEXKPAV?$FLinkedList@VFIDPPlayer@@@@@Z (SessionManager::GetPlayerListForGroup)
+void SessionManager::GetPlayerListForGroup(uint32_t group, FLinkedList<FIDPPlayer>* list) {
+  FIDPGroup* found = GetGroup(group);
+  Assert(found != nullptr, 0, "Group does not exist");
+  if (!found) return;  // FIX (A): docs/fixes.md (SessionManager::GetPlayerListForGroup).
+  found->players.current = found->players.head;
+  const int32_t count = found->players.count;
+  for (int32_t i = 0; i < count; ++i) list->Add(GetPlayer(*found->players.ReadAndNext()));
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753b30 ?TallyLatencies@SessionManager@@IAEKXZ (SessionManager::TallyLatencies)
+uint32_t SessionManager::TallyLatencies() {
+  uint32_t total = 0;
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player != localPlayer) total += uint32_t(player->AverageLatency());
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+  if (players.count == 1) return 0;
+  return total / uint32_t(players.count - 1);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753c10 ?ProcessLatencyMessage@SessionManager@@IAEXPAUFIMessageHeader@@K@Z (SessionManager::ProcessLatencyMessage)
+void SessionManager::ProcessLatencyMessage(const uint8_t* message, uint32_t from) {
+  FIDPPlayer* sender = GetPlayer(from);
+  Assert(sender != nullptr, 0, "ProcessLatencyMessage - null player");
+  if (!sender) return;  // FIX (A): docs/fixes.md (SessionManager::ProcessLatencyMessage).
+  std::memcpy(&sender->x5e0, message + 8, 4);
+  bool all = true;
+  FLink<FIDPPlayer>* link = players.head;
+  FIDPPlayer* player = link ? link->data : nullptr;
+  while (player) {
+    if (player->x5e0 == 0) {
+      all = false;
+      break;
+    }
+    Assert(link != nullptr, 0, nullptr);
+    link = link->next;
+    player = link ? link->data : nullptr;
+  }
+  xe8 = all ? 1 : 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753d10 ?SendLatencyInfo@SessionManager@@QAEXXZ (SessionManager::SendLatencyInfo)
+void SessionManager::SendLatencyInfo() {
+  if (isServer == 0) {
+    uint8_t message[0xc];
+    const uint32_t latency = TallyLatencies();
+    for (int32_t i = 0; i < 6; ++i) message[2 + i] = 0;
+    setMessageKind(message, 0x100c);
+    std::memcpy(message + 8, &latency, 4);
+    SendMessageToServerGuaranteed(message, 0xc);
+    return;
+  }
+  localPlayer->x5e0 = TallyLatencies();
+  if (localPlayer->x5e0 == 0) localPlayer->x5e0 = 1000;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00753f80 ?SendMessageToPlayerGuaranteed@SessionManager@@QAEXKPAUFIGuaranteedMessageHeader@@KH@Z (SessionManager::SendMessageToPlayerGuaranteed)
+void SessionManager::SendMessageToPlayerGuaranteed(uint32_t to, void* message, uint32_t size, int32_t count) {
+  auto* header = static_cast<uint8_t*>(message);
+  if (x138 == 0) {
+    if (launchedFromLobby != 0) return;
+    FIDPMessage* held = GetMessageFromEmptyQueue();
+    if (!held) return;  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+    setMessageKind(header, messageKind(header) & 0xf7ff);
+    held->SetMessageBuffer(header, size);
+    held->playerId = to;
+    x54->Add(held);
+    return;
+  }
+  FIDPPlayer* player = GetPlayer(to);
+  if (player == localPlayer || !player) return;
+  if ((messageKind(header) & 0x3ff) != 9) {
+    if (player->x5e4 == 0) return;
+    if (player->IsVerifyListFull() && RemovePlayerFromGame(player) == 0) return;
+  }
+  if (count != 0 && player->playerNumber > -1 && player->playerNumber < 6) {
+    ++player->sendCount;
+    header[player->playerNumber + 2] = player->sendCount;
+  }
+  setMessageKind(header, (messageKind(header) | 0x1000) & 0xf7ff);
+  const uint32_t sent = linkUpMilliseconds();  // FIX (A): docs/fixes.md (linkUpCounter): timeGetTime 0x0077a304 (import).
+  const int32_t result = SendMessageA(to, header, size);
+  FIDPMessage* copy = GetMessageFromEmptyQueue();
+  if (!copy) return;  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+  setMessageKind(header, messageKind(header) & 0xf7ff);
+  copy->SetMessageBuffer(header, size);
+  copy->playerId = to;
+  player->AddToVerifyList(copy);
+  if (result != 0) {
+    copy->sendTime = sent - player->x5e8 * TicksPerMS;
+    if (copy->resendCount == 0) copy->firstSendTime = copy->sendTime;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007541b0 ?SendMessageToServerGuaranteed@SessionManager@@QAEXPAUFIGuaranteedMessageHeader@@K@Z (SessionManager::SendMessageToServerGuaranteed)
+void SessionManager::SendMessageToServerGuaranteed(void* message, uint32_t size) {
+  if (x138 != 0) {
+    SendMessageToPlayerGuaranteed(serverId, message, size, 1);
+    return;
+  }
+  FIDPMessage* held = GetMessageFromEmptyQueue();
+  if (!held) return;  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+  setMessageKind(message, messageKind(message) & 0xf7ff);
+  held->SetMessageBuffer(message, size);
+  held->playerId = serverId;
+  x58->Add(held);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00754260 ?BroadcastMessage@SessionManager@@QAEXPAUFIMessageHeader@@K@Z (SessionManager::BroadcastMessage)
+void SessionManager::BroadcastMessage(void* message, uint32_t size) { SendMessageA(0, message, size); }
+
+// MCX.EXE 2.99.7.2601 @ 0x00754280 ?SendMessageToServer@SessionManager@@QAEXPAUFIMessageHeader@@K@Z (SessionManager::SendMessageToServer)
+void SessionManager::SendMessageToServer(void* message, uint32_t size) {
+  if (x138 == 0) {
+    FIDPMessage* held = GetMessageFromEmptyQueue();
+    if (!held) return;  // FIX (A): docs/fixes.md (SessionManager::GetMessageFromEmptyQueue).
+    setMessageKind(message, messageKind(message) & 0xf7ff);
+    held->SetMessageBuffer(message, size);
+    held->playerId = serverId;
+    x58->Add(held);
+  } else if (serverId != localId) {
+    SendMessageA(serverId, message, size);
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00754350 ?SendMessageA@SessionManager@@IAEJKPAUFIMessageHeader@@K@Z (SessionManager::SendMessageA)
+int32_t SessionManager::SendMessageA(uint32_t to, const void* message, uint32_t size) {
+  if (size > 0x200) size = 0x200;
+  const int32_t result = directPlay->Send(localId, to, 0, message, size);
+  ReportError(uint32_t(result));
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007543f0 ?BroadcastFile@SessionManager@@QAEHPAD0P6AX0PAX@Z@Z (SessionManager::BroadcastFile)
+int32_t SessionManager::BroadcastFile(const char* fileName, const char* folder, void (*done)(const char*, uintptr_t)) {
+  auto* file = new FileTransferInfo(localId, 0, fileName, folder, 0, FileTransferInfo::SEND);
+  file->done = done;
+  file->transferId = xb44;
+  if (int32_t(++xb44) > 0xff) xb44 = 0;
+  filesToSend.Add(file);
+  int32_t size = 0;
+  uint8_t* begin = file->CreateBeginTransferMessage(size);
+  BroadcastMessage(begin, uint32_t(size));
+  linkUpHeap->free(begin);
+  return int32_t(xb44) - 1;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00754570 ?SendMessageFromInfo@SessionManager@@IAEXPAVFIDPMessage@@@Z (SessionManager::SendMessageFromInfo)
+void SessionManager::SendMessageFromInfo(FIDPMessage* message) {
+  const uint16_t kind = messageKind(message->buffer);
+  if (message->playerId == 0) SendMessageToGroupGuaranteed(0, message->buffer, message->dataSize);
+  else if (kind & 0x800) SendMessageToGroupGuaranteed(message->playerId, message->buffer, message->dataSize);
+  else if ((kind & 0x1000) == 0) SendMessageA(message->playerId, message->buffer, message->dataSize);
+  else SendMessageToPlayerGuaranteed(message->playerId, message->buffer, message->dataSize, 1);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007558d0 ?HandleApplicationMessage@SessionManager@@IAEXPAVFIDPMessage@@@Z (SessionManager::HandleApplicationMessage)
+void SessionManager::HandleApplicationMessage(FIDPMessage* message) {
+  bool callback = true;
+  uint8_t* const body = message->buffer;
+  auto word = [&](uint32_t at) {
+    uint32_t v;
+    std::memcpy(&v, body + at, 4);
+    return v;
+  };
+  switch (messageKind(body) & 0x3ff) {
+    case 2:
+      if (launchedFromLobby != 0) {
+        for (int32_t i = 0; i < 6; ++i) {
+          const uint32_t id = word(8 + 4 * i);
+          if (id == 0) continue;
+          FIDPPlayer* player = GetPlayer(id);
+          if (!player) {
+            newPlayerNumbers[i] = id;
+          } else {
+            player->playerNumber = i;
+            player->x5e4 = 1;
+          }
+        }
+      }
+      break;
+    case 3: {
+      FIDPGroup* group = GetGroup(word(8));
+      if (group) {
+        for (int32_t i = 0; word(0xc + 4 * i) != 0 && i < 6; ++i) {
+          uint32_t id = word(0xc + 4 * i);
+          FIDPPlayer* player;
+          if (group->AddPlayer(id) && (player = GetPlayer(id)) != nullptr) player->JoinGroup(word(8));
+        }
+      }
+      callback = false;
+      break;
+    }
+    case 5:
+      x134 = 1;
+      break;
+    case 6:
+      serverId = word(8);
+      isServer = serverId == localId ? 1 : 0;
+      callback = true;
+      break;
+    case 7: {
+      callback = false;
+      // FIX (A): docs/fixes.md (SessionManager::HandleApplicationMessage): the text ends in the buffer.
+      if (message->bufferSize <= 7 || !std::memchr(body + 7, 0, message->bufferSize - 7)) break;
+      char* name = std::strtok(reinterpret_cast<char*>(body + 7), "\\");
+      char* folder = std::strtok(nullptr, "");
+      if (!name) break;  // FIX (A): docs/fixes.md (SessionManager::HandleApplicationMessage).
+      auto* file = new FileTransferInfo(message->fromId, localId, name, folder, word(2), FileTransferInfo::RECEIVE);
+      file->transferId = body[6];
+      filesToReceive.Add(file);
+      break;
+    }
+    case 8: {
+      callback = false;
+      const int32_t size = int32_t(message->dataSize);
+      if (size < 9) break;  // FIX (A): docs/fixes.md (SessionManager::HandleApplicationMessage).
+      filesToReceive.current = filesToReceive.head;
+      const int32_t count = filesToReceive.count;
+      for (int32_t i = 0; i < count; ++i) {
+        FileTransferInfo* file = filesToReceive.ReadAndNext();
+        if (file->transferId != body[8]) continue;
+        if (file->AddBytes(body + 9, size - 9) != 0) {
+          filesToReceive.Del(file);
+          if (fileCallback) fileCallback(file->fileName, fileContext);
+          delete file;
+        }
+        break;
+      }
+      break;
+    }
+    case 10:
+      HandlePingUpdate(message);
+      callback = false;
+      break;
+    case 0xb:
+      ProcessSystemInfoMessage(body, message->fromId);
+      callback = false;
+      break;
+    case 0xc:
+      ProcessLatencyMessage(body, message->fromId);
+      callback = true;
+      break;
+    default:
+      break;
+  }
+  if (callback && applicationCallback) applicationCallback(message, applicationContext);
+  AddMessageToEmptyQueue(message);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00756030 ?HandlePingUpdate@SessionManager@@IAEXPAVFIDPMessage@@@Z (SessionManager::HandlePingUpdate)
+void SessionManager::HandlePingUpdate(FIDPMessage* message) {
+  if (message->fromId != serverId) return;
+  const uint8_t* body = message->buffer;
+  // FIX (A): docs/fixes.md (SessionManager::HandlePingUpdate): six numbers.
+  for (int32_t i = 0; i < int32_t(body[8]) && i < 6; ++i) playerOrder[i] = int32_t(body[9 + i]);
 }

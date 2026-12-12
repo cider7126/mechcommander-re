@@ -32,7 +32,8 @@ SIGNATURES = {
     'probe_sg_net': ([I32, U32, I32], None), 'probe_sg_commanders': ([PU32], None),
     'probe_sg_net_state': ([ctypes.c_char_p, ctypes.POINTER(I32), PU32, I32], I32),
 }
-# The network layer sendPlayerCheckIn calls (unported: docs/scenario.md), stood in for and logged on both sides.
+# The network layer sendPlayerCheckIn calls, logged: handleAppPlayerCheckIn (unported: docs/scenario.md) stood in for on
+# both sides; SendMessageToServerGuaranteed (MC1-274) stood in for on the original, read from the port's manager's list.
 HANDLE_CHECK_IN, SEND_TO_SERVER, CHAT_CALLBACK = 0x00601ea0, 0x007541b0, 0x00617d80
 PLAYER_ID = 0x1234
 MOVER_ROSTER, PLAYER_ROSTER, LOCAL_MOVERS = 0x006059c0, 0x00605a20, 0x00605960  # F's, in a network game

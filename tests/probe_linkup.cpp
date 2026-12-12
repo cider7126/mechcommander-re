@@ -379,7 +379,7 @@ PROBE void probe_lu_ft_state(FileTransferInfo* f, uint32_t* out) {
   out[2] = f->transferId;
   out[3] = f->fileSize;
   out[4] = f->x20;
-  out[5] = f->x24;
+  out[5] = f->done ? 1 : 0;
   out[6] = f->file ? 1 : 0;
   out[7] = f->buffer ? 1 : 0;
 }

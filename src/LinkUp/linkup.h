@@ -16,6 +16,7 @@ void clearThisAppGuid();
 
 struct LinkUpHooks {
   uint32_t (*counter)() = nullptr;  // FIX (A): stands for QueryPerformanceCounter 0x0077a0ac (import)
+  uint32_t (*milliseconds)() = nullptr;  // FIX (A): stands for timeGetTime 0x0077a304 (import)
 };
 extern LinkUpHooks linkUpHooks;
 uint32_t linkUpCounter();

@@ -16,11 +16,6 @@ class SessionManager;
 struct SessionManagerHooks {
   uint32_t (*receiveThread)(SessionManager*) = nullptr;  // 0x00752030 SessionManager::ReceiveThread
   IDirectPlay3* (*createDirectPlay)() = nullptr;  // FIX (A): stands for CoCreateInstance 0x0077a324 (import)
-  void (*sendMessageToServerGuaranteed)(SessionManager*, void* message, uint32_t size) = nullptr;  // 0x007541b0
-  void (*sendMessageToPlayerGuaranteed)(SessionManager*, uint32_t to, void* message, uint32_t size,
-                                        int32_t now) = nullptr;  // 0x00753f80
-  void (*sendMessageToGroupGuaranteed)(SessionManager*, uint32_t group, void* message, uint32_t size) = nullptr;  // 0x00753470
-  void (*sendPlayersInGroupMessages)(SessionManager*, uint32_t player) = nullptr;  // 0x007531c0
   void (*disableCallerID)() = nullptr;                      // 0x0074d560
   void (*reEnableCallerID)() = nullptr;                     // 0x0074d6d0
   int32_t (*enableDialupNetworking)(uint32_t autodial) = nullptr;  // 0x00750390
@@ -64,11 +59,13 @@ class SessionManager {
   uint32_t xe0 = 0, xe4 = 0;                     // +0xe0, +0xe4
   uint32_t xe8 = 0;                              // +0xe8
   uint32_t autodial = 0;                         // +0xec
-  uint32_t x110 = 0, x114 = 0;                   // +0x110, +0x114
+  void (*applicationCallback)(FIDPMessage*, uintptr_t) = nullptr;  // +0x110
+  uintptr_t applicationContext = 0;              // +0x114
   void (*systemCallback)(FIDPMessage*, uintptr_t) = nullptr;  // +0x118
   uintptr_t systemContext = 0;                   // +0x11c
   uint32_t x120 = 0, x124 = 0;                   // +0x120, +0x124
-  uint32_t x128 = 0, x12c = 0;                   // +0x128, +0x12c
+  void (*fileCallback)(const char* fileName, uintptr_t) = nullptr;  // +0x128
+  uintptr_t fileContext = 0;                     // +0x12c
   uint32_t isServer = 0;                         // +0x130
   uint32_t x134 = 0;                             // +0x134
   uint32_t x138 = 0;                             // +0x138
@@ -148,7 +145,43 @@ class SessionManager {
   void HandlePostSystemMessage(FIDPMessage* message);
   void GetProfileData(char* text);
   int32_t GetStats(char* text);
+
+  int32_t SendVerifies();
+  void ProcessMessages();
+  void ProcessGuaranteedMessages();
+  int32_t ProcessApplicationMessages();
+  int32_t ReceiveThread();
+  void RTProcessApplicationMessage(FIDPMessage* message);
+  void RTHandleNewGuaranteedMessage(FIDPMessage* message, FIDPPlayer* player);
+  uint32_t RTGetIDFromPlayerNumber(int32_t number);
+  FIDPPlayer* RTGetPlayer(uint32_t id);
+  void UpdatePlayerGuaranteedMessages(FIDPPlayer* player, uint32_t now);
+  void UpdateGuaranteedMessages();
+  void UpdateFilesToSend();
+  void SetupMessageSendCounts(uint8_t* message, FLinkedList<FIDPPlayer>* list);
+  int32_t SendPing();
+  void SendPlayersInGroupMessages(uint32_t player);
+  void SendPreIDGuaranteedMessages();
+  void SendMessageToGroupGuaranteed(uint32_t group, void* message, uint32_t size);
+  void GetPlayerListForGroup(uint32_t group, FLinkedList<FIDPPlayer>* list);
+  uint32_t TallyLatencies();
+  void ProcessLatencyMessage(const uint8_t* message, uint32_t from);
+  void SendLatencyInfo();
+  void SendMessageToPlayerGuaranteed(uint32_t to, void* message, uint32_t size, int32_t count);
+  void SendMessageToServerGuaranteed(void* message, uint32_t size);
+  void BroadcastMessage(void* message, uint32_t size);
+  void SendMessageToServer(void* message, uint32_t size);
+  int32_t SendMessageA(uint32_t to, const void* message, uint32_t size);
+  int32_t BroadcastFile(const char* fileName, const char* folder, void (*done)(const char*, uintptr_t));
+  void SendMessageFromInfo(FIDPMessage* message);
+  void HandleApplicationMessage(FIDPMessage* message);
+  void HandlePingUpdate(FIDPMessage* message);
 };
+
+void ShiftPointerArray(void** array, int32_t from, int32_t last);
+int comparePlayerLatencies(const void* a, const void* b);
+void initThisAppGuid();
+extern int32_t inReceiveThread;  // 0x0080a67c
 
 uint32_t SessionManagerReceiveThread(void* manager);
 int32_t enumConnectionsCallback(const LinkUpGuid* serviceProvider, void* connection, uint32_t size,
