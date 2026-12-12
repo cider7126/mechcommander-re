@@ -14,7 +14,6 @@
 
 LogStartHooks logStartHooks;
 
-namespace {
 // 0x00700aa0 to 0x00700d04, 0x00700e50 to 0x00701097: the drive scan C: to Z: for the CD with \data\tiles\gtiles90.pak.
 // FIX (A): docs/fixes.md (NewCampaign): the game's folder is the one disc, as checkForCDInDrive finds it, and no path names a drive.
 bool discFound() {
@@ -43,6 +42,7 @@ void askForDisc(void (*tester)(int32_t)) {
   dialog->activate();
 }
 
+namespace {
 // 0x00700aa0, 0x00700e50: the tail NewCampaign and NewMCXCampaign share.
 void startCampaign(const char* mission, const char* start, bool planet) {
   soundSystem->stopDigitalMusic();

@@ -133,6 +133,13 @@ struct LogisticsFields {
   int32_t field204 = 0;                   // +0x204
   int32_t field238 = 0;                   // +0x238
   int32_t field18f8 = 0;                  // +0x18f8
+  int32_t prefPalette = 0;                // +0x4ec (ShowPreferences keeps the options it opens with, CancelPrefs puts them back)
+  int32_t prefOnly45 = 0;                 // +0x4f0
+  int32_t prefGamma = 0;                  // +0x4f4
+  int32_t prefMusic = 0;                  // +0x4f8
+  int32_t prefRadio = 0;                  // +0x4fc
+  int32_t prefSfx = 0;                    // +0x500
+  int32_t prefDifficulty = 0;             // +0x504
   int32_t operation = 0;                  // +0x508
   char* campaignBriefing = nullptr;       // +0x18b4
   uint32_t defaultPlanningTime = 0;       // +0x18fc
@@ -196,9 +203,38 @@ struct LogStartHooks {
 extern LogStartHooks logStartHooks;
 
 extern int32_t LoadingSolo;  // 0x00808660 (logmain.obj)
+extern int32_t whackTimer;   // 0x00808664 (logmain.obj)
+
+// logmain.cpp: the front end's solo menus. FIX (A): docs/fixes.md (LogMainHooks).
+bool discFound();                             // the drive scan of NewCampaign and the menu functions (logstart.cpp)
+void askForDisc(void (*tester)(int32_t));     // no CD: the dialog with the retry button (logstart.cpp)
+void Cancel();                                // 0x00703650
+void ShowPreferences();                       // 0x007021f0
+void PrefCampaignCDTester(int32_t result);    // 0x00700820
+void CancelPrefs();                           // 0x00702670
+void WritePrefs();                            // 0x007026f0
+void ReplayCinema();                          // 0x00702890
+void CineCampaignCDTester(int32_t result);    // 0x00700830
+void ReplayCDTester(int32_t result);          // 0x00702880
+void ReturnToGame();                          // 0x00702bd0
+void GameOverMan();                           // 0x00702c20
+void SlideScreenBrightness(aObject* slider, aEvent* event);  // 0x00706090
+void SlideMusicVolume(aObject* slider, aEvent* event);       // 0x007060b0
+void SlideRadioVolume(aObject* slider, aEvent* event);       // 0x007060f0
+void SlideFXVolume(aObject* slider, aEvent* event);          // 0x00706130
+void PrefScreenHandleEvent(aObject* screen, aEvent* event);  // 0x00706080
+void EasyToggle();                            // 0x00706170
+void RegularToggle();                         // 0x007061d0
+void HardToggle();                            // 0x00706230
+void DoExit();                                // 0x00706290
+void CheckExit();                             // 0x007062d0
+struct LogMainHooks {
+  void (*leaveSession)() = nullptr;  // stands for MultiPlayer::leaveSession 0x00608fc0 on MPlayer (M2)
+};
+extern LogMainHooks logMainHooks;
 
 struct LogGenHooks {
-  void (*cancel)() = nullptr;  // stands for Cancel 0x00703650
+  void (*cancel)() = Cancel;  // Cancel 0x00703650
   uint32_t (*caretBlinkTime)() = nullptr;  // stands for GetCaretBlinkTime (the caret's 530 ms when unset)
   int32_t (*playSample)(uint32_t bite) = logPlaySample;  // stands for SoundSystem::playDigitalSample 0x0073a6f0
   int32_t (*updateDisplay)() = logUpdateDisplay;         // stands for UpdateDisplay 0x0061e2e0
@@ -524,6 +560,7 @@ class GenericScreen : public lObject {
 class lToolButton : public lButton {
  public:
   static void* operator new(size_t size) noexcept { return newBlock(size, 0x4f4); }
+  int32_t toggled = 0;  // +0x4e4 (the difficulty buttons: EasyToggle, RegularToggle, HardToggle, ShowPreferences)
 };
 
 // vtable 0x00783790 (lChatInput: M3b's own functions are not ported: it acts as an lObject)
@@ -629,7 +666,7 @@ struct LogInitHooks {
   void (*comPortText)(aObject*, aEvent*) = nullptr;         // ComPortTextHandleEvent 0x00705f00
   void (*readyRoomPlayerList)(aObject*, aEvent*) = nullptr; // ReadyRoomPlayerListHandleEvent 0x00705be0
   void (*loadSaveScreen)(aObject*, aEvent*) = nullptr;      // LoadSaveScreenHandleEvent 0x00705dd0
-  void (*prefScreen)(aObject*, aEvent*) = nullptr;          // PrefScreenHandleEvent 0x00706080
+  void (*prefScreen)(aObject*, aEvent*) = PrefScreenHandleEvent;  // PrefScreenHandleEvent 0x00706080
   UserHeap* (*makeHeap)() = nullptr;  // test seam: the heap Logistics::init makes (UserHeap 0x00647cd0, init 0x00647d40) when set
   int32_t (*registryPlayerName)(char* name, uint32_t* size) = nullptr;  // 0x006edbf0 MyGetUserName: RegQueryValueExA
   int32_t (*systemUserName)(char* name, uint32_t* size) = nullptr;  // 0x006edbf0 MyGetUserName: GetUserNameA
