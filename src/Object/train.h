@@ -11,10 +11,10 @@ class GVAppearance;
 class TrainCar;
 struct _WeaponShotInfo;
 
-// The network game's messages a train sends (MPlayer's, 0x007a9e2c, a later story's): hooks until then. Unset, none.
+void networkAddMineChunk(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind);
 struct TrainHooks {
-  // MultiPlayer::addMineChunk (0x00605d10).
-  void (*addMineChunk)(int32_t row, int32_t col, int32_t state, int32_t size, int32_t kind) = nullptr;
+  // test seam: MPlayer's (0x007a9e2c) addMineChunk (0x00605d10) (MC1-278)
+  void (*addMineChunk)(int32_t row, int32_t col, int32_t state, int32_t size, int32_t kind) = networkAddMineChunk;
 };
 extern TrainHooks trainHooks;
 

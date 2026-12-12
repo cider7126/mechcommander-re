@@ -1935,3 +1935,19 @@ When a mission ends the game writes the next mission's starting force from what 
   instead, in its first empty place among the first 60, after the turrets already there. A turret added later goes in
   at the turrets' count and writes over it; until then the turrets' updates would treat that unit as a turret if the
   count reached its place. Whether any multiplayer map has such a commander is not checked.
+
+## Hits and the world's changes in a multiplayer mission (MC1-278)
+
+- The host sends the other machines every hit, and the world's changes (mines laid or set off, buildings and trees
+  set burning, artillery strikes, mission script messages, kills), each packed into 32 bits, every update. Two of the
+  packings are too small for what they carry: a mine's team gets one bit (teams 0 to 2), and a fire's burning time six
+  bits (up to 63 seconds, though up to 255 are allowed). The host checks each packing as it adds it, and a mismatch
+  stops the game with "WorldState Chunks don't match". Whether any mission lays a team 2 mine or burns something that
+  long in a network game is not checked.
+- All the world's changes since the last update go in one message whose count is a single byte. More than 125 make the
+  message too long (an assert, with the counts of each kind); more than 255 and the other machines read the count
+  less 256, losing the rest.
+- A refit sent to the other machines can't say "ammunition only" (that is a damage of -6, which the packing can't
+  hold: docs/multiplayer-port.md, N11), so on the other machines every refit is a full one. What the host does for its own units is not checked here.
+- A kill counts on the killer's pilot on every machine, and the pilot radios it only on the machines whose home team
+  is the pilot's.

@@ -407,7 +407,7 @@ not ported yet, not fixes, and null does nothing.
 |---|---|
 | `handleAppChat`, `sendChat`, `sendPlayerSetup`, `sendStartScenario` and the N9 handlers | N9 (MC1-276): now seams that default to the ported functions |
 | `sendPlayerArtillery`, `handleAppPlayerOrder`, `handleAppPlayerMoverGroup`, `handleAppPlayerArtillery`, `handleAppMoverUpdate`, `handleAppTurretUpdate`, `handleAppMoverWeaponFireUpdate`, `handleAppTurretWeaponFireUpdate`, `handleAppMoverCriticalHitUpdate` | N10 (MC1-277): now seams that default to the ported functions |
-| `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate`, `sendWorldStateUpdate`, `sendWeaponHitUpdate` (the last two added by N10, for `updateClients`) | N11 |
+| `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate`, `sendWorldStateUpdate`, `sendWeaponHitUpdate` (the last two added by N10, for `updateClients`) | N11 (MC1-278): now seams that default to the ported functions |
 | `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer`, `someoneCheckedIn` (Logistics and the session screen) | M2b (milestone 4, not filed yet) |
 | `cancelBool` (`CancelBool` 0x006fe430) | M3 (milestone 4, not filed yet) |
 
@@ -508,8 +508,8 @@ stay as seams defaulting to the ported ones. Every caller of these is inside a n
 set, or the scenario's `network`), so a single-player mission doesn't reach them. The handlers reach the terrain's
 elevation, `MoverGroup::calcJumpGoals` 0x00667a60, `MoverGroup::handleTacticalOrder` 0x00667f40, `CallArtillery`
 0x0064dda0, `Commander::setGroup` 0x00658470 and `ObjectQueue::findObjectFromPart` 0x0068e720 through test seams of
-the same kind. **Stand-ins added** (null does nothing): `sendWorldStateUpdate` 0x00608270 and `sendWeaponHitUpdate`
-0x00608160, which `updateClients` calls, retired by N11.
+the same kind. Stand-ins added for `sendWorldStateUpdate` 0x00608270 and `sendWeaponHitUpdate` 0x00608160, which
+`updateClients` calls, were retired by N11 (MC1-278): they are seams defaulting to the ported functions.
 
 What the code does:
 
@@ -548,6 +548,52 @@ more (a scenario part's commander) puts the mover in the turret roster's first e
 `TacticalOrder::getGroup` and the turret update's target bytes read them back from there. The port keeps this. An order to a point
 (0x11) is only sent there: its unpack asks the terrain, which `TacticalOrder`'s own tests cover. The guards are
 `tests/test_multiplayer_bounds.cpp`'s.
+
+### The hits and the world's state (N11)
+
+MC1-278 ports `WorldStateChunk` (its `operator new` and `delete`, the five builders, `pack`, `unpack`, `equalTo`),
+MultiPlayer's world state list (`addWorldStateChunk` and the five adders, `grabWorldStateChunks`), `grabWeaponHitChunks`,
+`sendWeaponHitUpdate`, `sendWorldStateUpdate` and the two handlers, in `src/network/multplyr.cpp`. MultiPlayer's
+world state list is named: `numWorldStateChunks` (+0x143c) and `worldStateChunks` (+0x1440, 0x400 words), and
+`WorldStateChunkTally` (0x007a9e34, ten counts by type, emptied with each message). The Object hooks
+(`artilleryHooks.addArtilleryChunk` and `addMineChunk`, `trainHooks.addMineChunk`, `fireHooks.addLightOnFireChunk`,
+`warriorHooks.addPilotKillStat`) and `ablGameState.addMissionScriptMessageChunk` now default to MPlayer's adders
+(`networkAddMineChunk` and the others, nothing with no MPlayer); `multiPlayerHooks`' two senders and two handlers
+are seams defaulting to the ported ones. The handlers reach `CreateExplosion`, the four `lightOnFire`,
+`Scenario::handleMultiplayMessage`, `MechWarrior::radioMessage` and `DoRefit` through test seams of the same kind
+(`lightOnFire` one seam choosing by the object's class).
+
+A world state chunk (0x1e bytes) packs into one word, its type in the low 4 bits:
+
+| Type | What | Packed above the type |
+|---|---|---|
+| 0 | a mine: its cell's row and column, its team (0 to 2), its state (0 to 3; 3 plus the explosion's kind 0 to 2: 4 and 5 explode) | column (10 bits), row (10), state (3), team (**1**) |
+| 1 | a terrain object lit: its part id as block, vertex and item, the seconds (0 to 255) | item (3), vertex (9), block (8), seconds (**6**, from bit 24; the pack puts all 8 there) |
+| 2 to 7 | an artillery strike: the commander (the type less 2), the strike's kind (0 to 7), its cell, its seconds (-1 to 30) | column (10), row (10), seconds plus 1 (5), kind (3) |
+| 8 | a mission script message: code (0 to 255) and parameter (-32000 to 32000) | code (8), parameter plus 32000 (16) |
+| 9 | a pilot's kill: the mover's roster place and the kill's class (0 to 7) | class (3), place (5) |
+
+`addWorldStateChunk` packs the chunk, unpacks the word into a fresh chunk and compares the two: a team of 2 or a fire
+of more than 63 seconds comes back different, and the original stops the game ("WorldState Chunks don't match").
+The port keeps this. The server sends the list every `worldStateUpdateFrequency` (`updateClients`): all of it in one
+message (the count a byte: past 255 chunks the clients read the count less 256; past 125 the message is over 0x200
+bytes, which asserts with the ten tallies, after `DebugMissionScriptMessages`), then empties the list, the tallies
+and the script messages' count. A client (not the server, in a mission of two or more) marks the mine on its map
+tile (two bits at 13 for team 1, at 11 for the others, the state capped at 3) and explodes the 4s and 5s,
+lights the object (a building, tree, wall or tree building; anything else stops the game), calls the strike, hands
+the script message to the scenario, or counts the kill on the unit's pilot and radios it when the pilot is on the
+home team.
+
+The weapon hits (`sendWeaponHitUpdate`) go out in messages of up to 0x7d words until the list is empty. A client
+unpacks each (`WeaponHitChunk`): a hit goes to the unit's `handleWeaponHit` (the roster place for a mover, the part
+for a terrain object or a train car, the entry angle one of 0, 180, -90, 90), a refit to `DoRefit` with the damage as
+its points. The refit's "ammunition only" flag is the damage being -6 (`cmp [ebp-0x18], 0xc0c00000` at `0x00603a17`),
+which the chunk can't carry (`WeaponHitChunk::unpack` makes it 10 bits times 0.25, `0x006642bd`): it is never set.
+
+`tests/differential/test_multiplayer_world.py` runs test_multiplayer_orders.py's games with N11's calls (the adders,
+the grabs, the senders, `updateClients`, both handlers directly and through the application callback) against the
+original, comparing the messages' bytes, the calls made, both lists and the tallies, the map's tiles and the pilots'
+kill tallies (about 74,000 checks). The guards are `tests/test_multiplayer_bounds.cpp`'s.
 
 ## 3. The game's messages
 

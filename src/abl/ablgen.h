@@ -589,6 +589,7 @@ AblAddr execStandardRoutineCall(AblAddr routineIdPtr);
 
 // MCX.EXE 2.99.7.2601 @ 0x00620cff (Debugger::debugMode's MPlayer->processReceiveList)
 void ablProcessReceiveList();
+void networkAddMissionScriptMessageChunk(int32_t code, int32_t param);
 struct AblGameState {
   float (*actualTime)();                    // actualTime (0x008093f8), the mission's clock in seconds
   int32_t (*timeLimit)();                   // scenario +0x290, seconds (below 0: none)
@@ -597,7 +598,8 @@ struct AblGameState {
   int32_t (*warriorStatus)(uint32_t id);    // its +0x34
   int (*getTimer)(int16_t id, uint32_t* startTime, uint32_t* duration);
   uint32_t (*tickCount)();
-  void (*addMissionScriptMessageChunk)(int32_t code, int32_t param);
+  // test seam: MPlayer's (0x007a9e2c) addMissionScriptMessageChunk (0x00605c10) (MC1-278)
+  void (*addMissionScriptMessageChunk)(int32_t code, int32_t param) = networkAddMissionScriptMessageChunk;
   // relativePositionToPoint (0x006b8fb0, ai\Move): the point at angle and distance from point.
   void (*relativePositionToPoint)(float result[3], const float point[3], float angle, float distance,
                                   uint32_t flags);

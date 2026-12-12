@@ -18,12 +18,16 @@ void addToGameObjectMap(GameObject* object);
 void updateGameObjectMap(GameObject* object, int32_t arg);
 void terrainMarkRadiusSeen(vector_3d& position, vector_3d& facing, float arc, float range, uint8_t who);
 
+void networkAddArtilleryChunk(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds);
+void networkAddMineChunk(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind);
+
 struct ArtilleryHooks {
   // theInterface's four artillery buttons (its +0x9c, then +0x74c on): each one's vtable +0x40.
   void (*refreshStrikeButtons)() = nullptr;  // inline in 0x0064dda0: theInterface 0x007ab1dc +0x9c, each button's vtable +0x40
-  // MPlayer's (0x007a9e2c) addArtilleryChunk (0x00605c80) and addMineChunk (0x00605d10).
-  void (*addArtilleryChunk)(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time) = nullptr;
-  void (*addMineChunk)(int32_t row, int32_t col, int32_t state, int32_t size, int32_t kind) = nullptr;  // stands for MultiPlayer::addMineChunk 0x00605d10
+  // test seams: MPlayer's (0x007a9e2c) addArtilleryChunk (0x00605c80) and addMineChunk (0x00605d10) (MC1-278)
+  void (*addArtilleryChunk)(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time) =
+      networkAddArtilleryChunk;
+  void (*addMineChunk)(int32_t row, int32_t col, int32_t state, int32_t size, int32_t kind) = networkAddMineChunk;
   // mapTileCellToWorldPos (0x006b93f0): a movement cell's world position.
   void (*mapTileCellToWorldPos)(int32_t row, int32_t col, int32_t cellRow, int32_t cellCol, vector_3d& pos) = ::mapTileCellToWorldPos;  // stands for mapTileCellToWorldPos 0x006b93f0
   // GameObjectMap's (0x00807fe0) addObject and updateObject.

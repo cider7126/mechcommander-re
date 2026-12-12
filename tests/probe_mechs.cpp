@@ -357,7 +357,7 @@ PROBE void probe_bm_roster(int32_t n) {
 PROBE void probe_bm_jump_unhook() {
   hitStandIn = false;
   objectTypeHooks.handleCollision = collisionBefore;
-  artilleryHooks.addMineChunk = nullptr;
+  artilleryHooks.addMineChunk = networkAddMineChunk;
   objectTypeHooks.createInstance = createBefore;
   createBefore = nullptr;
 }

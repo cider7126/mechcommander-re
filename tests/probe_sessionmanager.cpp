@@ -22,7 +22,9 @@
 #include "Object/gameobj.h"
 #include "Object/group.h"
 #include "Object/mover.h"
+#include "Object/team.h"
 #include "Object/turret.h"
+#include "Object/wchunk.h"
 #include "Terrain/terrain.h"
 #include "ai/move.h"
 #include "Object/warrior.h"
@@ -838,7 +840,7 @@ uint32_t* mpWord(MultiPlayer* p, uint32_t offset) {
     case 0x430: return reinterpret_cast<uint32_t*>(&p->nextWorldStateUpdate);
     case 0x434: return reinterpret_cast<uint32_t*>(&p->worldStateUpdateFrequency);
     case 0x438: return reinterpret_cast<uint32_t*>(&p->numWeaponHitChunks);
-    case 0x143c: return &p->x143c;
+    case 0x143c: return reinterpret_cast<uint32_t*>(&p->numWorldStateChunks);
     default: break;
   }
   if (offset >= 0x39c && offset < 0x3b4) return reinterpret_cast<uint32_t*>(&p->checkedIn[(offset - 0x39c) / 4]);
@@ -1398,6 +1400,7 @@ class Mp10Mover : public Mover {
     smLog.insert(smLog.end(), {0x258, uint32_t(100 + index), uint32_t(diff), word});
     return 0;
   }
+  int32_t handleWeaponHit(_WeaponShotInfo* shot, int32_t flag) override;
 };
 class Mp10Turret : public Turret {
  public:
@@ -1407,7 +1410,12 @@ class Mp10Turret : public Turret {
 };
 Mp10Mover* mp10Movers[24] = {};
 Mp10Turret* mp10Turrets[16] = {};
-MpMover* mp10Things[4] = {};
+class Mp10Thing : public MpMover {
+ public:
+  int32_t handleWeaponHit(_WeaponShotInfo* shot, int32_t flag) override;
+};
+Mp10Thing* mp10Things[4] = {};
+bool mp11Things = false;  // (N11: findObjectFromPart answers the things too)
 MoverGroup mp10Groups[6][4];
 Commander mp10Commanders[6];
 float mp10Elevation = 0.0f;
@@ -1487,6 +1495,9 @@ PROBE void probe_mp10_setup() {
   h.findObjectFromPart = [](int32_t part) -> BaseObject* {
     for (Mp10Mover* m : mp10Movers)
       if (m->partId == part) return m;
+    if (mp11Things)
+      for (Mp10Thing* t : mp10Things)
+        if (t->partId == part) return t;
     return nullptr;
   };
   for (int32_t i = 0; i < 24; ++i) {
@@ -1500,8 +1511,8 @@ PROBE void probe_mp10_setup() {
     if (mp10Turrets[j] == nullptr) mp10Turrets[j] = ::new Mp10Turret;
     mp10Turrets[j]->partId = 0x80250 + j;
   }
-  for (MpMover*& t : mp10Things)
-    if (t == nullptr) t = ::new MpMover;
+  for (Mp10Thing*& t : mp10Things)
+    if (t == nullptr) t = ::new Mp10Thing;
 }
 // The map's two globals (worldCoordToMapCell and back), the terrain's answer, the scenario time.
 PROBE void probe_mp10_globals(float sideHalf, float perCell, float elevation, float time) {
@@ -1665,5 +1676,117 @@ PROBE int32_t probe_mp10_call(MultiPlayer* p, int32_t op, const uint32_t* a, con
     return 0;
   }
   return -999;
+}
+// ---- N11 (MC1-278): the hits and the world's state (test_multiplayer_world.py)
+void mp11Shot(uint32_t self, const _WeaponShotInfo* shot, int32_t flag) {
+  smLog.insert(smLog.end(), {0x5c, self, mp10Label(shot->attacker), uint32_t(shot->masterId), mp10Bits(shot->damage),
+                             uint32_t(shot->hitLocation), mp10Bits(shot->entryAngle), uint32_t(flag)});
+}
+int32_t Mp10Mover::handleWeaponHit(_WeaponShotInfo* shot, int32_t flag) {
+  mp11Shot(uint32_t(100 + index), shot, flag);
+  return 0;
+}
+int32_t Mp10Thing::handleWeaponHit(_WeaponShotInfo* shot, int32_t flag) {
+  mp11Shot(mp10Label(this), shot, flag);
+  return 0;
+}
+ScenarioMap mp11Map;
+alignas(8) uint8_t mp11Teams[2][16];
+PROBE void probe_mp11_setup() {
+  MultiPlayerHooks& h = multiPlayerHooks;
+  const MultiPlayerHooks d;
+  h.sendWorldStateUpdate = d.sendWorldStateUpdate, h.sendWeaponHitUpdate = d.sendWeaponHitUpdate;
+  h.handleAppWeaponHitUpdate = d.handleAppWeaponHitUpdate, h.handleAppWorldStateUpdate = d.handleAppWorldStateUpdate;
+  h.createExplosion = [](int32_t kind, vector_3d& at, float damage, float radius) {
+    smLog.insert(smLog.end(), {0x660430, uint32_t(kind), mp10Bits(at.x), mp10Bits(at.y), mp10Bits(at.z),
+                               mp10Bits(damage), mp10Bits(radius)});
+  };
+  h.lightOnFire = [](GameObject* object, float seconds) {
+    static const std::pair<int32_t, uint32_t> calls[] = {{0x10, 0x652500}, {0x15, 0x69d1a0}, {0x18, 0x654d30},
+                                                         {0x1b, 0x695d20}};
+    for (const auto& [cls, at] : calls)
+      if (object->objectClass == cls) smLog.insert(smLog.end(), {at, mp10Label(object), mp10Bits(seconds)});
+  };
+  h.handleMultiplayMessage = [](int32_t code, int32_t param) {
+    smLog.insert(smLog.end(), {0x738100, uint32_t(code), uint32_t(param)});
+  };
+  h.radioMessage = [](MechWarrior* pilot, int32_t message, int32_t send) {
+    smLog.insert(smLog.end(), {0x6a2280, mp10Label(pilot), uint32_t(message), uint32_t(send)});
+  };
+  h.doRefit = [](Mover* mover, float points, float& used, int32_t ammoOnly) {
+    smLog.insert(smLog.end(), {0x6c7a40, mp10Label(mover), mp10Bits(points), mp10Bits(used), uint32_t(ammoOnly)});
+    return 0;
+  };
+  mp11Things = true;
+  homeTeam = reinterpret_cast<Team*>(mp11Teams[0]);
+  GameMap = &mp11Map;
+}
+PROBE void probe_mp11_unhook() {
+  mp11Things = false;
+  GameMap = nullptr;
+  homeTeam = nullptr;
+  delete[] mp11Map.map;
+  mp11Map.map = nullptr;
+}
+// The map (height by width tiles, word1 0), the mines' explosion and splash, the units per meter, the script
+// messages' count.
+PROBE void probe_mp11_globals(int32_t height, int32_t width, int32_t explosion, float damage, float range,
+                              float perMeter, int32_t scriptMessages) {
+  if (mp11Map.height != height || mp11Map.width != width || mp11Map.map == nullptr) {
+    delete[] mp11Map.map;
+    mp11Map.map = new MapTile[size_t(height) * size_t(width)]();
+    mp11Map.height = height, mp11Map.width = width;
+  }
+  MineExplosion = explosion, MineSplashDamage = damage, MineSplashRange = range, worldUnitsPerMeter = perMeter;
+  NumMissionScriptMessages = scriptMessages;
+}
+PROBE uint32_t probe_mp11_cell(int32_t index) { return mp11Map.map[index].word1; }
+// Mover i's pilot: on the home team or not; its seven kill tallies into out.
+PROBE void probe_mp11_pilot(int32_t i, int32_t home, uint32_t* out) {
+  MechWarrior* w = mp10Movers[i]->pilot;
+  if (home >= 0) w->team = reinterpret_cast<Team*>(mp11Teams[home != 0 ? 0 : 1]);
+  if (out != nullptr)
+    for (int32_t k = 0; k < 7; ++k) out[k] = uint32_t(w->killCount(k));
+}
+PROBE void probe_mp11_thing_type(int32_t k, int32_t typed) {
+  mp10Things[k]->objectType = typed != 0 ? reinterpret_cast<ObjectType*>(mp11Teams[1]) : nullptr;
+}
+// The two chunk lists (in: set them; out: read them): the hits' count and 0x400 words, the world's count and 0x400
+// words, the ten tallies.
+PROBE void probe_mp11_lists(MultiPlayer* p, const uint32_t* in, uint32_t* out) {
+  if (in != nullptr) {
+    p->numWeaponHitChunks = int32_t(in[0]);
+    std::memcpy(p->weaponHitChunks, in + 1, sizeof p->weaponHitChunks);
+    p->numWorldStateChunks = int32_t(in[0x401]);
+    std::memcpy(p->worldStateChunks, in + 0x402, sizeof p->worldStateChunks);
+    std::memcpy(WorldStateChunkTally, in + 0x802, sizeof WorldStateChunkTally);
+  }
+  if (out != nullptr) {
+    out[0] = uint32_t(p->numWeaponHitChunks);
+    std::memcpy(out + 1, p->weaponHitChunks, sizeof p->weaponHitChunks);
+    out[0x401] = uint32_t(p->numWorldStateChunks);
+    std::memcpy(out + 0x402, p->worldStateChunks, sizeof p->worldStateChunks);
+    std::memcpy(out + 0x802, WorldStateChunkTally, sizeof WorldStateChunkTally);
+    out[0x80c] = uint32_t(NumMissionScriptMessages);
+  }
+}
+PROBE int32_t probe_mp11_call(MultiPlayer* p, int32_t op, const uint32_t* a, const uint8_t* bytes, uint32_t* out) {
+  switch (op) {
+    case 0: return p->addMissionScriptMessageChunk(int32_t(a[0]), int32_t(a[1]));
+    case 1:
+      return p->addArtilleryChunk(int32_t(a[0]), int32_t(a[1]), vector_3d{mp10Float(a[2]), mp10Float(a[3]),
+                                                                          mp10Float(a[4])}, int32_t(a[5]));
+    case 2: return p->addMineChunk(int32_t(a[0]), int32_t(a[1]), int32_t(a[2]), int32_t(a[3]), int32_t(a[4]));
+    case 3: return p->addLightOnFireChunk(mp10Object(a[0]), int32_t(a[1]));
+    case 4: return p->addPilotKillStat(static_cast<Mover*>(mp10Object(a[0])), int32_t(a[1]));
+    case 5: return p->grabWorldStateChunks(out);
+    case 6: p->grabWeaponHitChunks(out, int32_t(a[0])); return 0;
+    case 7: return p->sendWeaponHitUpdate(a[0]);
+    case 8: return p->sendWorldStateUpdate(a[0]);
+    case 9: handleAppWeaponHitUpdate(a[0], bytes); return 0;
+    case 10: handleAppWorldStateUpdate(a[0], bytes); return 0;
+    case 11: return p->updateClients();
+    default: return -999;
+  }
 }
 // MultiPlayer's three update times (+0x414, +0x420, +0x430) and two numbers (+0x41c, +0x428) are probe_mp_state's.

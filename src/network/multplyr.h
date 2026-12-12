@@ -16,6 +16,7 @@ class WeaponHitChunk;
 struct _WeaponShotInfo;
 
 constexpr int32_t MAX_WEAPON_HIT_CHUNKS = 0x400;
+constexpr int32_t MAX_WORLD_STATE_CHUNKS = 0x400;
 
 constexpr int32_t NUM_NET_COMMANDERS = 11;  // 11 is an upper bound: the rows of 12 that fit from +0xc4 to +0x2e8 (0x6c5fd9); the asm has no count
 
@@ -23,6 +24,43 @@ class Turret;
 class FitIniFile;
 // MCX.EXE 2.99.7.2601 @ 0x00601230 ?loadMultiplayerGameSystem@@YAJPAVFitIniFile@@@Z (loadMultiplayerGameSystem)
 int32_t loadMultiplayerGameSystem(FitIniFile* gameSystemFile);
+
+// 0x1e bytes (0x00605b00's chunk, 0x00601280's block)
+class WorldStateChunk {
+ public:
+  int8_t type = 0;           // +0x00
+  int16_t row = -1;          // +0x01
+  int16_t col = -1;          // +0x03
+  int32_t partId = 0;        // +0x05
+  int32_t block = 0;         // +0x09
+  int32_t vertex = 0;        // +0x0d
+  int8_t item = 0;           // +0x11
+  int32_t param1 = 0;        // +0x12
+  int32_t param2 = 0;        // +0x16
+  uint32_t data = 0;         // +0x1a
+
+  // MCX.EXE 2.99.7.2601 @ 0x00601280 ??2WorldStateChunk@@SAPAXI@Z (WorldStateChunk::operator new)
+  static void* operator new(size_t size);
+  // MCX.EXE 2.99.7.2601 @ 0x006012c0 ??3WorldStateChunk@@SAXPAX@Z (WorldStateChunk::operator delete)
+  static void operator delete(void* block);
+  // MCX.EXE 2.99.7.2601 @ 0x00601300 ?buildMine@WorldStateChunk@@QAEXJJJJJ@Z
+  void buildMine(int32_t mineRow, int32_t mineCol, int32_t state, int32_t size, int32_t kind);
+  // MCX.EXE 2.99.7.2601 @ 0x00601400 ?buildTerrainFire@WorldStateChunk@@QAEXPAVGameObject@@J@Z
+  void buildTerrainFire(GameObject* object, int32_t seconds);
+  // MCX.EXE 2.99.7.2601 @ 0x006014d0 ?buildArtillery@WorldStateChunk@@QAEXJJVvector_3d@@J@Z
+  void buildArtillery(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds);
+  // MCX.EXE 2.99.7.2601 @ 0x00601620 ?buildMissionScriptMessage@WorldStateChunk@@QAEXJJ@Z
+  void buildMissionScriptMessage(int32_t code, int32_t param);
+  // MCX.EXE 2.99.7.2601 @ 0x006016c0 ?buildPilotKillStat@WorldStateChunk@@QAEXJJ@Z
+  void buildPilotKillStat(int32_t moverIndex, int32_t vehicleClass);
+  // MCX.EXE 2.99.7.2601 @ 0x00601760 ?pack@WorldStateChunk@@QAEXXZ
+  void pack();
+  // MCX.EXE 2.99.7.2601 @ 0x00601a10 ?unpack@WorldStateChunk@@QAEXXZ
+  void unpack();
+  // MCX.EXE 2.99.7.2601 @ 0x00601c20 ?equalTo@WorldStateChunk@@QAEHPAV1@@Z
+  int32_t equalTo(WorldStateChunk* chunk);
+};
+extern int32_t WorldStateChunkTally[10];  // 0x007a9e34
 
 class MultiPlayer {
  public:
@@ -76,7 +114,8 @@ class MultiPlayer {
   float worldStateUpdateFrequency = 0.0f;         // +0x434
   int32_t numWeaponHitChunks = 0;                 // +0x438
   uint32_t weaponHitChunks[MAX_WEAPON_HIT_CHUNKS] = {};  // +0x43c
-  uint32_t x143c = 0;                             // +0x143c
+  int32_t numWorldStateChunks = 0;                // +0x143c
+  uint32_t worldStateChunks[MAX_WORLD_STATE_CHUNKS] = {};  // +0x1440
 
   // MCX.EXE 2.99.7.2601 @ 0x00604ec0 ?init@MultiPlayer@@QAEXXZ
   void init();
@@ -123,6 +162,26 @@ class MultiPlayer {
   int32_t addWeaponHitChunk(WeaponHitChunk* chunk);
   // MCX.EXE 2.99.7.2601 @ 0x00606040 ?addWeaponHitChunk@MultiPlayer@@QAEJPAVGameObject@@PAU_WeaponShotInfo@@H@Z
   int32_t addWeaponHitChunk(GameObject* target, _WeaponShotInfo* shot, int32_t refit);
+  // MCX.EXE 2.99.7.2601 @ 0x00605b00 ?addWorldStateChunk@MultiPlayer@@QAEJPAVWorldStateChunk@@@Z
+  int32_t addWorldStateChunk(WorldStateChunk* chunk);
+  // MCX.EXE 2.99.7.2601 @ 0x00605c10 ?addMissionScriptMessageChunk@MultiPlayer@@QAEJJJ@Z
+  int32_t addMissionScriptMessageChunk(int32_t code, int32_t param);
+  // MCX.EXE 2.99.7.2601 @ 0x00605c80 ?addArtilleryChunk@MultiPlayer@@QAEJJJVvector_3d@@J@Z
+  int32_t addArtilleryChunk(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds);
+  // MCX.EXE 2.99.7.2601 @ 0x00605d10 ?addMineChunk@MultiPlayer@@QAEJJJJJJ@Z
+  int32_t addMineChunk(int32_t mineRow, int32_t mineCol, int32_t state, int32_t size, int32_t kind);
+  // MCX.EXE 2.99.7.2601 @ 0x00605d90 ?addLightOnFireChunk@MultiPlayer@@QAEJPAVGameObject@@J@Z
+  int32_t addLightOnFireChunk(GameObject* object, int32_t seconds);
+  // MCX.EXE 2.99.7.2601 @ 0x00605e70 ?addPilotKillStat@MultiPlayer@@QAEJPAVMover@@J@Z
+  int32_t addPilotKillStat(Mover* vehicle, int32_t vehicleClass);
+  // MCX.EXE 2.99.7.2601 @ 0x00605ef0 ?grabWorldStateChunks@MultiPlayer@@QAEJPAK@Z
+  int32_t grabWorldStateChunks(uint32_t* chunks);
+  // MCX.EXE 2.99.7.2601 @ 0x00606100 ?grabWeaponHitChunks@MultiPlayer@@QAEXPAKJ@Z
+  void grabWeaponHitChunks(uint32_t* chunks, int32_t count);
+  // MCX.EXE 2.99.7.2601 @ 0x00608160 ?sendWeaponHitUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendWeaponHitUpdate(uint32_t to);
+  // MCX.EXE 2.99.7.2601 @ 0x00608270 ?sendWorldStateUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendWorldStateUpdate(uint32_t to);
   // MCX.EXE 2.99.7.2601 @ 0x006061d0 ?connectIPX@MultiPlayer@@QAEJXZ
   int32_t connectIPX();
   // MCX.EXE 2.99.7.2601 @ 0x00606200 ?connectInternet@MultiPlayer@@QAEJPAD@Z
@@ -259,6 +318,10 @@ void handleAppMoverWeaponFireUpdate(uint32_t from, const void* message);
 void handleAppTurretWeaponFireUpdate(uint32_t from, const void* message);
 // MCX.EXE 2.99.7.2601 @ 0x00603730 ?handleAppMoverCriticalHitUpdate@@YAXKPBX@Z (handleAppMoverCriticalHitUpdate)
 void handleAppMoverCriticalHitUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006038a0 ?handleAppWeaponHitUpdate@@YAXKPBX@Z (handleAppWeaponHitUpdate)
+void handleAppWeaponHitUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603b20 ?handleAppWorldStateUpdate@@YAXKPBX@Z (handleAppWorldStateUpdate)
+void handleAppWorldStateUpdate(uint32_t from, const void* message);
 // MCX.EXE 2.99.7.2601 @ 0x00603f80 ?handleAppPlayerUpdate@@YAXKPBX@Z (handleAppPlayerUpdate)
 void handleAppPlayerUpdate(uint32_t from, const void* message);
 // MCX.EXE 2.99.7.2601 @ 0x00603fb0 ?getCheckSum@@YAKPAD@Z (getCheckSum)
@@ -301,14 +364,22 @@ int32_t mpGroupHandleTacticalOrder(MoverGroup* group, TacticalOrder order, int32
 void mpCallArtillery(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time, int32_t commanderLast);
 int32_t mpSetGroup(Commander* commander, int32_t groupId, int32_t numMovers, GameObject** movers, int32_t pointIndex);
 BaseObject* mpFindObjectFromPart(int32_t partId);
+int32_t mpSendWorldStateUpdate(MultiPlayer* player, uint32_t to);
+class MechWarrior;
+void mpCreateExplosion(int32_t kind, vector_3d& position, float damage, float radius);
+void mpLightOnFire(GameObject* object, float seconds);
+void mpHandleMultiplayMessage(int32_t code, int32_t param);
+void mpRadioMessage(MechWarrior* pilot, int32_t message, int32_t send);
+int32_t mpDoRefit(Mover* mover, float points, float& used, int32_t ammoOnly);
+int32_t mpSendWeaponHitUpdate(MultiPlayer* player, uint32_t to);
 struct MultiPlayerHooks {
   NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
   // test seam: MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-277)
   void (*sendPlayerArtillery)(uint32_t player, int32_t kind, vector_3d position, int32_t seconds) =
       networkSendPlayerArtillery;
-  // stand for MultiPlayer::sendWorldStateUpdate 0x00608270 and sendWeaponHitUpdate 0x00608160 (N11)
-  int32_t (*sendWorldStateUpdate)(MultiPlayer* player, uint32_t to) = nullptr;
-  int32_t (*sendWeaponHitUpdate)(MultiPlayer* player, uint32_t to) = nullptr;
+  // test seams: MultiPlayer::sendWorldStateUpdate 0x00608270 and sendWeaponHitUpdate 0x00608160 (MC1-278)
+  int32_t (*sendWorldStateUpdate)(MultiPlayer* player, uint32_t to) = mpSendWorldStateUpdate;
+  int32_t (*sendWeaponHitUpdate)(MultiPlayer* player, uint32_t to) = mpSendWeaponHitUpdate;
   void (*handleAppChat)(FIDPMessage* message, void* data) = ::handleAppChat;  // test seam: 0x00601df0 (MC1-276)
   // test seam: MultiPlayer::sendChat 0x00606690 (MC1-276)
   void (*sendChat)(MultiPlayer* player, uint32_t to, const char* text) = mpSendChat;
@@ -330,8 +401,8 @@ struct MultiPlayerHooks {
   NetHandler handleAppMoverWeaponFireUpdate = ::handleAppMoverWeaponFireUpdate;  // test seam: 0x00603590 (MC1-277)
   NetHandler handleAppTurretWeaponFireUpdate = ::handleAppTurretWeaponFireUpdate;  // test seam: 0x00603650 (MC1-277)
   NetHandler handleAppMoverCriticalHitUpdate = ::handleAppMoverCriticalHitUpdate;  // test seam: 0x00603730 (MC1-277)
-  NetHandler handleAppWeaponHitUpdate = nullptr;       // stands for 0x006038a0 (N11)
-  NetHandler handleAppWorldStateUpdate = nullptr;      // stands for 0x00603b20 (N11)
+  NetHandler handleAppWeaponHitUpdate = ::handleAppWeaponHitUpdate;  // test seam: 0x006038a0 (MC1-278)
+  NetHandler handleAppWorldStateUpdate = ::handleAppWorldStateUpdate;  // test seam: 0x00603b20 (MC1-278)
   NetHandler handleAppPlayerUpdate = ::handleAppPlayerUpdate;  // test seam: 0x00603f80 (MC1-276)
   NetHandler handleAppReadyForBattle = ::handleAppReadyForBattle;  // test seam: 0x006021b0 (MC1-276)
   NetHandler handleAppFileInquiry = ::handleAppFileInquiry;  // test seam: 0x00604070 (MC1-276)
@@ -383,6 +454,14 @@ struct MultiPlayerHooks {
   int32_t (*setGroup)(Commander* commander, int32_t groupId, int32_t numMovers, GameObject** movers,
                       int32_t pointIndex) = mpSetGroup;
   BaseObject* (*findObjectFromPart)(int32_t partId) = mpFindObjectFromPart;  // test seam: 0x0068e720 (MC1-277)
+  // test seams (MC1-278): CreateExplosion 0x00660430; Building 0x00652500, Tree 0x0069d1a0, MiscTerrainObject
+  // 0x00654d30 and TreeBuilding 0x00695d20 lightOnFire by the object's class; Scenario::handleMultiplayMessage
+  // 0x00738100; MechWarrior::radioMessage 0x006a2280; DoRefit 0x006c7a40
+  void (*createExplosion)(int32_t kind, vector_3d& position, float damage, float radius) = mpCreateExplosion;
+  void (*lightOnFire)(GameObject* object, float seconds) = mpLightOnFire;
+  void (*handleMultiplayMessage)(int32_t code, int32_t param) = mpHandleMultiplayMessage;
+  void (*radioMessage)(MechWarrior* pilot, int32_t message, int32_t send) = mpRadioMessage;
+  int32_t (*doRefit)(Mover* mover, float points, float& used, int32_t ammoOnly) = mpDoRefit;
   void (*deleteMultiPlayer)(MultiPlayer*) = nullptr;  // test seam: null runs destroy 0x00609400 and delete 0x00604e80
 };
 extern MultiPlayerHooks multiPlayerHooks;
@@ -409,6 +488,14 @@ const char* networkLocalPlayerName();
 // The call each handleWeaponHit (and the mine's hit) makes through MPlayer (0x007a9e2c) to 0x00606040.
 // FIX (A): no MPlayer, nothing is sent (the original calls through address 0).
 void sendWeaponHitChunk(GameObject* target, _WeaponShotInfo* shot, int32_t refit);
+// MPlayer's addArtilleryChunk 0x00605c80, addMineChunk 0x00605d10, addLightOnFireChunk 0x00605d90,
+// addMissionScriptMessageChunk 0x00605c10 and addPilotKillStat 0x00605e70, the Object hooks' defaults.
+// FIX (A): docs/fixes.md (sendWeaponHitChunk): no MPlayer, nothing is sent.
+void networkAddArtilleryChunk(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds);
+void networkAddMineChunk(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind);
+void networkAddLightOnFireChunk(GameObject* object, int32_t seconds);
+void networkAddMissionScriptMessageChunk(int32_t code, int32_t param);
+void networkAddPilotKillStat(Mover* vehicle, int32_t vehicleClass);
 
 // MPlayer's SessionManager (+0x4) and what is read of it: its local player's id (+0xc8, then +0x184), GetPlayer
 // 0x0074f2c0 and GetPlayerNumber 0x00754f20. FIX (A): docs/fixes.md (networkSessionManager).

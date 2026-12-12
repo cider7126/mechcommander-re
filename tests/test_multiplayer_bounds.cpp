@@ -20,7 +20,9 @@
 #include "Object/gameobj.h"
 #include "Object/group.h"
 #include "Object/mover.h"
+#include "Object/team.h"
 #include "Object/turret.h"
+#include "ai/move.h"
 #include "Object/warrior.h"
 #include "abl/abldbug.h"
 #include "abl/ablgen.h"
@@ -557,4 +559,127 @@ TEST(multiplayer_abl_debugger_receives) {
   events.MPlayer = nullptr;
   ablGameState.processReceiveList();
   EXPECT(asserts == 1);
+}
+
+// --- N11 (MC1-278): the hits and the world's state
+namespace {
+class N11Mover : public N10Mover {
+ public:
+  int32_t hits = 0;
+  int32_t handleWeaponHit(_WeaponShotInfo*, int32_t) override { return ++hits, 0; }
+};
+int32_t refits = 0, radios = 0, explosions = 0;
+void countWorld() {
+  refits = radios = explosions = 0;
+  multiPlayerHooks.doRefit = [](Mover*, float, float&, int32_t) { return ++refits, 0; };
+  multiPlayerHooks.radioMessage = [](MechWarrior*, int32_t, int32_t) { ++radios; };
+  multiPlayerHooks.createExplosion = [](int32_t, vector_3d&, float, float) { ++explosions; };
+  multiPlayerHooks.terrainElevation = [](vector_3d&) { return 0.0f; };
+  multiPlayerHooks.findObjectFromPart = [](int32_t) -> BaseObject* { return nullptr; };
+}
+void putWord(uint8_t* body, int32_t at, uint32_t word) { std::memcpy(body + at, &word, 4); }
+}  // namespace
+
+// 0x00605b00: a chunk past the list's 0x400 Fatals, then writes past the list (into the 0x18 bytes left of the
+// object, then past it); a chunk type past the ten tallies (an artillery chunk for commander 8) counts in the
+// globals after WorldStateChunkTally (0x007a9e34). The port adds neither.
+TEST(multiplayer_world_state_list_full) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.numWorldStateChunks = MAX_WORLD_STATE_CHUNKS;
+  EXPECT(p.addMissionScriptMessageChunk(1, 2) == MAX_WORLD_STATE_CHUNKS && asserts == 1);
+  p.numWorldStateChunks = 0;
+  int32_t tally[10];
+  std::memcpy(tally, WorldStateChunkTally, sizeof tally);
+  EXPECT(p.addArtilleryChunk(8, 0, vector_3d{}, 0) == 1 && asserts > 1);
+  EXPECT(std::memcmp(tally, WorldStateChunkTally, sizeof tally) == 0 && p.worldStateChunks[0] == 10);
+}
+
+// 0x00605e70, 0x006016c0: a kill with no vehicle reads its roster place through 0; with no MPlayer, the bound of
+// the roster place is read through 0. The port adds nothing, and bounds the place by 0.
+TEST(multiplayer_kill_stat_without_vehicle_or_mplayer) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  EXPECT(p.addPilotKillStat(nullptr, 1) == 0 && p.numWorldStateChunks == 0 && asserts == 0);
+  events.MPlayer = nullptr;
+  WorldStateChunk chunk;
+  chunk.buildPilotKillStat(0, 1);
+  EXPECT(asserts == 1 && lastAssert.find("bad mover index") != std::string::npos);
+  networkAddMineChunk(0, 0, 0, 0, 0);
+  networkAddPilotKillStat(nullptr, 1);
+  networkAddMissionScriptMessageChunk(1, 1);
+  EXPECT(asserts == 1);
+}
+
+// 0x006038a0: a hit or refit on a roster place with no unit, or a part not found, calls through 0. The port skips it.
+TEST(multiplayer_hits_on_targets_not_found) {
+  Saved saved;
+  MultiPlayer p;
+  InMission mission(p, 0);
+  countWorld();
+  auto* mover = ::new N11Mover;
+  p.roster[0] = mover;
+  p.numMovers = 24;
+  uint8_t body[0x40] = {0x1e, 0x10};
+  body[8] = 4;
+  putWord(body, 9, 4u << 2 | 0u << 12 | 7u << 17 | 2u << 20);              // roster place 0: a hit
+  putWord(body, 13, 4u << 2 | 5u << 12 | 7u << 17 | 2u << 20);             // place 5, none there
+  putWord(body, 17, 4u << 2 | 5u << 12 | 7u << 17 | 2u << 20 | 1u << 26);  // a refit at place 5
+  putWord(body, 21, 1u | 4u << 2 | 3u << 15);                              // a part not found
+  handleAppWeaponHitUpdate(2, body);
+  EXPECT(mover->hits == 1 && refits == 0 && asserts == 0);
+}
+
+// 0x00603b20: a mine with no map, or on a tile past it, writes outside the map; a kill on a unit with no pilot
+// counts through 0; a kill of class 7 counts past the pilot's seven tallies and radios the word after the table
+// at 0x007890c0. The port marks no tile, and counts and radios nothing for either.
+TEST(multiplayer_world_state_off_the_map_and_pilots) {
+  Saved saved;
+  MultiPlayer p;
+  InMission mission(p, 0);
+  countWorld();
+  ScenarioMap* const mapBefore = GameMap;
+  Team* const homeBefore = homeTeam;
+  GameMap = nullptr;
+  uint8_t body[0x40] = {0x1f, 0x10};
+  body[8] = 1;
+  putWord(body, 10, 0u | 3u << 4 | 3u << 14 | 5u << 24);  // a mine at cell (3, 3), exploding
+  handleAppWorldStateUpdate(2, body);
+  EXPECT(explosions == 1 && asserts == 0);
+  ScenarioMap map;
+  MapTile tiles[4] = {};
+  map.map = tiles, map.height = 2, map.width = 2;
+  GameMap = &map;
+  putWord(body, 10, 0u | 3u << 4 | 30u << 14 | 1u << 24);  // tile row 10, past the map's 2
+  handleAppWorldStateUpdate(2, body);
+  putWord(body, 10, 0u | 3u << 4 | 3u << 14 | 1u << 24);  // tile (1, 1)
+  handleAppWorldStateUpdate(2, body);
+  EXPECT(tiles[0].word1 == 0 && tiles[1].word1 == 0 && tiles[2].word1 == 0 && tiles[3].word1 == 1u << 11);
+  GameMap = mapBefore;
+  auto* pilotless = ::new N11Mover;
+  auto* piloted = ::new N11Mover;
+  piloted->pilot = ::new MechWarrior;
+  piloted->pilot->team = homeTeam = reinterpret_cast<Team*>(&map);
+  p.roster[0] = pilotless, p.roster[1] = piloted;
+  body[8] = 3;
+  putWord(body, 10, 9u | 1u << 4 | 0u << 7);   // class 1 on place 0, no pilot
+  putWord(body, 14, 9u | 7u << 4 | 1u << 7);   // class 7 on place 1
+  putWord(body, 18, 9u | 6u << 4 | 1u << 7);   // class 6 on place 1
+  handleAppWorldStateUpdate(2, body);
+  EXPECT(piloted->pilot->killCount(6) == 1 && radios == 1 && asserts == 0);
+  homeTeam = homeBefore;
+}
+
+// 0x00608160, 0x00608270: with no message buffer the original writes through 0; the port sends nothing (and
+// sendWeaponHitUpdate's loop ends).
+TEST(multiplayer_world_senders_without_buffer) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.messageBuffer = nullptr;
+  p.numWeaponHitChunks = 3, p.numWorldStateChunks = 2;
+  EXPECT(p.sendWeaponHitUpdate(0) == 0 && p.sendWorldStateUpdate(0) == 0 && asserts == 0);
+  EXPECT(p.numWeaponHitChunks == 3 && p.numWorldStateChunks == 2);
 }

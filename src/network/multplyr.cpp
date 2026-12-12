@@ -13,6 +13,13 @@
 #include "Object/group.h"
 #include "Object/objque.h"
 #include "Terrain/terrain.h"
+#include "ai/move.h"
+#include "Object/explode.h"
+#include "Object/bldng.h"
+#include "Object/bridge.h"
+#include "Object/tbldng.h"
+#include "Object/tree.h"
+#include "abl/ablgen.h"
 #include "iface/parser.h"
 
 #include "Lib/File.h"
@@ -78,6 +85,252 @@ int32_t MultiPlayer::addWeaponHitChunk(GameObject* target, _WeaponShotInfo* shot
   return addWeaponHitChunk(&chunk);
 }
 
+int32_t WorldStateChunkTally[10] = {};  // 0x007a9e34
+
+// MCX.EXE 2.99.7.2601 @ 0x00601280 ??2WorldStateChunk@@SAPAXI@Z (WorldStateChunk::operator new)
+void* WorldStateChunk::operator new(size_t size) {
+  if (systemHeap == nullptr) return ::operator new(size);
+  return heapObjectNew(systemHeap, size, 0x1e);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006012c0 ??3WorldStateChunk@@SAXPAX@Z (WorldStateChunk::operator delete)
+void WorldStateChunk::operator delete(void* block) {
+  if (systemHeap == nullptr) {
+    ::operator delete(block);
+    return;
+  }
+  heapObjectDelete(systemHeap, block);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601300 ?buildMine@WorldStateChunk@@QAEXJJJJJ@Z (WorldStateChunk::buildMine)
+void WorldStateChunk::buildMine(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind) {
+  type = 0;
+  row = int16_t(mineRow);
+  col = int16_t(mineCol);
+  param1 = team;
+  Assert(team >= 0 && team <= 2, uint32_t(team), " WorldStateChunk.buildMine: bad team id ");
+  param2 = state;
+  if (param2 == 3) param2 += kind;
+  Assert(state >= 0 && state <= 3, uint32_t(state), " WorldStateChunk.buildMine: bad mine state ");
+  Assert(kind >= 0 && kind <= 2, uint32_t(kind), " WorldStateChunk.buildMine: bad mine explosionType ");
+  data = 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601400 ?buildTerrainFire@WorldStateChunk@@QAEXPAVGameObject@@J@Z (WorldStateChunk::buildTerrainFire)
+void WorldStateChunk::buildTerrainFire(GameObject* object, int32_t seconds) {
+  type = 1;
+  partId = object->partId;
+  block = (partId - 0x1000) / 0xc80;
+  const int32_t rest = partId - 0x1000 - block * 0xc80;
+  vertex = rest / 8;
+  item = int8_t(rest - vertex * 8);
+  param1 = seconds;
+  Assert(seconds >= 0 && seconds <= 0xff, uint32_t(seconds), " WorldStateChunk.buildTerrainFire: bad seconds ");
+  data = 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006014d0 ?buildArtillery@WorldStateChunk@@QAEXJJVvector_3d@@J@Z (WorldStateChunk::buildArtillery)
+void WorldStateChunk::buildArtillery(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds) {
+  type = int8_t(commanderId + 2);
+  Assert(commanderId >= 0 && commanderId <= 5, uint32_t(commanderId), " WorldStateChunk.BuildArtillery: bad commander id ");
+  param1 = strikeType;
+  Assert(strikeType >= 0 && strikeType <= 7, uint32_t(strikeType), " WorldStateChunk.BuildArtillery: bad artillery type ");
+  param2 = seconds;
+  Assert(seconds >= -1 && seconds <= 0x1e, uint32_t(seconds), " WorldStateChunk.BuildArtillery: bad seconds ");
+  int32_t cellRow = 0, cellCol = 0;
+  worldCoordToMapCell(position, cellRow, cellCol);
+  row = int16_t(cellRow);
+  col = int16_t(cellCol);
+  data = 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601620 ?buildMissionScriptMessage@WorldStateChunk@@QAEXJJ@Z (WorldStateChunk::buildMissionScriptMessage)
+void WorldStateChunk::buildMissionScriptMessage(int32_t code, int32_t param) {
+  type = 8;
+  param1 = code;
+  Assert(code >= 0 && code <= 0xff, uint32_t(code), " WorldState.BuildMissionScriptMessage: bad message Code ");
+  param2 = param;
+  Assert(param >= -32000 && param <= 32000, uint32_t(param), " WorldState.BuildMissionScriptMessage: bad message Param ");
+  data = 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006016c0 ?buildPilotKillStat@WorldStateChunk@@QAEXJJ@Z (WorldStateChunk::buildPilotKillStat)
+void WorldStateChunk::buildPilotKillStat(int32_t moverIndex, int32_t vehicleClass) {
+  type = 9;
+  param1 = moverIndex;
+  // FIX (A): docs/fixes.md (WorldStateChunk::buildPilotKillStat): no MPlayer, the bound is 0.
+  const int32_t movers = events.MPlayer != nullptr ? static_cast<MultiPlayer*>(events.MPlayer)->numMovers : 0;
+  Assert(moverIndex >= 0 && moverIndex < movers, uint32_t(moverIndex), " WorldState.BuildPilotKillStat: bad mover index ");
+  param2 = vehicleClass;
+  Assert(vehicleClass >= 0 && vehicleClass <= 7, uint32_t(vehicleClass),
+         " WorldState.BuildPilotKillStat: bad vehicle class ");
+  data = 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601760 ?pack@WorldStateChunk@@QAEXXZ (WorldStateChunk::pack)
+void WorldStateChunk::pack() {
+  uint32_t d = 0;
+  switch (type) {
+    case 0:
+      d = ((((uint32_t(param1) << 3 | uint32_t(param2)) << 10 | uint32_t(int32_t(row))) << 10) |
+           uint32_t(int32_t(col))) << 4;
+      break;
+    case 1:
+      d = ((((uint32_t(param1) << 8 | uint32_t(block)) << 9 | uint32_t(vertex)) << 3) | uint32_t(int32_t(item))) << 4;
+      break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+      d = ((((uint32_t(param1) << 5 | (uint32_t(param2) + 1)) << 10 | uint32_t(int32_t(row))) << 10) |
+           uint32_t(int32_t(col))) << 4;
+      break;
+    case 8:
+      d = ((uint32_t(param2) + 32000) << 8 | uint32_t(param1)) << 4;
+      break;
+    case 9:
+      d = (uint32_t(param1) << 3 | uint32_t(param2)) << 4;
+      break;
+    default:
+      break;
+  }
+  data = d | uint32_t(int32_t(type));
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601a10 ?unpack@WorldStateChunk@@QAEXXZ (WorldStateChunk::unpack)
+void WorldStateChunk::unpack() {
+  const uint32_t d = data;
+  type = int8_t(d & 0xf);
+  const uint32_t rest = d >> 4;
+  switch (type) {
+    case 0:
+      col = int16_t(rest & 0x3ff);
+      row = int16_t((d >> 14) & 0x3ff);
+      param2 = int32_t((d >> 24) & 7);
+      param1 = int32_t((d >> 27) & 1);
+      break;
+    case 1:
+      item = int8_t(rest & 7);
+      vertex = int32_t((d >> 7) & 0x1ff);
+      block = int32_t((d >> 16) & 0xff);
+      partId = vertex * 8 + 0x1000 + block * 0xc80 + item;
+      param1 = int32_t((d >> 24) & 0x3f);
+      break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+      col = int16_t(rest & 0x3ff);
+      row = int16_t((d >> 14) & 0x3ff);
+      param2 = int32_t((d >> 24) & 0x1f) - 1;
+      param1 = int32_t(d >> 29);
+      break;
+    case 8:
+      param1 = int32_t(rest & 0xff);
+      param2 = int32_t((d >> 12) & 0xffff) - 32000;
+      break;
+    case 9:
+      param2 = int32_t(rest & 7);
+      param1 = int32_t((d >> 7) & 0x1f);
+      break;
+    default:
+      Fatal(0, " WorldStateChunk.unpack: bad type ");
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601c20 ?equalTo@WorldStateChunk@@QAEHPAV1@@Z (WorldStateChunk::equalTo)
+int32_t WorldStateChunk::equalTo(WorldStateChunk* chunk) {
+  return type == chunk->type && row == chunk->row && col == chunk->col && partId == chunk->partId &&
+                 block == chunk->block && vertex == chunk->vertex && item == chunk->item &&
+                 param1 == chunk->param1 && param2 == chunk->param2
+             ? 1
+             : 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605b00 ?addWorldStateChunk@MultiPlayer@@QAEJPAVWorldStateChunk@@@Z (MultiPlayer::addWorldStateChunk)
+int32_t MultiPlayer::addWorldStateChunk(WorldStateChunk* chunk) {
+  if (numWorldStateChunks == MAX_WORLD_STATE_CHUNKS) {
+    Fatal(0, " Multiplayer::addWorldStateChunk--Too many worldstate chunks ");
+    return numWorldStateChunks;  // FIX (A): docs/fixes.md (MultiPlayer::addWorldStateChunk)
+  }
+  chunk->pack();
+  WorldStateChunk check;
+  check.data = chunk->data;
+  check.unpack();
+  if (chunk->equalTo(&check) == 0) Fatal(0, " MultiPlayer.addWorldStateChunk: WorldState Chunks don't match ");
+  if (chunk->type >= 0 && chunk->type < 10) WorldStateChunkTally[chunk->type]++;  // FIX (A): docs/fixes.md (MultiPlayer::addWorldStateChunk)
+  worldStateChunks[numWorldStateChunks] = chunk->data;
+  ++numWorldStateChunks;
+  return numWorldStateChunks;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605c10 ?addMissionScriptMessageChunk@MultiPlayer@@QAEJJJ@Z (MultiPlayer::addMissionScriptMessageChunk)
+int32_t MultiPlayer::addMissionScriptMessageChunk(int32_t code, int32_t param) {
+  WorldStateChunk chunk;
+  chunk.buildMissionScriptMessage(code, param);
+  return addWorldStateChunk(&chunk);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605c80 ?addArtilleryChunk@MultiPlayer@@QAEJJJVvector_3d@@J@Z (MultiPlayer::addArtilleryChunk)
+int32_t MultiPlayer::addArtilleryChunk(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds) {
+  WorldStateChunk chunk;
+  chunk.buildArtillery(commanderId, strikeType, position, seconds);
+  return addWorldStateChunk(&chunk);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605d10 ?addMineChunk@MultiPlayer@@QAEJJJJJJ@Z (MultiPlayer::addMineChunk)
+int32_t MultiPlayer::addMineChunk(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind) {
+  WorldStateChunk chunk;
+  chunk.buildMine(mineRow, mineCol, team, state, kind);
+  return addWorldStateChunk(&chunk);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605d90 ?addLightOnFireChunk@MultiPlayer@@QAEJPAVGameObject@@J@Z (MultiPlayer::addLightOnFireChunk)
+int32_t MultiPlayer::addLightOnFireChunk(GameObject* object, int32_t seconds) {
+  WorldStateChunk chunk;
+  if (object != nullptr && object->getObjectType() != nullptr) {
+    switch (object->objectClass) {
+      case 0x10:
+      case 0x15:
+      case 0x18:
+      case 0x1b:
+        chunk.buildTerrainFire(object, seconds);
+        break;
+      default:
+        Fatal(0, " MultiPlayer.addLightOnFireChunk: bad fire victim ");
+    }
+  }
+  return addWorldStateChunk(&chunk);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605e70 ?addPilotKillStat@MultiPlayer@@QAEJPAVMover@@J@Z (MultiPlayer::addPilotKillStat)
+int32_t MultiPlayer::addPilotKillStat(Mover* vehicle, int32_t vehicleClass) {
+  if (vehicle == nullptr) return numWorldStateChunks;  // FIX (A): docs/fixes.md (MultiPlayer::addPilotKillStat)
+  WorldStateChunk chunk;
+  chunk.buildPilotKillStat(vehicle->netRosterIndex, vehicleClass);
+  return addWorldStateChunk(&chunk);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605ef0 ?grabWorldStateChunks@MultiPlayer@@QAEJPAK@Z (MultiPlayer::grabWorldStateChunks)
+int32_t MultiPlayer::grabWorldStateChunks(uint32_t* chunks) {
+  for (int32_t i = 0; i < numWorldStateChunks; i++) chunks[i] = worldStateChunks[i];
+  return numWorldStateChunks;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00606100 ?grabWeaponHitChunks@MultiPlayer@@QAEXPAKJ@Z (MultiPlayer::grabWeaponHitChunks)
+void MultiPlayer::grabWeaponHitChunks(uint32_t* chunks, int32_t count) {
+  if (numWeaponHitChunks <= 0) return;
+  if (numWeaponHitChunks < count) count = numWeaponHitChunks;
+  for (int32_t i = 0; i < count; i++) chunks[i] = weaponHitChunks[i];
+  const int32_t left = numWeaponHitChunks - count;
+  for (int32_t i = 0; i < left; i++) weaponHitChunks[i] = weaponHitChunks[count + i];
+  numWeaponHitChunks = left;
+}
+
 bool inNetworkGame() { return events.MPlayer != nullptr; }
 
 SessionManager* networkSessionManager() {
@@ -136,6 +389,22 @@ const char* networkLocalPlayerName() {
 
 void sendWeaponHitChunk(GameObject* target, _WeaponShotInfo* shot, int32_t refit) {
   if (events.MPlayer != nullptr) static_cast<MultiPlayer*>(events.MPlayer)->addWeaponHitChunk(target, shot, refit);
+}
+
+void networkAddArtilleryChunk(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds) {
+  if (player() != nullptr) player()->addArtilleryChunk(commanderId, strikeType, position, seconds);
+}
+void networkAddMineChunk(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind) {
+  if (player() != nullptr) player()->addMineChunk(mineRow, mineCol, team, state, kind);
+}
+void networkAddLightOnFireChunk(GameObject* object, int32_t seconds) {
+  if (player() != nullptr) player()->addLightOnFireChunk(object, seconds);
+}
+void networkAddMissionScriptMessageChunk(int32_t code, int32_t param) {
+  if (player() != nullptr) player()->addMissionScriptMessageChunk(code, param);
+}
+void networkAddPilotKillStat(Mover* vehicle, int32_t vehicleClass) {
+  if (player() != nullptr) player()->addPilotKillStat(vehicle, vehicleClass);
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00601230 ?loadMultiplayerGameSystem@@YAJPAVFitIniFile@@@Z (loadMultiplayerGameSystem)
@@ -1047,7 +1316,7 @@ void clearGame(MultiPlayer* p) {
   p->nextWorldStateUpdate = 0;
   p->x42c = 0;
   p->numWeaponHitChunks = 0;
-  p->x143c = 0;
+  p->numWorldStateChunks = 0;
 }
 }  // namespace
 
@@ -1337,6 +1606,23 @@ int32_t mpSetGroup(Commander* commander, int32_t groupId, int32_t numMovers, Gam
   return commander->setGroup(groupId, numMovers, movers, pointIndex);
 }
 BaseObject* mpFindObjectFromPart(int32_t partId) { return objectList->findObjectFromPart(partId); }
+void mpCreateExplosion(int32_t kind, vector_3d& position, float damage, float radius) {
+  CreateExplosion(kind, position, damage, radius);
+}
+void mpLightOnFire(GameObject* object, float seconds) {
+  switch (object->objectClass) {
+    case 0x10: static_cast<Building*>(object)->lightOnFire(seconds); break;
+    case 0x15: static_cast<Tree*>(object)->lightOnFire(seconds); break;
+    case 0x18: static_cast<MiscTerrainObject*>(object)->lightOnFire(seconds); break;
+    case 0x1b: static_cast<TreeBuilding*>(object)->lightOnFire(seconds); break;
+    default: break;
+  }
+}
+void mpHandleMultiplayMessage(int32_t code, int32_t param) { events.scenario->handleMultiplayMessage(code, param); }
+void mpRadioMessage(MechWarrior* pilot, int32_t message, int32_t send) { pilot->radioMessage(message, send); }
+int32_t mpDoRefit(Mover* mover, float points, float& used, int32_t ammoOnly) {
+  return DoRefit(mover, points, used, ammoOnly);
+}
 void networkProcessReceiveList() { mplayer()->processReceiveList(); }
 void networkUpdateClients() { mplayer()->updateClients(); }
 void networkAddToMoverRoster(Mover* mover) { mplayer()->addToMoverRoster(mover); }
@@ -1612,6 +1898,50 @@ int32_t MultiPlayer::sendMoverCriticalHitUpdate(uint32_t) {
   return 0;
 }
 
+// MCX.EXE 2.99.7.2601 @ 0x00608160 ?sendWeaponHitUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendWeaponHitUpdate)
+int32_t MultiPlayer::sendWeaponHitUpdate(uint32_t) {
+  while (numWeaponHitChunks > 0) {
+    uint8_t* const message = newMessage(this, 0x1e);
+    if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+    const int32_t count = numWeaponHitChunks > 0x7d ? 0x7d : numWeaponHitChunks;
+    message[8] = uint8_t(count);
+    uint32_t words[0x7d];
+    grabWeaponHitChunks(words, count);
+    std::memcpy(message + 9, words, size_t(count) * 4);
+    const uint32_t size = uint32_t(message[8]) * 4 + 9;
+    Assert(size < 0x200, size, " sendWeaponHitUpdate: msgSz too large! ");
+    managerOf(this)->SendMessageToGroupGuaranteed(0, message, size);
+  }
+  return 0;
+}
+int32_t mpSendWeaponHitUpdate(MultiPlayer* player, uint32_t to) { return player->sendWeaponHitUpdate(to); }
+
+// MCX.EXE 2.99.7.2601 @ 0x00608270 ?sendWorldStateUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendWorldStateUpdate)
+int32_t MultiPlayer::sendWorldStateUpdate(uint32_t) {
+  if (numWorldStateChunks <= 0) return 0;
+  uint8_t* const message = newMessage(this, 0x1f);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  message[8] = uint8_t(numWorldStateChunks);
+  uint32_t words[MAX_WORLD_STATE_CHUNKS];
+  const int32_t count = grabWorldStateChunks(words);
+  std::memcpy(message + 10, words, size_t(count) * 4);
+  numWorldStateChunks = 0;
+  const uint32_t size = uint32_t(message[8]) * 4 + 10;
+  if (size > 0x1ff) {
+    char text[256];
+    const int32_t* t = WorldStateChunkTally;
+    std::snprintf(text, sizeof text, " sendWorldStateUpdate: msgSz too large! [%d,%d,%d,%d,%d,%d,%d,%d,%d,%d] ", t[0],
+                  t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9]);
+    DebugMissionScriptMessages();
+    Assert(0, size, text);
+  }
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, size);
+  for (int32_t& n : WorldStateChunkTally) n = 0;
+  NumMissionScriptMessages = 0;
+  return 0;
+}
+int32_t mpSendWorldStateUpdate(MultiPlayer* player, uint32_t to) { return player->sendWorldStateUpdate(to); }
+
 // MCX.EXE 2.99.7.2601 @ 0x00608510 ?updateClients@MultiPlayer@@QAEJXZ (MultiPlayer::updateClients)
 int32_t MultiPlayer::updateClients() {
   if (held == 0) return 0;
@@ -1867,6 +2197,130 @@ void handleAppMoverCriticalHitUpdate(uint32_t, const void* data) {
     if (radio != 0) {
       if (mover != nullptr) mover->addRadioChunks(1, message + bytes + 0x3a, int32_t(radio));  // FIX (A): docs/fixes.md (handleAppMoverWeaponFireUpdate)
       bytes += int32_t(radio);
+    }
+  }
+}
+
+namespace {
+constexpr float hitEntryAngles[4] = {0.0f, 180.0f, -90.0f, 90.0f};  // 0x007890b0
+constexpr int32_t killRadioMessages[7] = {0x13, 0x13, 0x13, 0x13, 0x12, 0x11, 0};  // 0x007890c0
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006038a0 ?handleAppWeaponHitUpdate@@YAXKPBX@Z (handleAppWeaponHitUpdate)
+void handleAppWeaponHitUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers() || mplayer()->isServer != 0) return;
+  const auto* message = static_cast<const uint8_t*>(data);
+  MultiPlayerHooks& h = multiPlayerHooks;
+  for (int32_t i = 0; i < int32_t(message[8]); i++) {
+    WeaponHitChunk chunk;
+    chunk.hitLocation = int8_t(0xff);
+    chunk.data = get32(data, size_t(i) * 4 + 9);
+    chunk.unpack();
+    BaseObject* target = nullptr;
+    const bool known = chunk.targetType >= 0 && chunk.targetType <= 2;
+    if (chunk.targetType == 0)
+      target = rosterSlot(mplayer(), chunk.targetId);
+    else if (known)
+      target = h.findObjectFromPart(chunk.targetId);
+    if (chunk.refit == 0) {
+      _WeaponShotInfo shot;
+      shot.attacker = nullptr;
+      shot.masterId = chunk.cause;
+      shot.damage = chunk.damage;
+      shot.hitLocation = chunk.hitLocation;
+      shot.entryAngle = hitEntryAngles[chunk.entryAngle];
+      if (!known) {
+        Fatal(0, " Multiplayer.handleAppWeaponHitUpdate: bad targetType for weaponHit ");
+        continue;
+      }
+      if (target == nullptr) continue;  // FIX (A): docs/fixes.md (handleAppWeaponHitUpdate)
+      static_cast<GameObject*>(target)->handleWeaponHit(&shot, 0);
+    } else {
+      if (!known) Fatal(0, " Multiplayer.handleAppWeaponHitUpdate: bad targetType for refit ");
+      float used = 0.0f;
+      uint32_t bits;
+      std::memcpy(&bits, &chunk.damage, 4);
+      if (target == nullptr) continue;  // FIX (A): docs/fixes.md (handleAppWeaponHitUpdate)
+      h.doRefit(static_cast<Mover*>(static_cast<GameObject*>(target)), chunk.damage, used, bits == 0xc0c00000u ? 1 : 0);
+    }
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603b20 ?handleAppWorldStateUpdate@@YAXKPBX@Z (handleAppWorldStateUpdate)
+void handleAppWorldStateUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers() || mplayer()->isServer != 0) return;
+  const auto* message = static_cast<const uint8_t*>(data);
+  MultiPlayerHooks& h = multiPlayerHooks;
+  for (int32_t i = 0; i < int32_t(message[8]); i++) {
+    WorldStateChunk chunk;
+    chunk.data = get32(data, size_t(i) * 4 + 10);
+    chunk.unpack();
+    switch (chunk.type) {
+      case 0: {
+        const int32_t tileRow = int32_t(chunk.row) / 3, tileCol = int32_t(chunk.col) / 3;
+        const int32_t state = chunk.param2 > 3 ? 3 : chunk.param2;
+        // FIX (A): docs/fixes.md (handleAppWorldStateUpdate): no map, or a tile off it, marks nothing.
+        if (GameMap != nullptr && GameMap->map != nullptr && tileRow < GameMap->height && tileCol < GameMap->width) {
+          MapTile& tile = GameMap->map[tileRow * GameMap->width + tileCol];
+          if (chunk.param1 == 1)
+            tile.word1 = (tile.word1 & 0xffff9fffu) | uint32_t(state) << 13;
+          else
+            tile.word1 = (tile.word1 & 0xffffe7ffu) | uint32_t(state) << 11;
+        }
+        if (chunk.param2 > 3) {
+          vector_3d at{};
+          mapCellToWorldPos(chunk.row, chunk.col, at);
+          at.z = h.terrainElevation(at);
+          if (chunk.param2 == 4)
+            h.createExplosion(MineExplosion, at, 0.0f, 0.0f);
+          else if (chunk.param2 == 5)
+            h.createExplosion(MineExplosion, at, MineSplashDamage, MineSplashRange * worldUnitsPerMeter);
+        }
+        break;
+      }
+      case 1: {
+        BaseObject* object = h.findObjectFromPart(chunk.partId);
+        if (object == nullptr || object->getObjectType() == nullptr) break;
+        switch (object->objectClass) {
+          case 0x10:
+          case 0x15:
+          case 0x18:
+          case 0x1b:
+            h.lightOnFire(static_cast<GameObject*>(object), float(chunk.param1));
+            break;
+          default:
+            Fatal(0, " handleAppWorldStateUpdate: bad fire victim ");
+        }
+        break;
+      }
+      case 2:
+      case 3:
+      case 4:
+      case 5:
+      case 6:
+      case 7: {
+        vector_3d at{};
+        mapCellToWorldPos(chunk.row, chunk.col, at);
+        at.z = h.terrainElevation(at);
+        h.callArtillery(chunk.type - 2, chunk.param1, at, chunk.param2, 0);
+        break;
+      }
+      case 8:
+        h.handleMultiplayMessage(chunk.param1, chunk.param2);
+        break;
+      case 9: {
+        GameObject* vehicle = rosterSlot(mplayer(), chunk.param1);
+        if (vehicle == nullptr) break;
+        MechWarrior* pilot = vehicle->getPilot();
+        // FIX (A): docs/fixes.md (handleAppWorldStateUpdate): no pilot, or the class 7 past the tallies and the
+        // radio table, counts nothing.
+        if (pilot == nullptr || chunk.param2 > 6) break;
+        pilot->setKillCount(chunk.param2, pilot->killCount(chunk.param2) + 1);
+        if (pilot->onHomeTeam() != 0) h.radioMessage(pilot, killRadioMessages[chunk.param2], 0);
+        break;
+      }
+      default:
+        Fatal(0, " Multiplayer.handleAppWorldStateUpdate: bad worldStateType ");
     }
   }
 }

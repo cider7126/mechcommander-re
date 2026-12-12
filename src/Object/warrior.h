@@ -223,6 +223,7 @@ struct _MoveOrders {
 // Unset, each does nothing and answers 0 or none, but where it says otherwise (docs/pilots.md lists them).
 void vehicleAddRadioChunk(Mover* vehicle, int32_t message);
 
+void networkAddPilotKillStat(Mover* vehicle, int32_t vehicleClass);
 struct WarriorHooks {
   // Status of a jump to an object (code 5): the unit's own jump word (+0x8b4: BattleMech's, Elemental's,
   // GroundVehicle's) set, and its appearance's +0xec (MechActor::jumping) clear (MC1-108).
@@ -230,9 +231,8 @@ struct WarriorHooks {
   // MPlayer's +0xc4 table (12 movers for each commander).
   // Mover::addRadioChunk(0, message) (0x00687bb0) on the pilot's unit: the message sent to the other machines.
   void (*addRadioChunk)(Mover* vehicle, int32_t message) = ::vehicleAddRadioChunk;  // Mover::addRadioChunk 0x00687bb0
-  // MultiPlayer::addPilotKillStat(vehicle, killClass) (0x00605e70): a network game's server counts a kill
-  // (handleKilledTarget; killClass its mech class 0 to 4, 5 a vehicle, 6 an elemental).
-  void (*addPilotKillStat)(Mover* vehicle, int32_t killClass) = nullptr;
+  // test seam: MPlayer's (0x007a9e2c) addPilotKillStat (0x00605e70) (MC1-278)
+  void (*addPilotKillStat)(Mover* vehicle, int32_t killClass) = networkAddPilotKillStat;
 };
 extern WarriorHooks warriorHooks;
 

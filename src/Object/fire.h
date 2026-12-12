@@ -7,9 +7,10 @@
 class VFXAppearance;
 struct _WeaponShotInfo;
 
+void networkAddLightOnFireChunk(GameObject* object, int32_t seconds);
 struct FireHooks {
-  // MultiPlayer::addLightOnFireChunk (0x00605d90): the network game's message.
-  void (*addLightOnFireChunk)(GameObject* object, int32_t time) = nullptr;
+  // test seam: MPlayer's (0x007a9e2c) addLightOnFireChunk (0x00605d90) (MC1-278)
+  void (*addLightOnFireChunk)(GameObject* object, int32_t time) = networkAddLightOnFireChunk;
 };
 extern FireHooks fireHooks;
 

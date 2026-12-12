@@ -15,7 +15,7 @@ Real on both sides: the movers' and turrets' chunk lists, TacticalOrder's pack a
 qsort, ArtilleryChunk, Commander::getGroup and the groups' getId and getMovers. Logged on both sides (the port through
 its seams): the movers' virtual calls (getPosition answers, buildMoveChunk, buildStatusChunk, handleMoveChunk,
 handleStatusChunk, handleTacticalOrder), the terrain's elevation, CalcJumpGoals, MoverGroup::handleTacticalOrder,
-CallArtillery, Commander::setGroup, sendWorldStateUpdate and sendWeaponHitUpdate (N11). ObjectQueue::findObjectFromPart
+CallArtillery, Commander::setGroup, sendWorldStateUpdate and sendWeaponHitUpdate (test_multiplayer_world.py runs them). ObjectQueue::findObjectFromPart
 answers the movers by part id. An order to a point (0x11) is only sent: its unpack asks the terrain, with no map
 here (TacticalOrder's own tests cover it). Left out, guarded in the port (docs/fixes.md, tests/test_multiplayer_bounds.cpp): a
 roster gap, a mover with no pilot, a commander or group named but missing, a roster index past the 24 movers in the
@@ -78,7 +78,7 @@ def s8(v):
 
 
 class Orders(mt.Net):
-    def __init__(self):
+    def __init__(self, real=()):
         super().__init__()
         for name, (args, res) in SIGNATURES.items():
             fn = getattr(self.p, name)
@@ -88,8 +88,9 @@ class Orders(mt.Net):
             o.stub_when[at] = lambda o_: False  # N10's own code runs
         log = self.logged0
         self.labels = {0: 0}
-        o.stub_function(SEND_WORLD, lambda o_: log([SEND_WORLD, o_.arg(0)]), 4)
-        o.stub_function(SEND_HITS, lambda o_: log([SEND_HITS, o_.arg(0)]), 4)
+        for at in (SEND_WORLD, SEND_HITS):
+            if at not in real:  # (test_multiplayer_world.py runs them)
+                o.stub_function(at, lambda o_, at=at: log([at, o_.arg(0)]), 4)
         o.stub_function(CALC_JUMP, self.calc_jump)
         o.stub_function(CALL_ARTILLERY, lambda o_: log([CALL_ARTILLERY] + [o_.arg(k) for k in range(7)]))
         o.stub_function(SET_GROUP, self.set_group, 16)
