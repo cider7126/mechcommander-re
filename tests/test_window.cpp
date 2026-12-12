@@ -1512,6 +1512,34 @@ TEST(mcg_campaign_plays_into_mission_2) {
   const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
                                          (write / "campaign.txt").string() + "'",
                                      status);
+  // A failed run says what it saw (the status, the program's last lines, each shot's regions) and keeps its folder.
+  struct Report {
+    const fs::path& write;
+    const int& status;
+    const std::string& out;
+    const decltype(check::failures) before = check::failures;
+    ~Report() {
+      if (check::failures == before) return;
+      std::printf("  campaign run: status %d, output ends: %s\n", status,
+                  out.substr(out.size() > 300 ? out.size() - 300 : 0).c_str());
+      for (int i = 1; i <= 8; i++) {
+        char name[32];
+        std::snprintf(name, sizeof name, "scrn%04d.tga", i);
+        const std::vector<uint8_t> tga = readAll((write / name).string());
+        if (tga.size() != 18 + 768 + 640 * 480) {
+          std::printf("  shot %d: %zu bytes\n", i, tga.size());
+          continue;
+        }
+        std::printf("  shot %d: whole %08x menu %08x right %08x\n", i, regionHash(tga, 0, 0, 640, 480),
+                    regionHash(tga, 0, 14, 208, 90), regionHash(tga, 130, 0, 640, 480));
+      }
+      const fs::path kept = write.parent_path() / "mcg_campaign_failed";
+      std::error_code ec;
+      fs::remove_all(kept, ec);
+      fs::copy(write, kept, fs::copy_options::recursive, ec);
+      std::printf("  the run's folder is kept in %s\n", kept.string().c_str());
+    }
+  } report{write, status, out};
   EXPECT(status == 0);
   EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
   std::vector<std::vector<uint8_t>> shot;
