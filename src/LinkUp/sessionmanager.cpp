@@ -8,6 +8,7 @@
 #include "Lib/aError.h"
 #include "Lib/writefolder.h"
 #include "crt/qsort.h"
+#include "crt/strcmpi.h"
 #include "LinkUp/dpgroup.h"
 #include "LinkUp/dpmessage.h"
 #include "LinkUp/dpobject.h"
@@ -20,6 +21,20 @@
 #include "win32stub.h"
 
 SessionManagerHooks sessionManagerHooks;
+int32_t CallerIDChanged[6] = {};          // 0x0080a618
+int32_t oldVersionOfMPlayer = 0;          // 0x007a3d7c
+
+namespace {
+IDirectPlayLobby2* newLobby() {
+  return sessionManagerHooks.createLobby ? sessionManagerHooks.createLobby() : new DirectPlayLobby2;
+}
+}
+
+int32_t sessionEnableDialupNetworking(uint32_t autodial) { return SessionManager::EnableDialupNetworking(autodial); }
+int32_t sessionWasLaunchedFromLobby(SessionManager* manager) { return manager->WasLaunchedFromLobby(); }
+uint32_t sessionSetupLobbyConnection(SessionManager* manager, void (*status)(), void (*done)()) {
+  return manager->SetupLobbyConnection(status, done);
+}
 uint32_t sessionManagerMade = 0;          // 0x0080a680
 SessionManager* sessionManager = nullptr;  // 0x0080a684
 void* sessionManagerOwner = nullptr;      // 0x0080a688
@@ -248,7 +263,8 @@ int32_t SessionManager::SetCurrentConnection(int32_t type) {
     CreateDirectPlayInterface();
     buffer = find();  // FIX (bug): docs/fixes.md (SessionManager::SetCurrentConnection).
   }
-  const int32_t result = directPlay->InitializeConnection(buffer, 0);
+  // FIX (A): docs/fixes.md (SessionManager::SetCurrentConnection).
+  const int32_t result = buffer != nullptr ? directPlay->InitializeConnection(buffer, 0) : int32_t(DPERR_INVALIDPARAMS);
   if (type != 8 && result == 0) GetSessions();
   connectionType = type;
   return result;
@@ -293,7 +309,7 @@ int32_t SessionManager::InitializeConnection(const DPCOMPOUNDADDRESSELEMENT* ele
 
 // MCX.EXE 2.99.7.2601 @ 0x00750b00 ?CreateLobby@SessionManager@@KAJPAPAX@Z (SessionManager::CreateLobby)
 int32_t SessionManager::CreateLobby(IDirectPlayLobby2** lobby) {
-  *lobby = new DirectPlayLobby2;  // FIX (A): docs/fixes.md (SessionManager): DirectPlayLobbyCreateA 0x00775818.
+  *lobby = newLobby();  // FIX (A): docs/fixes.md (SessionManager): DirectPlayLobbyCreateA 0x00775818.
   return 0;
 }
 
@@ -1742,4 +1758,329 @@ void SessionManager::HandlePingUpdate(FIDPMessage* message) {
   const uint8_t* body = message->buffer;
   // FIX (A): docs/fixes.md (SessionManager::HandlePingUpdate): six numbers.
   for (int32_t i = 0; i < int32_t(body[8]) && i < 6; ++i) playerOrder[i] = int32_t(body[9 + i]);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0074d560 ?DisableCallerID@@YAXXZ (DisableCallerID)
+void DisableCallerID() {
+  uint32_t size = 0x40;
+  char on[13] = "at#cid=1<cr>";   // 0x007a3de0
+  char off[13] = "at#cid=0<cr>";  // 0x007a3dd0
+  if (DisabledCallerID != 0) return;
+  for (int32_t i = 0; i < 6; ++i) {
+    char modem[0x40];
+    char path[0x100];
+    std::snprintf(modem, sizeof modem, "000%d\\EnableCallerID", i);
+    std::snprintf(path, sizeof path, "System\\CurrentControlSet\\Services\\Class\\Modem\\%s", modem);
+    winstub::HKEY key = nullptr;
+    if (winstub::RegOpenKeyA(winstub::hkeyLocalMachine(), path, &key) != 0) continue;
+    uint8_t value[0x40] = {};
+    winstub::RegQueryValueExA(key, "1", nullptr, nullptr, value, &size);
+    if (crt_strcmpi(reinterpret_cast<char*>(value), on) == 0) {
+      DisabledCallerID = 1;
+      CallerIDChanged[i] = 1;
+      winstub::RegSetValueExA(key, "1", 0, 1, reinterpret_cast<uint8_t*>(off), uint32_t(std::strlen(off)));
+    } else {
+      CallerIDChanged[i] = 0;
+    }
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0074d6d0 ?ReEnableCallerID@@YAXXZ (ReEnableCallerID)
+void ReEnableCallerID() {
+  char on[13] = "at#cid=1<cr>";  // 0x007a3de0
+  if (DisabledCallerID != 0) {
+    for (int32_t i = 0; i < 6; ++i) {
+      if (CallerIDChanged[i] == 0) continue;
+      char modem[0x40];
+      char path[0x100];
+      std::snprintf(modem, sizeof modem, "000%d\\EnableCallerID", i);
+      std::snprintf(path, sizeof path, "System\\CurrentControlSet\\Services\\Class\\Modem\\%s", modem);
+      winstub::HKEY key = nullptr;
+      if (winstub::RegOpenKeyA(winstub::hkeyLocalMachine(), path, &key) == 0)
+        winstub::RegSetValueExA(key, "1", 0, 1, reinterpret_cast<uint8_t*>(on), uint32_t(std::strlen(on)));
+      CallerIDChanged[i] = 0;
+    }
+  }
+  DisabledCallerID = 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00750370 ?ConnectIPX@SessionManager@@QAEXXZ (SessionManager::ConnectIPX)
+void SessionManager::ConnectIPX() { SetCurrentConnection(2); }
+
+// MCX.EXE 2.99.7.2601 @ 0x00750390 ?EnableDialupNetworking@SessionManager@@KAJK@Z (SessionManager::EnableDialupNetworking)
+int32_t SessionManager::EnableDialupNetworking(uint32_t autodial) {
+  winstub::HKEY key = nullptr;
+  int32_t result = winstub::RegOpenKeyExA(reinterpret_cast<winstub::HKEY>(uintptr_t(0x80000003)),
+                                          ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+                                          0, 0xf003f, &key);
+  if (result == 0) {
+    result = winstub::RegSetValueExA(key, "EnableAutodial", 0, 3, reinterpret_cast<const uint8_t*>(&autodial), 4);
+    winstub::RegCloseKey(key);
+  }
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00750560 ?ConnectModem@SessionManager@@QAEJPAD0@Z (SessionManager::ConnectModem)
+int32_t SessionManager::ConnectModem(const char* phone, const char* modem) {
+  if (modem == nullptr) return -1;
+  DPCOMPOUNDADDRESSELEMENT elements[3];
+  elements[0].guidDataType = DPAID_ServiceProvider;
+  elements[0].dwDataSize = 0x10;
+  elements[0].lpData = &DPSPGUID_MODEM;
+  int32_t count = 1;
+  if (std::strlen(modem) > 1) {
+    elements[1].guidDataType = DPAID_Modem;
+    elements[1].dwDataSize = uint32_t(std::strlen(modem) + 1);
+    elements[1].lpData = modem;
+    count = 2;
+  }
+  elements[count].guidDataType = DPAID_Phone;
+  elements[count].dwDataSize = uint32_t(std::strlen(phone) + 1);
+  elements[count].lpData = phone;
+  const int32_t result = InitializeConnection(elements, uint32_t(count + 1));
+  if (result == 0) connectionType = 8;
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007506d0 ?ConnectComPort@SessionManager@@QAEJKKKKK@Z (SessionManager::ConnectComPort)
+int32_t SessionManager::ConnectComPort(uint32_t port, uint32_t baud, uint32_t stopBits, uint32_t parity,
+                                       uint32_t flowControl) {
+  uint32_t settings[5] = {port, baud, stopBits, parity, flowControl};
+  DPCOMPOUNDADDRESSELEMENT elements[2];
+  elements[0].guidDataType = DPAID_ServiceProvider;
+  elements[0].dwDataSize = 0x10;
+  elements[0].lpData = &DPSPGUID_SERIAL;
+  elements[1].guidDataType = DPAID_ComPort;
+  elements[1].dwDataSize = 0x14;
+  elements[1].lpData = settings;
+  const int32_t result = InitializeConnection(elements, 2);
+  if (result == 0) {
+    connectionType = 4;
+    GetSessions();
+  }
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00750890 ?ModemCallback@@YGHABU_GUID@@KPBXPAX@Z (ModemCallback)
+int32_t ModemCallback(const LinkUpGuid* dataType, uint32_t size, const void* data, void*) {
+  if (std::memcmp(dataType, &DPAID_Modem, 0x10) == 0) SessionManager::GetGlobalPointer(nullptr)->AddModemName(data, size);
+  return SessionManager::GetGlobalPointer(nullptr)->modemCount < 10;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007508f0 ?AddModemName@SessionManager@@QAEXPBXK@Z (SessionManager::AddModemName)
+void SessionManager::AddModemName(const void* names, uint32_t size) {
+  const char* at = static_cast<const char*>(names);
+  uint32_t read = 0;
+  while (read < size) {
+    if (modemCount < 0 || modemCount >= 10) return;  // FIX (A): docs/fixes.md (SessionManager::AddModemName).
+    char* name = modemNames[modemCount];
+    std::strncpy(name, at, 0x3f);
+    read += uint32_t(std::strlen(name)) + 1;
+    at += std::strlen(name) + 1;
+    if (std::strlen(name) < 2) return;
+    ++modemCount;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x007509d0 ?FindModems@SessionManager@@QAEHXZ (SessionManager::FindModems)
+int32_t SessionManager::FindModems() {
+  if (currentSession != nullptr) return -1;
+  if (ConnectModem("", "") != 0) return -1;
+  modemCount = 0;
+  uint32_t size = 0;  // FIX (A): docs/fixes.md (SessionManager::FindModems).
+  directPlay->GetPlayerAddress(0, nullptr, &size);
+  if (size == 0) return -1;
+  void* address = linkUpHeap->malloc(size);
+  directPlay->GetPlayerAddress(0, address, &size);
+  IDirectPlayLobby2* lobby = nullptr;
+  CreateLobby(&lobby);
+  lobby->EnumAddress(ModemCallback, address, size, this);
+  lobby->Release();
+  linkUpHeap->free(address);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00750ad0 ?GetModemName@SessionManager@@QAEPADJ@Z (SessionManager::GetModemName)
+char* SessionManager::GetModemName(int32_t index) {
+  // FIX (A): docs/fixes.md (SessionManager::GetModemName).
+  if (index < 0 || index >= 10) return nullptr;
+  return index < modemCount ? modemNames[index] : nullptr;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00750b60 ?WasLaunchedFromLobby@SessionManager@@QAEHXZ (SessionManager::WasLaunchedFromLobby)
+int32_t SessionManager::WasLaunchedFromLobby() {
+  uint32_t size = 0;
+  IDirectPlayLobby2* lobby = newLobby();  // FIX (A): docs/fixes.md (SessionManager): DirectPlayLobbyCreateA 0x00775818.
+  ReportError(lobby != nullptr ? 0u : uint32_t(DPERR_GENERIC));
+  const uint32_t result = uint32_t(lobby->GetConnectionSettings(0, nullptr, &size));
+  int32_t lobbied = 0;
+  if (result == uint32_t(DPERR_NOTLOBBIED)) lobbied = 0;
+  else if (result == uint32_t(DPERR_BUFFERTOOSMALL) || result == 0) lobbied = 1;
+  if (lobby != nullptr) lobby->Release();
+  return lobbied;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00750c00 ?SetupLobbyConnection@SessionManager@@QAEKP6AXXZ0@Z (SessionManager::SetupLobbyConnection)
+uint32_t SessionManager::SetupLobbyConnection(void (*status)(), void (*done)()) {
+  IDirectPlayLobby2* lobby = nullptr;
+  IDirectPlay3* lobbyPlay = nullptr;
+  DPLCONNECTION* connection = nullptr;
+  uint32_t size = 0;
+  FIDPNetworkProtocol protocol;
+  if (directPlay != nullptr) {
+    directPlay->Close();
+    directPlay->Release();
+    directPlay = nullptr;
+  }
+  lobby = newLobby();  // FIX (A): docs/fixes.md (SessionManager): CoCreateInstance 0x00750cb1 (CLSID_DirectPlayLobby).
+  uint32_t result = lobby != nullptr ? 0u : 0x80040154u;
+  ReportError(result);
+  result = uint32_t(lobby->GetConnectionSettings(0, nullptr, &size));
+  if (result != uint32_t(DPERR_NOTLOBBIED)) {
+    if (result != uint32_t(DPERR_BUFFERTOOSMALL)) ReportError(result);
+    connection = static_cast<DPLCONNECTION*>(linkUpHeap->malloc(size));
+    result = uint32_t(lobby->GetConnectionSettings(0, connection, &size));
+    ReportError(result);
+    if (connection->lpSessionDesc->dwMaxPlayers > 6) return 0x80004005u;
+    connection->lpSessionDesc->dwFlags = 0x44;
+    if (connection->lpSessionDesc->dwMaxPlayers == 0) {
+      oldVersionOfMPlayer = 1;
+      connection->lpSessionDesc->dwMaxPlayers = 6;
+    } else {
+      oldVersionOfMPlayer = 0;
+    }
+    result = uint32_t(lobby->SetConnectionSettings(0, 0, connection));
+    ReportError(result);
+    isServer = (connection->dwFlags & 2) != 0 ? 1 : 0;
+    if (isServer == 0 && status != nullptr) status();
+    result = uint32_t(lobby->Connect(0, &lobbyPlay, nullptr));
+    if (isServer == 0 && done != nullptr) done();  // FIX (A): docs/fixes.md (SessionManager::SetupLobbyConnection).
+    if (result == 0 && (result = uint32_t(lobbyPlay->QueryInterface(&IID_IDirectPlay3A, &directPlay))) == 0) {
+      SetConnectionType(&protocol, &connection->guidSP);
+      connectionType = protocol.protocolType;
+      EnumerateConnections();
+      Assert(currentSession == nullptr, 0, nullptr);
+      char name[0x20];
+      if (isServer == 0 || connectionType == 0x10) {
+        std::strcpy(name, "No name");  // 0x007a3d74
+        connection->lpSessionDesc->lpszSessionNameA = name;
+      }
+      currentSession = new FIDPSession(*connection->lpSessionDesc);
+      Assert(currentSession != nullptr, 0, nullptr);
+      sessions.Add(currentSession);
+      result = uint32_t(CreatePlayer(connection->lpPlayerName->lpszShortNameA));
+      ReportError(result);
+      if (result == 0) {
+        if (players.count > 6) {
+          LeaveSession();
+          result = 0x80004005u;
+        } else {
+          if (isServer != 0 && players.count > 1) {
+            auto* message = static_cast<uint8_t*>(::operator new(0x21));
+            uint16_t kind = 0x1000;
+            std::memcpy(message, &kind, 2);
+            std::memset(message + 2, 0, 6);
+            kind &= 0xfc00;
+            kind |= 2;
+            std::memcpy(message, &kind, 2);
+            int32_t number = 0;
+            for (; number < 6; ++number) std::memset(message + number * 4 + 8, 0, 4);
+            FLink<FIDPPlayer>* link = players.head;
+            FIDPPlayer* player = link != nullptr ? link->data : nullptr;
+            while (player != nullptr) {
+              player->playerNumber = number;
+              player->x5e4 = 1;
+              // FIX (A): docs/fixes.md (SessionManager::SetupLobbyConnection): 0x00751338 past the 0x21 bytes.
+              if (number * 4 + 8 < 0x21) message[number * 4 + 8] = uint8_t(player->id);
+              if (player->id == localId) message[0x20] = uint8_t(number);
+              Assert(link != nullptr, 0, nullptr);
+              link = link->next;
+              player = link != nullptr ? link->data : nullptr;
+              ++number;
+            }
+            if (number > 1) SendMessageToGroupGuaranteed(0, message, 0x21);
+            ::operator delete(message);
+          }
+          SendSystemInformation();
+        }
+      }
+    }
+  }
+  if (lobby != nullptr) lobby->Release();
+  if (lobbyPlay != nullptr) lobbyPlay->Release();
+  if (connection != nullptr) linkUpHeap->free(connection);
+  if (directPlay == nullptr) {
+    // FIX (A): docs/fixes.md (SessionManager): CoCreateInstance 0x007514a5 (import).
+    directPlay = sessionManagerHooks.createDirectPlay ? sessionManagerHooks.createDirectPlay() : nullptr;
+    Assert(directPlay != nullptr, 0, nullptr);
+  }
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00751a90 ?Dial@SessionManager@@QAEJXZ (SessionManager::Dial)
+int32_t SessionManager::Dial() {
+  if (connectionType != 8) return 1;
+  ClearSessionList();
+  DPSESSIONDESC2 desc;
+  desc.dwSize = 0x50;
+  desc.guidApplication = thisAppGUID;
+  const int32_t result = directPlay->EnumSessions(&desc, 0, enumSessionsCallback, this, 0xd1);
+  if (result == 0 && DisabledCallerID != 0) {
+    if (sessionManagerHooks.reEnableCallerID) sessionManagerHooks.reEnableCallerID();
+    DisabledCallerID = 0;
+  }
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00751b50 ?CancelDialing@SessionManager@@QAEXXZ (SessionManager::CancelDialing)
+void SessionManager::CancelDialing() {
+  DestroyDirectPlayInterface();
+  CreateDirectPlayInterface();
+}
+
+namespace {
+// 0x00755460, 0x00755560
+int32_t serviceInstalled(const char* service, const char* fallback) {
+  int32_t result = -1;
+  winstub::HKEY a = nullptr, b = nullptr, c = nullptr;
+  if (winstub::RegOpenKeyExA(winstub::hkeyLocalMachine(), "Enum", 0, 0x20019, &a) == 0) {
+    if (winstub::RegOpenKeyExA(a, "Network", 0, 0x20019, &b) == 0) {
+      result = winstub::RegOpenKeyExA(b, service, 0, 0x20019, &c);
+      if (result == 0) winstub::RegCloseKey(c);
+      winstub::RegCloseKey(b);
+    }
+    winstub::RegCloseKey(a);
+  }
+  if (result != 0 && winstub::RegOpenKeyExA(winstub::hkeyLocalMachine(), fallback, 0, 0x20019, &a) == 0) result = 0;
+  return result;
+}
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00755460 ?isTCPAvailable@SessionManager@@QAEHXZ (SessionManager::isTCPAvailable)
+int32_t SessionManager::isTCPAvailable() {
+  if (xe0 == 0) {
+    serviceInstalled("MSTCP", "System\\CurrentControlSet\\Services\\vxd\\mstcp");
+    xe4 = 1;  // FIX (A): docs/fixes.md (SessionManager::isTCPAvailable).
+    xe0 = 1;
+  }
+  return int32_t(xe4);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00755560 ?isIPXAvailable@SessionManager@@QAEHXZ (SessionManager::isIPXAvailable)
+int32_t SessionManager::isIPXAvailable() {
+  if (xd8 == 0) {
+    const int32_t result = serviceInstalled("NWLINK", "System\\CurrentControlSet\\Services\\nwlink");
+    xdc = result == 0 ? 1 : 0;
+    xd8 = 1;
+  }
+  return int32_t(xdc);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00755660 ?isModemAvailable@SessionManager@@QAEHXZ (SessionManager::isModemAvailable)
+int32_t SessionManager::isModemAvailable() {
+  if (xd0 == 0) {
+    if (FindModems() == 0) xd4 = GetModemName(0) != nullptr ? 1 : 0;
+    else xd4 = 0;
+  }
+  return int32_t(xd4);
 }

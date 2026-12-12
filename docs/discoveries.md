@@ -1890,3 +1890,15 @@ When a mission ends the game writes the next mission's starting force from what 
   joiner gets an empty file and nothing more.
 - Messages that must arrive are resent after 1.5 seconds, then 3, then 4.5 and so on. A player who falls 127 such
   messages behind is dropped from the game, so on a link losing about one packet in ten a busy game can drop a player.
+
+## Games started from a lobby (MC1-272)
+
+- MechCommander could be launched by a DirectPlay lobby (a matchmaking program such as the Zone). When it was, the
+  host numbered the players 6, 7, 8 and on instead of 0 to 5: the count that should have started at 0 was left at 6
+  by the loop before it. The list of player ids it sent everyone was left all zeroes, apart from one byte that wrote
+  over the "which one is you" slot, and the rest was written past the end of the message. The rebuild is never
+  launched by a lobby, so this path only runs in its tests.
+- The game could also list modems, dial a phone number, use a serial cable or IPX (Novell's network), turn off a
+  modem's caller id while hosting (and back on after), and switch Windows' automatic dial-up off. All of it is kept;
+  the rebuild answers that none of these is there, and TCP/IP always is.
+- A small "connect" dialog (pick a connection, host or join) is in the code but nothing opens it.

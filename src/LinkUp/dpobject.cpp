@@ -56,6 +56,26 @@ int32_t DirectPlayLobby2::CreateCompoundAddress(const DPCOMPOUNDADDRESSELEMENT* 
   return DP_OK;
 }
 
+int32_t DirectPlayLobby2::EnumAddress(DPENUMADDRESSCALLBACK callback, const void* address, uint32_t size,
+                                      void* context) {
+  if (!callback || !address || size < 4) return DPERR_INVALIDPARAMS;
+  const auto* p = static_cast<const uint8_t*>(address);
+  const uint8_t* end = p + size;
+  const uint32_t count = get32(p);
+  p += 4;
+  for (uint32_t i = 0; i < count; ++i) {
+    if (end - p < 20) return DPERR_INVALIDPARAMS;
+    LinkUpGuid g;
+    std::memcpy(&g, p, sizeof g);
+    const uint32_t n = get32(p + sizeof g);
+    const uint8_t* d = p + sizeof g + 4;
+    if (uint32_t(end - d) < n) return DPERR_INVALIDPARAMS;
+    if (!callback(&g, n, d, context)) break;
+    p = d + n;
+  }
+  return DP_OK;
+}
+
 DirectPlay3::DirectPlay3(MakeTransport make) : make_(std::move(make)) {}
 
 net::Transport& DirectPlay3::link(bool hosting) {

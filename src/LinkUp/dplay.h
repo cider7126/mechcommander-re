@@ -22,6 +22,10 @@ constexpr LinkUpGuid DPSPGUID_x784a38{0xd8d29744, 0x208a, 0x11d0, {0xbc, 0x9d, 0
 // SessionManager::ConnectTCP 0x00750490
 constexpr LinkUpGuid DPAID_ServiceProvider{0x07d916c0, 0xe0af, 0x11cf, {0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e}};
 constexpr LinkUpGuid DPAID_INet{0xc4a54da0, 0xe0af, 0x11cf, {0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e}};
+constexpr LinkUpGuid DPAID_Modem{0xf6dcc200, 0xa2fe, 0x11d0, {0x9c, 0x4f, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e}};    // 0x00785a10
+constexpr LinkUpGuid DPAID_Phone{0x78ec89a0, 0xe0af, 0x11cf, {0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e}};    // 0x00785a30
+constexpr LinkUpGuid DPAID_ComPort{0xf2f0ce00, 0xe0af, 0x11cf, {0x9c, 0x4e, 0x00, 0xa0, 0xc9, 0x05, 0x42, 0x5e}};  // 0x007859c0
+constexpr LinkUpGuid IID_IDirectPlay3A{0x133efe41, 0x32dc, 0x11d0, {0x9c, 0xfb, 0x00, 0xa0, 0xc9, 0x0a, 0x43, 0xcb}};  // 0x00785ba0
 
 struct DPNAME {
   uint32_t dwSize = 0;                   // +0x00
@@ -151,11 +155,21 @@ using DPENUMCONNECTIONSCALLBACK = int32_t (*)(const LinkUpGuid* serviceProvider,
 // FIX (A): docs/fixes.md (IDirectPlay3).
 struct IDirectPlay3 {
   virtual ~IDirectPlay3() = default;
+  // +0x00
+  virtual int32_t QueryInterface(const LinkUpGuid*, IDirectPlay3** out) {
+    AddRef();
+    *out = this;
+    return 0;
+  }
+  // +0x04
+  virtual uint32_t AddRef() { return ++references; }
   // +0x08
   virtual uint32_t Release() {
+    if (--references != 0) return references;
     delete this;
     return 0;
   }
+  uint32_t references = 1;
   // +0x0c
   virtual int32_t AddPlayerToGroup(uint32_t, uint32_t) { return DPERR_UNSUPPORTED; }
   // +0x10
@@ -201,6 +215,18 @@ struct IDirectPlay3 {
 };
 
 // FIX (A): docs/fixes.md (IDirectPlayLobby2).
+using DPENUMADDRESSCALLBACK = int32_t (*)(const LinkUpGuid* dataType, uint32_t size, const void* data, void* context);
+
+struct DPLCONNECTION {
+  uint32_t dwSize = 0;                     // +0x00
+  uint32_t dwFlags = 0;                    // +0x04
+  DPSESSIONDESC2* lpSessionDesc = nullptr;  // +0x08
+  DPNAME* lpPlayerName = nullptr;          // +0x0c
+  LinkUpGuid guidSP;                       // +0x10
+  void* lpAddress = nullptr;               // +0x20
+  uint32_t dwAddressSize = 0;              // +0x24
+};
+
 struct IDirectPlayLobby2 {
   virtual ~IDirectPlayLobby2() = default;
   // +0x08
@@ -208,6 +234,14 @@ struct IDirectPlayLobby2 {
     delete this;
     return 0;
   }
+  // +0x0c
+  virtual int32_t Connect(uint32_t, IDirectPlay3**, void*) { return DPERR_NOTLOBBIED; }
+  // +0x14
+  virtual int32_t EnumAddress(DPENUMADDRESSCALLBACK, const void*, uint32_t, void*) { return DPERR_UNSUPPORTED; }
+  // +0x20
+  virtual int32_t GetConnectionSettings(uint32_t, void*, uint32_t*) { return DPERR_NOTLOBBIED; }
+  // +0x30
+  virtual int32_t SetConnectionSettings(uint32_t, uint32_t, DPLCONNECTION*) { return DPERR_NOTLOBBIED; }
   // +0x38
   virtual int32_t CreateCompoundAddress(const DPCOMPOUNDADDRESSELEMENT* elements, uint32_t count, void* address,
                                         uint32_t* size) = 0;

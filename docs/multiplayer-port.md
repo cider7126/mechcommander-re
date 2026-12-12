@@ -256,6 +256,37 @@ lobby and COM as recording stubs on both sides; `tests/test_dpobject.cpp` runs t
 transport on loopback (a host and a joiner, the search, a wrong password, the system messages, a buffer too small,
 the session lost), and `HomeDirectory` in the write folder.
 
+### The old connections (N5)
+
+`src/LinkUp/sessionmanager.cpp` and `src/LinkUp/dpdialog.cpp` (MC1-272) port what the rebuild has no use for, kept
+as the exe has it: IPX (`ConnectIPX`), the modem (`ConnectModem`, `FindModems` with `ModemCallback` and
+`AddModemName`, `GetModemName`, `Dial`, `CancelDialing`), the serial cable (`ConnectComPort`), the caller id
+(`DisableCallerID`, `ReEnableCallerID`), Windows' automatic dial-up (`EnableDialupNetworking`), the lobby launch
+(`WasLaunchedFromLobby`, `SetupLobbyConnection`), the availability checks (`isTCPAvailable`, `isIPXAvailable`,
+`isModemAvailable`) and the connection dialog (`ConnectUsingDialog`, `ConnectWndProc`, `ConnectToSelectedService`,
+`EnableDlgButton`).
+
+- **What they answer.** The registry answers "not found", so the caller id and dial-up settings are left alone and no
+  IPX is found; `isTCPAvailable` answers 1 (FIX (A): the original looks for Windows 95's TCP/IP). No modem is listed
+  (our DirectPlay has no modem connection), so `isModemAvailable` answers 0. Our lobby is never lobbied, so
+  `WasLaunchedFromLobby` answers 0 and `SetupLobbyConnection` DPERR_NOTLOBBIED. The dialog is never shown.
+- **Who calls them.** `userInit` (`WasLaunchedFromLobby`), `MultiPlayer::setupLobbyGame` and `init(FitIniFile*)`
+  (`SetupLobbyConnection`), `HostSession` (`DisableCallerID` on a modem), `CreatePlayer` and `LeaveSession` (the
+  dial-up, the caller id). The rest are the front end's connect screens' (`ConnectScreen` 0x00701570, `ShowLANScreen`
+  0x00703c90, the modem and serial screens), not ported yet. `ConnectUsingDialog` and `ConnectToSelectedService` have
+  no caller and no pointer to them in the exe: never called.
+- **The hooks.** `sessionManagerHooks.wasLaunchedFromLobby`, `setupLobbyConnection`, `disableCallerID`,
+  `reEnableCallerID` and `enableDialupNetworking` stay as test seams that default to the ported functions (the
+  mission, MultiPlayer and session tests stand in for them). `createLobby` makes the lobby object (null: ours).
+- **Quirks.** `isModemAvailable` never sets the flag that says it has looked, so it looks every time.
+  `SetupLobbyConnection` hosting numbers the players from 6 (docs/discoveries.md); its message's writes past 0x21
+  bytes, a joiner with no done routine, more than ten modem names, a negative modem number and a protocol not listed
+  for `SetCurrentConnection` are guarded (docs/fixes.md).
+
+`tests/differential/test_session_lobby.py` runs them against the original (20 games: every function at random, and
+`SetupLobbyConnection` hosting and joining with up to seven players, the lobby's and DirectPlay's failures, more than
+six players); `tests/test_linkup_bounds.cpp` has the guards and the answers.
+
 ### Sessions, players and groups (N6)
 
 `src/LinkUp/sessionmanager.cpp` (MC1-273) ports who is in the game, as LinkUp tracks it: the enumeration callbacks
@@ -379,7 +410,6 @@ not ported yet, not fixes, and null does nothing.
 | `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate` | N11 |
 | `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer`, `someoneCheckedIn` (Logistics and the session screen) | M2b (milestone 4, not filed yet) |
 | `cancelBool` (`CancelBool` 0x006fe430) | M3 (milestone 4, not filed yet) |
-| `sessionManagerHooks.wasLaunchedFromLobby` (answers 0) and `setupLobbyConnection` (answers `DPERR_NOTLOBBIED`) | N5 (MC1-272) |
 
 `multiPlayerHooks.deleteMultiPlayer` is a test seam only: null runs `destroy` and delete.
 

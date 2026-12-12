@@ -213,6 +213,7 @@ add_library(mcgcore STATIC
   src/network/multplyr.cpp
   src/network/netstart.cpp
   src/LinkUp/dpgroup.cpp src/LinkUp/dpmessage.cpp src/LinkUp/filetransfer.cpp src/LinkUp/session.cpp
+  src/LinkUp/dpdialog.cpp
   src/LinkUp/dpobject.cpp
   src/LinkUp/dpplayer.cpp
   src/LinkUp/sessionmanager.cpp

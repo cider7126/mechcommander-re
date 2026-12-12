@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -9,6 +10,7 @@
 #include "Lib/Heap.h"
 #include "LinkUp/dpgroup.h"
 #include "LinkUp/dpmessage.h"
+#include "LinkUp/dpobject.h"
 #include "LinkUp/dpplayer.h"
 #include "LinkUp/filetransfer.h"
 #include "LinkUp/linkup.h"
@@ -189,6 +191,9 @@ std::deque<std::pair<uint32_t, std::vector<uint8_t>>> smInbox;
 std::string smEnumName;
 uint32_t smGroupStep = 0;  // (MC1-275: each group made its own id)
 std::vector<std::pair<std::vector<uint32_t>, std::string>> smFoundSessions;
+std::vector<std::pair<uint32_t, std::string>> smEnumOthers;  // (MC1-272: reported before smEnumId)
+int32_t smQueryResult = 0;            // (MC1-272: QueryInterface)
+std::vector<uint8_t> smAddress;       // (MC1-272: GetPlayerAddress)
 void logText(const char* text) {
   for (const char* c = text ? text : ""; *c; ++c) smLog.push_back(uint8_t(*c));
   smLog.push_back(0xffffffff);
@@ -275,6 +280,10 @@ struct ProbeDp6 : IDirectPlay3 {
     if (smEnumId && callback == EnumPlayersCallback) {
       DPNAME name;
       name.dwSize = 0x10;
+      for (auto& [id, other] : smEnumOthers) {  // (MC1-272)
+        name.lpszShortNameA = other.c_str();
+        callback(id, 1, &name, 0, context);
+      }
       name.lpszShortNameA = smEnumName.c_str();
       return callback(smEnumId, 1, &name, 0, context);
     }
@@ -315,6 +324,21 @@ struct ProbeDp6 : IDirectPlay3 {
   int32_t SetSessionDesc(const DPSESSIONDESC2* desc, uint32_t flags) override {
     smLog.insert(smLog.end(), {0x7c, desc->dwFlags, flags});
     return smDpResult;
+  }
+  int32_t QueryInterface(const LinkUpGuid* iid, IDirectPlay3** out) override {
+    smLog.insert(smLog.end(), {0x00, iid && *iid == IID_IDirectPlay3A ? 1u : 0u});
+    *out = smQueryResult == 0 ? new ProbeDp6 : nullptr;
+    return smQueryResult;
+  }
+  int32_t GetPlayerAddress(uint32_t id, void* data, uint32_t* size) override {
+    smLog.insert(smLog.end(), {0x48, id, data ? 1u : 0u});
+    if (!data) {
+      *size = uint32_t(smAddress.size());
+      return DPERR_BUFFERTOOSMALL;
+    }
+    smLog.push_back(*size);
+    std::memcpy(data, smAddress.data(), smAddress.size());
+    return DP_OK;
   }
 };
 
@@ -1021,3 +1045,150 @@ PROBE void probe_mp_enum_sessions(const uint32_t* words, const char* name) {
   smFoundSessions.emplace_back(std::vector<uint32_t>(words, words + 20), name);
 }
 PROBE void probe_mp_group_step(uint32_t step) { smGroupStep = step; }
+
+// --- N5 (MC1-272): the lobby, the modems, the serial port, the caller id and the availability checks
+namespace {
+struct LobbySettings {
+  int32_t first = 0, second = 0, set = 0, connect = 0;
+  uint32_t flags = 0;
+  uint32_t words[20] = {};
+  LinkUpGuid serviceProvider;
+  std::string session, player;
+} smLobby;
+struct StoredConnection {
+  DPLCONNECTION connection;
+  DPSESSIONDESC2 desc;
+  DPNAME name;
+  char session[0x80];
+  char player[0x80];
+};
+struct ProbeLobby : DirectPlayLobby2 {
+  int32_t Connect(uint32_t flags, IDirectPlay3** out, void*) override {
+    smLog.insert(smLog.end(), {0x100c, flags});
+    *out = smLobby.connect == 0 ? new ProbeDp6 : nullptr;
+    return smLobby.connect;
+  }
+  int32_t EnumAddress(DPENUMADDRESSCALLBACK callback, const void* address, uint32_t size, void* context) override {
+    smLog.insert(smLog.end(), {0x1014, callback == ModemCallback ? 1u : 0u, size,
+                               context == SessionManager::GetGlobalPointer(nullptr) ? 1u : 0u});
+    logBytes(address, size);
+    return DP_OK;
+  }
+  int32_t GetConnectionSettings(uint32_t flags, void* data, uint32_t* size) override {
+    smLog.insert(smLog.end(), {0x1020, flags, data ? 1u : 0u});
+    if (!data) {
+      *size = sizeof(StoredConnection);
+      return smLobby.first;
+    }
+    smLog.push_back(*size == sizeof(StoredConnection) ? 1u : 0u);
+    auto* s = static_cast<StoredConnection*>(data);
+    std::memset(static_cast<void*>(s), 0, sizeof *s);
+    const uint32_t* w = smLobby.words;
+    s->desc.dwSize = w[0], s->desc.dwFlags = w[1];
+    std::memcpy(&s->desc.guidInstance, w + 2, 16);
+    std::memcpy(&s->desc.guidApplication, w + 6, 16);
+    s->desc.dwMaxPlayers = w[10], s->desc.dwCurrentPlayers = w[11];
+    std::snprintf(s->session, sizeof s->session, "%s", smLobby.session.c_str());
+    s->desc.lpszSessionNameA = s->session;
+    s->desc.dwUser1 = w[16], s->desc.dwUser2 = w[17], s->desc.dwUser3 = w[18], s->desc.dwUser4 = w[19];
+    std::snprintf(s->player, sizeof s->player, "%s", smLobby.player.c_str());
+    s->name.dwSize = 0x10;
+    s->name.lpszShortNameA = s->player;
+    s->connection.dwSize = 0x28;
+    s->connection.dwFlags = smLobby.flags;
+    s->connection.lpSessionDesc = &s->desc;
+    s->connection.lpPlayerName = &s->name;
+    s->connection.guidSP = smLobby.serviceProvider;
+    return smLobby.second;
+  }
+  int32_t SetConnectionSettings(uint32_t flags, uint32_t player, DPLCONNECTION* c) override {
+    smLog.insert(smLog.end(), {0x1030, flags, player, c->dwFlags, c->lpSessionDesc->dwFlags,
+                               c->lpSessionDesc->dwMaxPlayers});
+    return smLobby.set;
+  }
+};
+void smStatus() { smLog.push_back(0x51); }
+void smDone() { smLog.push_back(0x52); }
+}  // namespace
+
+PROBE void probe_sm5_setup() {
+  sessionManagerHooks.disableCallerID = DisableCallerID;
+  sessionManagerHooks.reEnableCallerID = ReEnableCallerID;
+  sessionManagerHooks.enableDialupNetworking = sessionEnableDialupNetworking;
+  sessionManagerHooks.wasLaunchedFromLobby = sessionWasLaunchedFromLobby;
+  sessionManagerHooks.setupLobbyConnection = sessionSetupLobbyConnection;
+  sessionManagerHooks.createLobby = []() -> IDirectPlayLobby2* { return new ProbeLobby; };
+}
+PROBE void probe_sm5_enum_others(const uint32_t* ids, const char* names, int32_t count) {
+  smEnumOthers.clear();
+  for (int32_t i = 0; i < count; ++i, names += std::strlen(names) + 1) smEnumOthers.emplace_back(ids[i], names);
+}
+PROBE void probe_sm5_dp(int32_t query, const uint8_t* address, uint32_t size) {
+  smQueryResult = query;
+  smAddress.assign(address, address + size);
+}
+// results: first and second GetConnectionSettings, SetConnectionSettings, Connect; the connection's flags; the
+// session's 20 words, its service provider, its name and the player's
+PROBE void probe_sm5_lobby(const int32_t* results, uint32_t flags, const uint32_t* words, const uint8_t* sp,
+                           const char* session, const char* player) {
+  smLobby.first = results[0], smLobby.second = results[1], smLobby.set = results[2], smLobby.connect = results[3];
+  smLobby.flags = flags;
+  std::memcpy(smLobby.words, words, sizeof smLobby.words);
+  std::memcpy(&smLobby.serviceProvider, sp, 16);
+  smLobby.session = session;
+  smLobby.player = player;
+}
+PROBE int32_t probe_sm5_call(SessionManager* m, int32_t op, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e,
+                             const char* text, const char* text2, const uint8_t* bytes, char* out) {
+  switch (op) {
+    case 0: m->ConnectIPX(); return 0;
+    case 1: return SessionManager::EnableDialupNetworking(a);
+    case 2: return m->ConnectModem(text, text2);
+    case 3: return m->ConnectComPort(a, b, c, d, e);
+    case 4: {
+      LinkUpGuid guid;
+      std::memcpy(&guid, bytes, 16);
+      return ModemCallback(&guid, a, text, b ? m : nullptr);
+    }
+    case 5: return m->FindModems();
+    case 6: {
+      const char* name = m->GetModemName(int32_t(a));
+      if (name) std::snprintf(out, 0x100, "%s", name);
+      return name ? 1 : 0;
+    }
+    case 7: return m->WasLaunchedFromLobby();
+    case 8: return int32_t(m->SetupLobbyConnection(a ? smStatus : nullptr, b ? smDone : nullptr));
+    case 9: return m->Dial();
+    case 10: m->CancelDialing(); return 0;
+    case 11: return m->isTCPAvailable();
+    case 12: return m->isIPXAvailable();
+    case 13: return m->isModemAvailable();
+    case 14: DisableCallerID(); return 0;
+    case 15: ReEnableCallerID(); return 0;
+    case 16: m->AddModemName(text, a); return 0;
+    case 18: smConnection.clear(); return 0;
+    case 17:  // (after SetupLobbyConnection's more than six: no DirectPlay)
+      if (!m->directPlay) m->directPlay = new ProbeDp6;
+      return 0;
+    default: return -999;
+  }
+}
+// the modem names (10 of 0x100), the count, the checks' six words, oldVersionOfMPlayer, DisabledCallerID and
+// CallerIDChanged
+PROBE void probe_sm5_state(SessionManager* m, uint8_t* names, uint32_t* words) {
+  std::memcpy(names, m->modemNames, sizeof m->modemNames);
+  words[0] = uint32_t(m->modemCount);
+  const uint32_t six[6] = {m->xd0, m->xd4, m->xd8, m->xdc, m->xe0, m->xe4};
+  std::memcpy(words + 1, six, sizeof six);
+  words[7] = uint32_t(oldVersionOfMPlayer);
+  words[8] = uint32_t(DisabledCallerID);
+  for (int32_t i = 0; i < 6; ++i) words[9 + i] = uint32_t(CallerIDChanged[i]);
+  words[15] = m->connectionTypes;
+}
+PROBE void probe_sm5_set(SessionManager* m, const uint32_t* words) {
+  m->modemCount = int32_t(words[0]);
+  m->xd0 = words[1], m->xd4 = words[2], m->xd8 = words[3], m->xdc = words[4], m->xe0 = words[5], m->xe4 = words[6];
+  oldVersionOfMPlayer = int32_t(words[7]);
+  DisabledCallerID = int32_t(words[8]);
+  for (int32_t i = 0; i < 6; ++i) CallerIDChanged[i] = int32_t(words[9 + i]);
+}

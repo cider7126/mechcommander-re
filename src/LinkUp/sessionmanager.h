@@ -13,17 +13,25 @@ class FIDPSession;
 class FileTransferInfo;
 class SessionManager;
 
+// MCX.EXE 2.99.7.2601 @ 0x0074d560 ?DisableCallerID@@YAXXZ (DisableCallerID)
+void DisableCallerID();
+// MCX.EXE 2.99.7.2601 @ 0x0074d6d0 ?ReEnableCallerID@@YAXXZ (ReEnableCallerID)
+void ReEnableCallerID();
+int32_t sessionEnableDialupNetworking(uint32_t autodial);
+int32_t sessionWasLaunchedFromLobby(SessionManager* manager);
+uint32_t sessionSetupLobbyConnection(SessionManager* manager, void (*status)(), void (*done)());
+
 struct SessionManagerHooks {
   uint32_t (*receiveThread)(SessionManager*) = nullptr;  // 0x00752030 SessionManager::ReceiveThread
   IDirectPlay3* (*createDirectPlay)() = nullptr;  // FIX (A): stands for CoCreateInstance 0x0077a324 (import)
-  void (*disableCallerID)() = nullptr;                      // 0x0074d560
-  void (*reEnableCallerID)() = nullptr;                     // 0x0074d6d0
-  int32_t (*enableDialupNetworking)(uint32_t autodial) = nullptr;  // 0x00750390
-  // stands for SessionManager::WasLaunchedFromLobby 0x00750b60 (N5): not lobbied
-  int32_t (*wasLaunchedFromLobby)(SessionManager*) = [](SessionManager*) { return 0; };
-  // stands for SessionManager::SetupLobbyConnection 0x00750c00 (N5): DPERR_NOTLOBBIED
+  // FIX (A): stands for DirectPlayLobbyCreateA 0x00775818 and CoCreateInstance 0x0077a324 (CLSID_DirectPlayLobby)
+  IDirectPlayLobby2* (*createLobby)() = nullptr;
+  void (*disableCallerID)() = DisableCallerID;                                    // 0x0074d560
+  void (*reEnableCallerID)() = ReEnableCallerID;                                  // 0x0074d6d0
+  int32_t (*enableDialupNetworking)(uint32_t autodial) = sessionEnableDialupNetworking;  // 0x00750390
+  int32_t (*wasLaunchedFromLobby)(SessionManager*) = sessionWasLaunchedFromLobby;        // 0x00750b60
   uint32_t (*setupLobbyConnection)(SessionManager*, void (*status)(), void (*done)()) =
-      [](SessionManager*, void (*)(), void (*)()) { return 0x8877042eu; };
+      sessionSetupLobbyConnection;  // 0x00750c00
 };
 extern SessionManagerHooks sessionManagerHooks;
 
@@ -107,6 +115,34 @@ class SessionManager {
   int32_t ReportError(uint32_t error);
   static int32_t CreateLobby(IDirectPlayLobby2** lobby);
   static uint32_t DisableDialupNetworking();
+  // MCX.EXE 2.99.7.2601 @ 0x00750370 ?ConnectIPX@SessionManager@@QAEXXZ
+  void ConnectIPX();
+  // MCX.EXE 2.99.7.2601 @ 0x00750390 ?EnableDialupNetworking@SessionManager@@KAJK@Z
+  static int32_t EnableDialupNetworking(uint32_t autodial);
+  // MCX.EXE 2.99.7.2601 @ 0x00750560 ?ConnectModem@SessionManager@@QAEJPAD0@Z
+  int32_t ConnectModem(const char* phone, const char* modem);
+  // MCX.EXE 2.99.7.2601 @ 0x007506d0 ?ConnectComPort@SessionManager@@QAEJKKKKK@Z
+  int32_t ConnectComPort(uint32_t port, uint32_t baud, uint32_t stopBits, uint32_t parity, uint32_t flowControl);
+  // MCX.EXE 2.99.7.2601 @ 0x007508f0 ?AddModemName@SessionManager@@QAEXPBXK@Z
+  void AddModemName(const void* names, uint32_t size);
+  // MCX.EXE 2.99.7.2601 @ 0x007509d0 ?FindModems@SessionManager@@QAEHXZ
+  int32_t FindModems();
+  // MCX.EXE 2.99.7.2601 @ 0x00750ad0 ?GetModemName@SessionManager@@QAEPADJ@Z
+  char* GetModemName(int32_t index);
+  // MCX.EXE 2.99.7.2601 @ 0x00750b60 ?WasLaunchedFromLobby@SessionManager@@QAEHXZ
+  int32_t WasLaunchedFromLobby();
+  // MCX.EXE 2.99.7.2601 @ 0x00750c00 ?SetupLobbyConnection@SessionManager@@QAEKP6AXXZ0@Z
+  uint32_t SetupLobbyConnection(void (*status)(), void (*done)());
+  // MCX.EXE 2.99.7.2601 @ 0x00751a90 ?Dial@SessionManager@@QAEJXZ
+  int32_t Dial();
+  // MCX.EXE 2.99.7.2601 @ 0x00751b50 ?CancelDialing@SessionManager@@QAEXXZ
+  void CancelDialing();
+  // MCX.EXE 2.99.7.2601 @ 0x00755460 ?isTCPAvailable@SessionManager@@QAEHXZ
+  int32_t isTCPAvailable();
+  // MCX.EXE 2.99.7.2601 @ 0x00755560 ?isIPXAvailable@SessionManager@@QAEHXZ
+  int32_t isIPXAvailable();
+  // MCX.EXE 2.99.7.2601 @ 0x00755660 ?isModemAvailable@SessionManager@@QAEHXZ
+  int32_t isModemAvailable();
   static SessionManager* GetGlobalPointer(void* owner);
   static int32_t ReleaseGlobalPointer(void* owner);
 
@@ -203,4 +239,8 @@ extern void* sessionManagerOwner;     // 0x0080a688
 extern uint32_t newPlayerNumbers[6];  // 0x0080a660
 extern int32_t sessionLocked;         // 0x0080a694
 extern int32_t DisabledCallerID;      // 0x0080a698
+extern int32_t CallerIDChanged[6];    // 0x0080a618
+extern int32_t oldVersionOfMPlayer;   // 0x007a3d7c
+// MCX.EXE 2.99.7.2601 @ 0x00750890 ?ModemCallback@@YGHABU_GUID@@KPBXPAX@Z (ModemCallback)
+int32_t ModemCallback(const LinkUpGuid* dataType, uint32_t size, const void* data, void* context);
 extern int32_t removingPlayer;        // 0x0080a69c

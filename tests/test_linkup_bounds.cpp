@@ -5,7 +5,9 @@
 #include <vector>
 
 #include "Lib/Heap.h"
+#include "LinkUp/dpdialog.h"
 #include "LinkUp/dpmessage.h"
+#include "LinkUp/dpobject.h"
 #include "LinkUp/filetransfer.h"
 #include "LinkUp/linkedlist.h"
 #include "LinkUp/linkup.h"
@@ -360,4 +362,163 @@ TEST(linkup_application_messages_past_their_bytes) {
   ping[0] = 10, ping[1] = 0, ping[8] = 200;
   own.m->HandleApplicationMessage(messageOf(2, ping, uint32_t(ping.size())));
   EXPECT(own.m->playerOrder[5] == 3 && own.m->lastCounter == 0x1234);
+}
+
+// MC1-272's guards and answers (docs/fixes.md, SessionManager).
+namespace {
+int32_t n5Inits = 0;
+int32_t n5Status = 0;
+struct CountingPlay : TestDirectPlay {
+  int32_t InitializeConnection(const void* connection, uint32_t) override {
+    ++n5Inits;
+    return connection != nullptr ? DP_OK : DPERR_INVALIDPARAMS;
+  }
+};
+}  // namespace
+
+// 0x00750260: a protocol not in the list (the original asserts, then gives DirectPlay a null connection).
+TEST(linkup_current_connection_not_listed) {
+  OwnManager own;
+  sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* { return new CountingPlay; };
+  n5Inits = 0;
+  EXPECT(own.m->SetCurrentConnection(2) == DPERR_INVALIDPARAMS);
+  EXPECT(n5Inits == 0 && !spAsserts.empty() && own.m->connectionType == 2);
+  own.m->DestroyDirectPlayInterface();
+  own.m->CreateDirectPlayInterface();
+  auto* ipx = new FIDPNetworkProtocol;
+  const uint8_t buffer[8] = {1, 2, 3};
+  ipx->SetConnectionBuffer(buffer, 8);
+  ipx->protocolType = 2;
+  own.m->connections.Add(ipx);
+  own.m->connectionType = -1;
+  own.m->currentSession = nullptr;
+  EXPECT(own.m->SetCurrentConnection(2) == DP_OK && n5Inits == 1);
+}
+
+// 0x007508f0: more than ten modem names (the original writes on past its table and the object).
+TEST(linkup_modem_names_past_ten) {
+  OwnManager own;
+  auto* bytes = reinterpret_cast<uint8_t*>(own.m);
+  const size_t names = size_t(reinterpret_cast<uint8_t*>(own.m->modemNames) - bytes);
+  const size_t count = size_t(reinterpret_cast<uint8_t*>(&own.m->modemCount) - bytes);
+  std::vector<uint8_t> before(bytes, bytes + sizeof(SessionManager));
+  own.m->modemCount = 8;
+  const char list[] = "Modem A\0Modem B\0Modem C\0Modem D";
+  own.m->AddModemName(list, sizeof list);
+  EXPECT(own.m->modemCount == 10);
+  EXPECT(std::string(own.m->modemNames[8]) == "Modem A" && std::string(own.m->modemNames[9]) == "Modem B");
+  for (size_t i = 0; i < sizeof(SessionManager); ++i) {
+    if (i >= names && i < names + sizeof own.m->modemNames) continue;
+    if (i >= count && i < count + 4) continue;
+    if (bytes[i] != before[i]) {
+      EXPECT(false && "a byte past the modem names changed");
+      break;
+    }
+  }
+  const char more[] = "Modem E";
+  LinkUpGuid modem = DPAID_Modem;
+  EXPECT(ModemCallback(&modem, sizeof more, more, nullptr) == 0 && own.m->modemCount == 10);
+}
+
+// 0x00750ad0: a negative index (the original answers a name before its table).
+TEST(linkup_modem_name_outside) {
+  OwnManager own;
+  own.m->modemCount = 3;
+  std::strcpy(own.m->modemNames[0], "Modem A");
+  EXPECT(own.m->GetModemName(-1) == nullptr && own.m->GetModemName(3) == nullptr);
+  EXPECT(own.m->GetModemName(0) == own.m->modemNames[0]);
+}
+
+// 0x00750e8f: joining from a lobby with no done routine (the original calls 0: init(FitIniFile*) passes none).
+TEST(linkup_lobby_join_without_done) {
+  OwnManager own;
+  own.m->currentSession = nullptr;
+  struct JoinLobby : DirectPlayLobby2 {
+    int32_t GetConnectionSettings(uint32_t, void* data, uint32_t* size) override {
+      struct Stored {
+        DPLCONNECTION connection;
+        DPSESSIONDESC2 desc;
+        DPNAME name;
+      };
+      if (!data) {
+        *size = sizeof(Stored);
+        return DPERR_BUFFERTOOSMALL;
+      }
+      auto* s = static_cast<Stored*>(data);
+      *s = Stored{};
+      s->desc.dwMaxPlayers = 4;
+      s->connection.lpSessionDesc = &s->desc;
+      s->connection.lpPlayerName = &s->name;
+      return DP_OK;
+    }
+    int32_t SetConnectionSettings(uint32_t, uint32_t, DPLCONNECTION*) override { return DP_OK; }
+    int32_t Connect(uint32_t, IDirectPlay3** out, void*) override {
+      *out = nullptr;
+      return DPERR_GENERIC;
+    }
+  };
+  sessionManagerHooks.createLobby = []() -> IDirectPlayLobby2* { return new JoinLobby; };
+  n5Status = 0;
+  EXPECT(own.m->SetupLobbyConnection([] { ++n5Status; }, nullptr) == uint32_t(DPERR_GENERIC));
+  EXPECT(n5Status == 1 && own.m->isServer == 0 && own.m->directPlay != nullptr);
+}
+
+// The old connections answer "not available", TCP/IP available (FIX (A)): no registry, no lobby, no dialog.
+TEST(linkup_old_connections_not_available) {
+  const SessionManagerHooks defaults;
+  EXPECT(defaults.wasLaunchedFromLobby == sessionWasLaunchedFromLobby);
+  EXPECT(defaults.setupLobbyConnection == sessionSetupLobbyConnection);
+  EXPECT(defaults.disableCallerID == DisableCallerID && defaults.reEnableCallerID == ReEnableCallerID);
+  EXPECT(defaults.enableDialupNetworking == sessionEnableDialupNetworking && defaults.createLobby == nullptr);
+  OwnManager own;
+  EXPECT(own.m->isTCPAvailable() == 1 && own.m->isIPXAvailable() == 0);
+  own.m->currentSession = nullptr;
+  EXPECT(own.m->isModemAvailable() == 0);
+  EXPECT(SessionManager::EnableDialupNetworking(1) != 0);
+  DisabledCallerID = 0;
+  DisableCallerID();
+  EXPECT(DisabledCallerID == 0);
+  EXPECT(own.m->WasLaunchedFromLobby() == 0);
+  EXPECT(own.m->SetupLobbyConnection(nullptr, nullptr) == uint32_t(DPERR_NOTLOBBIED) && own.m->directPlay != nullptr);
+  EXPECT(ConnectUsingDialog(nullptr) == int32_t(0x88770118u) && dialogManager == own.m);
+  dialogManager = nullptr;
+}
+
+// FIX (A): docs/fixes.md (IDirectPlayLobby2): EnumAddress over CreateCompoundAddress's layout.
+TEST(linkup_lobby_enum_address) {
+  DirectPlayLobby2 lobby;
+  const char phone[] = "555-1234";
+  const char modem[] = "Modem A";
+  DPCOMPOUNDADDRESSELEMENT elements[3];
+  elements[0].guidDataType = DPAID_ServiceProvider;
+  elements[0].dwDataSize = 0x10;
+  elements[0].lpData = &DPSPGUID_MODEM;
+  elements[1].guidDataType = DPAID_Modem;
+  elements[1].dwDataSize = sizeof modem;
+  elements[1].lpData = modem;
+  elements[2].guidDataType = DPAID_Phone;
+  elements[2].dwDataSize = sizeof phone;
+  elements[2].lpData = phone;
+  uint32_t size = 0;
+  lobby.CreateCompoundAddress(elements, 3, nullptr, &size);
+  std::vector<uint8_t> address(size);
+  EXPECT(lobby.CreateCompoundAddress(elements, 3, address.data(), &size) == DP_OK);
+  static std::vector<std::string> seen;
+  static int32_t stopAt = 0;
+  auto collect = [](const LinkUpGuid* type, uint32_t n, const void* data, void*) -> int32_t {
+    const char* kind = *type == DPAID_Modem ? "modem" : *type == DPAID_Phone ? "phone" : "sp";
+    seen.push_back(std::string(kind) + ":" + std::to_string(n) + ":" +
+                   (*type == DPAID_ServiceProvider ? "" : static_cast<const char*>(data)));
+    return int32_t(seen.size()) != stopAt;
+  };
+  seen.clear();
+  stopAt = 0;
+  EXPECT(lobby.EnumAddress(collect, address.data(), size, nullptr) == DP_OK);
+  EXPECT(seen.size() == 3 && seen[0] == "sp:16:" && seen[1] == "modem:8:Modem A" && seen[2] == "phone:9:555-1234");
+  seen.clear();
+  stopAt = 2;
+  EXPECT(lobby.EnumAddress(collect, address.data(), size, nullptr) == DP_OK && seen.size() == 2);
+  seen.clear();
+  stopAt = 0;
+  EXPECT(lobby.EnumAddress(collect, address.data(), size - 1, nullptr) == DPERR_INVALIDPARAMS && seen.size() == 2);
 }

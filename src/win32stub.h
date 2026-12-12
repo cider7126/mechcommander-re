@@ -22,6 +22,8 @@ inline BOOL FreeLibrary(HMODULE) { return 0; }
 inline LONG RegOpenKeyA(HKEY, const char*, HKEY*) { return 2; }
 inline LONG RegQueryValueExA(HKEY, const char*, DWORD*, DWORD*, uint8_t*, DWORD*) { return 2; }
 inline LONG RegCloseKey(HKEY) { return 0; }
+inline LONG RegOpenKeyExA(HKEY, const char*, DWORD, DWORD, HKEY*) { return 2; }
+inline LONG RegSetValueExA(HKEY, const char*, DWORD, DWORD, const uint8_t*, DWORD) { return 2; }
 inline BOOL IsBadReadPtr(const void*, uint32_t) { return 1; }
 inline int MessageBoxA(HWND, const char*, const char*, uint32_t) { return 0; }
 inline HKEY hkeyDynData() { return reinterpret_cast<HKEY>(uintptr_t(0x80000006)); }
@@ -56,6 +58,8 @@ inline BOOL WriteFile(HANDLE, const void*, DWORD, DWORD* written, void*) {
   return 0;
 }
 inline BOOL EndDialog(HWND, intptr_t) { return 0; }
+using DLGPROC = intptr_t(WINSTUB_STDCALL*)(HWND, UINT, WPARAM, LPARAM);
+inline intptr_t DialogBoxParamA(void*, const char*, HWND, DLGPROC, LPARAM) { return 0; }
 inline BOOL DestroyWindow(HWND) { return 0; }
 inline BOOL EnableWindow(HWND, BOOL) { return 0; }
 inline HWND GetDlgItem(HWND, int) { return nullptr; }

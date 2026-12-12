@@ -14,6 +14,7 @@ class DirectPlayLobby2 : public IDirectPlayLobby2 {
  public:
   int32_t CreateCompoundAddress(const DPCOMPOUNDADDRESSELEMENT* elements, uint32_t count, void* address,
                                 uint32_t* size) override;
+  int32_t EnumAddress(DPENUMADDRESSCALLBACK callback, const void* address, uint32_t size, void* context) override;
 };
 
 class DirectPlay3 : public IDirectPlay3 {
