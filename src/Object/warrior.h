@@ -127,6 +127,9 @@ static_assert(offsetof(TacticalOrder, wayPoints) == 0x24 && offsetof(TacticalOrd
                   offsetof(TacticalOrder, field110) == 0x110 && offsetof(TacticalOrder, target) >= 0x11c,
               "TacticalOrder");
 
+// MCX.EXE 2.99.7.2601 @ 0x006a2a10 ?compareTacOrderId@@YAJJJ@Z (compareTacOrderId)
+int32_t compareTacOrderId(int32_t a, int32_t b);
+
 // A queued order (_QueuedTacOrder, 0x18 bytes, in TacOrderQueue): the order's id, its first way point and
 // pack's two words.
 struct QueuedTacOrder {
@@ -401,6 +404,8 @@ class MechWarrior {
   void setAlarmTacOrder(TacticalOrder order, int32_t priority);
   // MCX.EXE 2.99.7.2601 @ 0x006a26f0 ?removeQueuedTacOrder@MechWarrior@@QAEJPAVTacticalOrder@@@Z
   int32_t removeQueuedTacOrder(TacticalOrder* order);
+  // MCX.EXE 2.99.7.2601 @ 0x006a2a50 ?updateClientOrderQueue@MechWarrior@@QAEXJ@Z
+  void updateClientOrderQueue(int32_t orderId);
   // MCX.EXE 2.99.7.2601 @ 0x006a25e0 ?addQueuedTacOrder@MechWarrior@@QAEJVTacticalOrder@@@Z
   int32_t addQueuedTacOrder(TacticalOrder order);
   // MCX.EXE 2.99.7.2601 @ 0x006a28a0 ?executeTacOrderQueue@MechWarrior@@QAEXXZ

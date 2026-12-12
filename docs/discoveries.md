@@ -1913,3 +1913,17 @@ When a mission ends the game writes the next mission's starting force from what 
 - The code has a "check-in receipt" message, a "send this file" call and a player update for the server, but the game
   never sends any of them. There is also a network test loop that sends two test messages every 50 ms until Escape is
   pressed; it is only reached from a debug start-up path.
+
+## Orders and unit states in a multiplayer mission (MC1-277)
+
+- In a multiplayer game every order goes to the host, which carries it out for everyone. The order carries a "sort"
+  flag (line the units up by distance to the goal), but the host checks a different bit from the one the sender sets:
+  the bit it checks is the one that says the fourth unit group is part of the order. So on the host, orders are sorted
+  only when the fourth group is among the units ordered, whatever the player asked.
+- The host sends every unit's movement and state every third of a second (a fifth over a modem or cable), and the
+  turrets' targets every second, without asking for them to arrive; a machine ignores one older than the newest it
+  has. `prefs.cfg`'s Multiplayer block can set these times, up to 5 seconds.
+- Each turret's target goes out as one byte. For a unit it is the unit's place on the roster; for anything else
+  (a building, say) it is a number made from the target's part id, which the other machines read as a roster place
+  too. So on the other machines a turret shooting at something that isn't a unit can show as aiming at some other
+  unit or turret, or at nothing.

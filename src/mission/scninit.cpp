@@ -1098,7 +1098,7 @@ int32_t Scenario::initFinish(ScenarioInitState& state) {
   state.gameSys = nullptr;
   UpdateDisplay(0, 1, 30, 1, 100);
   eye = cameraList != nullptr ? cameraList->activateAllReady() : nullptr;  // FIX (A): docs/fixes.md (Scenario::initFinish).
-  if (net != nullptr && eye != nullptr) eye->changeTarget(net->cameraTarget, 1);  // vtable +0x20
+  if (net != nullptr && eye != nullptr) eye->changeTarget(net->localMovers[0], 1);  // vtable +0x20
   for (ObjectQueueNode* list : {innerSphereMechList, clanMechList}) {
     for (BaseObject* o = list != nullptr ? list->head : nullptr; o != nullptr; o = o->queueNext)
       if (o->objectClass == 2) static_cast<BattleMech*>(o)->damageLoadedComponents();

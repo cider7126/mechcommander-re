@@ -9,6 +9,9 @@
 
 class FIDPMessage;
 class GameObject;
+class Mover;
+class MoverGroup;
+class TacticalOrder;
 class WeaponHitChunk;
 struct _WeaponShotInfo;
 
@@ -40,10 +43,10 @@ class MultiPlayer {
   uint32_t enemyGroup = 0;                        // +0x1c
   uint32_t serverId = 0;                          // +0x20 (CallStrike 0x6d2b05)
   uint32_t hostId = 0;                            // +0x24 (0x601ff8)
-  uint32_t x28 = 0;                               // +0x28
+  int32_t numLocalMovers = 0;                     // +0x28 (0x605960)
   int32_t numMovers = 0;                          // +0x2c the movers on the roster (0x662d55, 0x6643ec, 0x685584)
   int32_t numTurrets = 0;                         // +0x30 the turrets on the roster (0x605aa0)
-  void* cameraTarget = nullptr;                   // +0x34 (0x73651b)
+  Mover* localMovers[12] = {};                    // +0x34 this machine's movers (0x605960, 0x73651b)
   GameObject* roster[24] = {};                    // +0x64 the movers by roster index (0x609101, 0x6059cc)
   GameObject* commanders[NUM_NET_COMMANDERS][12] = {};  // +0xc4 each commander's movers (0x6c5fd9, 0x6c6014)
   Turret* turretRoster[0x40] = {};                // +0x1e4 the turrets by roster index (0x605aa0)
@@ -62,14 +65,14 @@ class MultiPlayer {
   uint32_t result = 0;                            // +0x3d4 the server's result (0x7369d8)
   uint32_t playerGroups[6][2] = {};               // +0x3d8 each player number's id and group (0x601dca)
   void (*chatCallback)(FIDPMessage* message, void* data) = nullptr;  // +0x408 (0x7366ca)
-  uint32_t x414 = 0;                              // +0x414
+  float nextMoverUpdate = 0.0f;                   // +0x414 (0x608575)
   float moverUpdateFrequency = 0.0f;              // +0x418
-  int16_t x41c = 0;                               // +0x41c
-  uint32_t x420 = 0;                              // +0x420
+  uint16_t moverUpdateNumber = 0;                 // +0x41c (0x60787a, 0x6032bc)
+  float nextTurretUpdate = 0.0f;                  // +0x420 (0x6085a8)
   float turretUpdateFrequency = 0.0f;             // +0x424
-  int16_t x428 = 0;                               // +0x428
+  uint16_t turretUpdateNumber = 0;                // +0x428 (0x607a6b, 0x60348c)
   uint32_t x42c = 0;                              // +0x42c
-  uint32_t x430 = 0;                              // +0x430
+  float nextWorldStateUpdate = 0.0f;              // +0x430 (0x608527)
   float worldStateUpdateFrequency = 0.0f;         // +0x434
   int32_t numWeaponHitChunks = 0;                 // +0x438
   uint32_t weaponHitChunks[MAX_WEAPON_HIT_CHUNKS] = {};  // +0x43c
@@ -85,8 +88,35 @@ class MultiPlayer {
   int32_t numPlayers();
   // MCX.EXE 2.99.7.2601 @ 0x00605810 ?setupLobbyGame@MultiPlayer@@QAEJXZ
   uint32_t setupLobbyGame();
+  // MCX.EXE 2.99.7.2601 @ 0x00605960 ?addToLocalMovers@MultiPlayer@@QAEXPAVMover@@@Z
+  void addToLocalMovers(Mover* mover);
+  // MCX.EXE 2.99.7.2601 @ 0x006059c0 ?addToMoverRoster@MultiPlayer@@QAEXPAVMover@@@Z
+  void addToMoverRoster(Mover* mover);
+  // MCX.EXE 2.99.7.2601 @ 0x00605a20 ?addToPlayerMoverRoster@MultiPlayer@@QAEXJPAVMover@@@Z
+  void addToPlayerMoverRoster(int32_t player, Mover* mover);
   // MCX.EXE 2.99.7.2601 @ 0x00605aa0 ?addToTurretRoster@MultiPlayer@@QAEXPAVTurret@@@Z
   void addToTurretRoster(Turret* turret);
+  // MCX.EXE 2.99.7.2601 @ 0x006065e0 ?processReceiveList@MultiPlayer@@QAEJXZ
+  int32_t processReceiveList();
+  // MCX.EXE 2.99.7.2601 @ 0x00607220 ?sendPlayerOrder@MultiPlayer@@QAEJKPAVTacticalOrder@@HJPAJJPAPAVMoverGroup@@H@Z
+  int32_t sendPlayerOrder(uint32_t from, TacticalOrder* order, int32_t sort, int32_t numParts, int32_t* parts,
+                          int32_t numGroups, MoverGroup** groups, int32_t jump);
+  // MCX.EXE 2.99.7.2601 @ 0x00607550 ?sendPlayerMoverGroup@MultiPlayer@@QAEJKJJPAPAVMover@@J@Z
+  int32_t sendPlayerMoverGroup(uint32_t to, int32_t group, int32_t count, GameObject** movers, int32_t point);
+  // MCX.EXE 2.99.7.2601 @ 0x006076b0 ?sendPlayerArtillery@MultiPlayer@@QAEJKJVvector_3d@@J@Z
+  int32_t sendPlayerArtillery(uint32_t to, int32_t kind, vector_3d position, int32_t seconds);
+  // MCX.EXE 2.99.7.2601 @ 0x00607840 ?sendMoverUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendMoverUpdate(uint32_t to);
+  // MCX.EXE 2.99.7.2601 @ 0x00607a30 ?sendTurretUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendTurretUpdate(uint32_t to);
+  // MCX.EXE 2.99.7.2601 @ 0x00607c00 ?sendMoverWeaponFireUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendMoverWeaponFireUpdate(uint32_t to);
+  // MCX.EXE 2.99.7.2601 @ 0x00607d90 ?sendTurretWeaponFireUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendTurretWeaponFireUpdate(uint32_t to);
+  // MCX.EXE 2.99.7.2601 @ 0x00607f70 ?sendMoverCriticalHitUpdate@MultiPlayer@@QAEJK@Z
+  int32_t sendMoverCriticalHitUpdate(uint32_t to);
+  // MCX.EXE 2.99.7.2601 @ 0x00608510 ?updateClients@MultiPlayer@@QAEJXZ
+  int32_t updateClients();
   // MCX.EXE 2.99.7.2601 @ 0x00605f50 ?addWeaponHitChunk@MultiPlayer@@QAEJPAVWeaponHitChunk@@@Z
   int32_t addWeaponHitChunk(WeaponHitChunk* chunk);
   // MCX.EXE 2.99.7.2601 @ 0x00606040 ?addWeaponHitChunk@MultiPlayer@@QAEJPAVGameObject@@PAU_WeaponShotInfo@@H@Z
@@ -211,6 +241,22 @@ void handleAppSwitchScreen(uint32_t from, const void* message);
 void handleAppStartScenario(uint32_t from, const void* message);
 // MCX.EXE 2.99.7.2601 @ 0x00602590 ?handleAppEndScenario@@YAXKPBX@Z (handleAppEndScenario)
 void handleAppEndScenario(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006025b0 ?handleAppPlayerOrder@@YAXKPBX@Z (handleAppPlayerOrder)
+void handleAppPlayerOrder(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603040 ?handleAppPlayerMoverGroup@@YAXKPBX@Z (handleAppPlayerMoverGroup)
+void handleAppPlayerMoverGroup(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006031a0 ?handleAppPlayerArtillery@@YAXKPBX@Z (handleAppPlayerArtillery)
+void handleAppPlayerArtillery(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603270 ?handleAppMoverUpdate@@YAXKPBX@Z (handleAppMoverUpdate)
+void handleAppMoverUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603440 ?handleAppTurretUpdate@@YAXKPBX@Z (handleAppTurretUpdate)
+void handleAppTurretUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603590 ?handleAppMoverWeaponFireUpdate@@YAXKPBX@Z (handleAppMoverWeaponFireUpdate)
+void handleAppMoverWeaponFireUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603650 ?handleAppTurretWeaponFireUpdate@@YAXKPBX@Z (handleAppTurretWeaponFireUpdate)
+void handleAppTurretWeaponFireUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603730 ?handleAppMoverCriticalHitUpdate@@YAXKPBX@Z (handleAppMoverCriticalHitUpdate)
+void handleAppMoverCriticalHitUpdate(uint32_t from, const void* message);
 // MCX.EXE 2.99.7.2601 @ 0x00603f80 ?handleAppPlayerUpdate@@YAXKPBX@Z (handleAppPlayerUpdate)
 void handleAppPlayerUpdate(uint32_t from, const void* message);
 // MCX.EXE 2.99.7.2601 @ 0x00603fb0 ?getCheckSum@@YAKPAD@Z (getCheckSum)
@@ -243,10 +289,24 @@ void mpSendChat(MultiPlayer* player, uint32_t to, const char* text);
 void mpSendPlayerSetup(MultiPlayer* player, uint32_t to, uint32_t server, uint32_t innerSphere, uint32_t clan, int32_t a,
                        int32_t b);
 void mpSendStartScenario(MultiPlayer* player, uint32_t* ids, const char* text);
+void networkSendPlayerArtillery(uint32_t to, int32_t kind, vector_3d position, int32_t seconds);
+class BaseObject;
+class Commander;
+float mpTerrainElevation(vector_3d& position);
+int32_t mpCalcJumpGoals(vector_3d goal, int32_t count, vector_3d* goals, GameObject* ignore);
+int32_t mpGroupHandleTacticalOrder(MoverGroup* group, TacticalOrder order, int32_t priority, vector_3d* goals,
+                                   int32_t pack);
+void mpCallArtillery(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time, int32_t commanderLast);
+int32_t mpSetGroup(Commander* commander, int32_t groupId, int32_t numMovers, GameObject** movers, int32_t pointIndex);
+BaseObject* mpFindObjectFromPart(int32_t partId);
 struct MultiPlayerHooks {
   NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
-  // stands for MultiPlayer::sendPlayerArtillery 0x006076b0 (N10)
-  void (*sendPlayerArtillery)(uint32_t player, int32_t kind, vector_3d position, int32_t seconds) = nullptr;
+  // test seam: MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-277)
+  void (*sendPlayerArtillery)(uint32_t player, int32_t kind, vector_3d position, int32_t seconds) =
+      networkSendPlayerArtillery;
+  // stand for MultiPlayer::sendWorldStateUpdate 0x00608270 and sendWeaponHitUpdate 0x00608160 (N11)
+  int32_t (*sendWorldStateUpdate)(MultiPlayer* player, uint32_t to) = nullptr;
+  int32_t (*sendWeaponHitUpdate)(MultiPlayer* player, uint32_t to) = nullptr;
   void (*handleAppChat)(FIDPMessage* message, void* data) = ::handleAppChat;  // test seam: 0x00601df0 (MC1-276)
   // test seam: MultiPlayer::sendChat 0x00606690 (MC1-276)
   void (*sendChat)(MultiPlayer* player, uint32_t to, const char* text) = mpSendChat;
@@ -260,14 +320,14 @@ struct MultiPlayerHooks {
   NetHandler handleAppStartPlanning = ::handleAppStartPlanning;  // test seam: 0x00602190 (MC1-276)
   NetHandler handleAppStartScenario = ::handleAppStartScenario;  // test seam: 0x006023b0 (MC1-276)
   NetHandler handleAppEndScenario = ::handleAppEndScenario;  // test seam: 0x00602590 (MC1-276)
-  NetHandler handleAppPlayerOrder = nullptr;           // stands for 0x006025b0 (N10)
-  NetHandler handleAppPlayerMoverGroup = nullptr;      // stands for 0x00603040 (N10)
-  NetHandler handleAppPlayerArtillery = nullptr;       // stands for 0x006031a0 (N10)
-  NetHandler handleAppMoverUpdate = nullptr;           // stands for 0x00603270 (N10)
-  NetHandler handleAppTurretUpdate = nullptr;          // stands for 0x00603440 (N10)
-  NetHandler handleAppMoverWeaponFireUpdate = nullptr;   // stands for 0x00603590 (N10)
-  NetHandler handleAppTurretWeaponFireUpdate = nullptr;  // stands for 0x00603650 (N10)
-  NetHandler handleAppMoverCriticalHitUpdate = nullptr;  // stands for 0x00603730 (N10)
+  NetHandler handleAppPlayerOrder = ::handleAppPlayerOrder;  // test seam: 0x006025b0 (MC1-277)
+  NetHandler handleAppPlayerMoverGroup = ::handleAppPlayerMoverGroup;  // test seam: 0x00603040 (MC1-277)
+  NetHandler handleAppPlayerArtillery = ::handleAppPlayerArtillery;  // test seam: 0x006031a0 (MC1-277)
+  NetHandler handleAppMoverUpdate = ::handleAppMoverUpdate;  // test seam: 0x00603270 (MC1-277)
+  NetHandler handleAppTurretUpdate = ::handleAppTurretUpdate;  // test seam: 0x00603440 (MC1-277)
+  NetHandler handleAppMoverWeaponFireUpdate = ::handleAppMoverWeaponFireUpdate;  // test seam: 0x00603590 (MC1-277)
+  NetHandler handleAppTurretWeaponFireUpdate = ::handleAppTurretWeaponFireUpdate;  // test seam: 0x00603650 (MC1-277)
+  NetHandler handleAppMoverCriticalHitUpdate = ::handleAppMoverCriticalHitUpdate;  // test seam: 0x00603730 (MC1-277)
   NetHandler handleAppWeaponHitUpdate = nullptr;       // stands for 0x006038a0 (N11)
   NetHandler handleAppWorldStateUpdate = nullptr;      // stands for 0x00603b20 (N11)
   NetHandler handleAppPlayerUpdate = ::handleAppPlayerUpdate;  // test seam: 0x00603f80 (MC1-276)
@@ -308,6 +368,19 @@ struct MultiPlayerHooks {
   int32_t (*loadCampaign)(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots) = mpLoadCampaign;
   int32_t (*setUpBriefingScreen)(int32_t slide) = mpSetUpBriefingScreen;
   int16_t (*asyncKeyState)(int32_t key) = nullptr;  // FIX (A): stands for GetAsyncKeyState 0x0077a21c (import)
+  float (*terrainElevation)(vector_3d& position) = mpTerrainElevation;  // test seam: 0x0073c340 (MC1-277)
+  // test seam: MoverGroup::calcJumpGoals 0x00667a60 (MC1-277)
+  int32_t (*calcJumpGoals)(vector_3d goal, int32_t count, vector_3d* goals, GameObject* ignore) = mpCalcJumpGoals;
+  // test seam: MoverGroup::handleTacticalOrder 0x00667f40 (MC1-277)
+  int32_t (*groupHandleTacticalOrder)(MoverGroup* group, TacticalOrder order, int32_t priority, vector_3d* goals,
+                                      int32_t pack) = mpGroupHandleTacticalOrder;
+  // test seam: CallArtillery 0x0064dda0 (MC1-277)
+  void (*callArtillery)(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time,
+                        int32_t commanderLast) = mpCallArtillery;
+  // test seam: Commander::setGroup 0x00658470 (MC1-277)
+  int32_t (*setGroup)(Commander* commander, int32_t groupId, int32_t numMovers, GameObject** movers,
+                      int32_t pointIndex) = mpSetGroup;
+  BaseObject* (*findObjectFromPart)(int32_t partId) = mpFindObjectFromPart;  // test seam: 0x0068e720 (MC1-277)
   void (*deleteMultiPlayer)(MultiPlayer*) = nullptr;  // test seam: null runs destroy 0x00609400 and delete 0x00604e80
 };
 extern MultiPlayerHooks multiPlayerHooks;

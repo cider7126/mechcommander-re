@@ -16,7 +16,11 @@
 #include "main.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
+#include "Object/comndr.h"
 #include "Object/gameobj.h"
+#include "Object/group.h"
+#include "Object/mover.h"
+#include "Object/turret.h"
 #include "Object/warrior.h"
 #include "abl/abldbug.h"
 #include "abl/ablgen.h"
@@ -356,4 +360,187 @@ TEST(multiplayer_senders_without_buffer) {
   EXPECT(p.sendEndScenario(0, 1) == 0 && p.sendFileInquiry("x") == 0 && p.updateServer() == 0);
   EXPECT(p.sendPlayerCheckInReceipt(0) == 0 && asserts == 0);
   EXPECT(std::memcmp(before, static_cast<void*>(&p), sizeof p) == 0);
+}
+
+// --- N10 (MC1-277): the orders and the units' states
+namespace {
+class N10Mover : public Mover {
+ public:
+  MechWarrior* pilot = nullptr;
+  int32_t moves = 0, statuses = 0, orders = 0;
+  MechWarrior* getPilot() override { return pilot; }
+  vector_3d getPosition() override { return vector_3d{1.0f, 2.0f, 3.0f}; }
+  int32_t handleTacticalOrder(TacticalOrder, int32_t, int32_t) override { return ++orders, 0; }
+  int32_t buildMoveChunk() override { return 0; }
+  int32_t buildStatusChunk() override { return 0; }
+  int32_t handleMoveChunk(uint32_t) override { return ++moves, 0; }
+  int32_t handleStatusChunk(int32_t, uint32_t) override { return ++statuses, 0; }
+  int32_t isWeaponMissile(int32_t) override { return 0; }
+};
+class N10Turret : public Turret {
+ public:
+  int32_t getAwake() override { return 1; }
+};
+// A server or client in a mission with two players.
+struct InMission {
+  Scenario scenario;
+  Commander* table[MAX_COMMANDERS];
+  InMission(MultiPlayer& p, int32_t server) {
+    network(p, {0, 1});
+    p.messageBuffer = n9Buffer;
+    p.isServer = server;
+    NumLANPlayers = 2;
+    events.scenario = &scenario;
+    std::memcpy(table, CommanderTable, sizeof table);
+    std::memset(CommanderTable, 0, sizeof CommanderTable);
+  }
+  ~InMission() { std::memcpy(CommanderTable, table, sizeof table); }
+};
+int32_t jumpers = 0, groupOrders = 0, groupGoals = 0, setGroups = 0;
+void countOrders() {
+  jumpers = groupOrders = groupGoals = setGroups = 0;
+  multiPlayerHooks.terrainElevation = [](vector_3d&) { return 0.0f; };
+  multiPlayerHooks.calcJumpGoals = [](vector_3d, int32_t count, vector_3d*, GameObject*) { return jumpers = count; };
+  multiPlayerHooks.groupHandleTacticalOrder = [](MoverGroup*, TacticalOrder, int32_t, vector_3d* goals, int32_t) {
+    ++groupOrders;
+    if (goals != nullptr) ++groupGoals;
+    return 0;
+  };
+  multiPlayerHooks.setGroup = [](Commander*, int32_t, int32_t, GameObject**, int32_t) { return ++setGroups, 0; };
+}
+}  // namespace
+
+// 0x00605960, 0x006059c0, 0x00605a20, 0x006065e0: a 13th local mover and a 25th on the roster Fatal and then write
+// past their lists; a player outside the 11 rows (NUM_NET_COMMANDERS) writes outside them; no session manager calls through 0.
+// The port writes nothing past them.
+TEST(multiplayer_rosters_full) {
+  Saved saved;
+  MultiPlayer p;
+  N10Mover* m[26];
+  for (N10Mover*& x : m) x = ::new N10Mover;
+  for (int32_t i = 0; i < 13; i++) p.addToLocalMovers(m[i]);
+  EXPECT(p.numLocalMovers == 12 && m[11]->localMoverId == 11 && m[12]->localMoverId == -1);
+  EXPECT(asserts == 1 && lastAssert.find("Too many local movers for network player") != std::string::npos);
+  for (int32_t i = 0; i < 25; i++) p.addToMoverRoster(m[i]);
+  EXPECT(p.numMovers == 24 && m[23]->netRosterIndex == 23 && m[24]->netRosterIndex == -1);
+  EXPECT(asserts == 2 && lastAssert.find("Too many movers for multiplay") != std::string::npos);
+  uint8_t before[sizeof(MultiPlayer)];
+  std::memcpy(before, static_cast<void*>(&p), sizeof p);
+  for (int32_t player : {-1, 11, 0x7fffffff}) p.addToPlayerMoverRoster(player, m[25]);
+  EXPECT(std::memcmp(before, static_cast<void*>(&p), sizeof p) == 0);
+  EXPECT(asserts == 2);
+  p.sessionManager = nullptr;
+  EXPECT(p.processReceiveList() == 0 && asserts == 3);
+}
+
+// 0x00607840, 0x00607a30, 0x00607c00, 0x00607d90, 0x00607f70, 0x00603270, 0x00603440: a roster place with no mover or
+// turret asserts (as the original) and then calls through 0; a mover with no pilot reads its order id through 0. The
+// port skips them, the others sent and taken.
+TEST(multiplayer_unit_updates_with_gaps) {
+  Saved saved;
+  MultiPlayer p;
+  InMission mission(p, 0);
+  MechWarrior pilot;
+  pilot.curTacOrder.id = 0x42;
+  auto* a = ::new N10Mover;
+  auto* b = ::new N10Mover;
+  a->pilot = &pilot;
+  p.roster[0] = a, p.roster[1] = nullptr, p.roster[2] = b, p.numMovers = 3;
+  auto* turret = ::new N10Turret;
+  p.turretRoster[0] = nullptr, p.turretRoster[1] = turret, p.numTurrets = 2;
+  std::memset(n9Buffer, 0xcc, sizeof n9Buffer);
+  EXPECT(p.sendMoverUpdate(0) == 0);
+  EXPECT(asserts == 1 && lastAssert.find("SendMoverUpdate: No Mover") != std::string::npos);
+  EXPECT(n9Buffer[0x1c] == 0x42 && n9Buffer[0x1d] == 0xcc && n9Buffer[0x1e] == 0xcc);
+  std::memset(n9Buffer, 0xcc, sizeof n9Buffer);
+  EXPECT(p.sendTurretUpdate(0) == 0 && n9Buffer[4] == 0xcc && n9Buffer[5] == 0xff);
+  EXPECT(asserts == 2 && lastAssert.find("SendTurretUpdate: No Turret") != std::string::npos);
+  turret->numFireChunks[0] = 1;
+  EXPECT(p.sendMoverWeaponFireUpdate(0) == 0 && p.sendTurretWeaponFireUpdate(0) == 0);
+  EXPECT(p.sendMoverCriticalHitUpdate(0) == 0 && asserts == 2);
+  uint8_t body[0x40] = {0x19, 0x10};
+  std::memcpy(body + 2, &p.moverUpdateNumber, 2);
+  handleAppMoverUpdate(2, body);
+  EXPECT(a->moves == 1 && a->statuses == 1 && b->moves == 1 && b->statuses == 1);
+  EXPECT(asserts == 3 && lastAssert.find("handleAppMoveUpdate: No Mover") != std::string::npos);
+  body[0] = 0x1a;
+  std::memcpy(body + 2, &p.turretUpdateNumber, 2);
+  body[4] = 0, body[5] = 2;
+  handleAppTurretUpdate(2, body);
+  EXPECT(turret->target == b);
+  EXPECT(asserts == 4 && lastAssert.find("handleAppTurretUpdate: No Turret") != std::string::npos);
+}
+
+// 0x00603590, 0x00603730: the movers named from roster place 22 on, four of them: the original takes places 24 and 25
+// from MultiPlayer's next words (the first commander's movers) and adds the chunks to them. The port adds them only
+// to the roster's; 0x00603650: a turret number with no turret, skipped (the original calls through 0).
+TEST(multiplayer_fire_past_the_roster) {
+  Saved saved;
+  MultiPlayer p;
+  InMission mission(p, 0);
+  N10Mover* m[26];
+  for (int32_t i = 0; i < 26; i++) {
+    m[i] = ::new N10Mover;
+    if (i < 24) p.roster[i] = m[i];
+  }
+  p.numMovers = 24;
+  p.commanders[0][0] = m[24], p.commanders[0][1] = m[25];
+  uint8_t body[0x80] = {0x1b, 0x10};
+  body[8] = 22, body[9] = 4;
+  for (int32_t i = 0; i < 4; i++) body[10 + i] = 1;
+  handleAppMoverWeaponFireUpdate(2, body);
+  EXPECT(m[22]->numWeaponFireChunks[1] == 1 && m[23]->numWeaponFireChunks[1] == 1);
+  EXPECT(m[24]->numWeaponFireChunks[1] == 0 && m[25]->numWeaponFireChunks[1] == 0);
+  std::memset(body + 10, 0, 0x40);
+  body[0] = 0x1d;
+  for (int32_t i = 0; i < 4; i++) body[10 + i] = 1, body[0x22 + i] = 1;
+  handleAppMoverCriticalHitUpdate(2, body);
+  EXPECT(m[22]->numCriticalHitChunks[1] == 1 && m[23]->numRadioChunks[1] == 1);
+  EXPECT(m[24]->numCriticalHitChunks[1] == 0 && m[25]->numRadioChunks[1] == 0);
+  auto* turret = ::new N10Turret;
+  p.turretRoster[0] = turret, p.numTurrets = 1;
+  std::memset(body + 8, 0, 0x40);
+  body[0] = 0x1c, body[8] = 2, body[9] = 1, body[10] = 1 | 5 << 2;
+  handleAppTurretWeaponFireUpdate(2, body);
+  EXPECT(turret->numFireChunks[1] == 1 && asserts == 0);
+}
+
+// 0x006025b0, 0x00603040: orders for a commander that isn't there call its groups through 0 (vtable +0x18); one of
+// that commander's groups that isn't there is called through 0 (+0x34); jumpers past the 72 goals write past them
+// on the stack. The port gives no group the order, the jump goals stop at 72 and the groups past them get none.
+// 0x00607220: a part's mover with no pilot reads its order queue through 0; the port leaves it. A jump at no one
+// asserts "JumpToObject is NULL" (Parser::SendTacOrder's row).
+TEST(multiplayer_orders_without_commander_or_groups) {
+  Saved saved;
+  MultiPlayer p;
+  InMission mission(p, 1);
+  countOrders();
+  uint8_t body[0x1a] = {0x16, 0x10};
+  body[8] = 0, body[9] = 0x1e;
+  body[0x12] = 2;  // a move to a place
+  handleAppPlayerOrder(2, body);
+  EXPECT(groupOrders == 0 && jumpers == 0 && asserts == 0);
+  uint8_t group[0x10] = {0x17, 0x10};
+  handleAppPlayerMoverGroup(2, group);
+  EXPECT(setGroups == 0 && asserts == 1 && lastAssert.find("bad pointMover") != std::string::npos);
+  Commander commander;
+  MoverGroup groups[4];
+  for (int32_t g = 0; g < 4; g++) groups[g].numMovers = 40, commander.groups[g] = &groups[g];
+  commander.groups[2] = nullptr;
+  CommanderTable[0] = &commander;
+  body[0x12] = 4;  // a jump to a place
+  handleAppPlayerOrder(2, body);
+  EXPECT(jumpers == 72 && groupOrders == 3 && groupGoals == 2);
+  body[0x12] = 5;  // a jump at roster place 0, none there
+  handleAppPlayerOrder(2, body);
+  EXPECT(asserts == 2 && lastAssert.find("JumpToObject is NULL") != std::string::npos && groupOrders == 6);
+  static N10Mover* pilotless = nullptr;
+  pilotless = ::new N10Mover;
+  pilotless->localMoverId = 0;
+  multiPlayerHooks.findObjectFromPart = [](int32_t) -> BaseObject* { return pilotless; };
+  TacticalOrder order;
+  order.init();
+  order.code = 2;
+  int32_t parts[1] = {7};
+  EXPECT(p.sendPlayerOrder(0, &order, 0, 1, parts, 0, nullptr, 0) == 0 && pilotless->orders == 0);
 }

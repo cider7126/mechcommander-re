@@ -61,6 +61,7 @@ TEST(diff_session_messages) { EXPECT(run_script("test_session_messages.py")); }
 TEST(diff_session_lobby) { EXPECT(run_script("test_session_lobby.py")); }
 TEST(diff_multiplayer) { EXPECT(run_script("test_multiplayer.py")); }
 TEST(diff_multiplayer_pregame) { EXPECT(run_script("test_multiplayer_pregame.py")); }
+TEST(diff_multiplayer_orders) { EXPECT(run_script("test_multiplayer_orders.py")); }
 TEST(diff_routines) { EXPECT(run_script("test_routines.py")); }
 TEST(diff_vfx) { EXPECT(run_script("test_vfx.py")); }
 TEST(diff_vfx_shapes) { EXPECT(run_script("test_vfx_shapes.py")); }

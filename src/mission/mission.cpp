@@ -1541,13 +1541,13 @@ void MissionResultsScreen::drawMPObjectives() {
 }
 
 namespace {
-struct Commander {
+struct CommanderScore {
   int32_t id;
   int32_t score;
 };
 
 // The points a pilot's record takes (0x72f099 to 0x72f1a8): the kills and what the mover lost.
-void scoreMultiplayerPilot(PilotRecord* record, MechWarrior* pilot, Mover* mover, Commander* commanders) {
+void scoreMultiplayerPilot(PilotRecord* record, MechWarrior* pilot, Mover* mover, CommanderScore* commanders) {
   for (int32_t k = 0; k < 7; ++k) {  // 0x72f099
     int32_t value;
     std::memcpy(&value, pilot->field6c + 0x44 + 8 * k, sizeof value);
@@ -1703,8 +1703,8 @@ int32_t MissionResultsScreen::activate() {
     playBetty(events.scenarioResult < 4 ? 0xb : 0x12);
   } else {
     if (isMPlayerGame != 0) application->AddTimer(this, 10, 90000, 0, 0, 0);
-    Commander commanders[6];
-    for (int32_t i = 0; i < 6; ++i) commanders[i] = Commander{i, -1};
+    CommanderScore commanders[6];
+    for (int32_t i = 0; i < 6; ++i) commanders[i] = CommanderScore{i, -1};
     stats[0] = stats[1] = stats[2] = stats[3] = stats[4] = 0;
     pilotCount = 0;
     for (int32_t i = 1; i <= warriorCount; ++i) {  // 0x72ef2c

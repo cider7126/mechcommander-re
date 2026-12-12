@@ -406,8 +406,8 @@ not ported yet, not fixes, and null does nothing.
 | Hook | Retired by |
 |---|---|
 | `handleAppChat`, `sendChat`, `sendPlayerSetup`, `sendStartScenario` and the N9 handlers | N9 (MC1-276): now seams that default to the ported functions |
-| `sendPlayerArtillery`, `handleAppPlayerOrder`, `handleAppPlayerMoverGroup`, `handleAppPlayerArtillery`, `handleAppMoverUpdate`, `handleAppTurretUpdate`, `handleAppMoverWeaponFireUpdate`, `handleAppTurretWeaponFireUpdate`, `handleAppMoverCriticalHitUpdate` | N10 |
-| `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate` | N11 |
+| `sendPlayerArtillery`, `handleAppPlayerOrder`, `handleAppPlayerMoverGroup`, `handleAppPlayerArtillery`, `handleAppMoverUpdate`, `handleAppTurretUpdate`, `handleAppMoverWeaponFireUpdate`, `handleAppTurretWeaponFireUpdate`, `handleAppMoverCriticalHitUpdate` | N10 (MC1-277): now seams that default to the ported functions |
+| `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate`, `sendWorldStateUpdate`, `sendWeaponHitUpdate` (the last two added by N10, for `updateClients`) | N11 |
 | `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer`, `someoneCheckedIn` (Logistics and the session screen) | M2b (milestone 4, not filed yet) |
 | `cancelBool` (`CancelBool` 0x006fe430) | M3 (milestone 4, not filed yet) |
 
@@ -486,6 +486,62 @@ What the code does:
 bodies, the application callback on the pre-game kinds, `getCheckSum` on files of 0 to 8 bytes, with the manager both
 before and after it has its id, comparing the messages' bytes sent through DirectPlay, the stand-ins' calls, MultiPlayer
 and the pilots (about 13,000 checks). The guards are `tests/test_multiplayer_bounds.cpp`'s.
+
+### The orders and the units' states (N10)
+
+`src/network/multplyr.cpp` (MC1-277) ports what runs during a network mission: the rosters (`addToLocalMovers`
+0x00605960, `addToMoverRoster` 0x006059c0, `addToPlayerMoverRoster` 0x00605a20), `processReceiveList` 0x006065e0, the
+senders `sendPlayerOrder` 0x00607220, `sendPlayerMoverGroup` 0x00607550, `sendPlayerArtillery` 0x006076b0,
+`sendMoverUpdate` 0x00607840, `sendTurretUpdate` 0x00607a30, `sendMoverWeaponFireUpdate` 0x00607c00,
+`sendTurretWeaponFireUpdate` 0x00607d90, `sendMoverCriticalHitUpdate` 0x00607f70 and `updateClients` 0x00608510, and
+the handlers of messages 0x16 to 0x1d (section 3's table). `src/Object/warrior.cpp` gains the two the mover update
+handler reaches: `compareTacOrderId` 0x006a2a10 (an order id's order, with the wrap from 0xff to 0) and
+`MechWarrior::updateClientOrderQueue` 0x006a2a50 (a client drops the queued orders the server has carried out). The
+MultiPlayer words they use are named: `numLocalMovers` (+0x28), `localMovers` (+0x34, 12; the camera's first, which
+`Scenario::initFinish` follows), `nextMoverUpdate` (+0x414), `moverUpdateNumber` (+0x41c, 16 bits), `nextTurretUpdate`
+(+0x420), `turretUpdateNumber` (+0x428) and `nextWorldStateUpdate` (+0x430).
+
+`parserHooks.sendPlayerOrder` and `sendPlayerMoverGroup`, `multiPlayerHooks.sendPlayerArtillery` and
+`scenarioHooks.processReceiveList`, `updateClients`, `addToMoverRoster`, `addToPlayerMoverRoster` and
+`addToLocalMovers` now default to MPlayer's functions (`networkSendPlayerOrder` and the others); the eight handlers
+stay as seams defaulting to the ported ones. Every caller of these is inside a network game (`inNetworkGame`, MPlayer
+set, or the scenario's `network`), so a single-player mission doesn't reach them. The handlers reach the terrain's
+elevation, `MoverGroup::calcJumpGoals` 0x00667a60, `MoverGroup::handleTacticalOrder` 0x00667f40, `CallArtillery`
+0x0064dda0, `Commander::setGroup` 0x00658470 and `ObjectQueue::findObjectFromPart` 0x0068e720 through test seams of
+the same kind. **Stand-ins added** (null does nothing): `sendWorldStateUpdate` 0x00608270 and `sendWeaponHitUpdate`
+0x00608160, which `updateClients` calls, retired by N11.
+
+What the code does:
+
+- **Orders** (0x16): a client's order goes to the server only: the sender (+8), flags (+9: bit 0 "sort", bit
+  `1 << (group + 1)` for each of its groups, 0x20 a jump), the way point's x and y for a move or jump to a place (+0xa,
+  +0xe; other orders leave the buffer's old bytes), and `TacticalOrder::pack`'s two words (+0x12, +0x16). Each unit
+  named gets its pilot's next order id and, for a "stop" (0xb), an emptied queue. The server unpacks it, takes the
+  elevation, turns an attack with a jump (attack kind 1) and a jump at a unit (5) into a jump to a place (4) at the
+  target's position, spreads the jumpers' goals (`calcJumpGoals`, up to 72), and gives the order to each unit and each
+  group. The sort test reads bit 0x10 (`0x00602a0d`), not the sender's bit 0: bit 0x10 is the fourth group's.
+- **Mover groups** (0x17): the sender, the group number and a 16-bit word: 12 bits of the commander's movers and the
+  point mover's place; the others call `Commander::setGroup`.
+- **Artillery** (0x18): the strike's place and `ArtilleryChunk`'s word; the server calls the strike.
+- **Mover states** (0x19, every `moverUpdateFrequency`): a 16-bit number, then each roster mover's move word, status
+  word and its pilot's order id byte; broadcast and not guaranteed, so a client drops one older than the newest it
+  has. **Turret states** (0x1a): a byte for each turret's target: its roster place for a mover (classes 2, 3, 4, 8),
+  its part id less 0x80248 for anything else, 0xff for none or asleep. The client reads the byte as a signed place in
+  MultiPlayer's words from +0x64 (`0x0060352b`): 0 to 23 the roster, then the commanders' rows, then the turrets; the
+  branch for 0x80 and up (`cmp edx, 0x80` at `0x00603511`) is never taken: the byte was sign-extended first (`movsx`, `0x0060350d`).
+- **Weapon fire** (0x1b, 0x1c) and **critical hits** (0x1d), every `worldStateUpdateFrequency`: the movers' chunks of
+  list 0 (the first mover and a count, then each mover's count and the words or bytes), at most 0x77 words a message
+  for the fire; the clients add them to list 1.
+- `updateClients` (the server, each frame once the mission is held): the world state, the fire, the hits and the
+  critical hits when their time is up, the mover and turret states when theirs is.
+
+`tests/differential/test_multiplayer_orders.py` runs 16 games against the original with 24 movers and their pilots,
+16 turrets, other objects and 6 commanders with 4 groups each: every function above on random rosters, orders and
+bodies, the handlers directly and through the application callback, comparing the messages' bytes, the calls made
+(the movers' order, chunk and state calls, the groups' orders, `setGroup`, the jump goals, the strikes), MultiPlayer,
+the rosters, the movers' chunk lists and their pilots' order ids and queues (about 25,000 checks). An order to a point
+(0x11) is only sent there: its unpack asks the terrain, which `TacticalOrder`'s own tests cover. The guards are
+`tests/test_multiplayer_bounds.cpp`'s.
 
 ## 3. The game's messages
 

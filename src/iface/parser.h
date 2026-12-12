@@ -55,12 +55,16 @@ int CompareDistance(const void* a, const void* b);
 // MCX.EXE 2.99.7.2601 @ 0x006d3ab0 ?SortMoverList@@YAXJPAPAVMover@@Vvector_3d@@@Z (SortMoverList)
 void SortMoverList(int32_t count, GameObject** movers, vector_3d goal);
 
+void networkSendPlayerOrder(uint32_t from, TacticalOrder* order, int32_t sort, int32_t numParts, int32_t* parts,
+                            int32_t numGroups, MoverGroup** groups, int32_t jump);
+void networkSendPlayerMoverGroup(int32_t group, int32_t count, GameObject** movers, int32_t point);
 // MPlayer's (0x007a9e2c) calls from the parser and setUnit. Unset, nothing is sent.
 struct ParserHooks {
-  // stands for MultiPlayer::sendPlayerOrder 0x00607220 (MC1-171)
+  // test seam: MultiPlayer::sendPlayerOrder 0x00607220 (MC1-277)
   void (*sendPlayerOrder)(uint32_t from, TacticalOrder* order, int32_t sort, int32_t numParts, int32_t* parts,
-                          int32_t numGroups, MoverGroup** groups, int32_t flag) = nullptr;
-  // stands for MultiPlayer::sendPlayerMoverGroup 0x00607550 (MC1-171), MPlayer +0xc its first argument
-  void (*sendPlayerMoverGroup)(int32_t group, int32_t count, GameObject** movers, int32_t point) = nullptr;
+                          int32_t numGroups, MoverGroup** groups, int32_t flag) = networkSendPlayerOrder;
+  // test seam: MultiPlayer::sendPlayerMoverGroup 0x00607550 (MC1-277), MPlayer +0xc its first argument
+  void (*sendPlayerMoverGroup)(int32_t group, int32_t count, GameObject** movers, int32_t point) =
+      networkSendPlayerMoverGroup;
 };
 extern ParserHooks parserHooks;

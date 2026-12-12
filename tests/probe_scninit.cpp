@@ -677,7 +677,7 @@ PROBE void probe_sg_net(int32_t isServer, uint32_t playerId, int32_t preset) {
   MultiPlayer* const net = static_cast<MultiPlayer*>(events.MPlayer);
   std::memset(sgMessage, 0xcd, sizeof sgMessage);
   sgNetLog.clear();
-  net->messageBuffer = sgMessage, net->isServer = isServer, net->cameraTarget = nullptr, net->chatCallback = nullptr;
+  net->messageBuffer = sgMessage, net->isServer = isServer, net->localMovers[0] = nullptr, net->chatCallback = nullptr;
   for (int32_t& v : net->checkedIn) v = preset;
   static uint32_t id;
   id = playerId;

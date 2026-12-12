@@ -65,16 +65,22 @@ constexpr int32_t SCENARIO_MAX_OBJECTIVES = 9;
 MechWarrior** scenarioWarriors(int32_t* count);
 
 void networkSendEndScenario(uint32_t to, int32_t result);
+void networkProcessReceiveList();
+void networkUpdateClients();
+void networkAddToMoverRoster(Mover* mover);
+void networkAddToPlayerMoverRoster(int32_t player, Mover* mover);
+void networkAddToLocalMovers(Mover* mover);
 struct ScenarioHooks {
   // +0x218, +0x214
   MechWarrior** (*warriors)(int32_t* count) = ::scenarioWarriors;  // reads Scenario +0x218, +0x214
   uint32_t (*timeGetTime)() = nullptr;            // __imp__timeGetTime (0x0077a304)
-  void (*processReceiveList)() = nullptr;         // MultiPlayer::processReceiveList (0x006065e0)
-  void (*updateClients)() = nullptr;              // MultiPlayer::updateClients (0x00608510)
+  void (*processReceiveList)() = networkProcessReceiveList;  // MultiPlayer::processReceiveList 0x006065e0; a test seam
+  void (*updateClients)() = networkUpdateClients;            // MultiPlayer::updateClients 0x00608510; a test seam
   void (*sendEndScenario)(uint32_t code, int32_t result) = networkSendEndScenario;  // MultiPlayer::sendEndScenario 0x00607150; a test seam
-  void (*addToMoverRoster)(Mover* mover) = nullptr;                  // MultiPlayer::addToMoverRoster (0x006059c0)
-  void (*addToPlayerMoverRoster)(int32_t player, Mover* mover) = nullptr;  // 0x00605a20
-  void (*addToLocalMovers)(Mover* mover) = nullptr;                  // 0x00605960
+  // test seams: MultiPlayer::addToMoverRoster 0x006059c0, addToPlayerMoverRoster 0x00605a20, addToLocalMovers 0x00605960
+  void (*addToMoverRoster)(Mover* mover) = networkAddToMoverRoster;
+  void (*addToPlayerMoverRoster)(int32_t player, Mover* mover) = networkAddToPlayerMoverRoster;
+  void (*addToLocalMovers)(Mover* mover) = networkAddToLocalMovers;
 };
 extern ScenarioHooks scenarioHooks;
 

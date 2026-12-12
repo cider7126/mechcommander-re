@@ -1659,6 +1659,30 @@ int32_t MechWarrior::peekQueuedTacOrder(TacticalOrder* order) {
   return 0;
 }
 
+// MCX.EXE 2.99.7.2601 @ 0x006a2a10 ?compareTacOrderId@@YAJJJ@Z (compareTacOrderId)
+int32_t compareTacOrderId(int32_t a, int32_t b) {
+  if (a > 0xf0) return b < 0x10 ? a - b - 0xff : a - b;
+  if (a < 0x10 && b > 0xf0) return a - b + 0xff;
+  return a - b;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006a2a50 ?updateClientOrderQueue@MechWarrior@@QAEXJ@Z (MechWarrior::updateClientOrderQueue)
+void MechWarrior::updateClientOrderQueue(int32_t orderId) {
+  TacticalOrder order;
+  order.init();
+  int32_t none = peekQueuedTacOrder(&order);
+  if (orderId == 0) {
+    if (none == 0 && int32_t(order.id) == fieldd8c) removeQueuedTacOrder(&order);
+  } else {
+    fieldd8c = orderId;
+    while (none == 0 && compareTacOrderId(int32_t(order.id), orderId) < 0) {
+      removeQueuedTacOrder(&order);
+      none = peekQueuedTacOrder(&order);
+    }
+  }
+  order.destroy();
+}
+
 // MCX.EXE 2.99.7.2601 @ 0x006a25e0 ?addQueuedTacOrder@MechWarrior@@QAEJVTacticalOrder@@@Z
 // (MechWarrior::addQueuedTacOrder)
 // The order (its id, first way point and pack's two words) joins the queue: 0, or 1 with no queue, 2 with 16 queued.

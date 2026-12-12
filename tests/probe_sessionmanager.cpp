@@ -17,7 +17,14 @@
 #include "LinkUp/session.h"
 #include "LinkUp/sessionmanager.h"
 #include "Lib/Inifile.h"
+#include "Object/artlry.h"
+#include "Object/comndr.h"
 #include "Object/gameobj.h"
+#include "Object/group.h"
+#include "Object/mover.h"
+#include "Object/turret.h"
+#include "Terrain/terrain.h"
+#include "ai/move.h"
 #include "Object/warrior.h"
 #include "abl/abldbug.h"
 #include "abl/ablgen.h"
@@ -811,7 +818,7 @@ uint32_t* mpWord(MultiPlayer* p, uint32_t offset) {
     case 0x1c: return &p->enemyGroup;
     case 0x20: return &p->serverId;
     case 0x24: return &p->hostId;
-    case 0x28: return &p->x28;
+    case 0x28: return reinterpret_cast<uint32_t*>(&p->numLocalMovers);
     case 0x2c: return reinterpret_cast<uint32_t*>(&p->numMovers);
     case 0x30: return reinterpret_cast<uint32_t*>(&p->numTurrets);
     case 0x2e4: return reinterpret_cast<uint32_t*>(&p->sendingToSelf);
@@ -823,12 +830,12 @@ uint32_t* mpWord(MultiPlayer* p, uint32_t offset) {
     case 0x3cc: return reinterpret_cast<uint32_t*>(&p->inMission);
     case 0x3d0: return reinterpret_cast<uint32_t*>(&p->held);
     case 0x3d4: return &p->result;
-    case 0x414: return &p->x414;
+    case 0x414: return reinterpret_cast<uint32_t*>(&p->nextMoverUpdate);
     case 0x418: return reinterpret_cast<uint32_t*>(&p->moverUpdateFrequency);
-    case 0x420: return &p->x420;
+    case 0x420: return reinterpret_cast<uint32_t*>(&p->nextTurretUpdate);
     case 0x424: return reinterpret_cast<uint32_t*>(&p->turretUpdateFrequency);
     case 0x42c: return &p->x42c;
-    case 0x430: return &p->x430;
+    case 0x430: return reinterpret_cast<uint32_t*>(&p->nextWorldStateUpdate);
     case 0x434: return reinterpret_cast<uint32_t*>(&p->worldStateUpdateFrequency);
     case 0x438: return reinterpret_cast<uint32_t*>(&p->numWeaponHitChunks);
     case 0x143c: return &p->x143c;
@@ -919,8 +926,8 @@ PROBE void probe_mp_delete(MultiPlayer* p) {
 PROBE SessionManager* probe_mp_manager(MultiPlayer* p) { return static_cast<SessionManager*>(p->sessionManager); }
 PROBE void probe_mp_set_manager(MultiPlayer* p, SessionManager* m) { p->sessionManager = m; }
 PROBE void probe_mp_set(MultiPlayer* p, uint32_t offset, uint32_t value) {
-  if (offset == 0x41c) p->x41c = int16_t(value);
-  else if (offset == 0x428) p->x428 = int16_t(value);
+  if (offset == 0x41c) p->moverUpdateNumber = uint16_t(value);
+  else if (offset == 0x428) p->turretUpdateNumber = uint16_t(value);
   else if (offset >= 0x64 && offset < 0xc4) p->roster[(offset - 0x64) / 4] = nullptr;
   else if (uint32_t* w = mpWord(p, offset)) *w = value;
 }
@@ -935,8 +942,8 @@ PROBE int32_t probe_mp_state(MultiPlayer* p, uint32_t* out, const uint32_t* offs
   out[n++] = p->messageBuffer ? 1 : 0;
   for (int32_t i = 0; i < count; ++i) {
     const uint32_t offset = offsets[i];
-    if (offset == 0x41c) out[n++] = uint16_t(p->x41c);
-    else if (offset == 0x428) out[n++] = uint16_t(p->x428);
+    if (offset == 0x41c) out[n++] = p->moverUpdateNumber;
+    else if (offset == 0x428) out[n++] = p->turretUpdateNumber;
     else out[n++] = *mpWord(p, offset);
   }
   for (GameObject* g : p->roster) out[n++] = g ? 1 : 0;
@@ -1337,3 +1344,326 @@ PROBE int32_t probe_mp9_call(MultiPlayer* p, int32_t op, uint32_t a, uint32_t b,
 PROBE void probe_mp9_fill(MultiPlayer* p, const uint8_t* bytes, uint32_t size) {
   if (p->messageBuffer) std::memcpy(p->messageBuffer, bytes, size);
 }
+
+// --- N10 (MC1-277): the orders and the units' states (tests/differential/test_multiplayer_orders.py)
+namespace {
+uint32_t mp10Bits(float f) {
+  uint32_t u;
+  std::memcpy(&u, &f, 4);
+  return u;
+}
+float mp10Float(uint32_t u) {
+  float f;
+  std::memcpy(&f, &u, 4);
+  return f;
+}
+uint32_t mp10Label(const void* object);
+void mp10Summary(const TacticalOrder& o) {
+  smLog.insert(smLog.end(), {uint32_t(o.code), uint32_t(o.origin), uint32_t(o.unitOrder), mp10Bits(o.wayPoints[0].x),
+                             mp10Bits(o.wayPoints[0].y), mp10Bits(o.wayPoints[0].z), o.fieldd8, uint32_t(o.fieldec),
+                             uint32_t(o.field124), uint32_t(o.field12c), o.field129, uint32_t(o.field130),
+                             uint32_t(o.field134), mp10Label(o.target)});
+}
+class Mp10Mover : public Mover {
+ public:
+  int32_t index = 0;
+  MechWarrior* pilot = nullptr;
+  bool hasPilot = true;
+  vector_3d position{};
+  uint32_t moveData = 0, statusData = 0;
+  MechWarrior* getPilot() override { return hasPilot ? pilot : nullptr; }
+  vector_3d getPosition() override { return position; }
+  int32_t isWeaponMissile(int32_t) override { return 0; }
+  int32_t handleTacticalOrder(TacticalOrder order, int32_t priority, int32_t pack) override {
+    smLog.insert(smLog.end(), {0x1e8, uint32_t(100 + index)});
+    mp10Summary(order);
+    smLog.insert(smLog.end(), {uint32_t(priority), uint32_t(pack)});
+    return 0;
+  }
+  int32_t buildMoveChunk() override {
+    smLog.insert(smLog.end(), {0x260, uint32_t(100 + index)});
+    moveChunk.data = moveData;
+    return 0;
+  }
+  int32_t buildStatusChunk() override {
+    smLog.insert(smLog.end(), {0x254, uint32_t(100 + index)});
+    statusChunk.field28 = int32_t(statusData);
+    return 0;
+  }
+  int32_t handleMoveChunk(uint32_t word) override {
+    smLog.insert(smLog.end(), {0x264, uint32_t(100 + index), word});
+    return 0;
+  }
+  int32_t handleStatusChunk(int32_t diff, uint32_t word) override {
+    smLog.insert(smLog.end(), {0x258, uint32_t(100 + index), uint32_t(diff), word});
+    return 0;
+  }
+};
+class Mp10Turret : public Turret {
+ public:
+  Mp10Turret() { objectClass = 0; }  // (WeaponFireChunk::unpack asks no weapon of it)
+  int32_t awakeFlag = 0;
+  int32_t getAwake() override { return awakeFlag; }
+};
+Mp10Mover* mp10Movers[24] = {};
+Mp10Turret* mp10Turrets[16] = {};
+MpMover* mp10Things[4] = {};
+MoverGroup mp10Groups[6][4];
+Commander mp10Commanders[6];
+float mp10Elevation = 0.0f;
+uint32_t mp10Label(const void* object) {
+  if (object == nullptr) return 0;
+  for (int32_t i = 0; i < 24; ++i) {
+    if (object == mp10Movers[i]) return uint32_t(100 + i);
+    if (object == mp10Movers[i]->pilot) return uint32_t(500 + i);
+  }
+  for (int32_t j = 0; j < 16; ++j)
+    if (object == mp10Turrets[j]) return uint32_t(200 + j);
+  for (int32_t k = 0; k < 4; ++k)
+    if (object == mp10Things[k]) return uint32_t(300 + k);
+  for (int32_t c = 0; c < 6; ++c) {
+    for (int32_t g = 0; g < 4; ++g)
+      if (object == &mp10Groups[c][g]) return uint32_t(400 + c * 4 + g);
+    if (object == &mp10Commanders[c]) return uint32_t(600 + c);
+  }
+  return 999;
+}
+GameObject* mp10Object(uint32_t label) {
+  if (label >= 100 && label < 124) return mp10Movers[label - 100];
+  if (label >= 200 && label < 216) return mp10Turrets[label - 200];
+  if (label >= 300 && label < 304) return mp10Things[label - 300];
+  return nullptr;
+}
+}  // namespace
+
+PROBE void probe_mp10_setup() {
+  MultiPlayerHooks& h = multiPlayerHooks;
+  const MultiPlayerHooks d;
+  h.handleAppPlayerOrder = d.handleAppPlayerOrder, h.handleAppPlayerMoverGroup = d.handleAppPlayerMoverGroup;
+  h.handleAppPlayerArtillery = d.handleAppPlayerArtillery, h.handleAppMoverUpdate = d.handleAppMoverUpdate;
+  h.handleAppTurretUpdate = d.handleAppTurretUpdate, h.handleAppMoverWeaponFireUpdate = d.handleAppMoverWeaponFireUpdate;
+  h.handleAppTurretWeaponFireUpdate = d.handleAppTurretWeaponFireUpdate;
+  h.handleAppMoverCriticalHitUpdate = d.handleAppMoverCriticalHitUpdate;
+  h.sendWorldStateUpdate = [](MultiPlayer*, uint32_t to) {
+    smLog.insert(smLog.end(), {0x608270, to});
+    return 0;
+  };
+  h.sendWeaponHitUpdate = [](MultiPlayer*, uint32_t to) {
+    smLog.insert(smLog.end(), {0x608160, to});
+    return 0;
+  };
+  h.terrainElevation = [](vector_3d& at) {
+    smLog.insert(smLog.end(), {0x73c340, mp10Bits(at.x), mp10Bits(at.y)});
+    return mp10Elevation;
+  };
+  h.calcJumpGoals = [](vector_3d goal, int32_t count, vector_3d* goals, GameObject* ignore) {
+    smLog.insert(smLog.end(), {0x667a60, mp10Bits(goal.x), mp10Bits(goal.y), mp10Bits(goal.z), uint32_t(count),
+                               mp10Label(ignore)});
+    for (int32_t i = 0; i < count; ++i) goals[i] = vector_3d{float(i + 1), float(2 * i), float(-i)};
+    return count;
+  };
+  h.groupHandleTacticalOrder = [](MoverGroup* group, TacticalOrder order, int32_t priority, vector_3d* goals,
+                                  int32_t pack) {
+    smLog.insert(smLog.end(), {0x667f40, mp10Label(group)});
+    mp10Summary(order);
+    smLog.insert(smLog.end(), {uint32_t(priority)});
+    if (goals != nullptr)
+      smLog.insert(smLog.end(), {mp10Bits(goals->x), mp10Bits(goals->y), mp10Bits(goals->z)});
+    else
+      smLog.push_back(0xffffffff);
+    smLog.push_back(uint32_t(pack));
+    return 0;
+  };
+  h.callArtillery = [](int32_t commander, int32_t kind, vector_3d at, int32_t time, int32_t last) {
+    smLog.insert(smLog.end(), {0x64dda0, uint32_t(commander), uint32_t(kind), mp10Bits(at.x), mp10Bits(at.y),
+                               mp10Bits(at.z), uint32_t(time), uint32_t(last)});
+  };
+  h.setGroup = [](Commander* commander, int32_t group, int32_t count, GameObject** movers, int32_t point) {
+    smLog.insert(smLog.end(), {0x658470, mp10Label(commander), uint32_t(group), uint32_t(count)});
+    for (int32_t i = 0; i < count; ++i) smLog.push_back(mp10Label(movers[i]));
+    smLog.push_back(uint32_t(point));
+    return 0;
+  };
+  h.findObjectFromPart = [](int32_t part) -> BaseObject* {
+    for (Mp10Mover* m : mp10Movers)
+      if (m->partId == part) return m;
+    return nullptr;
+  };
+  for (int32_t i = 0; i < 24; ++i) {
+    if (mp10Movers[i] == nullptr) {
+      mp10Movers[i] = ::new Mp10Mover;
+      mp10Movers[i]->pilot = ::new MechWarrior;
+    }
+    mp10Movers[i]->index = i;
+  }
+  for (int32_t j = 0; j < 16; ++j) {
+    if (mp10Turrets[j] == nullptr) mp10Turrets[j] = ::new Mp10Turret;
+    mp10Turrets[j]->partId = 0x80250 + j;
+  }
+  for (MpMover*& t : mp10Things)
+    if (t == nullptr) t = ::new MpMover;
+}
+// The map's two globals (worldCoordToMapCell and back), the terrain's answer, the scenario time.
+PROBE void probe_mp10_globals(float sideHalf, float perCell, float elevation, float time) {
+  MetersMapSideDivTwo = sideHalf;
+  Terrain::metersPerVertexDivMAPCELL_DIM = perCell;
+  mp10Elevation = elevation;
+  events.scenarioTime = time;
+}
+// Mover i's words (test_multiplayer_orders.py's MOVER_WORDS): set from in, read into out.
+PROBE void probe_mp10_mover(int32_t i, const uint32_t* in, uint32_t* out) {
+  Mp10Mover* m = mp10Movers[i];
+  MechWarrior* w = m->pilot;
+  if (in != nullptr) {
+    m->localMoverId = int32_t(in[0]), m->netRosterIndex = int32_t(in[1]), m->field18c = int32_t(in[2]);
+    m->position = vector_3d{mp10Float(in[3]), mp10Float(in[4]), mp10Float(in[5])};
+    m->moveData = in[6], m->statusData = in[7], m->objectClass = int32_t(in[8]), m->partId = int32_t(in[9]);
+    for (int32_t k = 0; k < 2; ++k) {
+      m->numWeaponFireChunks[k] = int32_t(in[10 + k]);
+      m->numCriticalHitChunks[k] = int32_t(in[12 + k]);
+      m->numRadioChunks[k] = int32_t(in[14 + k]);
+    }
+    m->hasPilot = in[16] != 0;
+    w->curTacOrder.id = in[17], w->fieldd88 = int32_t(in[18]), w->fieldd8c = int32_t(in[19]);
+    w->fieldd80[0] = uint8_t(in[20]), w->fieldd7c = int32_t(in[21]);
+    std::memcpy(m->weaponFireChunks, in + 22, sizeof m->weaponFireChunks);
+    std::memcpy(m->criticalHitChunks, in + 278, sizeof m->criticalHitChunks);
+    std::memcpy(m->radioChunks, in + 342, sizeof m->radioChunks);
+    w->queuedOrders = &TacOrderQueue[16 * i];
+    for (int32_t q = 0; q < 16; ++q) {
+      QueuedTacOrder& e = w->queuedOrders[q];
+      const uint32_t* x = in + 346 + 6 * q;
+      e.orderId = x[0], e.firstWayPoint = vector_3d{mp10Float(x[1]), mp10Float(x[2]), mp10Float(x[3])};
+      e.packed[0] = int32_t(x[4]), e.packed[1] = int32_t(x[5]);
+    }
+    m->moveChunk.data = in[442], m->statusChunk.field28 = int32_t(in[443]);
+  }
+  if (out != nullptr) {
+    out[0] = uint32_t(m->localMoverId), out[1] = uint32_t(m->netRosterIndex), out[2] = uint32_t(m->field18c);
+    out[3] = mp10Bits(m->position.x), out[4] = mp10Bits(m->position.y), out[5] = mp10Bits(m->position.z);
+    out[6] = m->moveData, out[7] = m->statusData, out[8] = uint32_t(m->objectClass), out[9] = uint32_t(m->partId);
+    for (int32_t k = 0; k < 2; ++k) {
+      out[10 + k] = uint32_t(m->numWeaponFireChunks[k]);
+      out[12 + k] = uint32_t(m->numCriticalHitChunks[k]);
+      out[14 + k] = uint32_t(m->numRadioChunks[k]);
+    }
+    out[16] = m->hasPilot;
+    out[17] = w->curTacOrder.id, out[18] = uint32_t(w->fieldd88), out[19] = uint32_t(w->fieldd8c);
+    out[20] = w->fieldd80[0], out[21] = uint32_t(w->fieldd7c);
+    std::memcpy(out + 22, m->weaponFireChunks, sizeof m->weaponFireChunks);
+    std::memcpy(out + 278, m->criticalHitChunks, sizeof m->criticalHitChunks);
+    std::memcpy(out + 342, m->radioChunks, sizeof m->radioChunks);
+    for (int32_t q = 0; q < 16; ++q) {
+      const QueuedTacOrder& e = TacOrderQueue[16 * i + q];
+      uint32_t* x = out + 346 + 6 * q;
+      x[0] = e.orderId, x[1] = mp10Bits(e.firstWayPoint.x), x[2] = mp10Bits(e.firstWayPoint.y);
+      x[3] = mp10Bits(e.firstWayPoint.z), x[4] = uint32_t(e.packed[0]), x[5] = uint32_t(e.packed[1]);
+    }
+    out[442] = m->moveChunk.data, out[443] = uint32_t(m->statusChunk.field28);
+  }
+}
+// Turret j's words: awake, roster index, target (a label), the fire chunks' counts and words.
+PROBE void probe_mp10_turret(int32_t j, const uint32_t* in, uint32_t* out) {
+  Mp10Turret* t = mp10Turrets[j];
+  if (in != nullptr) {
+    t->awakeFlag = int32_t(in[0]), t->rosterIndex = int32_t(in[1]), t->target = mp10Object(in[2]);
+    t->numFireChunks[0] = int32_t(in[3]), t->numFireChunks[1] = int32_t(in[4]);
+    std::memcpy(t->fireChunks, in + 5, sizeof t->fireChunks);
+  }
+  if (out != nullptr) {
+    out[0] = uint32_t(t->awakeFlag), out[1] = uint32_t(t->rosterIndex), out[2] = mp10Label(t->target);
+    out[3] = uint32_t(t->numFireChunks[0]), out[4] = uint32_t(t->numFireChunks[1]);
+    std::memcpy(out + 5, t->fireChunks, sizeof t->fireChunks);
+  }
+}
+// A thing (not a mover) k: its class and part id.
+PROBE void probe_mp10_thing(int32_t k, int32_t objectClass, int32_t partId) {
+  mp10Things[k]->objectClass = objectClass, mp10Things[k]->partId = partId;
+}
+// MultiPlayer's rosters by label: the movers (24), the commanders' rows 0 to 5 (72), the turrets (64), the local
+// movers (12), then the three counts.
+PROBE void probe_mp10_roster(MultiPlayer* p, const uint32_t* in, uint32_t* out) {
+  if (in != nullptr) {
+    for (int32_t i = 0; i < 24; ++i) p->roster[i] = mp10Object(in[i]);
+    for (int32_t i = 0; i < 72; ++i) p->commanders[i / 12][i % 12] = mp10Object(in[24 + i]);
+    for (int32_t i = 0; i < 64; ++i) p->turretRoster[i] = static_cast<Turret*>(mp10Object(in[96 + i]));
+    for (int32_t i = 0; i < 12; ++i) p->localMovers[i] = static_cast<Mover*>(mp10Object(in[160 + i]));
+    p->numMovers = int32_t(in[172]), p->numTurrets = int32_t(in[173]), p->numLocalMovers = int32_t(in[174]);
+  }
+  if (out != nullptr) {
+    for (int32_t i = 0; i < 24; ++i) out[i] = mp10Label(p->roster[i]);
+    for (int32_t i = 0; i < 72; ++i) out[24 + i] = mp10Label(p->commanders[i / 12][i % 12]);
+    for (int32_t i = 0; i < 64; ++i) out[96 + i] = mp10Label(p->turretRoster[i]);
+    for (int32_t i = 0; i < 12; ++i) out[160 + i] = mp10Label(p->localMovers[i]);
+    out[172] = uint32_t(p->numMovers), out[173] = uint32_t(p->numTurrets), out[174] = uint32_t(p->numLocalMovers);
+  }
+}
+// Commander c (present or not in CommanderTable) and its groups 0 to 3: present, id, count, 12 movers, point.
+PROBE void probe_mp10_commander(int32_t c, int32_t present, const uint32_t* groups) {
+  CommanderTable[c] = present ? &mp10Commanders[c] : nullptr;
+  Commander& k = mp10Commanders[c];
+  for (int32_t g = 0; g < 4; ++g) {
+    const uint32_t* x = groups + 16 * g;
+    MoverGroup& group = mp10Groups[c][g];
+    k.groups[g] = x[0] ? &group : nullptr;
+    group.id = int32_t(x[1]), group.numMovers = int32_t(x[2]);
+    for (int32_t i = 0; i < 12; ++i) group.movers[i] = mp10Object(x[3 + i]);
+    group.point = mp10Object(x[15]);
+  }
+}
+// The N10 calls by number (test_multiplayer_orders.py); out gets sendPlayerOrder's order's three words after.
+PROBE int32_t probe_mp10_call(MultiPlayer* p, int32_t op, const uint32_t* a, const uint8_t* bytes, uint32_t* out) {
+  auto mover = [](uint32_t label) { return static_cast<Mover*>(mp10Object(label)); };
+  switch (op) {
+    case 0: p->addToLocalMovers(mover(a[0])); return 0;
+    case 1: p->addToMoverRoster(mover(a[0])); return 0;
+    case 2: p->addToPlayerMoverRoster(int32_t(a[0]), mover(a[1])); return 0;
+    case 3: return p->processReceiveList();
+    case 4: {
+      TacticalOrder order;
+      order.init();
+      const uint32_t* w = a + 8;
+      order.code = int32_t(w[0]), order.origin = int32_t(w[1]), order.unitOrder = int32_t(w[2]);
+      order.wayPoints[0] = vector_3d{mp10Float(w[3]), mp10Float(w[4]), mp10Float(w[5])};
+      order.target = mp10Object(w[6]), order.fieldd8 = uint8_t(w[7]), order.fieldec = int32_t(w[8]);
+      order.fieldf0 = int32_t(w[9]), order.fielde8 = int32_t(w[10]), order.field10c = int32_t(w[11]);
+      order.field108 = int32_t(w[12]), order.attackRange = int32_t(w[13]), order.attackKind = int32_t(w[14]);
+      order.fieldf8 = int32_t(w[15]), order.field104 = int32_t(w[16]), order.field12c = int32_t(w[17]);
+      order.field129 = uint8_t(w[18]), order.field124 = int32_t(w[19]);
+      int32_t parts[12];
+      for (int32_t i = 0; i < 12; ++i) parts[i] = int32_t(a[28 + i]);
+      MoverGroup* groups[4];
+      for (int32_t g = 0; g < 4; ++g) groups[g] = a[40 + g] >= 400 ? &mp10Groups[(a[40 + g] - 400) / 4][(a[40 + g] - 400) % 4] : nullptr;
+      const int32_t r = p->sendPlayerOrder(a[0], &order, int32_t(a[1]), int32_t(a[2]), parts, int32_t(a[3]), groups,
+                                           int32_t(a[4]));
+      out[0] = uint32_t(order.field12c), out[1] = uint32_t(order.field130), out[2] = uint32_t(order.field134);
+      return r;
+    }
+    case 5: {
+      GameObject* movers[12];
+      for (int32_t i = 0; i < 12; ++i) movers[i] = mp10Object(a[8 + i]);
+      return p->sendPlayerMoverGroup(a[0], int32_t(a[1]), int32_t(a[2]), movers, int32_t(a[3]));
+    }
+    case 6:
+      return p->sendPlayerArtillery(a[0], int32_t(a[1]), vector_3d{mp10Float(a[2]), mp10Float(a[3]), mp10Float(a[4])},
+                                    int32_t(a[5]));
+    case 7: return p->sendMoverUpdate(a[0]);
+    case 8: return p->sendTurretUpdate(a[0]);
+    case 9: return p->sendMoverWeaponFireUpdate(a[0]);
+    case 10: return p->sendTurretWeaponFireUpdate(a[0]);
+    case 11: return p->sendMoverCriticalHitUpdate(a[0]);
+    case 12: return p->updateClients();
+    case 13: return compareTacOrderId(int32_t(a[0]), int32_t(a[1]));
+    default: break;
+  }
+  static constexpr NetHandler handlers[] = {handleAppPlayerOrder,           handleAppPlayerMoverGroup,
+                                            handleAppPlayerArtillery,       handleAppMoverUpdate,
+                                            handleAppTurretUpdate,          handleAppMoverWeaponFireUpdate,
+                                            handleAppTurretWeaponFireUpdate, handleAppMoverCriticalHitUpdate};
+  if (op >= 20 && op < 28) {
+    handlers[op - 20](a[0], bytes);
+    return 0;
+  }
+  return -999;
+}
+// MultiPlayer's three update times (+0x414, +0x420, +0x430) and two numbers (+0x41c, +0x428) are probe_mp_state's.

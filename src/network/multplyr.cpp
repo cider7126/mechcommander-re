@@ -8,6 +8,12 @@
 
 #include "Lib/Inifile.h"
 #include "Object/gvehicl.h"
+#include "Object/artlry.h"
+#include "Object/comndr.h"
+#include "Object/group.h"
+#include "Object/objque.h"
+#include "Terrain/terrain.h"
+#include "iface/parser.h"
 
 #include "Lib/File.h"
 #include "Lib/aError.h"
@@ -1029,11 +1035,11 @@ void clearGame(MultiPlayer* p) {
   p->result = 0;
   for (int32_t i = 0; i < 24; ++i) p->roster[i] = nullptr;
   for (int32_t i = 0; i < 6; ++i) p->playerGroups[i][0] = 0, p->playerGroups[i][1] = 0;
-  p->x414 = 0;
-  p->x41c = 0;
-  p->x420 = 0;
-  p->x428 = 0;
-  p->x430 = 0;
+  p->nextMoverUpdate = 0;
+  p->moverUpdateNumber = 0;
+  p->nextTurretUpdate = 0;
+  p->turretUpdateNumber = 0;
+  p->nextWorldStateUpdate = 0;
   p->x42c = 0;
   p->numWeaponHitChunks = 0;
   p->x143c = 0;
@@ -1046,7 +1052,7 @@ void MultiPlayer::resetForNewGame() {
   if (teamTarget != 0) managerOf(this)->RemovePlayerFromGroup(uint32_t(teamTarget), 0);
   teamTarget = 0;
   enemyGroup = 0;
-  x28 = 0;
+  numLocalMovers = 0;
   numMovers = 0;
   numTurrets = 0;
   sendingToSelf = 0;
@@ -1064,7 +1070,7 @@ void MultiPlayer::initStartupParameters() {
   teamTarget = 0;
   enemyGroup = 0;
   hostId = 0;
-  x28 = 0;
+  numLocalMovers = 0;
   numMovers = 0;
   numTurrets = 0;
   sendingToSelf = 0;
@@ -1299,3 +1305,562 @@ void MultiPlayerFileSentCallback(const char*, uintptr_t) {}
 
 // MCX.EXE 2.99.7.2601 @ 0x00604e30 ?MultiPlayerFileReceivedCallback@@YAXPADPAX@Z (MultiPlayerFileReceivedCallback)
 void MultiPlayerFileReceivedCallback(const char*, uintptr_t) {}
+
+
+void networkSendPlayerArtillery(uint32_t to, int32_t kind, vector_3d position, int32_t seconds) {
+  mplayer()->sendPlayerArtillery(to, kind, position, seconds);
+}
+void networkSendPlayerOrder(uint32_t from, TacticalOrder* order, int32_t sort, int32_t numParts, int32_t* parts,
+                            int32_t numGroups, MoverGroup** groups, int32_t jump) {
+  mplayer()->sendPlayerOrder(from, order, sort, numParts, parts, numGroups, groups, jump);
+}
+void networkSendPlayerMoverGroup(int32_t group, int32_t count, GameObject** movers, int32_t point) {
+  mplayer()->sendPlayerMoverGroup(mplayer()->allPlayerGroup, group, count, movers, point);
+}
+float mpTerrainElevation(vector_3d& position) { return land->getTerrainElevation(position); }
+int32_t mpCalcJumpGoals(vector_3d goal, int32_t count, vector_3d* goals, GameObject* ignore) {
+  return CalcJumpGoals(goal, count, goals, ignore);
+}
+int32_t mpGroupHandleTacticalOrder(MoverGroup* group, TacticalOrder order, int32_t priority, vector_3d* goals,
+                                   int32_t pack) {
+  return group->handleTacticalOrder(order, priority, goals, pack);
+}
+void mpCallArtillery(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time, int32_t commanderLast) {
+  CallArtillery(commanderId, strikeType, position, time, commanderLast);
+}
+int32_t mpSetGroup(Commander* commander, int32_t groupId, int32_t numMovers, GameObject** movers, int32_t pointIndex) {
+  return commander->setGroup(groupId, numMovers, movers, pointIndex);
+}
+BaseObject* mpFindObjectFromPart(int32_t partId) { return objectList->findObjectFromPart(partId); }
+void networkProcessReceiveList() { mplayer()->processReceiveList(); }
+void networkUpdateClients() { mplayer()->updateClients(); }
+void networkAddToMoverRoster(Mover* mover) { mplayer()->addToMoverRoster(mover); }
+void networkAddToPlayerMoverRoster(int32_t player, Mover* mover) { mplayer()->addToPlayerMoverRoster(player, mover); }
+void networkAddToLocalMovers(Mover* mover) { mplayer()->addToLocalMovers(mover); }
+
+// MCX.EXE 2.99.7.2601 @ 0x00605960 ?addToLocalMovers@MultiPlayer@@QAEXPAVMover@@@Z (MultiPlayer::addToLocalMovers)
+void MultiPlayer::addToLocalMovers(Mover* mover) {
+  if (numLocalMovers == 12) {
+    Fatal(0, " Too many local movers for network player ");
+    return;  // FIX (A): docs/fixes.md (MultiPlayer::addToLocalMovers)
+  }
+  localMovers[numLocalMovers] = mover;
+  mover->localMoverId = numLocalMovers;
+  numLocalMovers++;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006059c0 ?addToMoverRoster@MultiPlayer@@QAEXPAVMover@@@Z (MultiPlayer::addToMoverRoster)
+void MultiPlayer::addToMoverRoster(Mover* mover) {
+  if (numMovers == 24) {
+    Fatal(0, " Too many movers for multiplay ");
+    return;  // FIX (A): docs/fixes.md (MultiPlayer::addToLocalMovers)
+  }
+  roster[numMovers] = mover;
+  mover->netRosterIndex = numMovers;
+  numMovers++;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00605a20 ?addToPlayerMoverRoster@MultiPlayer@@QAEXJPAVMover@@@Z (MultiPlayer::addToPlayerMoverRoster)
+void MultiPlayer::addToPlayerMoverRoster(int32_t player, Mover* mover) {
+  if (player < 0 || player >= NUM_NET_COMMANDERS) return;  // FIX (A): docs/fixes.md (MultiPlayer::addToPlayerMoverRoster)
+  int32_t i = 0;
+  for (; i < 12; i++) {
+    if (commanders[player][i] == nullptr) {
+      commanders[player][i] = mover;
+      break;
+    }
+  }
+  Assert(i < 12, 0, " MultiPlayer.addToPlayerMoverRoster: Too many local movers ");
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006065e0 ?processReceiveList@MultiPlayer@@QAEJXZ (MultiPlayer::processReceiveList)
+int32_t MultiPlayer::processReceiveList() {
+  Assert(sessionManager != nullptr, 0, nullptr);
+  if (sessionManager == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::processReceiveList)
+  managerOf(this)->ProcessMessages();
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607220 ?sendPlayerOrder@MultiPlayer@@QAEJKPAVTacticalOrder@@HJPAJJPAPAVMoverGroup@@H@Z (MultiPlayer::sendPlayerOrder)
+int32_t MultiPlayer::sendPlayerOrder(uint32_t, TacticalOrder* order, int32_t sort, int32_t numParts, int32_t* parts,
+                                     int32_t numGroups, MoverGroup** groups, int32_t jump) {
+  uint8_t* const message = newMessage(this, 0x16);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  message[8] = uint8_t(localPlayer);
+  auto forget = [&](GameObject* unit) {
+    MechWarrior* pilot = unit->getPilot();  // vtable +0x110
+    if (pilot == nullptr) return;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    TacticalOrder id;
+    id.init();
+    id.setId(pilot);
+    if (order->code == 0xb) pilot->clearTacOrderQueue();
+    id.destroy();
+  };
+  for (int32_t i = 0; i < numParts; i++) {
+    auto* unit = static_cast<GameObject*>(multiPlayerHooks.findObjectFromPart(parts[i]));
+    if (unit == nullptr || unit == order->target) continue;
+    order->setGroupFlag(static_cast<Mover*>(unit)->localMoverId, 1);
+    if (jump == 0) forget(unit);
+  }
+  if (order->code == 2 || order->code == 4) {
+    std::memcpy(message + 0xa, &order->wayPoints[0].x, 4);
+    std::memcpy(message + 0xe, &order->wayPoints[0].y, 4);
+  }
+  order->pack(nullptr, nullptr);
+  put32(message + 0x12, uint32_t(order->field130));
+  put32(message + 0x16, uint32_t(order->field134));
+  uint8_t flags = sort != 0 ? 1 : 0;
+  if (jump != 0) flags |= 0x20;
+  for (int32_t g = 0; g < numGroups; g++) {
+    flags |= uint8_t(1u << ((uint32_t(int8_t(groups[g]->getId())) + 1) & 0x1f));
+    GameObject* members[MAX_MOVERGROUP_COUNT];
+    const int32_t count = groups[g]->getMovers(members);
+    for (int32_t m = 0; m < count && m < MAX_MOVERGROUP_COUNT; m++)  // FIX (A): docs/fixes.md (MoverGroup::getMovers)
+      if (jump == 0) forget(members[m]);
+  }
+  message[9] = flags;
+  managerOf(this)->SendMessageToServerGuaranteed(message, 0x1a);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607550 ?sendPlayerMoverGroup@MultiPlayer@@QAEJKJJPAPAVMover@@J@Z (MultiPlayer::sendPlayerMoverGroup)
+int32_t MultiPlayer::sendPlayerMoverGroup(uint32_t, int32_t group, int32_t count, GameObject** movers, int32_t point) {
+  if (point >= count || point < 0) return 0;
+  uint8_t* const message = newMessage(this, 0x17);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  message[8] = uint8_t(localPlayer);
+  message[9] = uint8_t(group);
+  uint16_t bits = 0;
+  for (int32_t i = 0; i < count; i++) bits |= uint16_t(1u << (uint32_t(static_cast<Mover*>(movers[i])->localMoverId) & 0x1f));
+  const uint16_t word = uint16_t(bits << 4 | uint16_t(static_cast<Mover*>(movers[point])->localMoverId));
+  std::memcpy(message + 10, &word, 2);
+  Assert(1, 0xc, " sendPlayerMoverGroup: msgSz too large! ");
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, 0xc);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006076b0 ?sendPlayerArtillery@MultiPlayer@@QAEJKJVvector_3d@@J@Z (MultiPlayer::sendPlayerArtillery)
+int32_t MultiPlayer::sendPlayerArtillery(uint32_t, int32_t kind, vector_3d position, int32_t seconds) {
+  uint8_t* const message = newMessage(this, 0x18);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  ArtilleryChunk chunk;
+  chunk.commanderId = -1, chunk.strikeType = -1, chunk.row = -1, chunk.col = -1, chunk.seconds = -1, chunk.data = 0;
+  chunk.build(localPlayer, kind, position, seconds);
+  chunk.pack();
+  ArtilleryChunk check;
+  check.commanderId = -1, check.strikeType = -1, check.row = -1, check.col = -1, check.seconds = -1;
+  check.data = chunk.data;
+  check.unpack();
+  if (chunk.equalTo(&check) == 0) Fatal(0, " MultiPlayer.sendPlayerArtillery: Artillery chunks don't match ");
+  std::memcpy(message + 8, &position.x, 4);
+  std::memcpy(message + 0xc, &position.y, 4);
+  put32(message + 0x10, chunk.data);
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, 0x14);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607840 ?sendMoverUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendMoverUpdate)
+int32_t MultiPlayer::sendMoverUpdate(uint32_t) {
+  uint8_t* const message = messageBuffer;
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  const uint16_t type = 0x19;
+  std::memcpy(message, &type, 2);
+  std::memcpy(message + 2, &moverUpdateNumber, 2);
+  moverUpdateNumber++;
+  const int32_t count = numMovers < 24 ? numMovers : 24;  // FIX (A): docs/fixes.md (sendStartScenario)
+  for (int32_t i = 0; i < count; i++) {
+    auto* mover = static_cast<Mover*>(roster[i]);
+    Assert(mover != nullptr, 0, " SendMoverUpdate: No Mover ");
+    if (mover == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    mover->buildMoveChunk();  // vtable +0x260
+    put32(message + 4 + 4 * i, mover->getMoveChunk()->data);  // vtable +0x25c
+  }
+  uint8_t* at = message + 4 + 4 * numMovers;
+  for (int32_t i = 0; i < count; i++, at += 4) {
+    auto* mover = static_cast<Mover*>(roster[i]);
+    if (mover == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    mover->buildStatusChunk();  // vtable +0x254
+    put32(at, uint32_t(mover->getStatusChunk()->field28));  // vtable +0x250
+  }
+  for (int32_t i = 0; i < count; i++, at++) {
+    MechWarrior* pilot = roster[i] != nullptr ? roster[i]->getPilot() : nullptr;  // vtable +0x110
+    if (pilot == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    *at = uint8_t(pilot->curTacOrder.id);
+  }
+  const uint32_t size = uint32_t(numMovers + 4 + numMovers * 8);
+  Assert(int32_t(size) < 0x1400, size, " sendMoverUpdate: msgSz too large! ");
+  managerOf(this)->BroadcastMessage(message, size);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607a30 ?sendTurretUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendTurretUpdate)
+int32_t MultiPlayer::sendTurretUpdate(uint32_t) {
+  uint8_t* const message = messageBuffer;
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  if (numTurrets == 0) return 0;
+  const uint16_t type = 0x1a;
+  std::memcpy(message, &type, 2);
+  std::memcpy(message + 2, &turretUpdateNumber, 2);
+  turretUpdateNumber++;
+  for (int32_t i = 0; i < numTurrets; i++) {
+    Turret* turret = turretRoster[i];
+    Assert(turret != nullptr, 0, " SendTurretUpdate: No Turret ");
+    if (turret == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    GameObject* target = turret->target;
+    if (turret->getAwake() == 0 || target == nullptr) {  // vtable +0x128
+      message[4 + i] = 0xff;
+    } else if (target->objectClass == 2 || target->objectClass == 3 || target->objectClass == 4 ||
+               target->objectClass == 8) {
+      message[4 + i] = uint8_t(static_cast<Mover*>(target)->netRosterIndex);
+    } else {
+      message[4 + i] = uint8_t(target->partId - 0x48);
+    }
+  }
+  const uint32_t size = uint32_t(numTurrets + 4);
+  Assert(int32_t(size) < 0x1400, size, " sendTurretUpdate: msgSz too large! ");
+  managerOf(this)->BroadcastMessage(message, size);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607c00 ?sendMoverWeaponFireUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendMoverWeaponFireUpdate)
+int32_t MultiPlayer::sendMoverWeaponFireUpdate(uint32_t) {
+  const int32_t count = numMovers < 24 ? numMovers : 24;  // FIX (A): docs/fixes.md (sendStartScenario)
+  for (;;) {
+    uint8_t* const message = newMessage(this, 0x1b);
+    if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+    message[8] = 0;
+    message[9] = uint8_t(numMovers);
+    for (int32_t i = 0; i < count; i++) message[10 + i] = 0;
+    int32_t words = 0;
+    for (int32_t i = 0; i < count; i++) {
+      auto* mover = static_cast<Mover*>(roster[i]);
+      if (mover == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+      const int32_t taken =
+          mover->grabWeaponFireChunks(0, reinterpret_cast<uint32_t*>(message + 0x22 + words * 4), 0x77 - words);
+      message[10 + i] = uint8_t(taken);
+      words += taken;
+      if (words == 0x77) break;
+    }
+    if (words < 1) return 0;
+    const uint32_t size = uint32_t(words * 4 + 0x22);
+    Assert(int32_t(size) < 0x200, size, " sendMoverWeaponFireUpdate: msgSz too large! ");
+    managerOf(this)->SendMessageToGroupGuaranteed(0, message, size);
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607d90 ?sendTurretWeaponFireUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendTurretWeaponFireUpdate)
+int32_t MultiPlayer::sendTurretWeaponFireUpdate(uint32_t) {
+  uint8_t* const message = newMessage(this, 0x1c);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  int32_t firing = 0;
+  for (int32_t i = 0; i < numTurrets; i++)
+    if (turretRoster[i] != nullptr && turretRoster[i]->numFireChunks[0] > 0) firing++;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+  if (firing == 0) return 0;
+  message[8] = uint8_t(firing);
+  int32_t place = 0, words = 0;
+  for (int32_t i = 0; i < numTurrets; i++) {
+    Turret* turret = turretRoster[i];
+    if (turret == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    const int32_t n = turret->numFireChunks[0];
+    if (n <= 0) continue;
+    turret->grabWeaponFireChunks(0, reinterpret_cast<uint32_t*>(message + words * 4 + firing + 9));
+    words += n;
+    message[place + 9] = uint8_t(n + turret->rosterIndex * 4);
+    place++;
+    turret->clearWeaponFireChunks(0);
+  }
+  if (words > 0) {
+    const uint32_t size = uint32_t(place + 9 + words * 4);
+    Assert(int32_t(size) < 0x1400, size, " sendTurretWeaponFireUpdate: msgSz too large! ");
+    managerOf(this)->SendMessageToGroupGuaranteed(0, message, size);
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607f70 ?sendMoverCriticalHitUpdate@MultiPlayer@@QAEJK@Z (MultiPlayer::sendMoverCriticalHitUpdate)
+int32_t MultiPlayer::sendMoverCriticalHitUpdate(uint32_t) {
+  uint8_t* const message = newMessage(this, 0x1d);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  message[8] = 0;
+  message[9] = uint8_t(numMovers);
+  int32_t bytes = 0;
+  for (int32_t i = 0; i < int8_t(message[9]); i++) {
+    const int32_t at = int8_t(message[8]) + i;
+    auto* mover = at < 24 ? static_cast<Mover*>(roster[at]) : nullptr;  // FIX (A): docs/fixes.md (sendStartScenario)
+    if (mover == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+    const uint32_t crits = uint32_t(mover->grabCriticalHitChunks(0, message + bytes + 0x3a));
+    message[10 + i] = uint8_t(crits);
+    Assert(crits < 0x81, crits, " sendMoverCritHits: bad numCH ");
+    const uint32_t radio = uint32_t(mover->grabRadioChunks(0, message + bytes + crits + 0x3a));
+    message[0x22 + i] = uint8_t(radio);
+    Assert(radio < 8, radio, " sendMoverCritHits: bad numRDO ");
+    bytes += int32_t(crits + radio);
+    mover->clearCriticalHitChunks(0);
+    mover->clearRadioChunks(0);
+  }
+  if (bytes > 0) {
+    const uint32_t size = uint32_t(bytes + 0x3a);
+    Assert(int32_t(size) < 0x1400, size, " sendMoverCriticalHitUpdate: msgSz too large! ");
+    managerOf(this)->SendMessageToGroupGuaranteed(0, message, size);
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00608510 ?updateClients@MultiPlayer@@QAEJXZ (MultiPlayer::updateClients)
+int32_t MultiPlayer::updateClients() {
+  if (held == 0) return 0;
+  MultiPlayerHooks& h = multiPlayerHooks;
+  if (nextWorldStateUpdate < events.scenarioTime) {
+    if (h.sendWorldStateUpdate) h.sendWorldStateUpdate(this, 0);
+    sendMoverWeaponFireUpdate(0);
+    sendTurretWeaponFireUpdate(0);
+    if (h.sendWeaponHitUpdate) h.sendWeaponHitUpdate(this, 0);
+    sendMoverCriticalHitUpdate(0);
+    nextWorldStateUpdate = nextWorldStateUpdate + worldStateUpdateFrequency;
+  }
+  if (nextMoverUpdate < events.scenarioTime) {
+    sendMoverUpdate(0);
+    nextMoverUpdate = nextMoverUpdate + moverUpdateFrequency;
+  }
+  if (nextTurretUpdate < events.scenarioTime) {
+    sendTurretUpdate(0);
+    nextTurretUpdate = nextTurretUpdate + turretUpdateFrequency;
+  }
+  return 0;
+}
+
+namespace {
+bool inMissionWithOthers() {
+  return events.scenario != nullptr && events.EventsToMissionResultsScreen == 0 && mplayer()->numPlayers() > 1;
+}
+// MPlayer +0x64 + 4 * index, index 0 to 127: the roster, then the commanders' rows from +0xc4, then the turrets
+// from +0x1e4 (0x60352b).
+GameObject* rosterSlot(MultiPlayer* p, int32_t index) {
+  if (index < 0) return nullptr;
+  if (index < 24) return p->roster[index];
+  if (index < 24 + 6 * 12) return (&p->commanders[0][0])[index - 24];
+  return index < 24 + 6 * 12 + 0x40 ? p->turretRoster[index - 24 - 6 * 12] : nullptr;
+}
+Mover* rosterMover(MultiPlayer* p, int32_t index) {
+  return index >= 0 && index < 24 ? static_cast<Mover*>(p->roster[index]) : nullptr;
+}
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006025b0 ?handleAppPlayerOrder@@YAXKPBX@Z (handleAppPlayerOrder)
+void handleAppPlayerOrder(uint32_t, const void* data) {
+  if (!inMissionWithOthers()) return;
+  const auto* message = static_cast<const uint8_t*>(data);
+  const int32_t commanderId = int8_t(message[8]);
+  Commander* commander = commanderAt(commanderId);
+  if (mplayer()->isServer == 0) return;
+  TacticalOrder order;
+  order.init();
+  order.field130 = int32_t(get32(message, 0x12));
+  order.field134 = int32_t(get32(message, 0x16));
+  order.unpack();
+  vector_3d goal{};
+  std::memcpy(&goal.x, message + 0xa, 4);
+  std::memcpy(&goal.y, message + 0xe, 4);
+  goal.z = multiPlayerHooks.terrainElevation(goal);
+  order.setWayPoint(0, goal);
+  if (order.code == 0x10 && order.attackKind == 1) {
+    order.code = 5;
+    order.fieldec = 0;
+    order.fieldd8 = 0;
+    if (order.target != nullptr) order.setWayPoint(0, order.target->getPosition());  // vtable +0x6c
+  }
+  if (order.code == 5) {
+    order.code = 4;
+    Assert(order.target != nullptr, 0, " JumpToObject is NULL ");
+    // FIX (A): docs/fixes.md (Parser::SendTacOrder): no target, no way point (the original calls through address 0).
+    if (order.target != nullptr) order.setWayPoint(0, order.target->getPosition());
+  }
+  Mover* movers[12] = {};
+  Mover* point = nullptr;
+  const int32_t count = order.getGroup(commanderId, movers, &point, 0);
+  const uint8_t flags = message[9];
+  auto group = [&](int32_t g) {
+    return commander != nullptr ? commander->getGroup(g) : nullptr;  // vtable +0x18. FIX (A): docs/fixes.md (handleAppPlayerOrder)
+  };
+  vector_3d jumpGoals[72] = {};  // ebp-0x4dc
+  if (order.code == 4) {
+    int32_t jumpers = count;
+    for (int32_t g = 0; g < 4; g++)
+      if ((flags & (2 << g)) != 0 && group(g) != nullptr) jumpers += group(g)->numMovers;  // FIX (A): docs/fixes.md (handleAppPlayerOrder)
+    if (jumpers > 72) jumpers = 72;  // FIX (A): docs/fixes.md (handleAppPlayerOrder)
+    multiPlayerHooks.calcJumpGoals(order.getWayPoint(0), jumpers, jumpGoals, order.getJumpTarget());
+  }
+  const int32_t pack = (flags & 0x20) != 0 ? 1 : 0;
+  if (count > 0) {
+    const bool sort = (flags & 0x10) != 0;  // 0x602a0d (docs/multiplayer-port.md, "N10")
+    if (sort) {
+      GameObject* list[12];
+      for (int32_t i = 0; i < count; i++) list[i] = movers[i];
+      SortMoverList(count, list, order.getWayPoint(0));
+    }
+    for (int32_t i = 0; i < count; i++) {
+      Mover* mover = movers[i];
+      if (mover == nullptr || mover == order.target) continue;
+      if (sort) order.field124 = mover->field18c;
+      if (order.code == 4) order.setWayPoint(0, jumpGoals[i]);
+      mover->handleTacticalOrder(order, 1, pack);  // vtable +0x1e8
+    }
+  }
+  int32_t next = count;
+  for (int32_t g = 0; g < 4; g++) {
+    if ((flags & (2 << g)) == 0) continue;
+    if (group(g) == nullptr) continue;  // FIX (A): docs/fixes.md (handleAppPlayerOrder)
+    vector_3d* goals = nullptr;
+    if (order.code == 4) {
+      goals = next < 72 ? &jumpGoals[next] : nullptr;  // FIX (A): docs/fixes.md (handleAppPlayerOrder)
+      next += group(g)->numMovers;
+    }
+    multiPlayerHooks.groupHandleTacticalOrder(group(g), order, 1, goals, pack);  // vtable +0x34
+  }
+  order.destroy();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603040 ?handleAppPlayerMoverGroup@@YAXKPBX@Z (handleAppPlayerMoverGroup)
+void handleAppPlayerMoverGroup(uint32_t, const void* data) {
+  if (!inMissionWithOthers()) return;
+  const auto* message = static_cast<const uint8_t*>(data);
+  const int32_t commanderId = int8_t(message[8]);
+  uint16_t word;
+  std::memcpy(&word, message + 10, 2);
+  GameObject* movers[12];
+  int32_t count = 0, bits = int32_t(word) >> 4;
+  for (int32_t i = 0; i < 12; i++, bits >>= 1)
+    if ((bits & 1) != 0) movers[count++] = networkCommanderMover(commanderId, i);
+  int32_t point = word & 0xf;
+  int32_t i = 0;
+  for (; i < count; i++) {
+    if (networkCommanderMover(commanderId, point) == movers[i]) {
+      point = i;
+      break;
+    }
+  }
+  Assert(i < count, 0, " handleAppPlayerMoverGroup: bad pointMover ");
+  Commander* commander = commanderAt(commanderId);
+  if (commander == nullptr) return;  // FIX (A): docs/fixes.md (handleAppPlayerOrder)
+  multiPlayerHooks.setGroup(commander, int8_t(message[9]), count, movers, point);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006031a0 ?handleAppPlayerArtillery@@YAXKPBX@Z (handleAppPlayerArtillery)
+void handleAppPlayerArtillery(uint32_t, const void* data) {
+  if (!inMissionWithOthers() || mplayer()->isServer == 0) return;
+  ArtilleryChunk chunk;
+  chunk.commanderId = -1, chunk.strikeType = -1, chunk.row = -1, chunk.col = -1, chunk.seconds = -1;
+  chunk.data = get32(data, 0x10);
+  chunk.unpack();
+  vector_3d where{};
+  std::memcpy(&where.x, static_cast<const uint8_t*>(data) + 8, 4);
+  std::memcpy(&where.y, static_cast<const uint8_t*>(data) + 0xc, 4);
+  where.z = multiPlayerHooks.terrainElevation(where);
+  multiPlayerHooks.callArtillery(chunk.commanderId, chunk.strikeType, where, chunk.seconds, 0);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603270 ?handleAppMoverUpdate@@YAXKPBX@Z (handleAppMoverUpdate)
+void handleAppMoverUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers()) return;
+  MultiPlayer* p = mplayer();
+  const auto* message = static_cast<const uint8_t*>(data);
+  uint16_t number;
+  std::memcpy(&number, message + 2, 2);
+  if (number < p->moverUpdateNumber) return;
+  if (p->isServer == 0) {
+    const int32_t count = p->numMovers < 24 ? p->numMovers : 24;  // FIX (A): docs/fixes.md (sendStartScenario)
+    for (int32_t i = 0; i < count; i++) {
+      Mover* mover = rosterMover(p, i);
+      Assert(mover != nullptr, 0, " handleAppMoveUpdate: No Mover ");
+      if (mover == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+      mover->handleMoveChunk(get32(message, 4 + 4 * size_t(i)));  // vtable +0x264
+    }
+    const uint8_t* at = message + 4 + 4 * p->numMovers;
+    for (int32_t i = 0; i < count; i++, at += 4) {
+      Mover* mover = rosterMover(p, i);
+      if (mover == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+      mover->handleStatusChunk(int32_t(number) - int32_t(p->moverUpdateNumber), get32(at, 0));  // vtable +0x258
+    }
+    for (int32_t i = 0; i < count; i++, at++) {
+      Mover* mover = rosterMover(p, i);
+      MechWarrior* pilot = mover != nullptr ? mover->getPilot() : nullptr;  // vtable +0x110
+      if (pilot == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+      pilot->updateClientOrderQueue(*at);
+    }
+  }
+  p->moverUpdateNumber = uint16_t(number + 1);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603440 ?handleAppTurretUpdate@@YAXKPBX@Z (handleAppTurretUpdate)
+void handleAppTurretUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers()) return;
+  MultiPlayer* p = mplayer();
+  const auto* message = static_cast<const uint8_t*>(data);
+  uint16_t number;
+  std::memcpy(&number, message + 2, 2);
+  if (number < p->turretUpdateNumber) return;
+  if (p->isServer == 0) {
+    const int32_t count = p->numTurrets < 0x40 ? p->numTurrets : 0x40;  // FIX (A): docs/fixes.md (MultiPlayer::addToTurretRoster)
+    for (int32_t i = 0; i < count; i++) {
+      Turret* turret = p->turretRoster[i];
+      Assert(turret != nullptr, 0, " handleAppTurretUpdate: No Turret ");
+      if (turret == nullptr) continue;  // FIX (A): docs/fixes.md (MultiPlayer::sendMoverUpdate)
+      const int32_t index = int8_t(message[4 + i]);
+      turret->target = index < 0 ? nullptr : rosterSlot(p, index);  // 0x603511: never 0x80 or more
+    }
+  }
+  p->turretUpdateNumber = uint16_t(number + 1);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603590 ?handleAppMoverWeaponFireUpdate@@YAXKPBX@Z (handleAppMoverWeaponFireUpdate)
+void handleAppMoverWeaponFireUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers() || mplayer()->isServer != 0) return;
+  const auto* message = static_cast<const uint8_t*>(data);
+  int32_t words = 0;
+  for (int32_t i = 0; i < int8_t(message[9]); i++) {
+    Mover* mover = rosterMover(mplayer(), int8_t(message[8]) + i);
+    const int32_t n = message[10 + i];
+    // FIX (A): docs/fixes.md (handleAppMoverWeaponFireUpdate)
+    if (mover != nullptr)
+      mover->addWeaponFireChunks(1, reinterpret_cast<uint32_t*>(const_cast<uint8_t*>(message) + words * 4 + 0x22), n);
+    words += n;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603650 ?handleAppTurretWeaponFireUpdate@@YAXKPBX@Z (handleAppTurretWeaponFireUpdate)
+void handleAppTurretWeaponFireUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers() || mplayer()->isServer != 0) return;
+  const auto* message = static_cast<const uint8_t*>(data);
+  const int32_t count = int8_t(message[8]);
+  int32_t words = 0;
+  for (int32_t i = 0; i < count; i++) {
+    const int32_t n = message[9 + i] & 3;
+    Turret* turret = mplayer()->turretRoster[message[9 + i] >> 2];
+    // FIX (A): docs/fixes.md (handleAppMoverWeaponFireUpdate)
+    if (turret != nullptr)
+      turret->addWeaponFireChunks(1, reinterpret_cast<uint32_t*>(const_cast<uint8_t*>(message) + words * 4 + count + 9), n);
+    words += n;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603730 ?handleAppMoverCriticalHitUpdate@@YAXKPBX@Z (handleAppMoverCriticalHitUpdate)
+void handleAppMoverCriticalHitUpdate(uint32_t, const void* data) {
+  if (!inMissionWithOthers() || mplayer()->isServer != 0) return;
+  auto* message = const_cast<uint8_t*>(static_cast<const uint8_t*>(data));
+  int32_t bytes = 0;
+  for (int32_t i = 0; i < int8_t(message[9]); i++) {
+    Mover* mover = rosterMover(mplayer(), int8_t(message[8]) + i);
+    const uint32_t crits = message[10 + i];
+    Assert(crits < 0x81, crits, " handleAppMoverCritHits: bad numCH ");
+    if (crits != 0) {
+      if (mover != nullptr) mover->addCriticalHitChunks(1, message + bytes + 0x3a, int32_t(crits));  // FIX (A): docs/fixes.md (handleAppMoverWeaponFireUpdate)
+      bytes += int32_t(crits);
+    }
+    const uint32_t radio = message[0x22 + i];
+    Assert(radio < 8, radio, " handleAppMoverCritHits: bad numRDO ");
+    if (radio != 0) {
+      if (mover != nullptr) mover->addRadioChunks(1, message + bytes + 0x3a, int32_t(radio));  // FIX (A): docs/fixes.md (handleAppMoverWeaponFireUpdate)
+      bytes += int32_t(radio);
+    }
+  }
+}
