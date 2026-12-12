@@ -1,0 +1,311 @@
+# The multiplayer port: the plan
+
+MCX.EXE 2.99.7.2601, 2026-12-12. This is a plan: nothing below `MultiPlayer` is ported yet. It is modeled on the
+MechWarrior 3 rebuild's plan of the same name, and its transport is MW3's ENet transport adapted.
+
+**In short.** MechCommander Gold has two layers over DirectPlay 3. The game's side, `MultiPlayer`
+(`network/multplyr.cpp`, 113 functions, 31.3 KB, 0x00601000 to 0x00609450), builds and handles every game message.
+Below it, `SessionManager` and its records (the `LinkUp` library, 202 functions, 50.7 KB, 0x0074a0b0 to 0x00757270)
+run sessions, players, teams and **their own guaranteed delivery**. LinkUp sends every message, guaranteed or not, with
+DirectPlay's plain unreliable `Send` (flags 0, at most 0x200 bytes). It keeps its own send counts, acknowledgements,
+resends, ordering, pings, latency and file transfer. So DirectPlay is used only as a datagram carrier, a name server
+(players, teams, sessions) and a session finder.
+
+The plan keeps both layers as the exe has them and replaces only DirectPlay itself. LinkUp's 25 or so
+`IDirectPlay3` calls go to a small object with the same contract, built on MW3's ENet transport. Peers form a mesh
+over UDP, with a LAN broadcast to find games and a direct `IP:port` to join one. IPX, modem, serial, the lobby
+launch and the Windows registry checks go (FIX (A)). Playing against the original exe is not possible and not a goal.
+
+## 1. What the game uses of DirectPlay
+
+Sources: `analysis-output/platform-calls.tsv` (the interface calls by slot), the decompiled functions, and
+`analysis-output/mcx.asm` for the callers.
+
+### The objects
+
+| Field | Object | Made by |
+|---|---|---|
+| `SessionManager` +0x13c | `IDirectPlay3A` | `CoCreateInstance` in `SessionManager::CreateDirectPlayInterface` (0x0074e900); `QueryInterface` from the lobby's connection in `SetupLobbyConnection` (0x00750c00) |
+| (local) | `IDirectPlayLobby2A` | `DirectPlayLobbyCreateA` (DPLAYX ordinal 4, the only DPLAYX import) in `SessionManager::CreateLobby` (0x00750b00) and `WasLaunchedFromLobby` (0x00750b60); `CoCreateInstance` in `SetupLobbyConnection` |
+
+`SessionManager::SessionManager` (0x0074ddb0) calls `CoInitialize`; `destroy` (0x0074e670) calls `CoUninitialize`.
+
+### The IDirectPlay3A methods called
+
+Each is called once unless a count is given.
+
+| Slot | Method | Caller | What for |
+|---|---|---|---|
+| +0x0c | AddPlayerToGroup | `AddPlayerToGroup` 0x0074fe40 | a player joins a team group |
+| +0x10 | Close | `LeaveSession` 0x0074fb50, `SetupLobbyConnection` | leave |
+| +0x14 | CreateGroup | `CreateGroup` 0x0074fcc0 | the host's three groups: "AllPlayerGroup", "InnerSphereGroup", "ClanGroup" (`MultiPlayer::createSession` 0x00606230) |
+| +0x18 | CreatePlayer | `CreatePlayer` 0x0074f390 | the local player, with a receive event (`CreateEventA`) that nothing waits on (below) |
+| +0x1c | DeletePlayerFromGroup | `RemovePlayerFromGroup` 0x007500e0 | a player leaves a team |
+| +0x2c | EnumGroups | `GetGroups` 0x007519b0 | the groups list |
+| +0x30 | EnumPlayers | `EnumeratePlayers` 0x007518b0 (2), `GetGroups` | the players list, and each group's players |
+| +0x34 | EnumSessions | `GetSessions` 0x00751750, `Dial` 0x00751a90 | the game list: flags 0xd1 (AVAILABLE, ASYNC, PASSWORDREQUIRED, RETURNSTATUS), the application GUID `thisAppGUID` (0x0080a650) |
+| +0x48 | GetPlayerAddress | `FindModems` 0x007509d0 (2) | the modem names |
+| +0x60 | Open | `HostSession` 0x0074f660 (0x82: CREATE, RETURNSTATUS), `JoinSession` 0x0074f8a0 (0x81: JOIN, RETURNSTATUS) | host or join |
+| +0x64 | Receive | `FIDPMessage::ReceiveMessage` 0x0074a6a0 | every message, system ones from id 0 |
+| +0x68 | Send | `SendMessageA` 0x00754350 | **every** message: flags 0 (never DPSEND_GUARANTEED), the size capped at 0x200 |
+| +0x6c | SetGroupData | `SetGroupData` 0x00750200 | a team's record |
+| +0x7c | SetSessionDesc | `LockSession` 0x0074fac0 | the host locks the session (DPSESSION_NEWPLAYERSDISABLED) at launch |
+| +0x98 | InitializeConnection | `InitializeConnection` 0x00750790, `SetCurrentConnection` 0x00750260 | bind the chosen service provider |
+| +0x8c | EnumConnections | `EnumerateConnections` 0x0074ea80 | the service providers |
+| +0x00 / +0x08 | QueryInterface / Release | `SetupLobbyConnection`, `DestroyDirectPlayInterface` 0x0074e9a0 | COM |
+
+The lobby object: GetConnectionSettings (`WasLaunchedFromLobby`, and twice in `SetupLobbyConnection`),
+SetConnectionSettings and Connect (`SetupLobbyConnection`), QueryInterface and Release. This is **the lobby
+launch**: a game started by a lobby program with its session chosen. No such service exists now.
+
+The session it creates (`FIDPSession::FIDPSession` 0x0074cf70): DPSESSIONDESC2 of 0x50 bytes, flags 0x44
+(DPSESSION_KEEPALIVE, DPSESSION_MIGRATEHOST: peer to peer, the host may change), `thisAppGUID`, **at most 6
+players**, a name and a password.
+
+### DirectPlay's system messages it reads
+
+`ProcessSystemMessages` (0x00751d90) takes the messages from id 0 off the system list and calls
+`HandlePreSystemMessage` (0x007556d0), the game's system callback (`SessionManager` +0x118, which is
+`MultiPlayerSystemCallback` 0x00604560), then `HandlePostSystemMessage` (0x00755820):
+
+| Type | DPSYS_ | LinkUp | MultiPlayer |
+|---|---|---|---|
+| 3 | CREATEPLAYERORGROUP | `AddPlayerOrGroup` 0x00754880 | `handleSysCreatePlayer` 0x00601cf0 |
+| 5 | DESTROYPLAYERORGROUP | `PlayerOrGroupLeaving` 0x00754fc0, then `DeletePlayerOrGroup` 0x007550d0 | (case 5) |
+| 7 | ADDPLAYERTOGROUP | the group's `AddPlayer`, the player's `JoinGroup` | `handleSysAddPlayerToGroup` 0x00601d70 |
+| 0x21 | DELETEPLAYERFROMGROUP | the group's `RemovePlayer`, the player's `LeaveGroup` | |
+| 0x31 | SESSIONLOST | stops the frame's processing | `handleLocalPlayerRemoved` 0x00604300 |
+| 0x104 | SETSESSIONDESC | read in `HandlePreSystemMessage` | |
+
+### The Windows calls beside DirectPlay
+
+- Critical sections around the queues and sends, `QueryPerformanceCounter`/`Frequency` and `timeGetTime` for the
+  resend and ping clocks, `GlobalMemoryStatus` (`SendSystemInformation`), `FormatMessageA` (`ReportError`),
+  `MessageBoxA` (`AddConnection`, `AddSession`).
+- The registry: `isTCPAvailable`, `isIPXAvailable` (0x00755460, 0x00755560), `Enable`/`DisableDialupNetworking`
+  (0x00750390, 0x007503f0), `DisableCallerID`/`ReEnableCallerID` (0x0074d560, 0x0074d6d0, around hosting on a modem).
+- `dpdialog.cpp` (0x0074a0b0 to 0x0074a400): a Win32 dialog to pick a connection (`ConnectUsingDialog`,
+  `ConnectWndProc`). Nothing in the game calls `ConnectUsingDialog` (no callers in `mcx.asm`); it is preserved code.
+- **No thread.** `SessionManagerReceiveThread` (0x0074dd60) is a thread routine nobody starts: `CreateThread` is not
+  imported, and nothing takes its address. `SessionManager::ReceiveThread` (0x00752030), despite its name, is called
+  from `ProcessMessages` (0x00751c70) once a frame, inside the critical section. The receive event `CreatePlayer`
+  makes is never waited on. The whole layer runs on the game's thread, so the port needs no threads or locks.
+
+### LinkUp's entry points the game calls
+
+The functions outside LinkUp and `multplyr.cpp` that call into them. The full table, with every caller, can be
+regenerated from `mcx.asm`.
+
+- **The session**: `SessionManager::GetGlobalPointer`, `InitLinkUpHeap`, the constructor, `HostSession`,
+  `JoinSession`, `FindMatchingSession` (the game list, `JoinGame`, `PlayerListHandleEvent`, `LanScreenHandleEvent`),
+  `GetSessions` (`GameList::handleEvent`), `LockSession` (`GOCallback`), `StartGame`, `WasLaunchedFromLobby`
+  (`userInit`).
+- **Players and teams**: `GetPlayer` (the chat windows, the logistics' force messages, `handleLostPlayer`, the
+  player lights, the name boxes: the name at +4, the color at +0x5d8), `GetPlayers` (8 callers), `GetPlayerNumber`
+  (the interface's mouse, the mission results), `GetGroup` (`SessionScreen::draw`), `AddPlayerToGroup` and
+  `RemovePlayerFromGroup` (`SessionScreen::assignPlayer`), `FIDPPlayer::IsInGroup`
+  (`Logistics::prepareMultiplayerScenario`).
+- **Messages**: `SendMessageToGroupGuaranteed` (27 callers: `MultiPlayer`'s senders, the logistics' force messages,
+  the session screen), `SendPing` (the ready room's list, `SessionScreen::handleEvent`), `SendLatencyInfo`
+  (`StartMissionCallback`), `ProcessMessages` (through `MultiPlayer::processReceiveList`),
+  `MessageTagger::Clear`.
+- **Connections**: `ConnectTCP`, `ConnectIPX`, `ConnectModem`, `ConnectComPort`, `FindModems`, `GetModemName`,
+  `Dial`, `CancelDialing`, `isTCPAvailable`, `isIPXAvailable`, `isModemAvailable` (the front end's network menus,
+  logistics M1b).
+- **Stats**: `GetStats` (`viewWindow::display`).
+
+`MultiPlayer`'s entry points are listed in `docs/porting-order.md` (layer 7's callers): the object, mission, interface,
+ABL and logistics code call its `add*Chunk`, `send*`, `addTo*Roster`, `processReceiveList`, `players*`, `init`,
+`createSession`, `joinSession`, `leaveSession` and `destroy`.
+
+## 2. LinkUp's own protocol
+
+Every message starts with an 8-byte header (`FIMessageHeader` / `FIGuaranteedMessageHeader`):
+
+| Offset | Size | What |
+|---|---|---|
+| +0 | 2 | the type (low 10 bits, `& 0x3ff`), 0x0800 a flag cleared before every send, 0x1000 "guaranteed" |
+| +2 | 6 | one send count per player number (0 to 5): the guaranteed message's sequence for that receiver |
+
+- **Guaranteed sends** (`SendMessageToPlayerGuaranteed` 0x00753f80): the player's count goes up by one and is
+  written at +2 + its number, then the message is sent and a copy is kept on the player's verify list
+  (`FIDPPlayer::AddToVerifyList`) with its send time. `UpdatePlayerGuaranteedMessages` (0x007529b0) resends each
+  copy when the player's resend time times its tries has passed. A full verify list removes the player from the game
+  (`RemovePlayerFromGame` 0x0074ffb0). To a group or all (`SendMessageToGroupGuaranteed` 0x00753470) is one
+  guaranteed send per member. To the server (`SendMessageToServerGuaranteed` 0x007541b0) goes to the session's
+  server player (`SessionManager` +0xc4).
+- **Acknowledgements** (type 1, "verify"): each frame the receiver gathers what it got in six buffers (+0xb4c, one
+  per sender: a count byte at +2, then 6 bytes each) and sends them at the end of `ReceiveThread`, and from
+  `SendVerifies` 0x00751b70. The sender's `RemoveFromVerifyList` drops the copies and measures the round trip.
+- **Order**: `FIDPPlayer::HandleIncomingMessage`, `SetNextIncomingSendCount` and `NextMessageToProcess` deliver each
+  sender's guaranteed messages in count order. `ProcessGuaranteedMessages` (0x00751e50) hands them to the
+  application.
+- **Not guaranteed**: `BroadcastMessage` 0x00754260 (the mover and turret updates) and `SendMessageToServer`
+  0x00754280 (`updateServer`'s player update).
+- **Before an id**: a joiner has no player number until the host gives one (`GivePlayerAnID` 0x00754700, type 2).
+  Guaranteed messages sent before then wait on a list (+0x54) and go out in `SendPreIDGuaranteedMessages`
+  (0x00753360).
+- **The server**: one player is the game's server (the host at first). `SwitchServers` (0x00753e50) and
+  `MultiPlayer::switchServers` move it when it leaves, chosen from the latencies (types 0xa to 0xc).
+- **Files**: `FileTransferInfo` and `UpdateFilesToSend` (0x00752bc0) send a file in pieces (types 7 and 8), for the
+  mission a host has and a joiner lacks (`sendFileInquiry`, `handleAppFileInquiry`).
+
+LinkUp's own types:
+
+| Type | What | Sent by | Handled by |
+|---|---|---|---|
+| 1 | verify: the guaranteed messages received | `ReceiveThread`, `SendVerifies` | `RTProcessApplicationMessage` |
+| 2 | a player's id and number | `AddPlayerOrGroup`, `SetupLobbyConnection` | `HandleApplicationMessage` |
+| 3 | the players in a group | `SendPlayersInGroupMessages` 0x007531c0 | `HandleApplicationMessage` |
+| 5 | start the game | `StartGame` 0x00752f00 | `HandleApplicationMessage` |
+| 6 | a new server | the constructor's prepared header | `handleAppNewServer` 0x00601e80 |
+| 7, 8 | a file's start and its pieces | `CreateBeginTransferMessage`, `PrepareNextMessage` | `HandleApplicationMessage` |
+| 9 | a player removed | `RemovePlayerFromGame` | `handleLocalPlayerRemoved` |
+| 0xa | ping | `SendPing` 0x00752f80 | `HandlePingUpdate` 0x00756030 |
+| 0xb | system information (the memory) | `SendSystemInformation` 0x0074f950 | `ProcessSystemInfoMessage` |
+| 0xc | latencies | `SendLatencyInfo` 0x00753d10 | `ProcessLatencyMessage`; the game's callback then asks `ReadyToChooseServer` |
+
+Type 4 has no sender or handler in the scan of header writes (every `& 0xfc00 | n` and `= 0x10nn` store in the
+decompiled code).
+
+## 3. The game's messages
+
+`MultiPlayerApplicationCallback` (0x006046a0) handles each message by its type. All but 0x19, 0x1a and 0x22 are
+guaranteed. "Group" is `SendMessageToGroupGuaranteed` (0: all players), "server" is
+`SendMessageToServerGuaranteed`, "player" is `SendMessageToPlayerGuaranteed`.
+
+| Type | Message | Sender (size in bytes, with the header) | Route | Handler |
+|---|---|---|---|---|
+| 0xd | chat | `MultiPlayer::sendChat` 0x00606690 (text + 10) | group or a player | `MPlayer` +0x408, which is `handleAppChat` 0x00601df0 |
+| 0xf | check in | `sendPlayerCheckIn` 0x006067d0 (10); `sendReadyForBattle` also writes it | server | `handleAppPlayerCheckIn` 0x00601ea0 |
+| 0x10 | player setup | `sendPlayerSetup` 0x006068b0 (0x14) | group, or one player | `handleAppPlayerSetup` 0x00601f90 |
+| 0x11 | check-in receipt | `sendPlayerCheckInReceipt` 0x006069c0 (0xc) | server | `handleAppPlayerCheckInReceipt` 0x006020f0 |
+| 0x13 | start planning | `sendStartPlanning` 0x00606a70 (8) | group | `handleAppStartPlanning` 0x00602190 |
+| 0x14 | start the scenario | `sendStartScenario` 0x00606f70 | group | `handleAppStartScenario` 0x006023b0 |
+| 0x15 | end the scenario | `sendEndScenario` 0x00607150 (0xc) | group | `handleAppEndScenario` 0x00602590 |
+| 0x16 | a player's order | `sendPlayerOrder` 0x00607220 (0x1a) | server | `handleAppPlayerOrder` 0x006025b0 (2.2 KB) |
+| 0x17 | a mover group | `sendPlayerMoverGroup` 0x00607550 (0xc) | group | `handleAppPlayerMoverGroup` 0x00603040 |
+| 0x18 | artillery | `sendPlayerArtillery` 0x006076b0 (0x14) | group | `handleAppPlayerArtillery` 0x006031a0 |
+| 0x19 | mover states | `sendMoverUpdate` 0x00607840 (counted) | broadcast, not guaranteed | `handleAppMoverUpdate` 0x00603270 |
+| 0x1a | turret states | `sendTurretUpdate` 0x00607a30 (counted) | broadcast, not guaranteed | `handleAppTurretUpdate` 0x00603440 |
+| 0x1b | mover weapon fire | `sendMoverWeaponFireUpdate` 0x00607c00 (counted) | group | `handleAppMoverWeaponFireUpdate` 0x00603590 |
+| 0x1c | turret weapon fire | `sendTurretWeaponFireUpdate` 0x00607d90 (counted) | group | `handleAppTurretWeaponFireUpdate` 0x00603650 |
+| 0x1d | critical hits | `sendMoverCriticalHitUpdate` 0x00607f70 (counted) | group | `handleAppMoverCriticalHitUpdate` 0x00603730 |
+| 0x1e | weapon hits | `sendWeaponHitUpdate` 0x00608160 (counted) | group | `handleAppWeaponHitUpdate` 0x006038a0 |
+| 0x1f | world state (mines, fires, artillery, script messages, kill stats) | `sendWorldStateUpdate` 0x00608270 (counted; `WorldStateChunk::pack`) | group | `handleAppWorldStateUpdate` 0x00603b20 |
+| 0x20 | deploy a force (a mech or a vehicle) | `Logistics::SendAddMechMessage` 0x006fe1c0, `SendAddVehicleMessage` 0x006fe330 (count * 2 + 0xd) | group | `Logistics::HandleDeployForceMessage` |
+| 0x21 | remove a force | `Logistics::SendRemoveForceMessage` 0x006fe160 (10) | group | `Logistics::HandleRemoveForceMessage` |
+| 0x22 | player update | `MultiPlayer::updateServer` 0x00608610 (6) | server, not guaranteed | `handleAppPlayerUpdate` 0x00603f80 |
+| 0x23 | prepare the scenario | `sendPrepareScenario` 0x00606c50 (8) | group | inline: clears `MPlayer` +0x39c, `Logistics::handlePrepareScenarioMessage` |
+| 0x24 | ready for battle | `sendReadyForBattle` 0x00606b60 (10) | group | `handleAppReadyForBattle` 0x006021b0 |
+| 0x25 | file inquiry | `sendFileInquiry` 0x00608450 (name + 9) | the team group | `handleAppFileInquiry` 0x00604070 |
+| 0x26 | file report | `handleAppFileInquiry` (name + 0xd) | the asking player | `handleAppFileReport` 0x00604160 |
+| 0x27 | load the mission | `MPLoadWorkedCallback` 0x0070c5f0 | group | `handleAppLoadMission` 0x006041c0 |
+| 0x28 | start | `StartMissionCallback` 0x0070c7d0 | group | `handleAppStart` 0x00604200 |
+| 0x29 | join a team | `SessionScreen::assignPlayer` 0x0070e6b0 (0xe) | group | `handleAppJoinTeam` 0x00602260 |
+| 0x2a | switch screen | `SessionScreen::activate` 0x0070e120 (0x10) | group | `handleAppSwitchScreen` 0x00602380 |
+| 0x2b | resource points | no sender found by the header scan | | `handleAppRPUpdate` 0x006022b0 |
+| 0x2c | techbase | `techTabRoutine` 0x0070c900, `SessionScreen::lockControls` 0x007102c0 (0x10) | group | `handleAppTechbaseChange` 0x00602330 |
+| 0x2d | checked in to the session screen | `SessionScreen::activate` (8) | group | inline: `MPlayer` +0x3b4, `SessionScreen::someoneCheckedIn` |
+| 0x64 | a test message | `SendAndReceiveTestMessages` 0x006105f0 (debug) | group | |
+
+The senders in the logistics and the session screen are logistics stories M2b, M3 and M3b (`docs/logistics.md`).
+
+## 4. The replacement
+
+**The boundary is DirectPlay's interface, not LinkUp's.** MW3 replaced its network layer (zNetwork) whole, because
+zNetwork leaned on DirectPlay's guaranteed delivery. MechCommander's LinkUp does its own, over unreliable datagrams,
+so the faithful port keeps LinkUp and gives it what it asked of DirectPlay:
+
+- **datagrams** up to 0x200 bytes, to a player or to all, **not guaranteed**: ENet's unsequenced, unreliable channel.
+  LinkUp's own resends, acknowledgements and order then work as in the exe, and its timings (resend times, pings,
+  latencies, server choice) measure the real link;
+- **a name server**: the host gives player and group ids, and tells everyone of players and groups made, joined, left
+  or destroyed, and of the session's description. These are DirectPlay's system messages (section 1's table), carried
+  on ENet's reliable channel as MW3's transport already does (its `kPlayer`, `kGroupMade`, `kGroupAdd`, `kDesc`...);
+- **sessions**: open as host or join, at most 6 players, locked at launch; the host may migrate (DPSESSION_MIGRATEHOST,
+  a new host from the lowest id, as MW3's);
+- **finding sessions**: a LAN broadcast and a direct `IP:port`, answered with the session's name, players, limit and
+  password flag (EnumSessions' fields).
+
+That is MW3's `EnetTransport` (its `host`, `join`, `create_player`, groups, `set_data`, `set_session_desc`,
+`find_sessions`, `send`, `receive`), with one change: LinkUp's datagrams go unreliable. A thin `DirectPlay3` object
+(the slots of section 1, in a FIX (A) file) turns LinkUp's calls into the transport's and the transport's events into
+DPSYS_ messages in LinkUp's receive buffers, so `SessionManager` keeps the exe's code paths.
+
+**Connections.** One provider, TCP/IP's, shown as "LAN / Internet". `isTCPAvailable` answers yes; `isIPXAvailable`
+and `isModemAvailable` answer no, so the front end's IPX, modem and serial buttons are off as on a machine without
+them (FIX (A)). The modem, serial, dial-up and caller-ID code is ported for preservation, and its DirectPlay and
+registry calls answer "not available". `dpdialog.cpp` is ported and never called.
+
+**The lobby launch.** `WasLaunchedFromLobby` answers no (no `DirectPlayLobbyCreateA`): `userInit` goes on as when no
+lobby started it, and `launchedFromLobby` stays 0. `SetupLobbyConnection` is ported and unreachable. A `--join` on the
+command line covers starting straight into a game, as in MW3.
+
+**Ports.** MW3 uses UDP 27930 (game) and 27931 (discovery). MC's should differ so both rebuilds can run on one
+machine, for example 27940 and 27941 (to decide). Internet play needs the host's port forwarded; UPnP mapping, as in
+MW3's piece 9c, is a later story.
+
+**Against the original exe**: not possible. It would need DirectPlay 3's wire protocol reimplemented. Two rebuilds
+play each other.
+
+## 5. Payload hazards: 64-bit and byte order
+
+The wire is little-endian x86 data laid out by offset. The port reads and writes each field by offset, and never casts
+a struct onto a buffer.
+
+- **Pointers.** `FIDPMessage` (0x28 bytes) holds its buffer's pointer at +0x18, and the receive lists hold
+  `FIDPMessage` pointers. None goes on the wire; they become host pointers in our own structs (FIX (A), as the other
+  heaps' records).
+- **Player ids.** DirectPlay's DPIDs are 32 bits; ours stay 32 bits, 0 meaning all players and the system sender.
+  LinkUp keeps both the id (`FIDPPlayer` +0x184) and the player number (+0x5d8, 0 to 5).
+- **Sizes.** The counted messages (0x19 to 0x1f, 0x20) carry their counts. The exe trusts them; the port checks the
+  size against the counts before reading, and drops a message that doesn't fit (a peer's message is untrusted).
+- **The 0x200 cap.** `SendMessageA` truncates longer messages, as the exe does. `WorldStateChunk::pack` and the update
+  builders size their messages under it. The truncation is kept and logged in the tests.
+- **Timers.** `QueryPerformanceCounter` ticks and `TicksPerMS` set the resend and ping clocks. The port's counter
+  keeps the exe's 32-bit wrap (the low part only is compared).
+
+## 6. Tests
+
+- **Differential, as everywhere**: `SessionManager`'s and `MultiPlayer`'s functions against the exe in Unicorn, with
+  DirectPlay's interface as a recording stub on the original's side (the slots of section 1) and the port's
+  `DirectPlay3` object recording on its side. Compared: the calls and their arguments, every byte sent, the lists
+  (players, groups, verify lists, the send counts), and the game's state the handlers change.
+- **The protocol in one process**: two or more `SessionManager`s on an in-process loopback transport, with loss,
+  delay and reordering. Checks: every guaranteed message arrives once and in order, a full verify list removes the
+  player, the server moves when it leaves.
+- **Two processes on this Mac's loopback**, headless and silent: one hosts, one finds it on the LAN and joins, both
+  reach the session screen, chat, launch a small mission, see each other's units move and fire, and end the game.
+- **The receive path fuzzed**: random and truncated messages never crash.
+
+## 7. The split
+
+Sizes are the decompiled bytes, as in `docs/logistics.md` (at most about 12 KB each). Each story ports its functions
+with their tests and retires the hooks named.
+
+| # | Story | KB | Functions | Retires | After |
+|---|---|---|---|---|---|
+| N1 | The transport: MW3's `EnetTransport` adapted (unreliable datagrams, the name server, sessions of 6, LAN broadcast and direct address, host migration), an in-process loopback, the loss and lag shim, `--host` and `--join` | new code | | | |
+| N2 | LinkUp's messages, lists and players: `FIDPMessage`, `FIDPMsgList`, the `FLinkedList` templates, `FIDPPlayer` (verify lists, send counts, latency, groups) | 7.8 | 42 | | |
+| N3 | LinkUp's groups, sessions, protocols and file transfers: `FIDPGroup`, `FIDPSession`, `FIDPNetworkProtocol`, `FileTransferInfo`, the LinkUp heap | 6.4 | 36 | | N2 |
+| N4 | `SessionManager`'s life and connections: the constructor, destructor and `destroy`, the DirectPlay object (our `DirectPlay3` over N1), the message queues, the connections (TCP/IP), `ReportError`, the global pointer | 6.7 | 22 | | N1, N3 |
+| N5 | The connections that are gone, preserved: IPX, modem, serial, dial-up, caller ID, the lobby launch (`WasLaunchedFromLobby`, `SetupLobbyConnection`), `dpdialog.cpp`; the availability checks | 6.1 | 24 | `userInit`'s FIX row in part (`WasLaunchedFromLobby`) | N4 |
+| N6 | Sessions, players and groups: host, join, find, lock, leave; create, enumerate, add and remove players and groups; the system messages (`HandlePre`/`PostSystemMessage`); the ids; the server switch; the stats | 11.6 | 41 | `chatHooks.localPlayerId`, `playerName`, `playerColorIndex`; `gameListHooks.sessions`, `findSession` (GameList then compared to the exe); `multiPlayerHooks.localPlayerId`, `getPlayerNumber`; `missionResultsHooks.playerFromNumber`; `cameraHooks.sessionStats` | N4 |
+| N7 | Messages: send (to a player, a group, the server, all), the guaranteed layer (verifies, resends, order, pre-id messages), receive and process, pings and latencies, files | 12.0 | 34 | `multiPlayerHooks.sendMessageToServerGuaranteed` | N6 |
+| N8 | `MultiPlayer`'s life and session: new and delete, the three `init`s, the update frequencies, the start-up parameters, create, join and leave the session, the callbacks, the system handlers, a lost player, the connect status window, the counts and teams | 11.2 | 38 | `userInit`'s MultiPlayer FIX row (MC1-191); `missionHooks.setupLobbyGame`, `deleteMultiPlayer`; `missionResultsHooks.leaveSession`; `logMainHooks.leaveSession` (MC1-266's); `briefingScreenHooks.homeTeamCount`, `team`, `localPlayerName`; `AblGameState`'s `isServer` | N7 |
+| N9 | The pre-game messages: chat, check in and its receipt, player setup, start planning, ready for battle, prepare, start and end the scenario, files (inquiry, report, send), load mission, start, join team, switch screen, resource points, techbase, player update | 5.3 | 32 | `multiPlayerHooks.handleAppPlayerCheckIn`; `chatHooks.sendChat`; `briefingScreenHooks.sendChat`, `sendReadyForBattle`; `scenarioHooks.sendEndScenario` | N8 |
+| N10 | In the mission, the orders and the units' states: orders, mover groups, artillery; mover and turret updates; weapon fire; critical hits; the rosters; `updateClients` | 9.0 | 22 | `parserHooks` `sendPlayerOrder`, `sendPlayerMoverGroup`; `multiPlayerHooks.sendPlayerArtillery`; `scenarioHooks.addToMoverRoster`, `addToPlayerMoverRoster`, `addToLocalMovers`, `updateClients`, `processReceiveList` | N8 |
+| N11 | In the mission, the hits and the world: weapon hits, the world state chunks (mines, fires, artillery, script messages, kill stats), their queues | 6.3 | 24 | `artilleryHooks.addMineChunk`; `fireHooks.addLightOnFireChunk`; `trainHooks`' chunks; `AblGameState`'s `addMissionScriptMessageChunk`; the `sendWeaponHitChunk` FIX row's stand-in | N8 |
+| N12 | Two rebuilds play: the two-process test through the front end and a mission, the fuzzing, UPnP when hosting (if wanted) | new code | | | N1 to N11, logistics M1b, M2, M2b, M3, M3b |
+
+Together 82.4 KB in N2 to N11 (`multplyr.obj`'s templates go with N8, `TacticalOrder`'s copy with N10). N2 and N3 can run beside N1. N9,
+N10 and N11 can run beside each other once N8 is in. The front end's network screens and the lobby are the logistics
+stories M1b, M2, M2b, M3 and M3b; they wait on N6 and N8 for real sessions, and until then keep their hooks.
+
+## Open
+
+- The ports (27940 and 27941?).
+- Whether the guaranteed layer's timings need a floor or a cap on a fast LAN (LinkUp measured 1999's modems and LANs):
+  kept as the exe has them unless a test shows a problem.
+- MC1-219 (the ABL debugger's network callback) waits on N8.
