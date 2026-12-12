@@ -229,9 +229,91 @@ so the faithful port keeps LinkUp and gives it what it asked of DirectPlay:
   password flag (EnumSessions' fields).
 
 That is MW3's `EnetTransport` (its `host`, `join`, `create_player`, groups, `set_data`, `set_session_desc`,
-`find_sessions`, `send`, `receive`), with one change: LinkUp's datagrams go unreliable. A thin `DirectPlay3` object
+`find_sessions`, `send`, `receive`), adapted (N1, MC1-268: `src/network/transport.h`, `src/frontend/sdl/net_enet.cpp`).
+What changed from MW3's:
+
+- **Sends are unreliable unless asked.** LinkUp's datagrams take ENet's unreliable channel; the reliable one carries
+  only the name server's news. MW3's send-done event (its latency measure) is gone: LinkUp measures its own.
+- **The session carries a password and DirectPlay's flags** (DPSESSIONDESC2's `lpszPassword`, `dwFlags`). A joiner
+  sends the password with its hello, and the host refuses a wrong one, a full session, and a session with
+  DPSESSION_NEWPLAYERSDISABLED (`LockSession`). MW3 locked a game by its fourth user word instead. The search's answer
+  carries the flags and whether a password is needed; the password itself goes only to players in the session, so a
+  new host after a migration can check joiners.
+- **No system message to the player whose call made the change**, as DirectPlay: a group made, joined or left, data
+  set or the session's description changed here applies here without an event; the others get one. MW3 told the
+  maker too, because its lobby needed it.
+- **Only the host's word counts** for the session's description, new players and kicks, and only the host may kick;
+  a player's datagram must come over that player's own link. After a migration the players take the new host's word
+  (the host is known by its id).
+  MW3 believed any peer.
+- **At most 6 players** (`FIDPSession`'s limit), checked when hosting, when changing the description and in the
+  search's answers; the protocol's words are `MCGR?` and `MCGR!`, and the shim's variables `MCG_NET_LOSS` and
+  `MCG_NET_DELAY`.
+- **DPSYS_SESSIONLOST is not made yet.** DirectPlay sends it when the local machine loses the session; N4 decides when
+  the transport says so (all links gone while not hosting).
+
+`--host` and `--join ADDR[:PORT]` are parsed by `net::parseNetStart` (N1) and given to `mcg` in N8. A thin `DirectPlay3` object
 (the slots of section 1, in a FIX (A) file) turns LinkUp's calls into the transport's and the transport's events into
 DPSYS_ messages in LinkUp's receive buffers, so `SessionManager` keeps the exe's code paths.
+
+### The transport's wire (N1)
+
+One ENet host per machine (16 peers: 6 players and joins in progress), two channels: 0 reliable and ordered, 1
+unreliable and unsequenced. Every frame starts with a kind byte; fields are little-endian, written by offset, not
+as structs. A `str` or `bytes` is a u32 length and that many bytes. A `desc` is `str` name, `str` password, u32 flags,
+u32 player limit, 4 × u32 user words.
+
+| Kind | Frame | Sent | Fields after the kind |
+|---|---|---|---|
+| 1 | game | a player to a player, a group's members or all; channel 1, or 0 when guaranteed | u32 from, u32 to, LinkUp's datagram |
+| 2 | hello | joiner to host | u32 protocol (1), `str` password |
+| 3 | welcome | host to joiner | `desc`, u32 host id, u32 count, per player: u32 id, `str` short name, `str` long name, u32 IP, u16 port, `bytes` data; u32 count, per group: u32 id, `str` name, `bytes` data, u32 count, u32 member ids |
+| 4 | create | joiner to host | `str` short name, `str` long name |
+| 5 | id | host to joiner | u32 its id, u32 count, per player made since its welcome: u32 id, `str`, `str`, u32 IP, u16 port |
+| 6 | player | host to the others | u32 id, `str`, `str`, u32 IP, u16 port |
+| 7 | mesh | a new player to each other player, over its own link | u32 its id |
+| 8 | group made | the maker to all | u32 id, `str` name |
+| 9 | group gone | to all | u32 id |
+| 10, 11 | group add, delete | to all | u32 group, u32 player |
+| 12 | data | to all | u8 group (1) or player (0), u32 id, `bytes` data |
+| 13 | kick | host to a player | (none) |
+| 14 | refused | host to joiner | (none) |
+| 15 | desc | host to the others | `desc` |
+
+**Joining.** The joiner links to the host, sends hello, and waits up to 5 s for welcome or refused. Creating its
+player sends create and waits up to 5 s for id (or refused, when two joiners were welcomed for the last place). It
+then links to every other player, and each link's first frame is mesh. A frame for a player whose link is not up yet
+waits on that player and goes when it is. A mesh that comes before the host's player frame holds the player unnamed
+(not listed, no event) until the player frame names it. Group ids are 0x10000 × the maker's id plus a count, so
+they need no word from the host and stay apart from player ids.
+
+**The host leaving.** When the host's link goes, the lowest listed id left is the host. That machine starts hosting:
+it answers hello and create, gives ids after the highest it knows, answers the LAN's search, and gets DPSYS_HOST.
+
+**Trust.** Every frame is a peer's, so:
+- a game frame counts only when its `from` is the player of the link it came over;
+- welcome, id and refused count only from the link a join went out on, and a second welcome is dropped;
+- player, desc and kick count only from the host's player, by id;
+- mesh is dropped for a player already linked over another link;
+- group and data frames count only from a player in the session;
+- create counts only from a link with no player;
+- a frame cut short is dropped whole;
+- a joiner refuses a welcome that doesn't list the host.
+
+**The search.** A probe is `MCGR?` padded with zeros to 128 bytes. A hosting machine answers it on its discovery
+port (UDP 27941, bound while hosting) and on its game port, where it is taken before ENet reads the datagram. The
+answer is `MCGR!`, u32 protocol, u16 game port, `str` name (at most 63 bytes), u32 players, u32 limit, u32 flags,
+u8 password needed, 4 × u32 user words: at most 101 bytes. So a host is no use for amplifying traffic sent with a
+forged source address:
+- probes under 128 bytes get no answer, so no answer is larger than its probe;
+- each source address gets at most 4 answers a second (the table of addresses drops quiet ones past 256).
+
+The searcher sends a probe each second, to the LAN's broadcast address or to one address, and keeps the answers by
+address. An answer is dropped when its protocol is another, its port is 0, its limit is 0 or above 6, or its
+players are more than its limit. Its name is cut at its first NUL and at 63 bytes, and control characters show as `?`.
+
+**The shim.** `NetOptions::loss` (or `MCG_NET_LOSS`) drops that share of the unreliable frames as they arrive;
+`delay_ms` (or `MCG_NET_DELAY`) holds everything received that long before `receive` hands it up.
 
 **Connections.** One provider, TCP/IP's, shown as "LAN / Internet". `isTCPAvailable` answers yes; `isIPXAvailable`
 and `isModemAvailable` answer no, so the front end's IPX, modem and serial buttons are off as on a machine without
@@ -242,8 +324,8 @@ registry calls answer "not available". `dpdialog.cpp` is ported and never called
 lobby started it, and `launchedFromLobby` stays 0. `SetupLobbyConnection` is ported and unreachable. A `--join` on the
 command line covers starting straight into a game, as in MW3.
 
-**Ports.** MW3 uses UDP 27930 (game) and 27931 (discovery). MC's should differ so both rebuilds can run on one
-machine, for example 27940 and 27941 (to decide). Internet play needs the host's port forwarded; UPnP mapping, as in
+**Ports.** MW3 uses UDP 27930 (game) and 27931 (discovery). MC's are UDP 27940 (game) and 27941 (discovery), so
+both rebuilds can run on one machine (decision 718). Internet play needs the host's port forwarded; UPnP mapping, as in
 MW3's piece 9c, is a later story.
 
 **Against the original exe**: not possible. It would need DirectPlay 3's wire protocol reimplemented. Two rebuilds
@@ -305,7 +387,6 @@ stories M1b, M2, M2b, M3 and M3b; they wait on N6 and N8 for real sessions, and 
 
 ## Open
 
-- The ports (27940 and 27941?).
 - Whether the guaranteed layer's timings need a floor or a cap on a fast LAN (LinkUp measured 1999's modems and LANs):
   kept as the exe has them unless a test shows a problem.
 - MC1-219 (the ABL debugger's network callback) waits on N8.

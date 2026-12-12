@@ -211,6 +211,7 @@ add_library(mcgcore STATIC
   src/Sound/soundsys.cpp
   src/Sound/radio.cpp
   src/network/multplyr.cpp
+  src/network/netstart.cpp
   src/Terrain/terrain.cpp
   src/Terrain/terrmap.cpp
   src/Terrain/terrtxm.cpp
@@ -350,15 +351,31 @@ endif()
 mcg_copy_runtime_dlls(mcgdifftests)
 add_dependencies(mcgdifftests mcgpak)  # test_mcgpak_all.py starts it
 
+# ENet 1.3.18 (third_party/enet, MIT): the network under LinkUp (docs/multiplayer-port.md section 4), unmodified, its
+# warnings not ours. unix.c's feature macros as its own build finds them on macOS and Linux.
+add_library(enet STATIC
+  third_party/enet/callbacks.c third_party/enet/compress.c third_party/enet/host.c third_party/enet/list.c
+  third_party/enet/packet.c third_party/enet/peer.c third_party/enet/protocol.c third_party/enet/unix.c
+  third_party/enet/win32.c)
+target_include_directories(enet PUBLIC third_party/enet/include)
+target_compile_options(enet PRIVATE "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
+if(WIN32)
+  target_link_libraries(enet PUBLIC ws2_32 winmm)
+else()
+  target_compile_definitions(enet PRIVATE HAS_FCNTL=1 HAS_POLL=1 HAS_GETADDRINFO=1 HAS_GETNAMEINFO=1
+                             HAS_INET_PTON=1 HAS_INET_NTOP=1 HAS_MSGHDR_FLAGS=1 HAS_SOCKLEN_T=1)
+endif()
+
 # The SDL3 front end (src/frontend/sdl): it stands in for DirectX and Win32, one to one.
 if(TARGET SDL3::SDL3)
   add_library(mcgsdl STATIC
     src/frontend/sdl/app.cpp
     src/frontend/sdl/audio_sdl.cpp
     src/frontend/sdl/display_sdl.cpp
+    src/frontend/sdl/net_enet.cpp
   )
   target_include_directories(mcgsdl PUBLIC src)
-  target_link_libraries(mcgsdl PUBLIC mcgcore rekit_sdl SDL3::SDL3)
+  target_link_libraries(mcgsdl PUBLIC mcgcore rekit_sdl SDL3::SDL3 enet)
 
   add_executable(mcg src/frontend/sdl/main.cpp)
   target_link_libraries(mcg PRIVATE mcgsdl)
@@ -368,6 +385,7 @@ if(TARGET SDL3::SDL3)
   add_executable(mcgsdltests
     tests/main.cpp
     tests/test_window.cpp
+    tests/test_net_enet.cpp
   )
   target_include_directories(mcgsdltests PRIVATE tests)
   target_link_libraries(mcgsdltests PRIVATE mcgsdl rekit_test_build)
