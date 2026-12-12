@@ -1902,3 +1902,14 @@ When a mission ends the game writes the next mission's starting force from what 
   modem's caller id while hosting (and back on after), and switch Windows' automatic dial-up off. All of it is kept;
   the rebuild answers that none of these is there, and TCP/IP always is.
 - A small "connect" dialog (pick a connection, host or join) is in the code but nothing opens it.
+
+## The messages before a multiplayer mission (MC1-276)
+
+- When the host asks whether everyone has a mission file, each player answers with the file's "checksum", which is
+  just the file's first four bytes read as a number. Two different missions that start with the same four bytes pass
+  the check.
+- A chat line longer than about 250 characters (with the sender's name) overflowed the buffer the game builds the
+  debugger's copy of it in. That copy is only printed when the ABL debugger is running.
+- The code has a "check-in receipt" message, a "send this file" call and a player update for the server, but the game
+  never sends any of them. There is also a network test loop that sends two test messages every 50 ms until Escape is
+  pressed; it is only reached from a debug start-up path.

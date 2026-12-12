@@ -149,8 +149,9 @@ class aChatWindow : public aObject {
 // MCX.EXE 2.99.7.2601 @ 0x00617d80 ?ScenarioChatCallback@@YAXPAVFIDPMessage@@PAX@Z (ScenarioChatCallback)
 void ScenarioChatCallback(FIDPMessage* message, void* data);
 
+void networkSendChat(uint32_t to, const char* text);
 struct ChatHooks {
-  void (*sendChat)(uint32_t to, const char* text) = nullptr;  // stands for MultiPlayer::sendChat 0x00606690
+  void (*sendChat)(uint32_t to, const char* text) = networkSendChat;  // MultiPlayer::sendChat 0x00606690; a test seam
   int32_t (*smutiProcess)(uint8_t* text, aPort* port, int32_t x, int32_t y) = nullptr;  // stands for SMUTI::process 0x00728ed0
   void (*scenarioChat)(FIDPMessage* message) = nullptr;  // stands for ScenarioChatCallback 0x00617d80
 };

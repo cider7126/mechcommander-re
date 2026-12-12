@@ -405,7 +405,7 @@ not ported yet, not fixes, and null does nothing.
 
 | Hook | Retired by |
 |---|---|
-| `handleAppChat`, `sendChat`, `sendPlayerSetup`, `sendStartScenario`, `handleAppPlayerCheckIn`, `handleAppPlayerSetup`, `handleAppPlayerCheckInReceipt`, `handleAppStartPlanning`, `handleAppStartScenario`, `handleAppEndScenario`, `handleAppPlayerUpdate`, `handleAppReadyForBattle`, `handleAppFileInquiry`, `handleAppFileReport`, `handleAppLoadMission`, `handleAppStart`, `handleAppJoinTeam`, `handleAppSwitchScreen`, `handleAppRPUpdate`, `handleAppTechbaseChange` | N9 |
+| `handleAppChat`, `sendChat`, `sendPlayerSetup`, `sendStartScenario` and the N9 handlers | N9 (MC1-276): now seams that default to the ported functions |
 | `sendPlayerArtillery`, `handleAppPlayerOrder`, `handleAppPlayerMoverGroup`, `handleAppPlayerArtillery`, `handleAppMoverUpdate`, `handleAppTurretUpdate`, `handleAppMoverWeaponFireUpdate`, `handleAppTurretWeaponFireUpdate`, `handleAppMoverCriticalHitUpdate` | N10 |
 | `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate` | N11 |
 | `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer`, `someoneCheckedIn` (Logistics and the session screen) | M2b (milestone 4, not filed yet) |
@@ -436,6 +436,56 @@ world it touches and every call it makes (about 13,800 checks). `tests/test_dpob
 times over loopback (the heap) and joins one with `--join`'s address to a host that removes it (type 9 handled once, a
 chat sent after it never handled, the host sees it go). `tests/test_gui.cpp` `gui_multiplayer_dialogs` shows the
 dialogs on a real `ReusableDialog`; the guards are `tests/test_multiplayer_bounds.cpp`'s.
+
+### The pre-game messages (N9)
+
+`src/network/multplyr.cpp` (MC1-276) ports the messages of the lobby and the briefing: the senders `sendChat`,
+`sendPlayerSetup`, `sendStartPlanning`, `sendReadyForBattle`, `sendPrepareScenario`, `sendStartScenario`,
+`sendEndScenario` and `sendFileInquiry`; the handlers of chat (0xd), check-in (0xf), player setup (0x10), check-in
+receipt (0x11), start planning (0x13), start and end the scenario (0x14, 0x15), player update (0x22), ready for battle
+(0x24), file inquiry and report (0x25, 0x26), load mission (0x27), start (0x28), join team (0x29), switch screen
+(0x2a), resource points (0x2b) and techbase (0x2c); `getCheckSum`; and the debug pair `TestMsgCallback` and
+`SendAndReceiveTestMessages` (Asystem.cpp's: an endless send-and-receive loop of type 0x64 that only Escape ends, an
+assert "User exited"; called by `StartMultiplayerGame` 0x006106a0, not ported yet). Never called, ported and
+preserved: `sendPlayerCheckInReceipt` (0x006069c0), `sendFile` (0x00608420) and `updateServer` (0x00608610): none of
+the three addresses is in the exe's bytes or its disassembly. `ABLi_getDebugger` was marked never called; the exe
+calls it from 34 places, these handlers among them, and the mark is gone.
+
+The handlers and four senders stay as seams in `multiPlayerHooks`, defaulting to the ported functions (the N8 test
+stands in for them); `chatHooks.sendChat`, `briefingScreenHooks.sendReadyForBattle` and `sendChat` and
+`scenarioHooks.sendEndScenario` default to MPlayer's senders (`networkSendChat`, `networkSendReadyForBattle`,
+`networkSendEndScenario`). `handleAppStart` and `handleAppSwitchScreen` reach the ported `aSystem::RemoveTimer`,
+`SoundSystem::playBettySample` and Logistics' `setUpSessionScreen`, `loadCampaign` and `setUpBriefingScreen` through
+seams of the same kind.
+
+**Stand-ins added** (`multiPlayerHooks`, null does nothing): `setPlayerStatus` (`MPPlayerLights::setPlayerStatus`
+0x00700330, the lights at Logistics +0x04) and `initializeMultiplayer` (`Logistics::initializeMultiplayer` 0x006f05a0),
+retired by M2b; `assignPlayer`, `setTeam1RP`, `setTeam2RP`, `sessionScreenSlot40` (the session screen's vtable slot
+0x40), `setTeamTechBase`, `fileReport` and `loadMission` (`SessionScreen` 0x0070e6b0, 0x0070ec40, 0x0070ec80,
+0x0070fec0, 0x0070f040, 0x0070f290), retired by M3. `asyncKeyState` stands for `GetAsyncKeyState` (null: no key
+down).
+
+What the code does:
+
+- **Check-in**: each player sends its number and team (0xf); the server notes the sender's id at `checkedIn[number]`
+  and, when every active player has checked in, sends start scenario to all and to itself. The check-in receipt (0x11)
+  does the same with start planning; nothing sends it. Ready for battle (0x24) has the host (`isHost`, +0x2ec) collect
+  the numbers again and send prepare scenario (0x23) when all are in. Each check-in and ready lights the sender's lamp
+  on the session screen (status 2).
+- **Start scenario** (0x14): the check-in ids (one a player), a byte per roster mover (bit 0 its pilot's +0x38) at
+  +0x20, and a text at +0x38 that the ABL debugger prints. Each player gives every scenario part whose commander is a
+  player that player's id (the mover's +0x1d0) and name (+0x1d4), and the pilots their bit; the mission is held
+  (+0x3d0) and `scenarioPrepared` cleared.
+- **Player setup** (0x10): the server's groups (all, clan, Inner Sphere at +8, +0xc, +0x10); the player joins its
+  team's group and the all-players group, and its team target and enemy group follow its team.
+- **Files**: a file inquiry (0x25, to the all-players group) asks each player for a mission file by name; the answer
+  (0x26) carries the file's "checksum", which is its first four bytes read as a number, and the session screen hears
+  whether it is 0.
+
+`tests/differential/test_multiplayer_pregame.py` runs 24 games against the original: every sender and handler on random
+bodies, the application callback on the pre-game kinds, `getCheckSum` on files of 0 to 8 bytes, with the manager both
+before and after it has its id, comparing the messages' bytes sent through DirectPlay, the stand-ins' calls, MultiPlayer
+and the pilots (about 13,000 checks). The guards are `tests/test_multiplayer_bounds.cpp`'s.
 
 ## 3. The game's messages
 

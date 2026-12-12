@@ -126,7 +126,7 @@ struct Debugger {
 };
 static_assert(sizeof(Debugger) == 0x30, "Debugger");
 
-// MCX.EXE 2.99.7.2601 @ 0x00620d90 ?ABLi_getDebugger@@YAPAVDebugger@@XZ (ABLi_getDebugger): never called; preserved.
+// MCX.EXE 2.99.7.2601 @ 0x00620d90 ?ABLi_getDebugger@@YAPAVDebugger@@XZ (ABLi_getDebugger)
 Debugger* ABLi_getDebugger();
 
 // The debugger window's output pane (0x4b4 bytes in the original): an aObject whose port scrolls up a line for

@@ -821,7 +821,7 @@ void Debugger::debugMode() {
   } while (debugCommand != 0);
 }
 
-// MCX.EXE 2.99.7.2601 @ 0x00620d90 ?ABLi_getDebugger@@YAPAVDebugger@@XZ (ABLi_getDebugger): never called;
+// MCX.EXE 2.99.7.2601 @ 0x00620d90 ?ABLi_getDebugger@@YAPAVDebugger@@XZ (ABLi_getDebugger)
 Debugger* ABLi_getDebugger() { return debugger; }
 
 

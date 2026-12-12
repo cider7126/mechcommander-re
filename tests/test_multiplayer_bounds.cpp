@@ -16,6 +16,11 @@
 #include "main.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
+#include "Object/gameobj.h"
+#include "Object/warrior.h"
+#include "abl/abldbug.h"
+#include "abl/ablgen.h"
+#include "logistics/loggen.h"
 #include "netsession.h"
 #include "network/multplyr.h"
 
@@ -187,4 +192,168 @@ TEST(multiplayer_init_from_file_check_in_id_outside) {
     file.close();
     testSessionGroup(0, 0);
   }
+}
+
+// --- MC1-276 (N9): the pre-game messages
+namespace {
+int32_t n9Calls = 0;
+std::string n9Printed;
+void n9Print(char* s) { n9Printed = s; }
+class N9Mover : public BigGameObject {
+ public:
+  MechWarrior* pilot = nullptr;
+  MechWarrior* getPilot() override { return pilot; }
+};
+uint8_t n9Buffer[0x1400];
+}  // namespace
+
+// 0x00601ea0, 0x006020f0, 0x006021b0: a check-in, receipt or ready numbered outside 0 to 5 asserts "CHECKIN MESSAGE
+// CRAPPED" (the receipt asserts with no text), then writes the sender's id outside checkedIn; the port writes nothing.
+// The ready message's lights through 0 (Logistics +0x04 none) are not called.
+TEST(multiplayer_check_in_number_outside) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.messageBuffer = n9Buffer;
+  p.isServer = 1, p.isHost = 1;
+  static int32_t lights = 0;
+  lights = 0;
+  multiPlayerHooks.setPlayerStatus = [](aObject*, uint32_t, int32_t) { ++lights; };
+  const LogisticsFields fields = logFields;
+  logFields.networkWindow = nullptr;
+  globalLogPtr = &n9Calls;
+  for (int8_t number : {int8_t(6), int8_t(-1), int8_t(0x7f)}) {
+    uint8_t before[sizeof(MultiPlayer)];
+    std::memcpy(before, static_cast<void*>(&p), sizeof p);
+    uint8_t body[16] = {0x0f, 0x10};
+    body[8] = uint8_t(number);
+    handleAppPlayerCheckIn(2, body);
+    handleAppReadyForBattle(2, body);
+    const int32_t wide = number;
+    std::memcpy(body + 8, &wide, 4);
+    handleAppPlayerCheckInReceipt(2, body);
+    EXPECT(std::memcmp(before, static_cast<void*>(&p), sizeof p) == 0);
+  }
+  EXPECT(asserts == 9 && lights == 0);
+  logFields = fields;
+}
+
+// 0x00601df0: a chat from no player in the session reads its name through 0; a name and line past the 256-byte buffer
+// write past it. The port prints nothing for the first and cuts the second at 255.
+TEST(multiplayer_chat_from_no_player_or_too_long) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  Debugger* const was = debugger;
+  Debugger d{};
+  d.init(n9Print, 0);
+  debugger = &d;
+  n9Printed = "unset";
+  FIDPMessage message(1, 0x200);
+  uint8_t body[0x200] = {0x0d, 0x10};
+  std::memset(body + 9, 'y', 0x1f0);
+  message.SetMessageBuffer(body, sizeof body);
+  message.fromId = 7;
+  handleAppChat(&message, nullptr);
+  EXPECT(n9Printed == "unset");
+  message.fromId = 1;
+  handleAppChat(&message, nullptr);
+  EXPECT(n9Printed.size() == 255 && n9Printed.rfind("P: yyy", 0) == 0);
+  debugger = was;
+}
+
+// 0x00602260, 0x006022b0, 0x00602380, 0x00604160, 0x006041c0, 0x00604200: no Logistics (between games) reads its
+// session screen through 0; the port does nothing.
+TEST(multiplayer_pregame_without_logistics) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  globalLogPtr = nullptr;
+  n9Calls = 0;
+  auto count = [](auto...) { ++n9Calls; };
+  multiPlayerHooks.assignPlayer = count;
+  multiPlayerHooks.setTeam1RP = count;
+  multiPlayerHooks.sessionScreenSlot40 = count;
+  multiPlayerHooks.fileReport = count;
+  multiPlayerHooks.loadMission = count;
+  multiPlayerHooks.initializeMultiplayer = [] { ++n9Calls; };
+  multiPlayerHooks.removeTimer = count;
+  multiPlayerHooks.setUpSessionScreen = [] { return ++n9Calls; };
+  multiPlayerHooks.playBettySample = [](uint32_t) { return ++n9Calls; };
+  multiPlayerHooks.loadCampaign = [](const char*, const char*, int32_t, int32_t) { return ++n9Calls; };
+  multiPlayerHooks.setUpBriefingScreen = [](int32_t) { return ++n9Calls; };
+  uint8_t body[32] = {};
+  body[8] = 1, body[0xc] = 1;
+  for (auto* handler : {handleAppJoinTeam, handleAppRPUpdate, handleAppSwitchScreen, handleAppFileReport,
+                        handleAppLoadMission, handleAppStart})
+    handler(1, body);
+  EXPECT(n9Calls == 0 && asserts == 0);
+}
+
+// 0x00606f70, 0x006023b0: past 24 movers the original reads the commanders' lists as movers; a roster place empty or
+// a mover with no pilot is called through 0; no scenario, or a part with no mover, is read and written through 0.
+TEST(multiplayer_start_scenario_roster_and_parts) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.messageBuffer = n9Buffer;
+  N9Mover with, without;
+  MechWarrior pilot;
+  with.pilot = &pilot;
+  pilot.ejects = 1;
+  p.roster[0] = &with;
+  p.roster[1] = &without;
+  p.numMovers = 30;
+  p.sendingToSelf = 1;
+  events.scenario = nullptr;
+  const uint32_t ids[8] = {1, 2};
+  EXPECT(p.sendStartScenario(ids, "go") == 0);
+  EXPECT(n9Buffer[0x20] == 1 && n9Buffer[0x21] == 0 && n9Buffer[0x22] == 0 && n9Buffer[0x37] == 0);
+  EXPECT(asserts == 23 && lastAssert.find("no pilot") != std::string::npos);
+  EXPECT(p.held == 1 && pilot.ejects == 1);
+  Scenario scenario;
+  ScenarioPart parts[3] = {};
+  parts[1].commanderId = 0;
+  parts[2].commanderId = 1;
+  parts[2].object = &without;  // (not a mover)
+  scenario.numParts = 2;
+  scenario.parts = parts;
+  events.scenario = &scenario;
+  uint8_t body[0x60] = {};
+  body[0x20] = 0;
+  handleAppStartScenario(1, body);
+  EXPECT(pilot.ejects == 0);
+  scenario.parts = nullptr;
+}
+
+// 0x00603fb0: a file shorter than four bytes: its sum read past what was read (and malloc'd). The port's sum has
+// the bytes there are, the rest 0.
+TEST(multiplayer_check_sum_short_file) {
+  const std::filesystem::path dir = std::filesystem::path(MCG_TEST_TMP) / "multiplayer_check_sum";
+  std::filesystem::create_directories(dir);
+  const std::string two = (dir / "two.dat").string(), none = (dir / "none.dat").string(), five = (dir / "five.dat").string();
+  std::ofstream(two, std::ios::binary) << "\x12\x34";
+  std::ofstream(none, std::ios::binary) << "";
+  std::ofstream(five, std::ios::binary) << "ABCDE";
+  EXPECT(getCheckSum(two.c_str()) == 0x3412u);
+  EXPECT(getCheckSum(none.c_str()) == 0);
+  EXPECT(getCheckSum(five.c_str()) == 0x44434241u);
+  EXPECT(getCheckSum((dir / "missing.dat").string().c_str()) == 0);
+}
+
+// 0x00606690 to 0x00608610: no message buffer (+0x08) writes through 0; the senders send nothing.
+TEST(multiplayer_senders_without_buffer) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.messageBuffer = nullptr;
+  p.sendingToSelf = 1;
+  const uint32_t ids[8] = {};
+  uint8_t before[sizeof(MultiPlayer)];
+  std::memcpy(before, static_cast<void*>(&p), sizeof p);
+  EXPECT(p.sendChat(0, "hi") == 0 && p.sendPlayerSetup(0, 0, 0, 0, 0, 0) == 0 && p.sendStartPlanning() == 0);
+  EXPECT(p.sendReadyForBattle() == 0 && p.sendPrepareScenario() == 0 && p.sendStartScenario(ids, "") == 0);
+  EXPECT(p.sendEndScenario(0, 1) == 0 && p.sendFileInquiry("x") == 0 && p.updateServer() == 0);
+  EXPECT(p.sendPlayerCheckInReceipt(0) == 0 && asserts == 0);
+  EXPECT(std::memcmp(before, static_cast<void*>(&p), sizeof p) == 0);
 }

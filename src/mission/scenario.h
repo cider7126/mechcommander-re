@@ -64,13 +64,14 @@ constexpr int32_t SCENARIO_MAX_OBJECTIVES = 9;
 // The global scenario's (events.scenario, 0x00809404) pilots: +0x218 and +0x214, the hook's default.
 MechWarrior** scenarioWarriors(int32_t* count);
 
+void networkSendEndScenario(uint32_t to, int32_t result);
 struct ScenarioHooks {
   // +0x218, +0x214
   MechWarrior** (*warriors)(int32_t* count) = ::scenarioWarriors;  // reads Scenario +0x218, +0x214
   uint32_t (*timeGetTime)() = nullptr;            // __imp__timeGetTime (0x0077a304)
   void (*processReceiveList)() = nullptr;         // MultiPlayer::processReceiveList (0x006065e0)
   void (*updateClients)() = nullptr;              // MultiPlayer::updateClients (0x00608510)
-  void (*sendEndScenario)(uint32_t code, int32_t result) = nullptr;  // MultiPlayer::sendEndScenario (0x00607150)
+  void (*sendEndScenario)(uint32_t code, int32_t result) = networkSendEndScenario;  // MultiPlayer::sendEndScenario 0x00607150; a test seam
   void (*addToMoverRoster)(Mover* mover) = nullptr;                  // MultiPlayer::addToMoverRoster (0x006059c0)
   void (*addToPlayerMoverRoster)(int32_t player, Mover* mover) = nullptr;  // 0x00605a20
   void (*addToLocalMovers)(Mover* mover) = nullptr;                  // 0x00605960

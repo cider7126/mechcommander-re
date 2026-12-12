@@ -101,8 +101,30 @@ class MultiPlayer {
   int32_t joinSession(const char* name, const char* player);
   // MCX.EXE 2.99.7.2601 @ 0x00606620 ?sendToHost@MultiPlayer@@QAEJPAVFIMessageHeader@@JH@Z
   int32_t sendToHost(uint8_t* message, int32_t size, int32_t guaranteed);
+  // MCX.EXE 2.99.7.2601 @ 0x00606690 ?sendChat@MultiPlayer@@QAEJKPAD@Z
+  int32_t sendChat(uint32_t to, const char* text);
   // MCX.EXE 2.99.7.2601 @ 0x006067d0 ?sendPlayerCheckIn@MultiPlayer@@QAEJXZ
   int32_t sendPlayerCheckIn();
+  // MCX.EXE 2.99.7.2601 @ 0x006068b0 ?sendPlayerSetup@MultiPlayer@@QAEJKKKKKK@Z
+  int32_t sendPlayerSetup(uint32_t to, uint32_t server, uint32_t innerSphere, uint32_t clan, uint32_t a, uint32_t b);
+  // MCX.EXE 2.99.7.2601 @ 0x006069c0 ?sendPlayerCheckInReceipt@MultiPlayer@@QAEJJ@Z: never called; preserved.
+  int32_t sendPlayerCheckInReceipt(int32_t number);
+  // MCX.EXE 2.99.7.2601 @ 0x00606a70 ?sendStartPlanning@MultiPlayer@@QAEJXZ
+  int32_t sendStartPlanning();
+  // MCX.EXE 2.99.7.2601 @ 0x00606b60 ?sendReadyForBattle@MultiPlayer@@QAEJXZ
+  int32_t sendReadyForBattle();
+  // MCX.EXE 2.99.7.2601 @ 0x00606c50 ?sendPrepareScenario@MultiPlayer@@QAEJXZ
+  int32_t sendPrepareScenario();
+  // MCX.EXE 2.99.7.2601 @ 0x00606f70 ?sendStartScenario@MultiPlayer@@QAEJPAKPAD@Z
+  int32_t sendStartScenario(const uint32_t* ids, const char* text);
+  // MCX.EXE 2.99.7.2601 @ 0x00607150 ?sendEndScenario@MultiPlayer@@QAEJKJ@Z
+  int32_t sendEndScenario(uint32_t to, int32_t result);
+  // MCX.EXE 2.99.7.2601 @ 0x00608420 ?sendFile@MultiPlayer@@QAEJPAD0@Z: never called; preserved.
+  int32_t sendFile(const char* folder, const char* fileName);
+  // MCX.EXE 2.99.7.2601 @ 0x00608450 ?sendFileInquiry@MultiPlayer@@QAEJPAD@Z
+  int32_t sendFileInquiry(const char* name);
+  // MCX.EXE 2.99.7.2601 @ 0x00608610 ?updateServer@MultiPlayer@@QAEJXZ: never called; preserved.
+  int32_t updateServer();
   // MCX.EXE 2.99.7.2601 @ 0x00606d30 ?setServer@MultiPlayer@@QAEXK@Z
   void setServer(uint32_t id);
   // MCX.EXE 2.99.7.2601 @ 0x00608690 ?playersInSession@MultiPlayer@@QAEHXZ
@@ -165,23 +187,79 @@ void MultiPlayerFileSentCallback(const char* fileName, uintptr_t data);
 void MultiPlayerFileReceivedCallback(const char* fileName, uintptr_t data);
 
 using NetHandler = void (*)(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00601df0 ?handleAppChat@@YAXPAVFIDPMessage@@PAX@Z (handleAppChat)
+void handleAppChat(FIDPMessage* message, void* data);
+// MCX.EXE 2.99.7.2601 @ 0x00601ea0 ?handleAppPlayerCheckIn@@YAXKPBX@Z (handleAppPlayerCheckIn)
+void handleAppPlayerCheckIn(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00601f90 ?handleAppPlayerSetup@@YAXKPBX@Z (handleAppPlayerSetup)
+void handleAppPlayerSetup(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006020f0 ?handleAppPlayerCheckInReceipt@@YAXKPBX@Z (handleAppPlayerCheckInReceipt)
+void handleAppPlayerCheckInReceipt(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00602190 ?handleAppStartPlanning@@YAXKPBX@Z (handleAppStartPlanning)
+void handleAppStartPlanning(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006021b0 ?handleAppReadyForBattle@@YAXKPBX@Z (handleAppReadyForBattle)
+void handleAppReadyForBattle(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00602260 ?handleAppJoinTeam@@YAXKPBX@Z (handleAppJoinTeam)
+void handleAppJoinTeam(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006022b0 ?handleAppRPUpdate@@YAXKPBX@Z (handleAppRPUpdate)
+void handleAppRPUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00602330 ?handleAppTechbaseChange@@YAXKPBX@Z (handleAppTechbaseChange)
+void handleAppTechbaseChange(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00602380 ?handleAppSwitchScreen@@YAXKPBX@Z (handleAppSwitchScreen)
+void handleAppSwitchScreen(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006023b0 ?handleAppStartScenario@@YAXKPBX@Z (handleAppStartScenario)
+void handleAppStartScenario(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00602590 ?handleAppEndScenario@@YAXKPBX@Z (handleAppEndScenario)
+void handleAppEndScenario(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603f80 ?handleAppPlayerUpdate@@YAXKPBX@Z (handleAppPlayerUpdate)
+void handleAppPlayerUpdate(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00603fb0 ?getCheckSum@@YAKPAD@Z (getCheckSum)
+uint32_t getCheckSum(const char* fileName);
+// MCX.EXE 2.99.7.2601 @ 0x00604070 ?handleAppFileInquiry@@YAXKPBX@Z (handleAppFileInquiry)
+void handleAppFileInquiry(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00604160 ?handleAppFileReport@@YAXKPBX@Z (handleAppFileReport)
+void handleAppFileReport(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006041c0 ?handleAppLoadMission@@YAXKPBX@Z (handleAppLoadMission)
+void handleAppLoadMission(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x00604200 ?handleAppStart@@YAXKPBX@Z (handleAppStart)
+void handleAppStart(uint32_t from, const void* message);
+// MCX.EXE 2.99.7.2601 @ 0x006105d0 ?TestMsgCallback@@YAXPAVFIDPMessage@@PAX@Z (TestMsgCallback)
+void TestMsgCallback(FIDPMessage* message, uintptr_t data);
+// MCX.EXE 2.99.7.2601 @ 0x006105f0 ?SendAndReceiveTestMessages@@YAXXZ (SendAndReceiveTestMessages)
+void SendAndReceiveTestMessages();
+extern uint32_t Networkframe;     // 0x007ab214
+extern uint32_t MP_Start_Time;    // 0x007ab218
+extern float nextPlayerUpdate;    // 0x007a9e5c
+void networkSendChat(uint32_t to, const char* text);
+void networkSendReadyForBattle();
+void networkSendEndScenario(uint32_t to, int32_t result);
+class aObject;
+void mpRemoveTimer(aObject* object, int16_t id);
+int32_t mpPlayBettySample(uint32_t sample);
+int32_t mpSetUpSessionScreen();
+int32_t mpLoadCampaign(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots);
+int32_t mpSetUpBriefingScreen(int32_t slide);
+void mpSendChat(MultiPlayer* player, uint32_t to, const char* text);
+void mpSendPlayerSetup(MultiPlayer* player, uint32_t to, uint32_t server, uint32_t innerSphere, uint32_t clan, int32_t a,
+                       int32_t b);
+void mpSendStartScenario(MultiPlayer* player, uint32_t* ids, const char* text);
 struct MultiPlayerHooks {
-  NetHandler handleAppPlayerCheckIn = nullptr;  // stands for handleAppPlayerCheckIn 0x00601ea0 (N9)
+  NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
   // stands for MultiPlayer::sendPlayerArtillery 0x006076b0 (N10)
   void (*sendPlayerArtillery)(uint32_t player, int32_t kind, vector_3d position, int32_t seconds) = nullptr;
-  void (*handleAppChat)(FIDPMessage* message, void* data) = nullptr;  // stands for handleAppChat 0x00601df0 (N9)
-  // stands for MultiPlayer::sendChat 0x00606690 (N9)
-  void (*sendChat)(MultiPlayer* player, uint32_t to, const char* text) = nullptr;
-  // stands for MultiPlayer::sendPlayerSetup 0x006068b0 (N9)
+  void (*handleAppChat)(FIDPMessage* message, void* data) = ::handleAppChat;  // test seam: 0x00601df0 (MC1-276)
+  // test seam: MultiPlayer::sendChat 0x00606690 (MC1-276)
+  void (*sendChat)(MultiPlayer* player, uint32_t to, const char* text) = mpSendChat;
+  // test seam: MultiPlayer::sendPlayerSetup 0x006068b0 (MC1-276)
   void (*sendPlayerSetup)(MultiPlayer* player, uint32_t to, uint32_t server, uint32_t innerSphere, uint32_t clan,
-                          int32_t a, int32_t b) = nullptr;
-  // stands for MultiPlayer::sendStartScenario 0x00606f70 (N9)
-  void (*sendStartScenario)(MultiPlayer* player, uint32_t* ids, const char* text) = nullptr;
-  NetHandler handleAppPlayerSetup = nullptr;           // stands for 0x00601f90 (N9)
-  NetHandler handleAppPlayerCheckInReceipt = nullptr;  // stands for 0x006020f0 (N9)
-  NetHandler handleAppStartPlanning = nullptr;         // stands for 0x00602190 (N9)
-  NetHandler handleAppStartScenario = nullptr;         // stands for 0x006023b0 (N9)
-  NetHandler handleAppEndScenario = nullptr;           // stands for 0x00602590 (N9)
+                          int32_t a, int32_t b) = mpSendPlayerSetup;
+  // test seam: MultiPlayer::sendStartScenario 0x00606f70 (MC1-276)
+  void (*sendStartScenario)(MultiPlayer* player, uint32_t* ids, const char* text) = mpSendStartScenario;
+  NetHandler handleAppPlayerSetup = ::handleAppPlayerSetup;  // test seam: 0x00601f90 (MC1-276)
+  NetHandler handleAppPlayerCheckInReceipt = ::handleAppPlayerCheckInReceipt;  // test seam: 0x006020f0 (MC1-276)
+  NetHandler handleAppStartPlanning = ::handleAppStartPlanning;  // test seam: 0x00602190 (MC1-276)
+  NetHandler handleAppStartScenario = ::handleAppStartScenario;  // test seam: 0x006023b0 (MC1-276)
+  NetHandler handleAppEndScenario = ::handleAppEndScenario;  // test seam: 0x00602590 (MC1-276)
   NetHandler handleAppPlayerOrder = nullptr;           // stands for 0x006025b0 (N10)
   NetHandler handleAppPlayerMoverGroup = nullptr;      // stands for 0x00603040 (N10)
   NetHandler handleAppPlayerArtillery = nullptr;       // stands for 0x006031a0 (N10)
@@ -192,22 +270,44 @@ struct MultiPlayerHooks {
   NetHandler handleAppMoverCriticalHitUpdate = nullptr;  // stands for 0x00603730 (N10)
   NetHandler handleAppWeaponHitUpdate = nullptr;       // stands for 0x006038a0 (N11)
   NetHandler handleAppWorldStateUpdate = nullptr;      // stands for 0x00603b20 (N11)
-  NetHandler handleAppPlayerUpdate = nullptr;          // stands for 0x00603f80 (N9)
-  NetHandler handleAppReadyForBattle = nullptr;        // stands for 0x006021b0 (N9)
-  NetHandler handleAppFileInquiry = nullptr;           // stands for 0x00604070 (N9)
-  NetHandler handleAppFileReport = nullptr;            // stands for 0x00604160 (N9)
-  NetHandler handleAppLoadMission = nullptr;           // stands for 0x006041c0 (N9)
-  NetHandler handleAppStart = nullptr;                 // stands for 0x00604200 (N9)
-  NetHandler handleAppJoinTeam = nullptr;              // stands for 0x00602260 (N9)
-  NetHandler handleAppSwitchScreen = nullptr;          // stands for 0x00602380 (N9)
-  NetHandler handleAppRPUpdate = nullptr;              // stands for 0x006022b0 (N9)
-  NetHandler handleAppTechbaseChange = nullptr;        // stands for 0x00602330 (N9)
+  NetHandler handleAppPlayerUpdate = ::handleAppPlayerUpdate;  // test seam: 0x00603f80 (MC1-276)
+  NetHandler handleAppReadyForBattle = ::handleAppReadyForBattle;  // test seam: 0x006021b0 (MC1-276)
+  NetHandler handleAppFileInquiry = ::handleAppFileInquiry;  // test seam: 0x00604070 (MC1-276)
+  NetHandler handleAppFileReport = ::handleAppFileReport;  // test seam: 0x00604160 (MC1-276)
+  NetHandler handleAppLoadMission = ::handleAppLoadMission;  // test seam: 0x006041c0 (MC1-276)
+  NetHandler handleAppStart = ::handleAppStart;  // test seam: 0x00604200 (MC1-276)
+  NetHandler handleAppJoinTeam = ::handleAppJoinTeam;  // test seam: 0x00602260 (MC1-276)
+  NetHandler handleAppSwitchScreen = ::handleAppSwitchScreen;  // test seam: 0x00602380 (MC1-276)
+  NetHandler handleAppRPUpdate = ::handleAppRPUpdate;  // test seam: 0x006022b0 (MC1-276)
+  NetHandler handleAppTechbaseChange = ::handleAppTechbaseChange;  // test seam: 0x00602330 (MC1-276)
   NetHandler handleDeployForceMessage = nullptr;       // stands for Logistics::HandleDeployForceMessage 0x006fdbd0 (M2b)
   NetHandler handleRemoveForceMessage = nullptr;       // stands for Logistics::HandleRemoveForceMessage 0x006fde30 (M2b)
   void (*handlePrepareScenarioMessage)() = nullptr;    // stands for Logistics::handlePrepareScenarioMessage 0x006fe670 (M2b)
   void (*handleLostPlayer)(uint32_t id, int32_t teammate) = nullptr;  // stands for Logistics::handleLostPlayer 0x006fe570 (M2b)
   void (*someoneCheckedIn)() = nullptr;  // stands for SessionScreen::someoneCheckedIn on Logistics +0x4b8 (M2b)
   void (*cancelBool)(int32_t) = nullptr;  // stands for CancelBool 0x006fe430 (M3)
+  // stands for MPPlayerLights::setPlayerStatus 0x00700330 (M2b)
+  void (*setPlayerStatus)(aObject* lights, uint32_t id, int32_t status) = nullptr;
+  // stands for SessionScreen::assignPlayer 0x0070e6b0 (M3)
+  void (*assignPlayer)(aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t local) = nullptr;
+  void (*setTeam1RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam1RP 0x0070ec40 (M3)
+  void (*setTeam2RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam2RP 0x0070ec80 (M3)
+  void (*sessionScreenSlot40)(aObject* screen) = nullptr;         // stands for SessionScreen vtable +0x40 (M3)
+  // stands for SessionScreen::setTeamTechBase 0x0070fec0 (M3)
+  void (*setTeamTechBase)(aObject* screen, int32_t team, int32_t techBase) = nullptr;
+  // stands for SessionScreen::fileReport 0x0070f040 (M3)
+  void (*fileReport)(aObject* screen, uint32_t id, int32_t haveIt) = nullptr;
+  // stands for SessionScreen::loadMission 0x0070f290 (M3)
+  void (*loadMission)(aObject* screen, const char* name) = nullptr;
+  void (*initializeMultiplayer)() = nullptr;  // stands for Logistics::initializeMultiplayer 0x006f05a0 (M2b)
+  // test seams, defaulting to the ported aSystem::RemoveTimer 0x006155f0, SoundSystem::playBettySample 0x0073a5d0,
+  // Logistics::setUpSessionScreen 0x006f4390, loadCampaign 0x006f4de0 and setUpBriefingScreen 0x006f3dc0
+  void (*removeTimer)(aObject* object, int16_t id) = mpRemoveTimer;
+  int32_t (*playBettySample)(uint32_t sample) = mpPlayBettySample;
+  int32_t (*setUpSessionScreen)() = mpSetUpSessionScreen;
+  int32_t (*loadCampaign)(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots) = mpLoadCampaign;
+  int32_t (*setUpBriefingScreen)(int32_t slide) = mpSetUpBriefingScreen;
+  int16_t (*asyncKeyState)(int32_t key) = nullptr;  // FIX (A): stands for GetAsyncKeyState 0x0077a21c (import)
   void (*deleteMultiPlayer)(MultiPlayer*) = nullptr;  // test seam: null runs destroy 0x00609400 and delete 0x00604e80
 };
 extern MultiPlayerHooks multiPlayerHooks;

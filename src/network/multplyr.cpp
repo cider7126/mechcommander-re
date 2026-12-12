@@ -2,13 +2,19 @@
 #include "network/multplyr.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 
 #include "Lib/Inifile.h"
 #include "Object/gvehicl.h"
 
+#include "Lib/File.h"
 #include "Lib/aError.h"
+#include "Object/mover.h"
+#include "Sound/soundsys.h"
+#include "abl/abldbug.h"
+#include "LinkUp/linkup.h"
 #include "Object/turret.h"
 #include "Object/wchunk.h"
 #include "gui/events.h"
@@ -143,9 +149,7 @@ int32_t MultiPlayer::sendPlayerCheckIn() {
   message[8] = uint8_t(localPlayer);
   message[9] = uint8_t(localTeam);
   if (isServer != 0) {
-    if (multiPlayerHooks.handleAppPlayerCheckIn != nullptr)
-      multiPlayerHooks.handleAppPlayerCheckIn(
-          sessionLocalPlayerId(sessionManager), message);
+    multiPlayerHooks.handleAppPlayerCheckIn(sessionLocalPlayerId(sessionManager), message);
   } else if (sessionManager != nullptr) {  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn).
     static_cast<SessionManager*>(sessionManager)->SendMessageToServerGuaranteed(message, 10);
   }
@@ -162,6 +166,426 @@ namespace {
 SessionManager* managerOf(MultiPlayer* player) { return static_cast<SessionManager*>(player->sessionManager); }
 MultiPlayer* mplayer() { return static_cast<MultiPlayer*>(events.MPlayer); }
 }  // namespace
+
+namespace {
+uint8_t* newMessage(MultiPlayer* p, uint16_t kind) {
+  uint8_t* const message = p->messageBuffer;
+  if (message == nullptr) return nullptr;
+  for (int32_t k = 0; k < 6; k++) message[2 + k] = 0;
+  uint16_t type = 0;
+  type |= 0x1000;
+  type &= 0xfc00;
+  type |= kind;
+  std::memcpy(message, &type, 2);
+  return message;
+}
+void put32(uint8_t* at, uint32_t value) { std::memcpy(at, &value, 4); }
+uint32_t get32(const void* message, size_t offset) {
+  uint32_t value;
+  std::memcpy(&value, static_cast<const uint8_t*>(message) + offset, 4);
+  return value;
+}
+int8_t get8(const void* message, size_t offset) { return int8_t(static_cast<const uint8_t*>(message)[offset]); }
+aObject* sessionScreenOf() { return logFields.sessionScreen; }
+}
+
+void mpRemoveTimer(aObject* object, int16_t id) { application->RemoveTimer(object, id); }
+int32_t mpPlayBettySample(uint32_t sample) { return soundSystem->playBettySample(sample); }
+int32_t mpSetUpSessionScreen() { return static_cast<Logistics*>(globalLogPtr)->setUpSessionScreen(); }
+int32_t mpLoadCampaign(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots) {
+  return static_cast<Logistics*>(globalLogPtr)->loadCampaign(name, ext, fromStart, keepPilots);
+}
+int32_t mpSetUpBriefingScreen(int32_t slide) { return static_cast<Logistics*>(globalLogPtr)->setUpBriefingScreen(slide); }
+
+void mpSendChat(MultiPlayer* player, uint32_t to, const char* text) { player->sendChat(to, text); }
+void mpSendPlayerSetup(MultiPlayer* player, uint32_t to, uint32_t server, uint32_t innerSphere, uint32_t clan, int32_t a,
+                       int32_t b) {
+  player->sendPlayerSetup(to, server, innerSphere, clan, uint32_t(a), uint32_t(b));
+}
+void mpSendStartScenario(MultiPlayer* player, uint32_t* ids, const char* text) { player->sendStartScenario(ids, text); }
+void networkSendChat(uint32_t to, const char* text) { mplayer()->sendChat(to, text); }
+void networkSendReadyForBattle() { mplayer()->sendReadyForBattle(); }
+void networkSendEndScenario(uint32_t to, int32_t result) { mplayer()->sendEndScenario(to, result); }
+
+uint32_t Networkframe = 0;       // 0x007ab214
+uint32_t MP_Start_Time = 0;      // 0x007ab218
+float nextPlayerUpdate = 0.0f;   // 0x007a9e5c
+
+// MCX.EXE 2.99.7.2601 @ 0x00606690 ?sendChat@MultiPlayer@@QAEJKPAD@Z (MultiPlayer::sendChat)
+int32_t MultiPlayer::sendChat(uint32_t to, const char* text) {
+  if (sessionManager == nullptr) return -1;
+  uint8_t* const message = newMessage(this, 0xd);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  std::strcpy(reinterpret_cast<char*>(message + 9), text);
+  message[8] = uint8_t(to == 0);
+  managerOf(this)->SendMessageToGroupGuaranteed(to, message, uint32_t(std::strlen(text) + 10));
+  if (sendingToSelf != 0) {
+    const uint32_t id = managerOf(this)->localPlayer->id;
+    FIDPMessage self(id, 0x200);
+    self.fromId = id;
+    self.SetMessageBuffer(message, uint32_t(std::strlen(text) + 10));
+    chatCallback(&self, nullptr);
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006068b0 ?sendPlayerSetup@MultiPlayer@@QAEJKKKKKK@Z (MultiPlayer::sendPlayerSetup)
+int32_t MultiPlayer::sendPlayerSetup(uint32_t to, uint32_t, uint32_t innerSphere, uint32_t clan, uint32_t, uint32_t) {
+  uint8_t* const message = newMessage(this, 0x10);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  put32(message + 8, allPlayerGroup);
+  put32(message + 0xc, clan);
+  put32(message + 0x10, innerSphere);
+  if (numPlayers() > 1) {
+    if (to == 0)
+      managerOf(this)->SendMessageToGroupGuaranteed(0, message, 0x14);
+    else
+      managerOf(this)->SendMessageToPlayerGuaranteed(to, message, 0x14, 1);
+  }
+  if (sendingToSelf != 0) handleAppPlayerSetup(managerOf(this)->localPlayer->id, messageBuffer);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006069c0 ?sendPlayerCheckInReceipt@MultiPlayer@@QAEJJ@Z (MultiPlayer::sendPlayerCheckInReceipt): never called; preserved.
+int32_t MultiPlayer::sendPlayerCheckInReceipt(int32_t number) {
+  uint8_t* const message = messageBuffer;
+  Assert(isServer == 0, 0, nullptr);
+  if (newMessage(this, 0x11) == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  put32(message + 8, uint32_t(number));
+  managerOf(this)->SendMessageToServerGuaranteed(message, 0xc);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00606a70 ?sendStartPlanning@MultiPlayer@@QAEJXZ (MultiPlayer::sendStartPlanning)
+int32_t MultiPlayer::sendStartPlanning() {
+  uint8_t* const message = newMessage(this, 0x13);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, 8);
+  if (sendingToSelf != 0) {
+    handleAppStartPlanning(managerOf(this)->localPlayer->id, message);
+    for (int32_t i = 0; i < 6; i++) checkedIn[i] = 0;
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00606b60 ?sendReadyForBattle@MultiPlayer@@QAEJXZ (MultiPlayer::sendReadyForBattle)
+int32_t MultiPlayer::sendReadyForBattle() {
+  uint8_t* const message = newMessage(this, 0xf);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  uint16_t type;
+  std::memcpy(&type, message, 2);
+  type &= 0xfc00;
+  type |= 0x24;
+  std::memcpy(message, &type, 2);
+  message[8] = uint8_t(localPlayer);
+  message[9] = uint8_t(localTeam);
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, 10);
+  handleAppReadyForBattle(managerOf(this)->localPlayer->id, message);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00606c50 ?sendPrepareScenario@MultiPlayer@@QAEJXZ (MultiPlayer::sendPrepareScenario)
+int32_t MultiPlayer::sendPrepareScenario() {
+  uint8_t* const message = newMessage(this, 0x23);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, 8);
+  if (isHost != 0) {
+    for (int32_t i = 0; i < 6; i++) checkedIn[i] = 0;
+    if (globalLogPtr != nullptr && multiPlayerHooks.handlePrepareScenarioMessage)
+      multiPlayerHooks.handlePrepareScenarioMessage();
+    scenarioPrepared = 1;
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00606f70 ?sendStartScenario@MultiPlayer@@QAEJPAKPAD@Z (MultiPlayer::sendStartScenario)
+int32_t MultiPlayer::sendStartScenario(const uint32_t* ids, const char* text) {
+  uint8_t* const message = newMessage(this, 0x14);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  MultiPlayer* const global = mplayer();
+  for (int32_t i = 0; i < global->numPlayers(); i++) std::memcpy(message + 8 + i * 4, &ids[i], 4);
+  const int32_t movers = global->numMovers < 24 ? global->numMovers : 24;  // FIX (A): docs/fixes.md (sendStartScenario)
+  for (int32_t i = 0; i < movers; i++) {
+    GameObject* mover = global->roster[i];
+    MechWarrior* pilot = mover != nullptr ? mover->getPilot() : nullptr;  // vtable +0x110
+    Assert(pilot != nullptr, 0, " sendStartScenario: no pilot ");
+    message[0x20 + i] = 0;
+    if (pilot != nullptr && pilot->ejects != 0) message[0x20 + i] |= 1;  // FIX (A): docs/fixes.md (sendStartScenario)
+  }
+  std::strcpy(reinterpret_cast<char*>(message + 0x38), text);
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, uint32_t(std::strlen(text) + 0x39));
+  if (sendingToSelf != 0) handleAppStartScenario(managerOf(this)->localPlayer->id, messageBuffer);
+  for (int32_t i = 0; i < 6; i++) checkedIn[i] = 0;
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00607150 ?sendEndScenario@MultiPlayer@@QAEJKJ@Z (MultiPlayer::sendEndScenario)
+int32_t MultiPlayer::sendEndScenario(uint32_t, int32_t result) {
+  uint8_t* const message = newMessage(this, 0x15);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  put32(message + 8, uint32_t(result));
+  managerOf(this)->SendMessageToGroupGuaranteed(0, message, 0xc);
+  if (sendingToSelf != 0) handleAppEndScenario(managerOf(this)->localPlayer->id, messageBuffer);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00608420 ?sendFile@MultiPlayer@@QAEJPAD0@Z (MultiPlayer::sendFile): never called; preserved.
+int32_t MultiPlayer::sendFile(const char* folder, const char* fileName) {
+  managerOf(this)->BroadcastFile(fileName, folder, MultiPlayerFileSentCallback);
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00608450 ?sendFileInquiry@MultiPlayer@@QAEJPAD@Z (MultiPlayer::sendFileInquiry)
+int32_t MultiPlayer::sendFileInquiry(const char* name) {
+  uint8_t* const message = newMessage(this, 0x25);
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  std::memcpy(message + 8, name, std::strlen(name) + 1);
+  managerOf(this)->SendMessageToGroupGuaranteed(allPlayerGroup, message, uint32_t(std::strlen(name) + 9));
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00608610 ?updateServer@MultiPlayer@@QAEJXZ (MultiPlayer::updateServer): never called; preserved.
+int32_t MultiPlayer::updateServer() {
+  uint8_t* const message = messageBuffer;
+  if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  if (nextPlayerUpdate < events.scenarioTime) {
+    uint16_t type = 0;
+    type &= 0xfc00;
+    type |= 0x22;
+    std::memcpy(message, &type, 2);
+    managerOf(this)->SendMessageToServer(message, 6);
+    nextPlayerUpdate = float(double(nextPlayerUpdate) + 1.0);
+  }
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601df0 ?handleAppChat@@YAXPAVFIDPMessage@@PAX@Z (handleAppChat)
+void handleAppChat(FIDPMessage* message, void*) {
+  FIDPPlayer* from = managerOf(mplayer())->GetPlayer(message->fromId);
+  if (from == nullptr) return;  // FIX (A): docs/fixes.md (handleAppChat)
+  const int32_t length = message->dataSize > 9 ? int32_t(message->dataSize - 9) : 0;
+  char text[256];
+  // FIX (A): docs/fixes.md (handleAppChat)
+  std::snprintf(text, sizeof text, "%s: %.*s", from->shortName, length, reinterpret_cast<const char*>(message->buffer + 9));
+  if (ABLi_getDebugger() != nullptr) ABLi_getDebugger()->print(text);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601ea0 ?handleAppPlayerCheckIn@@YAXKPBX@Z (handleAppPlayerCheckIn)
+void handleAppPlayerCheckIn(uint32_t from, const void* message) {
+  if (globalLogPtr != nullptr && logFields.networkWindow != nullptr && multiPlayerHooks.setPlayerStatus)
+    multiPlayerHooks.setPlayerStatus(logFields.networkWindow, from, 2);
+  MultiPlayer* p = mplayer();
+  if (p->isServer == 0) return;
+  const int8_t number = get8(message, 8);
+  Assert(number >= 0 && number <= 5, 0, "CHECKIN MESSAGE CRAPPED");
+  if (number >= 0 && number <= 5) p->checkedIn[number] = int32_t(from);  // FIX (A): docs/fixes.md (handleAppPlayerCheckIn)
+  if (p->allPlayersCheckedIn() != 0) {
+    p->sendingToSelf = 1;
+    p->sendStartScenario(reinterpret_cast<uint32_t*>(p->checkedIn), "");
+    p->sendingToSelf = 0;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00601f90 ?handleAppPlayerSetup@@YAXKPBX@Z (handleAppPlayerSetup)
+void handleAppPlayerSetup(uint32_t, const void* message) {
+  MultiPlayer* p = mplayer();
+  SessionManager* manager = managerOf(p);
+  if (p->localPlayer == -1) p->localPlayer = manager->localPlayer->playerNumber;
+  p->initUpdateFrequencies();
+  p->hostId = manager->serverId;
+  p->serverId = p->hostId;
+  p->allPlayerGroup = get32(message, 8);
+  p->clanGroup = get32(message, 0xc);
+  p->innerSphereGroup = get32(message, 0x10);
+  if (p->localTeam == 0) {
+    manager->AddPlayerToGroup(p->innerSphereGroup, 0);
+    p->teamTarget = int32_t(p->innerSphereGroup);
+    p->enemyGroup = p->clanGroup;
+  } else if (p->localTeam == 1) {
+    manager->AddPlayerToGroup(p->clanGroup, 0);
+    p->teamTarget = int32_t(p->clanGroup);
+    p->enemyGroup = p->innerSphereGroup;
+  }
+  manager->AddPlayerToGroup(p->allPlayerGroup, 0);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006020f0 ?handleAppPlayerCheckInReceipt@@YAXKPBX@Z (handleAppPlayerCheckInReceipt)
+void handleAppPlayerCheckInReceipt(uint32_t from, const void* message) {
+  MultiPlayer* p = mplayer();
+  const int32_t number = int32_t(get32(message, 8));
+  Assert(number >= 0 && number <= 5, 0, nullptr);
+  if (number >= 0 && number <= 5) p->checkedIn[number] = int32_t(from);  // FIX (A): docs/fixes.md (handleAppPlayerCheckIn)
+  if (p->allPlayersCheckedIn() != 0) {
+    p->sendingToSelf = 1;
+    p->sendStartPlanning();
+    p->sendingToSelf = 0;
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00602190 ?handleAppStartPlanning@@YAXKPBX@Z (handleAppStartPlanning)
+void handleAppStartPlanning(uint32_t, const void*) { mplayer()->inMission = 1; }
+
+// MCX.EXE 2.99.7.2601 @ 0x006021b0 ?handleAppReadyForBattle@@YAXKPBX@Z (handleAppReadyForBattle)
+void handleAppReadyForBattle(uint32_t from, const void* message) {
+  if (globalLogPtr == nullptr) return;
+  // FIX (A): docs/fixes.md (handleAppPlayerCheckIn)
+  if (logFields.networkWindow != nullptr && multiPlayerHooks.setPlayerStatus)
+    multiPlayerHooks.setPlayerStatus(logFields.networkWindow, from, 2);
+  MultiPlayer* p = mplayer();
+  if (p->isHost == 0) return;
+  const int8_t number = get8(message, 8);
+  Assert(number >= 0 && number <= 5, 0, "CHECKIN MESSAGE CRAPPED");
+  if (number >= 0 && number <= 5) p->checkedIn[number] = int32_t(from);  // FIX (A): docs/fixes.md (handleAppPlayerCheckIn)
+  if (p->allPlayersCheckedIn() != 0) p->sendPrepareScenario();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00602260 ?handleAppJoinTeam@@YAXKPBX@Z (handleAppJoinTeam)
+void handleAppJoinTeam(uint32_t, const void* message) {
+  if (globalLogPtr == nullptr) return;  // FIX (A): docs/fixes.md (handleAppJoinTeam)
+  if (sessionScreenOf() != nullptr && multiPlayerHooks.assignPlayer)
+    multiPlayerHooks.assignPlayer(sessionScreenOf(), get32(message, 8), get8(message, 0xc), get8(message, 0xd), 0);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006022b0 ?handleAppRPUpdate@@YAXKPBX@Z (handleAppRPUpdate)
+void handleAppRPUpdate(uint32_t, const void* message) {
+  if (globalLogPtr == nullptr) return;  // FIX (A): docs/fixes.md (handleAppJoinTeam)
+  aObject* screen = sessionScreenOf();
+  if (screen == nullptr) return;
+  const int32_t points = int32_t(get32(message, 8));
+  const uint32_t team = get32(message, 0xc);
+  if (team == 1 && multiPlayerHooks.setTeam1RP) multiPlayerHooks.setTeam1RP(screen, points);
+  if (team == 2 && multiPlayerHooks.setTeam2RP) multiPlayerHooks.setTeam2RP(screen, points);
+  if (multiPlayerHooks.sessionScreenSlot40) multiPlayerHooks.sessionScreenSlot40(screen);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00602330 ?handleAppTechbaseChange@@YAXKPBX@Z (handleAppTechbaseChange)
+void handleAppTechbaseChange(uint32_t, const void* message) {
+  if (globalLogPtr != nullptr && sessionScreenOf() != nullptr && multiPlayerHooks.setTeamTechBase)
+    multiPlayerHooks.setTeamTechBase(sessionScreenOf(), get8(message, 8), get8(message, 0xc));
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00602380 ?handleAppSwitchScreen@@YAXKPBX@Z (handleAppSwitchScreen)
+void handleAppSwitchScreen(uint32_t, const void* message) {
+  if (get32(message, 8) != 1) return;
+  if (globalLogPtr == nullptr) return;  // FIX (A): docs/fixes.md (handleAppJoinTeam)
+  multiPlayerHooks.setUpSessionScreen();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006023b0 ?handleAppStartScenario@@YAXKPBX@Z (handleAppStartScenario)
+void handleAppStartScenario(uint32_t, const void* message) {
+  MultiPlayer* p = mplayer();
+  Scenario* scenario = events.scenario;
+  for (int32_t i = 1; scenario != nullptr && i <= scenario->numParts; i++) {  // FIX (A): docs/fixes.md (handleAppStartScenario)
+    FIDPPlayer* player = managerOf(p)->GetPlayerNumber(scenario->parts[i].commanderId);
+    if (player == nullptr) continue;
+    // FIX (A): docs/fixes.md (handleAppStartScenario)
+    auto* mover = dynamic_cast<Mover*>(scenario->parts[i].object);
+    if (mover == nullptr) continue;
+    mover->field1d0 = int32_t(player->id);
+    if (mover->netPlayerName != nullptr) std::strncpy(mover->netPlayerName, player->shortName, 0xff);
+  }
+  const int32_t movers = p->numMovers < 24 ? p->numMovers : 24;  // FIX (A): docs/fixes.md (sendStartScenario)
+  for (int32_t i = 0; i < movers; i++) {
+    MechWarrior* pilot = p->roster[i] != nullptr ? p->roster[i]->getPilot() : nullptr;  // vtable +0x110
+    if (pilot == nullptr) continue;  // FIX (A): docs/fixes.md (sendStartScenario)
+    pilot->ejects = (static_cast<const uint8_t*>(message)[0x20 + i] & 1) != 0 ? 1 : 0;
+  }
+  p->held = 1;
+  scenarioPrepared = 0;
+  if (ABLi_getDebugger() != nullptr) ABLi_getDebugger()->print(static_cast<const char*>(message) + 0x38);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00602590 ?handleAppEndScenario@@YAXKPBX@Z (handleAppEndScenario)
+void handleAppEndScenario(uint32_t, const void* message) { mplayer()->result = get32(message, 8); }
+
+// MCX.EXE 2.99.7.2601 @ 0x00603f80 ?handleAppPlayerUpdate@@YAXKPBX@Z (handleAppPlayerUpdate)
+void handleAppPlayerUpdate(uint32_t, const void*) {
+  Assert(mplayer()->isServer != 0, 0, "Sending player update to non-server");
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00603fb0 ?getCheckSum@@YAKPAD@Z (getCheckSum)
+uint32_t getCheckSum(const char* fileName) {
+  File file;
+  uint32_t sum = 0;
+  if (file.open(fileName, READ, 0x32) != 0) return 0;
+  const uint32_t length = file.getLength();
+  auto* data = static_cast<uint8_t*>(std::malloc(length));
+  if (data == nullptr) return 0;
+  file.read(data, int32_t(length));
+  std::memcpy(&sum, data, length < 4 ? length : 4);  // FIX (A): docs/fixes.md (getCheckSum)
+  std::free(data);
+  file.close();
+  return sum;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00604070 ?handleAppFileInquiry@@YAXKPBX@Z (handleAppFileInquiry)
+void handleAppFileInquiry(uint32_t from, const void* message) {
+  const char* name = static_cast<const char*>(message) + 8;
+  const uint32_t sum = getCheckSum(name);
+  MultiPlayer* p = mplayer();
+  uint8_t* const reply = newMessage(p, 0x26);
+  if (reply == nullptr) return;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
+  put32(reply + 8, sum);
+  std::memmove(reply + 0xc, name, std::strlen(name) + 1);
+  managerOf(p)->SendMessageToPlayerGuaranteed(from, reply, uint32_t(std::strlen(reinterpret_cast<char*>(reply + 0xc)) + 0xd), 1);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00604160 ?handleAppFileReport@@YAXKPBX@Z (handleAppFileReport)
+void handleAppFileReport(uint32_t from, const void* message) {
+  if (globalLogPtr == nullptr) return;  // FIX (A): docs/fixes.md (handleAppJoinTeam)
+  if (sessionScreenOf() != nullptr && multiPlayerHooks.fileReport)
+    multiPlayerHooks.fileReport(sessionScreenOf(), from, get32(message, 8) != 0 ? 1 : 0);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006041c0 ?handleAppLoadMission@@YAXKPBX@Z (handleAppLoadMission)
+void handleAppLoadMission(uint32_t, const void* message) {
+  if (globalLogPtr == nullptr) return;  // FIX (A): docs/fixes.md (handleAppJoinTeam)
+  if (sessionScreenOf() != nullptr && multiPlayerHooks.loadMission)
+    multiPlayerHooks.loadMission(sessionScreenOf(), static_cast<const char*>(message) + 0xc);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00604200 ?handleAppStart@@YAXKPBX@Z (handleAppStart)
+void handleAppStart(uint32_t, const void* message) {
+  if (globalLogPtr == nullptr) return;  // FIX (A): docs/fixes.md (handleAppJoinTeam)
+  multiPlayerHooks.removeTimer(sessionScreenOf(), 0);
+  managerOf(mplayer())->SendLatencyInfo();
+  multiPlayerHooks.playBettySample(0x19);
+  if (multiPlayerHooks.initializeMultiplayer) multiPlayerHooks.initializeMultiplayer();
+  multiPlayerHooks.loadCampaign(static_cast<const char*>(message) + 0xc, ".MPK", 0, 0);
+  multiPlayerHooks.setUpBriefingScreen(0);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006105d0 ?TestMsgCallback@@YAXPAVFIDPMessage@@PAX@Z (TestMsgCallback)
+void TestMsgCallback(FIDPMessage* message, uintptr_t) { managerOf(mplayer())->GetPlayer(message->fromId); }
+
+// MCX.EXE 2.99.7.2601 @ 0x006105f0 ?SendAndReceiveTestMessages@@YAXXZ (SendAndReceiveTestMessages)
+void SendAndReceiveTestMessages() {
+  SessionManager* manager = managerOf(mplayer());
+  uint8_t message[0x10] = {};  // ebp-0x14
+  const uint16_t type = 0x1064;
+  std::memcpy(message, &type, 2);
+  manager->applicationCallback = TestMsgCallback;
+  manager->applicationContext = 0;
+  MP_Start_Time = linkUpMilliseconds();
+  for (;;) {
+    uint32_t start;
+    do {
+      linkUpMilliseconds();
+      const int16_t key = multiPlayerHooks.asyncKeyState ? multiPlayerHooks.asyncKeyState(0x1b) : 0;
+      Assert((~uint8_t(key) & 1) != 0, 0, "User exited");
+      manager->ProcessMessages();
+      for (uint32_t i = 0; i < 2; i++) {
+        put32(message + 8, Networkframe);
+        put32(message + 0xc, i);
+        manager->SendMessageToGroupGuaranteed(0, message, 0x10);
+      }
+      Networkframe++;
+      start = linkUpMilliseconds();
+    } while (start + 0x32 <= linkUpMilliseconds());
+    while (linkUpMilliseconds() < start + 0x32) {
+    }
+  }
+}
 
 // MCX.EXE 2.99.7.2601 @ 0x00604e40 ??2MultiPlayer@@SAPAXI@Z (MultiPlayer::operator new)
 void* MultiPlayer::operator new(size_t size) {
@@ -329,8 +753,7 @@ uint32_t MultiPlayer::setupLobbyGame() {
       manager->CreateGroup(&clanGroup, "ClanGroup", nullptr, 0, 0);
       sendingToSelf = 1;
       MultiPlayer* global = mplayer();
-      if (multiPlayerHooks.sendPlayerSetup)
-        multiPlayerHooks.sendPlayerSetup(this, 0, global->serverId, global->innerSphereGroup, global->clanGroup, 0, 0);
+      multiPlayerHooks.sendPlayerSetup(this, 0, global->serverId, global->innerSphereGroup, global->clanGroup, 0, 0);
       sendingToSelf = 0;
     }
   }
@@ -431,7 +854,7 @@ void MultiPlayer::setServer(uint32_t id) {
       cLoadString(nullptr, 0x378, format, 0xfe);
       std::snprintf(text, sizeof text, format, manager->localPlayer->shortName);
       sendingToSelf = 1;
-      if (multiPlayerHooks.sendChat) multiPlayerHooks.sendChat(this, 0, text);
+      multiPlayerHooks.sendChat(this, 0, text);
       sendingToSelf = 0;
       for (int32_t i = 0; i < 6; ++i) checkedIn[i] = 0;
     }
@@ -514,7 +937,7 @@ void MultiPlayer::playerLeftGame(uint32_t id) {
       std::snprintf(text, sizeof text, format, leaving->shortName);
       if (wasServer == 0) std::strncat(text, suffix, sizeof text - std::strlen(text) - 1);
       sendingToSelf = 1;
-      if (multiPlayerHooks.sendChat) multiPlayerHooks.sendChat(this, 0, text);
+      multiPlayerHooks.sendChat(this, 0, text);
       sendingToSelf = 0;
     }
   }
@@ -561,8 +984,7 @@ void MultiPlayer::playerLeftGame(uint32_t id) {
       }
       if (isServer != 0 && allPlayersCheckedIn() != 0 && scenarioPrepared != 0) {
         sendingToSelf = 1;
-        if (multiPlayerHooks.sendStartScenario)
-          multiPlayerHooks.sendStartScenario(this, reinterpret_cast<uint32_t*>(checkedIn), "");
+        multiPlayerHooks.sendStartScenario(this, reinterpret_cast<uint32_t*>(checkedIn), "");
         sendingToSelf = 0;
       }
     }
@@ -698,8 +1120,7 @@ void handleSysCreatePlayer(const void* message) {
   if (p->isServer != 0) {
     uint32_t id;
     std::memcpy(&id, static_cast<const uint8_t*>(message) + 8, 4);
-    if (multiPlayerHooks.sendPlayerSetup)
-      multiPlayerHooks.sendPlayerSetup(p, id, p->serverId, p->innerSphereGroup, p->clanGroup, 0, 0);
+    multiPlayerHooks.sendPlayerSetup(p, id, p->serverId, p->innerSphereGroup, p->clanGroup, 0, 0);
   }
 }
 

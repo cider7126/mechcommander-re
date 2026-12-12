@@ -17,6 +17,10 @@
 #include "LinkUp/session.h"
 #include "LinkUp/sessionmanager.h"
 #include "Lib/Inifile.h"
+#include "Object/gameobj.h"
+#include "Object/warrior.h"
+#include "abl/abldbug.h"
+#include "abl/ablgen.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
 #include "logistics/loggen.h"
@@ -1191,4 +1195,145 @@ PROBE void probe_sm5_set(SessionManager* m, const uint32_t* words) {
   oldVersionOfMPlayer = int32_t(words[7]);
   DisabledCallerID = int32_t(words[8]);
   for (int32_t i = 0; i < 6; ++i) CallerIDChanged[i] = int32_t(words[9 + i]);
+}
+
+// --- N9 (MC1-276): the pre-game messages (tests/differential/test_multiplayer_pregame.py)
+namespace {
+class MpMover : public BigGameObject {
+ public:
+  MechWarrior* pilot = nullptr;
+  MechWarrior* getPilot() override { return pilot; }
+};
+MpMover* mpMovers[24] = {};
+Debugger mpDebugger{};
+aObject* const mpLights = reinterpret_cast<aObject*>(&mpDebugger);  // (only compared)
+void mpPrint(char* s) {
+  smLog.push_back(0x61f9f0);
+  logText(s);
+}
+}  // namespace
+// N9's own code on (probe_mp_setup's stand-ins for it undone); what it calls of M2b and M3 logged as the original's.
+PROBE void probe_mp9_setup() {
+  MultiPlayerHooks& h = multiPlayerHooks;
+  const MultiPlayerHooks d;
+  h.handleAppPlayerCheckIn = d.handleAppPlayerCheckIn, h.handleAppChat = d.handleAppChat, h.sendChat = d.sendChat;
+  h.sendPlayerSetup = d.sendPlayerSetup, h.sendStartScenario = d.sendStartScenario;
+  h.handleAppPlayerSetup = d.handleAppPlayerSetup, h.handleAppPlayerCheckInReceipt = d.handleAppPlayerCheckInReceipt;
+  h.handleAppStartPlanning = d.handleAppStartPlanning, h.handleAppStartScenario = d.handleAppStartScenario;
+  h.handleAppEndScenario = d.handleAppEndScenario, h.handleAppPlayerUpdate = d.handleAppPlayerUpdate;
+  h.handleAppReadyForBattle = d.handleAppReadyForBattle, h.handleAppFileInquiry = d.handleAppFileInquiry;
+  h.handleAppFileReport = d.handleAppFileReport, h.handleAppLoadMission = d.handleAppLoadMission;
+  h.handleAppStart = d.handleAppStart, h.handleAppJoinTeam = d.handleAppJoinTeam;
+  h.handleAppSwitchScreen = d.handleAppSwitchScreen, h.handleAppRPUpdate = d.handleAppRPUpdate;
+  h.handleAppTechbaseChange = d.handleAppTechbaseChange;
+  h.setPlayerStatus = [](aObject* lights, uint32_t id, int32_t status) {
+    smLog.insert(smLog.end(), {0x700330, lights == mpLights ? 1u : 2u, id, uint32_t(status)});
+  };
+  h.assignPlayer = [](aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t local) {
+    smLog.insert(smLog.end(), {0x70e6b0, mpScreenIndex(screen), id, uint32_t(team), uint32_t(slot), uint32_t(local)});
+  };
+  h.setTeam1RP = [](aObject* screen, int32_t points) {
+    smLog.insert(smLog.end(), {0x70ec40, mpScreenIndex(screen), uint32_t(points)});
+  };
+  h.setTeam2RP = [](aObject* screen, int32_t points) {
+    smLog.insert(smLog.end(), {0x70ec80, mpScreenIndex(screen), uint32_t(points)});
+  };
+  h.sessionScreenSlot40 = [](aObject* screen) { smLog.insert(smLog.end(), {0x40, mpScreenIndex(screen)}); };
+  h.setTeamTechBase = [](aObject* screen, int32_t team, int32_t techBase) {
+    smLog.insert(smLog.end(), {0x70fec0, mpScreenIndex(screen), uint32_t(team), uint32_t(techBase)});
+  };
+  h.fileReport = [](aObject* screen, uint32_t id, int32_t haveIt) {
+    smLog.insert(smLog.end(), {0x70f040, mpScreenIndex(screen), id, uint32_t(haveIt)});
+  };
+  h.loadMission = [](aObject* screen, const char* name) {
+    smLog.insert(smLog.end(), {0x70f290, mpScreenIndex(screen)});
+    logText(name);
+  };
+  h.initializeMultiplayer = [] { smLog.insert(smLog.end(), {0x6f05a0, 1}); };
+  h.removeTimer = [](aObject* object, int16_t id) {
+    smLog.insert(smLog.end(), {0x6155f0, 1, mpScreenIndex(object), uint32_t(uint16_t(id))});
+  };
+  h.playBettySample = [](uint32_t sample) {
+    smLog.insert(smLog.end(), {0x73a5d0, 1, sample});
+    return 0;
+  };
+  h.setUpSessionScreen = [] {
+    smLog.insert(smLog.end(), {0x6f4390, 1});
+    return 0;
+  };
+  h.loadCampaign = [](const char* name, const char* ext, int32_t fromStart, int32_t keepPilots) {
+    smLog.insert(smLog.end(), {0x6f4de0, 1});
+    logText(name);
+    logText(ext);
+    smLog.insert(smLog.end(), {uint32_t(fromStart), uint32_t(keepPilots)});
+    return 0;
+  };
+  h.setUpBriefingScreen = [](int32_t slide) {
+    smLog.insert(smLog.end(), {0x6f3dc0, 1, uint32_t(slide)});
+    return 0;
+  };
+  mpDebugger.init(mpPrint, 0);
+}
+// The lights at Logistics +0x04 (0 none), the ABL debugger (0 none), the scenario time.
+PROBE void probe_mp9_world(int32_t lights, int32_t debug, float time, float nextUpdate) {
+  logFields.networkWindow = lights ? mpLights : nullptr;
+  debugger = debug ? &mpDebugger : nullptr;
+  events.scenarioTime = time;
+  nextPlayerUpdate = nextUpdate;
+}
+PROBE float probe_mp9_next_update() { return nextPlayerUpdate; }
+// The roster's mover i: none (-1), or one whose pilot is none (-1) or ejected 0 or 1; its pilot's flag read back.
+PROBE int32_t probe_mp9_mover(MultiPlayer* p, int32_t i, int32_t pilot) {
+  if (pilot == -2) {
+    MpMover* m = mpMovers[i];
+    return m && p->roster[i] == m && m->pilot ? m->pilot->ejects : -1;
+  }
+  if (pilot < -1) return 0;
+  if (mpMovers[i] == nullptr) {
+    mpMovers[i] = ::new MpMover;
+    mpMovers[i]->pilot = ::new MechWarrior;
+  }
+  if (pilot == -1 && i >= 0) {
+    p->roster[i] = nullptr;
+    return 0;
+  }
+  p->roster[i] = mpMovers[i];
+  mpMovers[i]->pilot->ejects = pilot;
+  return 0;
+}
+// The N9 calls by number (test_multiplayer_pregame.py); a and b the words, text the name, bytes the message.
+PROBE int32_t probe_mp9_call(MultiPlayer* p, int32_t op, uint32_t a, uint32_t b, const char* text, FIDPMessage* message,
+                             const uint8_t* bytes, const uint32_t* ids) {
+  switch (op) {
+    case 0: return p->sendChat(a, text);
+    case 1: return p->sendPlayerSetup(a, b, ids[0], ids[1], ids[2], ids[3]);
+    case 2: return p->sendPlayerCheckInReceipt(int32_t(a));
+    case 3: return p->sendStartPlanning();
+    case 4: return p->sendReadyForBattle();
+    case 5: return p->sendPrepareScenario();
+    case 6: return p->sendStartScenario(ids, text);
+    case 7: return p->sendEndScenario(a, int32_t(b));
+    case 8: return p->sendFile(text, reinterpret_cast<const char*>(bytes));
+    case 9: return p->sendFileInquiry(text);
+    case 10: return p->updateServer();
+    case 11: handleAppChat(message, nullptr); return 0;
+    case 12: return int32_t(getCheckSum(text));
+    case 13: return p->sendPlayerCheckIn();
+    case 14: TestMsgCallback(message, 0); return 0;
+    default: break;
+  }
+  static constexpr NetHandler handlers[] = {
+      handleAppPlayerCheckIn, handleAppPlayerSetup, handleAppPlayerCheckInReceipt, handleAppStartPlanning,
+      handleAppReadyForBattle, handleAppJoinTeam, handleAppRPUpdate, handleAppTechbaseChange, handleAppSwitchScreen,
+      handleAppStartScenario, handleAppEndScenario, handleAppPlayerUpdate, handleAppFileInquiry, handleAppFileReport,
+      handleAppLoadMission, handleAppStart};
+  if (op >= 20 && op < 20 + int32_t(sizeof handlers / sizeof handlers[0])) {
+    handlers[op - 20](a, bytes);
+    return 0;
+  }
+  return -999;
+}
+// The message buffer's first bytes (the original's heap gives it other leftovers).
+PROBE void probe_mp9_fill(MultiPlayer* p, const uint8_t* bytes, uint32_t size) {
+  if (p->messageBuffer) std::memcpy(p->messageBuffer, bytes, size);
 }
