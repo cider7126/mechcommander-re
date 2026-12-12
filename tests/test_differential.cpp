@@ -53,6 +53,7 @@ TEST(diff_sort) { EXPECT(run_script("test_sort.py")); }
 TEST(diff_pqueue) { EXPECT(run_script("test_pqueue.py")); }
 TEST(diff_hbdate) { EXPECT(run_script("test_hbdate.py")); }
 TEST(diff_llist) { EXPECT(run_script("test_llist.py")); }
+TEST(diff_linkup_lists) { EXPECT(run_script("test_linkup_lists.py")); }
 TEST(diff_routines) { EXPECT(run_script("test_routines.py")); }
 TEST(diff_vfx) { EXPECT(run_script("test_vfx.py")); }
 TEST(diff_vfx_shapes) { EXPECT(run_script("test_vfx_shapes.py")); }

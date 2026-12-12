@@ -168,6 +168,30 @@ LinkUp's own types:
 Type 4 has no sender or handler in the scan of header writes (every `& 0xfc00 | n` and `= 0x10nn` store in the
 decompiled code).
 
+### LinkUp's records (N2)
+
+`src/LinkUp/` (MC1-269) holds LinkUp's message, list and player records as the exe has them:
+
+- **`FIDPMessage`** (0x28 bytes, made in LinkUp's heap): a buffer of the size asked, the bytes in it, the sender
+  DirectPlay named, the times it was sent and first sent, how often it was sent again, and whether a verify list
+  holds it. Its header's per-player send count is the byte at 2 + the player's number.
+- **`FIDPPlayer`** (0x600 bytes): the names (0x7f and 0xff characters at most, copied with `strncpy`, so a longer
+  name is not ended), the id and flags, and the guaranteed layer's state:
+  - the **verify list**, the guaranteed messages sent to this player and not yet acknowledged. An acknowledgement
+    names the send count, and the first message with that count leaves the list. A message sent only once gives a
+    latency, (now − sent) / `TicksPerMS`; the last five give the average (500 ms when none is above 0). The list
+    counts as full when the next send count is 128 or more past the oldest one waiting.
+  - the **incoming window**, 256 slots by send count. A guaranteed message is kept when its count is up to 127
+    ahead of the next one expected and its slot is free; the game takes them out in order.
+  - the groups the player is in, as a list of ids.
+- **`FLinkedList`**: tail, current, count and head. Deleting the tail resets the current link to the head. The
+  constructors leave the current link unset (the port's is null).
+- **`FIDPMsgList`**: tail, count and head; every change counts the links again and stops the game (`Fatal`) when the
+  count is wrong. Taking the head off frees the link, not the message, and leaves the tail where it was.
+
+The differential test `tests/differential/test_linkup_lists.py` runs each of them against the original, the five
+`FLinkedList::Del`s included.
+
 ## 3. The game's messages
 
 `MultiPlayerApplicationCallback` (0x006046a0) handles each message by its type. All but 0x19, 0x1a and 0x22 are
