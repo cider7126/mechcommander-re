@@ -104,7 +104,7 @@ void Logistics::initBegin(InitPrep& p) {
     cLoadString(thisInstance, 0x381, text, 0xfe);
   }
   logFields.movieRequested = 0;
-  logFields.field18f8 = 0;
+  logFields.field18f8 = nullptr;
   logFields.currentScreen = nullptr;
   logFields.dragIcon = nullptr;
   logFields.purchaseMechs = nullptr;
@@ -118,7 +118,7 @@ void Logistics::initBegin(InitPrep& p) {
   ResourcePoints = -9999;
   logFields.campaignBriefing = nullptr;
   logFields.movieName = nullptr;
-  logFields.field204 = 0;
+  logFields.mpWarriors = nullptr;
   logFields.networkWindow = nullptr;
   logFields.noTonnageLimit = 0;
   std::snprintf(missionAppName, sizeof missionAppName, "%s -- %s", appName, "Logistics");
@@ -161,7 +161,7 @@ void Logistics::initLists(InitPrep& p) {
   logFields.warriorsA = static_cast<LogWarriorList*>(newList(new LogWarriorList, "Could not initialize warrior list"));
   logFields.warriorsB = static_cast<LogWarriorList*>(newList(new LogWarriorList, "Could not initialize assigndWarrior list"));
   logFields.vehiclesA = static_cast<LogVehicleList*>(newList(new LogVehicleList, "Could not initialize vehicles list"));
-  for (int32_t& f : logFields.field1d4) f = 0;
+  for (void*& f : logFields.mpLists) f = nullptr;
   logFields.requiredAssigned = 0;
   logFields.defaultPlanningTime = 0xf0;
   logFields.planningTime = 0xf0;

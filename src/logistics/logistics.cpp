@@ -667,9 +667,9 @@ void DragIcon::display() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x006ffa10 ??2DropSlot@@SAPAXI@Z (DropSlot::operator new)
-void* DropSlot::operator new(size_t size) noexcept { return logisticsHeap->malloc(uint32_t(size)); }
+void* DropSlot::operator new(size_t size) noexcept { return heapObjectNew(logisticsHeap, size, 0xc); }
 // MCX.EXE 2.99.7.2601 @ 0x006ffa30 ??3DropSlot@@SAXPAX@Z (DropSlot::operator delete)
-void DropSlot::operator delete(void* p) { logisticsHeap->free(p); }
+void DropSlot::operator delete(void* p) { heapObjectDelete(logisticsHeap, p); }
 
 // MCX.EXE 2.99.7.2601 @ 0x006fae20 ?setPilot@Logistics@@QAEXJJ@Z
 void Logistics::setPilot(int32_t mechIndex, int32_t pilotIndex) {

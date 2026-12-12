@@ -1420,7 +1420,7 @@ PROBE int32_t probe_li_dump(int32_t* out) {
   std::vector<int32_t> v;
   LogisticsFields& f = logFields;
   for (int32_t x : {f.field008, f.missionNumber, f.warriorIdCounter, f.noTonnageLimit, f.movieRequested, f.requiredAssigned,
-                    f.field18f8, int32_t(f.defaultPlanningTime), int32_t(f.planningTime), f.field204, f.field238,
+                    int32_t(f.field18f8 != nullptr), int32_t(f.defaultPlanningTime), int32_t(f.planningTime), int32_t(f.mpWarriors != nullptr), f.field238,
                     f.screenState, f.idCount, f.inventoryMode, ResourcePoints, numReadyRoomTimerTicks})
     v.push_back(x);
   v.push_back(f.networkWindow != nullptr ? 1 : 0);
@@ -1434,7 +1434,7 @@ PROBE int32_t probe_li_dump(int32_t* out) {
       v.push_back(bits);
     }
     v.push_back(f.deploySlot[k]);
-    v.push_back(f.field1d4[k]);
+    v.push_back(f.mpLists[k] != nullptr);
   }
   for (int32_t k = 0; k < 6; ++k) v.push_back(f.chatColor[k]);
   for (int32_t k = 0; k < 6; ++k) v.push_back(multiPlayerColors[k]);
@@ -1496,4 +1496,174 @@ PROBE int32_t probe_li_dump(int32_t* out) {
   }
   std::memcpy(out, v.data(), v.size() * 4);
   return int32_t(v.size());
+}
+
+// MC1-284's (test_logistics_multi.py): the network game around Logistics' M2 functions, on the bridge test's lists.
+#include "LinkUp/linkup.h"
+#include "netplayer.h"
+#include "netsession.h"
+#include "network/multplyr.h"
+
+namespace {
+uint32_t lmIds[2][8] = {};
+int32_t lmCount[2] = {};
+char lmTech[2] = {};
+void lmChat(FIDPMessage*, void*) {}
+void lmAppChat(FIDPMessage*, void*) {}
+}  // namespace
+// The session: n players (ids, numbers, 1 a Clan player), the local one's index; words: the Inner Sphere's group, the Clans',
+// teamTarget, enemyGroup, isServer, localPlayer, localTeam, NumLANPlayers.
+PROBE void probe_lm_net(const uint32_t* ids, const int32_t* numbers, const int32_t* clan, int32_t n, int32_t local,
+                        const uint32_t* words) {
+  SessionManager& m = testSessionClear();
+  for (int32_t i = 0; i < n; ++i) {
+    char name[16];
+    std::snprintf(name, sizeof name, "P%u", ids[i]);
+    FIDPPlayer* player = testSessionAdd(ids[i], numbers[i], name, i == local);
+    auto* group = static_cast<uint32_t*>(linkUpHeap->malloc(4));
+    *group = clan[i] != 0 ? words[1] : words[0];
+    player->groups.Add(group);
+  }
+  while (m.groups.head) {
+    FIDPGroup* g = m.groups.head->data;
+    m.groups.Del(g);
+    delete g;
+  }
+  for (int32_t side = 0; side < 2; ++side) {
+    auto* group = new FIDPGroup;
+    group->id = words[side];
+    for (int32_t i = 0; i < n; ++i) {
+      if ((clan[i] != 0) != (side == 1)) continue;
+      uint32_t id = ids[i];
+      group->AddPlayer(id);
+    }
+    m.groups.Add(group);
+  }
+  m.localId = 1;
+  MultiPlayer& mp = testMultiPlayer();
+  mp.sessionManager = &m;
+  mp.innerSphereGroup = words[0];
+  mp.clanGroup = words[1];
+  mp.teamTarget = int32_t(words[2]);
+  mp.enemyGroup = words[3];
+  mp.isServer = int32_t(words[4]);
+  mp.localPlayer = int32_t(words[5]);
+  mp.localTeam = int32_t(words[6]);
+  NumLANPlayers = int32_t(words[7]);
+  mp.inMission = 0;
+  mp.chatCallback = nullptr;
+  for (int32_t& c : mp.sessionCheckedIn) c = 1;
+  events.MPlayer = &mp;
+  missionHooks.logisticsChat = lmChat;
+  multiPlayerHooks.handleAppChat = lmAppChat;
+}
+// fillDPIDArray's answer for a team (1 this machine's), the session screen's two techbase bytes, the profile path.
+PROBE void probe_lm_dpid(int32_t team, const uint32_t* ids, int32_t count) {
+  for (int32_t i = 0; i < count && i < 8; ++i) lmIds[team][i] = ids[i];
+  lmCount[team] = count;
+  logMultiHooks.fillDPIDArray = [](aObject*, uint32_t* out, int32_t* count, int32_t which) {
+    *count = lmCount[which];
+    for (int32_t i = 0; i < lmCount[which] && i < 6; ++i) out[i] = lmIds[which][i];
+  };
+}
+PROBE void probe_lm_tech(int32_t a, int32_t b, const char* profiles) {
+  lmTech[0] = char(a), lmTech[1] = char(b);
+  logMultiHooks.sessionTechbase = [](aObject*, int32_t team) { return lmTech[team == 0 ? 0 : 1]; };
+  std::strncpy(profilePath, profiles, sizeof profilePath - 1);
+}
+// The Logistics fields M2 starts from: the flag, the lists, the drop slots (none), the buffers.
+PROBE void probe_lm_fresh(int32_t ready) {
+  logFields.requiredAssigned = ready;
+  for (void*& l : logFields.mpLists) l = nullptr;
+  logFields.mpWarriors = nullptr;
+  logFields.field18f8 = nullptr;
+  logFields.networkMission = nullptr;
+  for (auto& team : logFields.dropSlots)
+    for (DropSlot*& s : team) s = nullptr;
+  for (FLinkedList<char>* l : {&logFields.netMechs, &logFields.netWarriors, &logFields.netVehicles}) *l = FLinkedList<char>{};
+}
+// A drop slot's unit: kind 1 node `index` of vehicle list h, 2 of mech list h, else none (a slot made when there is none).
+PROBE void probe_lm_slot(int32_t team, int32_t i, int32_t zone, int32_t place, int32_t kind, int32_t h, int32_t index) {
+  DropSlot*& slot = logFields.dropSlots[team][i];
+  if (slot == nullptr) slot = new DropSlot;
+  slot->zone = zone, slot->slot = place;
+  slot->unit = kind == 1 ? static_cast<void*>(brNodeAt(pilVehicleLists[size_t(h)]->head, index))
+               : kind == 2 ? static_cast<void*>(brNodeAt(mechLists[size_t(h)]->head, index)) : nullptr;
+}
+// A unit's commander and player-part flag; a mech's warrior node `windex` of warrior list wh (-1: none).
+PROBE void probe_lm_unit(int32_t kind, int32_t h, int32_t index, int32_t commander, int32_t playerPart, int32_t wh, int32_t windex) {
+  if (kind == 1) {
+    LogVehicle* v = brNodeAt(pilVehicleLists[size_t(h)]->head, index);
+    v->commanderId = commander, v->field84 = playerPart;
+  } else {
+    LogMech* m = brNodeAt(mechLists[size_t(h)]->head, index);
+    m->commanderId = commander, m->field84 = playerPart;
+    m->warrior = wh >= 0 ? brNodeAt(pilWarriorLists[size_t(wh)]->head, windex) : nullptr;
+  }
+}
+PROBE void probe_lm_mpwarriors(int32_t h) { logFields.mpWarriors = h >= 0 ? pilWarriorLists[size_t(h)] : nullptr; }
+// The positions (+0x270, 12 floats' bits) and offsets (+0x300, 72).
+PROBE void probe_lm_places(const int32_t* positions, const int32_t* offsets) {
+  for (int32_t i = 0; i < 12; ++i) {
+    float f;
+    std::memcpy(&f, &positions[i], 4);
+    logFields.setMpPosition(i, f);
+  }
+  for (int32_t i = 0; i < 24; ++i)
+    for (int32_t k = 0; k < 3; ++k) std::memcpy(&logFields.dropOffset[i][k], &offsets[3 * i + k], 4);
+}
+// op 0 initializeMultiplayer, 1 destroyMultiplayer, 2 prepareMultiplayerScenario, 3 SetupSlotsForMultiplayer(a, b).
+PROBE int32_t probe_lm_call(int32_t op, char* name, const char* bridge, int32_t a, int32_t b) {
+  Logistics log;
+  switch (op) {
+    case 0: log.initializeMultiplayer(); return 0;
+    case 1: log.destroyMultiplayer(); return 0;
+    case 2: return log.prepareMultiplayerScenario(name, bridge);
+    case 3: log.SetupSlotsForMultiplayer(a, b); return 0;
+    default: return -1;
+  }
+}
+// The state: the flag, the buffers' presence, mpWarriors', the 12 lists' (0 none, else 1 + its kind's place: a mech list
+// 1, a vehicle list 2) and owners, the 24 drop slots' (zone, slot, 1 if a unit), deploySlot 0..15, the three name lists'
+// counts, MPlayer's checked-in six, inMission and chat callback (1 the logistics', 2 the application's); the names
+// (each list's lines, '|' after each) and purchaseFile in `text`.
+PROBE int32_t probe_lm_dump(int32_t* out, char* text, int32_t size) {
+  std::vector<int32_t> v;
+  LogisticsFields& f = logFields;
+  v.push_back(f.requiredAssigned);
+  v.push_back(f.field18f8 != nullptr);
+  v.push_back(f.networkMission != nullptr);
+  v.push_back(f.mpWarriors != nullptr);
+  for (int32_t i = 0; i < 12; ++i) {
+    v.push_back(f.mpLists[i] != nullptr);
+    v.push_back(f.mpLists[i] != nullptr ? int32_t(static_cast<LogMechList*>(f.mpLists[i])->owner) : 0);
+    v.push_back(f.mpLists[i] != nullptr ? static_cast<LogMechList*>(f.mpLists[i])->count : 0);
+  }
+  for (auto& team : f.dropSlots)
+    for (DropSlot* s : team) {
+      v.push_back(s != nullptr);
+      v.push_back(s != nullptr ? s->zone : 0);
+      v.push_back(s != nullptr ? s->slot : 0);
+      v.push_back(s != nullptr && s->unit != nullptr);
+    }
+  for (int32_t i = 0; i < 12; ++i) v.push_back(f.deploySlot[i]);
+  std::string names;
+  for (FLinkedList<char>* l : {&f.netMechs, &f.netWarriors, &f.netVehicles}) {
+    v.push_back(l->count);
+    for (FLink<char>* link = l->head; link != nullptr; link = link->next) names += std::string(link->data) + "|";
+    names += "#";
+  }
+  names += f.purchaseFile;
+  MultiPlayer& mp = testMultiPlayer();
+  for (int32_t c : mp.sessionCheckedIn) v.push_back(c);
+  v.push_back(mp.inMission);
+  v.push_back(mp.chatCallback == lmChat ? 1 : mp.chatCallback == lmAppChat ? 2 : mp.chatCallback == nullptr ? 0 : 3);
+  std::snprintf(text, size_t(size), "%s", names.c_str());
+  std::memcpy(out, v.data(), v.size() * 4);
+  return int32_t(v.size());
+}
+// A unit's commander (+0x88) after prepareMultiplayerScenario: kind 1 a vehicle of list h, 2 a mech.
+PROBE int32_t probe_lm_commander(int32_t kind, int32_t h, int32_t index) {
+  if (kind == 1) return brNodeAt(pilVehicleLists[size_t(h)]->head, index)->commanderId;
+  return brNodeAt(mechLists[size_t(h)]->head, index)->commanderId;
 }

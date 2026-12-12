@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "LinkUp/linkedlist.h"
 #include "gui/events.h"
 #include "gui/scrlpane.h"
 #include "logistics/lport.h"
@@ -11,6 +12,7 @@ class FitIniFile;
 class GenericScreen;
 class UserHeap;
 class InventoryList;
+class DropSlot;
 class LogMechList;
 class LogVehicleList;
 class LogWarriorList;
@@ -129,10 +131,15 @@ struct LogisticsFields {
   int32_t engineCost = 0;                 // +0x49c
   float clanCost = 0.0f;                  // +0x4b0
   int32_t field008 = 0;                   // +0x08 (1 until the heap is made, then 0)
-  int32_t field1d4[12] = {};              // +0x1d4 (Logistics::init zeroes them)
-  int32_t field204 = 0;                   // +0x204
+  // +0x1d4: the network game's players' mech lists (0 to 2 this team's, 3 to 5 the other's), +0x1ec their vehicle lists
+  void* mpLists[12] = {};                 // +0x1d4 (0..5 LogMechList, 6..11 LogVehicleList)
+  LogWarriorList* mpWarriors = nullptr;   // +0x204
   int32_t field238 = 0;                   // +0x238
-  int32_t field18f8 = 0;                  // +0x18f8
+  void* field18f8 = nullptr;              // +0x18f8 (500 bytes of the logistics heap)
+  FLinkedList<char> netMechs;             // +0x18c4 (netmechs.rsp's lines)
+  FLinkedList<char> netWarriors;          // +0x18d4 (netwars.rsp's)
+  FLinkedList<char> netVehicles;          // +0x18e4 (netvhcls.rsp's)
+  DropSlot* dropSlots[2][12] = {};        // +0x420 this team's, +0x450 the other's
   int32_t operation = 0;                  // +0x508
   char* campaignBriefing = nullptr;       // +0x18b4
   uint32_t defaultPlanningTime = 0;       // +0x18fc

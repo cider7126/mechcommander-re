@@ -1951,3 +1951,18 @@ When a mission ends the game writes the next mission's starting force from what 
   hold: docs/multiplayer-port.md, N11), so on the other machines every refit is a full one. What the host does for its own units is not checked here.
 - A kill counts on the killer's pilot on every machine, and the pilot radios it only on the machines whose home team
   is the pilot's.
+
+## Setting up a multiplayer mission's forces (MC1-284)
+
+- The lists of mech, pilot and vehicle names a network game offers (`netmechs.rsp`, `netwars.rsp`, `netvhcls.rsp` in
+  the profiles folder) each lose their last line: the game stops reading when the file has ended after a line, and
+  drops the line it just read.
+- The drop slots are shared out by players: each player on a team gets 12 divided by the team's players (six players
+  get two each, five get two with two slots left over, four three each). A team's paint schemes follow the same split
+  (the first player's slots the first color). On the second team the colors start at the fourth: with five or six
+  players on it, the last ones' units read past the six colors, getting color 0 (the sixth and seventh) or the
+  player's resource points as their paint scheme number. Whether any color past six draws differently is not checked.
+- The second team's mech lists start at the first team's fourth place, so with four or more players on the first team
+  theirs are written over; with four or more on the second, its mech lists run on into the first team's vehicle lists.
+  The first team's third player's lists are never freed when the network game ends.
+- Every vehicle in a network mission gets a new crew (`PCREWB`, `pbrain`) of its own; a mech keeps its own pilot.

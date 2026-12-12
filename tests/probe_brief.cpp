@@ -1121,6 +1121,25 @@ PROBE void probe_c14_quick(const char* path) {
   file.close();
 }
 
+// MC1-284: Logistics::setUpMPPurchasing on the purchase file `name` (missionPath's), from no purchase lists (the round's
+// own kept for its other calls); with no name, those put back.
+PROBE void probe_c14_mp(const char* name) {
+  static PurMechList* mechs;
+  static PurVehicleList* vehicles;
+  static PurPilotList* pilots;
+  static InventoryList* components;
+  if (name == nullptr) {
+    logFields.purchaseMechs = mechs, logFields.purchaseVehicles = vehicles;
+    logFields.purchasePilots = pilots, logFields.purchaseComponents = components;
+    return;
+  }
+  mechs = logFields.purchaseMechs, vehicles = logFields.purchaseVehicles;
+  pilots = logFields.purchasePilots, components = logFields.purchaseComponents;
+  logFields.purchaseMechs = nullptr, logFields.purchaseVehicles = nullptr;
+  logFields.purchasePilots = nullptr, logFields.purchaseComponents = nullptr;
+  Logistics().setUpMPPurchasing(name);
+}
+
 PROBE void probe_c14_wipe() {
   aPort* port = fsScreen->lport();
   if (port != nullptr && port->bitmap() != nullptr && port->bitmap()->buffer != nullptr)

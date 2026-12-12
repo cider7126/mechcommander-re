@@ -372,6 +372,7 @@ void mpHandleMultiplayMessage(int32_t code, int32_t param);
 void mpRadioMessage(MechWarrior* pilot, int32_t message, int32_t send);
 int32_t mpDoRefit(Mover* mover, float points, float& used, int32_t ammoOnly);
 int32_t mpSendWeaponHitUpdate(MultiPlayer* player, uint32_t to);
+void logInitializeMultiplayer();  // Logistics::initializeMultiplayer 0x006f05a0 on globalLogPtr (logistics/logmulti.cpp)
 struct MultiPlayerHooks {
   NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
   // test seam: MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-277)
@@ -432,7 +433,7 @@ struct MultiPlayerHooks {
   void (*fileReport)(aObject* screen, uint32_t id, int32_t haveIt) = nullptr;
   // stands for SessionScreen::loadMission 0x0070f290 (M3)
   void (*loadMission)(aObject* screen, const char* name) = nullptr;
-  void (*initializeMultiplayer)() = nullptr;  // stands for Logistics::initializeMultiplayer 0x006f05a0 (M2b)
+  void (*initializeMultiplayer)() = logInitializeMultiplayer;  // test seam: Logistics::initializeMultiplayer 0x006f05a0
   // test seams, defaulting to the ported aSystem::RemoveTimer 0x006155f0, SoundSystem::playBettySample 0x0073a5d0,
   // Logistics::setUpSessionScreen 0x006f4390, loadCampaign 0x006f4de0 and setUpBriefingScreen 0x006f3dc0
   void (*removeTimer)(aObject* object, int16_t id) = mpRemoveTimer;

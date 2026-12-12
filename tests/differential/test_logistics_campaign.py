@@ -11,7 +11,8 @@ file, the purchase FITs, allcomp.fit and, when the campaign file names no missio
 packet file. The purchase lists (PurMechList, PurVehicleList, PurPilotList), the lab and purchase screens' blocks,
 setUpMPPurchasing, saveCampaign and Mission::initAgain are stand-ins on both sides that log their calls; the pilot list is
 a table of records. After each call: its result, the calls logged, the six force lists (every field), the inventory and the
-purchase components, and the globals the functions set.
+purchase components, and the globals the functions set. Each round also calls Logistics::setUpMPPurchasing (0x006f2080,
+MC1-284) itself twice, on a purchase file with gifts, and compares the same.
 """
 import ctypes
 import random
@@ -47,7 +48,7 @@ SIGS = {
     'probe_c14_hooks': ([], None), 'probe_c14_blocks': ([], None), 'probe_c14_netgone': ([], None), 'probe_c14_quick': ([S], None), 'probe_c14_wipe': ([], None), 'probe_c14_reset': ([], None), 'probe_c14_str': ([I32, S], None),
     'probe_c14_set': ([I32, I32], None), 'probe_c14_scenarios': ([S, I32], None), 'probe_c14_call': ([I32, I32], I32),
     'probe_c14_dump': ([ctypes.POINTER(I32), I32], I32), 'probe_c14_inv': ([I32, ctypes.POINTER(I32), I32], I32),
-    'probe_c14_desc': ([S, I32], None),
+    'probe_c14_desc': ([S, I32], None), 'probe_c14_mp': ([S], None),
 }
 NAME = 'camp'
 
@@ -77,7 +78,7 @@ class Campaign(sw.Switch):
             raise SystemExit(f'FAIL: the original called Fatal({bytes(self.text(o_.arg(1))[1:]).decode("latin-1")!r}) stack {near}')
         o.stub_function(packfiles.FATAL, fatal)
         self.recs = []
-        self.seen.update(calls=0, results=0, olds=0, gifts=0, packets=0, planets=0, fromstart=0, keeps=0, quick=0)
+        self.seen.update(calls=0, results=0, olds=0, gifts=0, packets=0, planets=0, fromstart=0, keeps=0, quick=0, mp=0)
 
         def log(code, *fields):
             def fn(o_):
@@ -121,7 +122,8 @@ class Campaign(sw.Switch):
                 o.stub_function(addr, lambda o_, c=code: (self.l12log.extend([c, self.kind14(o_.ecx), s32(o_.arg(0))]), 0)[1], 4)
             else:
                 o.stub_function(addr, lambda o_, c=code: (self.l12log.extend([c, self.kind14(o_.ecx)]), 0)[1], 0)
-        o.stub_function(MP_PURCHASING, lambda o_: (self.l12log.extend([122] + text(o_.arg(0))), 0)[1], 4)
+        self.real_mp = False
+        o.stub_function(MP_PURCHASING, lambda o_: (self.l12log.extend([122] + text(o_.arg(0))), 0)[1], 4, when=lambda o_: not self.real_mp)
         o.stub_function(SAVE_CAMPAIGN, lambda o_: (self.l12log.extend([123] + text(o_.arg(0))), 0)[1], 4)
         o.stub_function(INIT_AGAIN, lambda o_: (self.l12log.extend([124] + text(o_.arg(0))), 0)[1], 4)
 
@@ -595,6 +597,30 @@ class Campaign(sw.Switch):
         o.write(o.r32(window), bytes(max(s32(o.r32(a + 4)), 0) * max(s32(o.r32(a + 8)), 0)))
         p.probe_c14_wipe()
 
+    def mp14(self, r, rnd, k):
+        """Logistics::setUpMPPurchasing (MC1-284) on a purchase file with gifts, the purchase lists' stand-ins logging."""
+        o, p, lg = self.o, self.probe, self.logistics
+        what = f'round {rnd} network purchasing {k}'
+        self.make_files(r, r.randrange(0, 5), False)
+        (self.dir / 'mpp.fit').write_bytes(self.purchase_data(r, gifts=True).encode('latin-1'))
+        p.probe_c14_reset()
+        self.recs = []
+        saved = [o.r32(lg + off) for off in (0x208, 0x20c, 0x210, 0x218)]
+        for off in (0x208, 0x20c, 0x210, 0x218):  # (from no purchase lists: the round's own kept for its other calls)
+            o.u32(lg + off, 0)
+        self.real_mp = True
+        try:
+            o.call(MP_PURCHASING, ecx=lg, stack_args=(self.cstr('mpp'),))
+        finally:
+            self.real_mp = False
+        p.probe_c14_mp(b'mpp')
+        self.seen['mp'] += 1
+        self.cmp14(what)
+        # (the round's own lists back)
+        for off, value in zip((0x208, 0x20c, 0x210, 0x218), saved):
+            o.u32(lg + off, value)
+        p.probe_c14_mp(None)
+
     def call14(self, r, rnd, k):
         o, p, lg = self.o, self.probe, self.logistics
         what = f'round {rnd} call {k}'
@@ -671,6 +697,9 @@ def main():
                 t.quick14(r, rnd, k)
             for k in range(1, 6):
                 t.call14(r, rnd, k)
+            mr = random.Random(rnd * 7919 + 284)  # (its own stream: the other calls' rounds as before)
+            for k in range(2):
+                t.mp14(mr, rnd, k)
             t.chat_parent(False)
             t.drop14()
             t.finish14(rnd)
@@ -684,7 +713,7 @@ def main():
     s = t.seen
     finish(True, f'OK: loadCampaign, {s["calls"]} calls in {rounds} rounds ({s["results"]} with the previous mission\'s results, '
                  f'{s["fromstart"]} from the start, {s["keeps"]} keeping the pilots, {s["planets"]} on the second planet, '
-                 f'{s["packets"]} packets, {s["quick"]} quick starts), against the original')
+                 f'{s["packets"]} packets, {s["quick"]} quick starts, {s["mp"]} network purchasings), against the original')
 
 
 if __name__ == '__main__':

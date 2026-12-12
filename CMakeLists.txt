@@ -231,7 +231,7 @@ add_library(mcgcore STATIC
   src/logistics/misslog.cpp
   src/logistics/loggen.cpp src/logistics/logistics.cpp src/logistics/logmech.cpp src/logistics/logwarrior.cpp src/logistics/logvehicle.cpp
   src/logistics/logdlg.cpp
-  src/logistics/logbri.cpp src/logistics/mrblock.cpp src/logistics/logscreen.cpp src/logistics/logscrn.cpp src/logistics/logcampaign.cpp src/logistics/logdestroy.cpp src/logistics/logscenario.cpp
+  src/logistics/logbri.cpp src/logistics/mrblock.cpp src/logistics/logscreen.cpp src/logistics/logscrn.cpp src/logistics/logcampaign.cpp src/logistics/logdestroy.cpp src/logistics/logscenario.cpp src/logistics/logmulti.cpp
   src/logistics/loginit.cpp src/logistics/logpur.cpp src/logistics/purchase.cpp src/logistics/logrep.cpp src/logistics/logstart.cpp
   src/logistics/invblock.cpp
   src/logistics/ticker.cpp
@@ -289,6 +289,7 @@ add_executable(mcgtests
   tests/test_mover_gs_bounds.cpp
   tests/test_pilot_hooks.cpp
   tests/test_misslog_bounds.cpp
+  tests/test_logmulti_bounds.cpp
   tests/test_scninit_bounds.cpp
   tests/test_scenario_bounds.cpp
   tests/test_scenario_parts_bounds.cpp

@@ -12,6 +12,12 @@ class ScrollPane;
 class FitIniFile;
 struct ScenarioPrep;
 struct InitPrep;
+// Logistics::destroyMultiplayer 0x006f0b60, initializeMultiplayer 0x006f05a0, setUpMPPurchasing 0x006f2080 and
+// prepareMultiplayerScenario 0x006fe6a0 on globalLogPtr (logmulti.cpp)
+void logDestroyMultiplayer();
+void logInitializeMultiplayer();
+void logSetUpMPPurchasing(const char* file);
+int32_t logPrepareMultiplayerScenario(char* name, const char* bridge);
 
 // _LogInventoryStat (0x1c bytes in the original): one of a component's copies. FIX (A): docs/fixes.md (LogInventoryStat).
 struct LogInventoryStat {
@@ -179,6 +185,7 @@ struct LogMech {
   int32_t required;           // +0x7c
   int32_t notMineYet;         // +0x80
   int32_t field84;            // +0x84
+  int32_t commanderId;        // +0x88
   InventoryList* inventory;   // +0x8c
   void* briefingBox;          // +0x90
   char* armorText;            // +0x9c
@@ -247,6 +254,7 @@ struct LogVehicle {
   int32_t required;           // +0x7c
   int32_t field80;            // +0x80
   int32_t field84;            // +0x84
+  int32_t commanderId;        // +0x88
   InventoryList* inventory;   // +0x8c
   void* briefingBox;          // +0x90
   union {
@@ -363,6 +371,7 @@ class LogMechList {
 
   LogMech* head = nullptr;  // +0x0
   int32_t count = 0;        // +0x4
+  uint32_t owner = 0;       // +0x8 (0x006f0617)
 };
 class LogVehicleList {
  public:
@@ -404,6 +413,7 @@ class LogVehicleList {
 
   LogVehicle* head = nullptr;  // +0x0
   int32_t count = 0;           // +0x4
+  uint32_t owner = 0;          // +0x8 (0x006f064a)
 };
 class LogWarriorList {
  public:
@@ -502,9 +512,13 @@ class DragIcon : public lObject {
   void display() override;
 };
 
-// DropSlot: the multiplayer drop slots; its fields are M2's. MCX.EXE 2.99.7.2601 @ 0x006ffa10, 0x006ffa30.
+// DropSlot: one of a team's 12 multiplayer drop slots (Logistics +0x420, +0x450). 0xc bytes (0x006f09f4)
 class DropSlot {
  public:
+  int32_t zone = 0;      // +0x0
+  int32_t slot = 0;      // +0x4
+  void* unit = nullptr;  // +0x8 a LogMech or a LogVehicle (its +0x0: 1 a mech)
+
   // MCX.EXE 2.99.7.2601 @ 0x006ffa10 ??2DropSlot@@SAPAXI@Z (DropSlot::operator new): the logistics heap
   static void* operator new(size_t size) noexcept;
   // MCX.EXE 2.99.7.2601 @ 0x006ffa30 ??3DropSlot@@SAXPAX@Z (DropSlot::operator delete)
@@ -749,7 +763,7 @@ struct LogScreenHooks {
   void (*activateTgaPalette)(const char* name) = logActivateTgaPalette;  // stands for aSystem::activatePaletteFromTGA 0x00615240
   uint32_t (*counter)() = logCounter;      // stands for QueryPerformanceCounter 0x0077a0ac (import)
   uint32_t (*frequency)() = logFrequency;  // stands for QueryPerformanceFrequency 0x0077a0a0 (import)
-  void (*destroyMultiplayer)() = nullptr;  // stands for Logistics::destroyMultiplayer 0x006f0b60 (M2)
+  void (*destroyMultiplayer)() = logDestroyMultiplayer;  // test seam: Logistics::destroyMultiplayer 0x006f0b60
   void (*deleteHeap)(UserHeap* heap) = nullptr;  // test seam: null runs UserHeap::~UserHeap 0x00647ed0 and operator delete
   void (*activateSession)(aObject* screen, int32_t arg) = nullptr;  // stands for SessionScreen::activate 0x0070e120 (M3)
   void (*drawPurchaseBackground)(LogInvScreen* screen) = logDrawPurchaseBackground;  // stands for PurchaseScreen::drawBackground 0x00706a90
@@ -813,9 +827,9 @@ struct CampaignHooks {
   void (*createPilotInvBlock)(LogInvScreen* screen) = campaignCreatePilotInvBlock; // stands for LogInvScreen::createPilotInvBlock 0x00709840
   void (*createCompInvBlock)(LogInvScreen* screen) = campaignCreateCompInvBlock;  // stands for LogInvScreen::createCompInvBlock 0x00709a50
   void (*createVhclInvBlock)(LogInvScreen* screen) = campaignCreateVhclInvBlock;  // stands for LogInvScreen::createVhclInvBlock 0x00709750
-  void (*setUpMPPurchasing)(const char* file) = nullptr;       // stands for Logistics::setUpMPPurchasing 0x006f2080 (M2)
-  // stands for Logistics::prepareMultiplayerScenario 0x006fe6a0 (M2); its answer is prepareScenario's
-  int32_t (*prepareMultiplayerScenario)(char* name, const char* bridge) = nullptr;
+  void (*setUpMPPurchasing)(const char* file) = logSetUpMPPurchasing;  // test seam: Logistics::setUpMPPurchasing 0x006f2080
+  // test seam: Logistics::prepareMultiplayerScenario 0x006fe6a0; its answer is prepareScenario's
+  int32_t (*prepareMultiplayerScenario)(char* name, const char* bridge) = logPrepareMultiplayerScenario;
   void (*saveCampaign)(const char* text) = nullptr;            // test seam: unset runs Logistics::saveCampaign 0x006f4dc0
   // stands for the text at [[[session screen +0x4cc (team 0) or +0x4d0] +0x4c0]]
   const char* (*mpResourceText)(int32_t team) = nullptr;
@@ -823,6 +837,18 @@ struct CampaignHooks {
   void (*initAgain)(char* name) = nullptr;
 };
 extern CampaignHooks campaignHooks;
+
+// What Logistics' network set-up (M2) calls of the session screen (M3), and the M2 routines' defaults.
+// FIX (A): docs/fixes.md (LogMultiHooks).
+void logFillDPIDArray(aObject* screen, uint32_t* out, int32_t* count, int32_t team);
+char logSessionTechbase(aObject* screen, int32_t team);
+struct LogMultiHooks {
+  // stands for SessionScreen::fillDPIDArray 0x0070fac0 (M3): a team's players' ids, 1 this machine's team
+  void (*fillDPIDArray)(aObject* screen, uint32_t* out, int32_t* count, int32_t team) = logFillDPIDArray;
+  // stands for the session screen's +0x504 (team 0) or +0x505 byte: 1 the Inner Sphere's techbase (M3)
+  char (*sessionTechbase)(aObject* screen, int32_t team) = logSessionTechbase;
+};
+extern LogMultiHooks logMultiHooks;
 
 class Logistics {
  public:
@@ -854,6 +880,16 @@ class Logistics {
   void loadQuickStart(FitIniFile* file);
   // MCX.EXE 2.99.7.2601 @ 0x006f4dc0 ?saveCampaign@Logistics@@QAEJPAD@Z
   int32_t saveCampaign(const char* name);
+  // MCX.EXE 2.99.7.2601 @ 0x006f05a0 ?initializeMultiplayer@Logistics@@QAEXXZ
+  void initializeMultiplayer();
+  // MCX.EXE 2.99.7.2601 @ 0x006f0b10 ?SetupSlotsForMultiplayer@Logistics@@IAEXHH@Z
+  void SetupSlotsForMultiplayer(int32_t local, int32_t players);
+  // MCX.EXE 2.99.7.2601 @ 0x006f0b60 ?destroyMultiplayer@Logistics@@QAEXXZ
+  void destroyMultiplayer();
+  // MCX.EXE 2.99.7.2601 @ 0x006f2080 ?setUpMPPurchasing@Logistics@@QAEXPAD@Z
+  void setUpMPPurchasing(const char* purchaseFile);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe6a0 ?prepareMultiplayerScenario@Logistics@@QAEJPAD0@Z
+  int32_t prepareMultiplayerScenario(char* name, const char* bridge);
   // MCX.EXE 2.99.7.2601 @ 0x006f4de0 ?loadCampaign@Logistics@@QAEJPAD0HH@Z
   int32_t loadCampaign(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots);
   // MCX.EXE 2.99.7.2601 @ 0x006fce70 ?transition@Logistics@@QAEXPAVlPort@@0H@Z
