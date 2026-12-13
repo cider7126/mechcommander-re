@@ -55,10 +55,8 @@ class PlayerNameObject : public lObject {
   int32_t draggable = 0;     // +0x4cc (nonzero: the host may drag the name: SessionScreen::controlsOn)
 };
 
-// The functions of other stories (M1b, MC1-288) the screen calls, and a test seam. FIX (A): docs/fixes.md (SessionScreenHooks).
+// A test seam. FIX (A): docs/fixes.md (SessionScreenHooks).
 struct SessionScreenHooks {
-  void (*cancelToMPlayer)() = nullptr;                        // CancelToMPlayer 0x00703800 (M1b)
-  void (*cancelToSession)() = nullptr;                        // CancelToSession 0x007038b0 (M1b)
   void (*sendPing)(SessionManager* manager) = nullptr;        // test seam: SessionManager::SendPing 0x00752f80
 };
 extern SessionScreenHooks sessionScreenHooks;
@@ -85,8 +83,6 @@ void decrementTeam1RP();
 // MCX.EXE 2.99.7.2601 @ 0x0070ca70 ?decrementTeam2RP@@YAXXZ (decrementTeam2RP)
 void decrementTeam2RP();
 // What the buttons' callbacks run for the two M1b functions: each calls its hook (stands for 0x00703800, 0x007038b0).
-void CancelToMPlayer();
-void CancelToSession();
 
 // MCX.EXE 2.99.7.2601 @ 0x0070e100 ?CompareLong@@YAHPBX0@Z (CompareLong: SessionScreen::activate's qsort callback)
 int compareLong(const void* a, const void* b);

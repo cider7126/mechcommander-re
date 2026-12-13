@@ -719,5 +719,31 @@ void installHonorB() {
   genericScreenCallbacks.saveGame = SaveGame;
   genericScreenCallbacks.deleteGame = DeleteGame;
   splashHooks.menu[0x29] = SoloLoadScreen;
+  // FIX (A): docs/fixes.md (LogNetHooks): the connect screens' buttons and event routines (M1b).
+  genericScreenCallbacks.connectScreen = ConnectScreen;
+  splashHooks.menu[0xc] = ShowModemScreen;
+  splashHooks.menu[0xd] = ShowSerialScreen;
+  splashHooks.menu[0xe] = ShowLANScreen;
+  splashHooks.menu[0xf] = ShowInternet;
+  splashHooks.menu[0x10] = CancelToConnect;
+  splashHooks.menu[0x11] = CancelToLAN;
+  splashHooks.menu[0x12] = HostGame;
+  splashHooks.menu[0x13] = JoinGame;
+  splashHooks.menu[0x14] = CreateSession;
+  splashHooks.menu[0x15] = GO;
+  splashHooks.menu[0x16] = Leave;
+  splashHooks.menu[0x17] = WaitForCall;
+  splashHooks.menu[0x18] = GetNumber;
+  splashHooks.menu[0x19] = Dial;
+  splashHooks.menu[0x25] = CreateSerialSession;
+  splashHooks.menu[0x26] = SerialJoinButtonPressed;
+  splashHooks.imageEvent = ImageHandleEvent;
+  logInitHooks.lanScreen = LanScreenHandleEvent;
+  logInitHooks.playerList = PlayerListHandleEvent;
+  logInitHooks.modemScreen = ModemScreenHandleEvent;
+  logInitHooks.modemList = ModemListHandleEvent;
+  logInitHooks.serialScreen = SerialScreenHandleEvent;
+  logInitHooks.comPortText = ComPortTextHandleEvent;
+  logInitHooks.readyRoomPlayerList = ReadyRoomPlayerListHandleEvent;
   installGameHooks();
 }

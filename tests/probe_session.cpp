@@ -136,8 +136,6 @@ PROBE void probe_lb_world() {
     logFields.chatWindow->ShowGUIWindow(0);
   }
   auto& h = sessionScreenHooks;
-  h.cancelToMPlayer = []() { push({90}); };
-  h.cancelToSession = []() { push({91}); };
   h.sendPing = [](SessionManager*) { push({88}); };
   logGenHooks.cancel = []() { push({87}); };
   logMultiHooks.sendToGroup = [](void*, uint32_t group, void* message, uint32_t size) {

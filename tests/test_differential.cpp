@@ -105,6 +105,7 @@ TEST(diff_logistics_multi) { EXPECT(run_script("test_logistics_multi.py")); }
 TEST(diff_logistics_force) { EXPECT(run_script("test_logistics_force.py")); }
 TEST(diff_logistics_menu) { EXPECT(run_script("test_logistics_menu.py")); }
 TEST(diff_logistics_session) { EXPECT(run_script("test_logistics_session.py")); }
+TEST(diff_logistics_netmenu) { EXPECT(run_script("test_logistics_netmenu.py")); }
 TEST(diff_abl_debug_callback) { EXPECT(run_script("test_abl_debug_callback.py")); }
 TEST(diff_logistics_init) { EXPECT(run_script("test_logistics_init.py")); }
 TEST(diff_logistics_destroy) { EXPECT(run_script("test_logistics_destroy.py")); }

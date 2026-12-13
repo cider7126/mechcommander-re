@@ -701,7 +701,7 @@ int32_t RefitDialog::init(int32_t atX, int32_t atY, int32_t w, int32_t h, const 
 void logLobbyFailedDialog(ReusableDialog* dialog, const char* text) {
   dialog->setText(text);
   dialog->setTwoButton(0);
-  dialog->button1->callback()->setExec(logDlgHooks.cancelToMPlayer);
+  dialog->button1->callback()->setExec(CancelToMPlayer);
   dialog->button1->setUpPicture("bh_okay.tga");
   dialog->button1->setDownPicture("bg_okay.tga");
   dialog->button1->disabled = 0;

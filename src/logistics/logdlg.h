@@ -8,7 +8,6 @@
 // Stand-ins for functions of other stories; docs/logistics.md, L3. FIX (A): docs/fixes.md (LogDlgHooks).
 struct LogDlgHooks {
   void (*darken)(lPort* port) = nullptr;  // stands for Logistics::darken 0x006fd090 (globalLogPtr, 0, g_logistic_dlgfade, port)
-  void (*cancelToMPlayer)() = nullptr;    // stands for CancelToMPlayer 0x00703800
 };
 extern LogDlgHooks logDlgHooks;
 

@@ -277,6 +277,95 @@ void DeleteCallbackFalse();                    // 0x00703470
 void DeleteGame();                             // 0x007034c0
 void LoadSaveScreenHandleEvent(aObject* screen, aEvent* event);  // 0x00705dd0
 void CheckExit();                             // 0x007062d0
+// logmain.cpp: the front end's network menus (M1b). FIX (A): docs/fixes.md (LogNetHooks).
+void MPXCampaignCDTester(int32_t result);      // 0x007007e0
+void ConnectScreen();                          // 0x00701570
+void ShowMultiPlayer();                        // 0x00702830
+void CancelToConnect();                        // 0x00703690
+void CancelToLAN();                            // 0x00703810
+void ShowModemScreen();                        // 0x00703950
+void ShowSerialScreen();                       // 0x00703a80
+void DoTheIPXThang();                          // 0x00703b30
+void DoTheTCPThang();                          // 0x00703bc0
+void TCPIPXDialogCallback(int32_t result);     // 0x00703c50
+void CallDoTheIPXThang(int32_t result);        // 0x00703c70
+void CallDoTheTCPThang(int32_t result);        // 0x00703c80
+void ShowLANScreen();                          // 0x00703c90
+void DoExitToZone1();                          // 0x00704070
+void DoExitToZone();                           // 0x007046a0
+void DoExitToMplayer();                        // 0x00704810
+void ShowInternet();                           // 0x00704920
+void HostGame();                               // 0x00704a90
+void ResetReadyRoom();                         // 0x00704b50
+void JoinGame();                               // 0x00704bd0
+void CreateSession();                          // 0x00704dd0
+void CreateSerialSession();                    // 0x00704eb0
+void SerialJoinButtonPressed();                // 0x00704fb0
+void JoinSerialSession();                      // 0x00705040
+void JoinModemSession();                       // 0x00705210
+int32_t DialModemSession();                    // 0x00705310
+void AllGoneCallback(int32_t result);          // 0x007053a0
+void GOCallback();                             // 0x00705470
+void GO();                                     // 0x007054f0
+void Leave();                                  // 0x00705590
+void WaitForCall();                            // 0x007055a0
+void GetNumber();                              // 0x00705720
+void CancelDial();                             // 0x00705760
+void Dial();                                   // 0x00705780
+void ImageHandleEvent(aObject* object, aEvent* event);                    // 0x00705a50
+void ModemListHandleEvent(aObject* object, aEvent* event);                // 0x00705a70
+void PlayerListHandleEvent(aObject* object, aEvent* event);               // 0x00705ae0
+void ReadyRoomPlayerListHandleEvent(aObject* object, aEvent* event);      // 0x00705be0
+void LanScreenHandleEvent(aObject* screen, aEvent* event);                // 0x00705d30
+void ComPortTextHandleEvent(aObject* object, aEvent* event);              // 0x00705f00
+void SerialScreenHandleEvent(aObject* screen, aEvent* event);             // 0x00705fb0
+void ModemScreenHandleEvent(aObject* screen, aEvent* event);              // 0x00706020
+void SaveUserName(const char* name);           // 0x00706410
+void CancelToMPlayer();                        // 0x00703800
+void CancelToSession();                        // 0x007038b0
+// FIX (A): docs/fixes.md (LogNetHooks).
+struct LogNetHooks {
+  void (*savePlayerName)(const char* name) = nullptr;  // SaveUserName 0x00706410: RegSetValueExA @ 0x00706496
+  uint32_t (*totalPhysical)() = nullptr;               // ConnectScreen 0x00701570: GlobalMemoryStatus @ 0x00701a3e
+  int32_t (*launchMPlayNow)() = nullptr;               // DoExitToMplayer 0x00704810: CreateProcessA @ 0x0070484b
+  // DoExitToZone1 0x00704070
+  int32_t (*registryKeyExists)(const char* key) = nullptr;  // RegOpenKeyExA @ 0x00704083 (import 0x0077a01c)
+  // RegEnumValueA @ 0x0070413a, 0x0070436a (import 0x0077a014)
+  int32_t (*registryEnumValue)(const char* key, uint32_t index, char* name, uint32_t* nameSize, uint32_t* type, uint8_t* data,
+                               uint32_t* dataSize) = nullptr;
+  int32_t (*createProcess)(const char* application, const char* commandLine, uint32_t* error) = nullptr;  // CreateProcessA @ 0x007042ff, 0x007043f9, 0x00704616 (import 0x0077a0f4)
+  void (*messageBox)(const char* text, const char* title) = nullptr;  // MessageBoxA @ 0x00704349, 0x0070465b (import 0x0077a29c)
+  void (*initWindowMode)() = nullptr;                                 // InitWindowMode 0x006125d0 @ 0x00704315, 0x00704628
+};
+extern LogNetHooks logNetHooks;
+// FIX (A): docs/fixes.md (LogNetCalls): test seams, each defaulting to the real call.
+class SessionManager;
+class FIDPSession;
+class FIDPPlayer;
+class MultiPlayer;
+struct LinkUpGuid;
+template <typename T>
+class FLinkedList;
+struct LogNetCalls {
+  int32_t (*isModemAvailable)(SessionManager*);                               // SessionManager::isModemAvailable 0x00755660
+  int32_t (*isIPXAvailable)(SessionManager*);                                 // 0x00755560
+  int32_t (*isTCPAvailable)(SessionManager*);                                 // 0x00755460
+  int32_t (*findModems)(SessionManager*);                                     // 0x007509d0
+  char* (*getModemName)(SessionManager*, int32_t index);                      // 0x00750ad0
+  void (*connectIPX)(SessionManager*);                                        // 0x00750370
+  void (*connectTCP)(SessionManager*, const char* address);                   // 0x00750490
+  int32_t (*connectModem)(SessionManager*, const char* phone, const char* modem);  // 0x00750560
+  int32_t (*connectComPort)(SessionManager*, uint32_t port, uint32_t baud, uint32_t stopBits, uint32_t parity, uint32_t flow);  // 0x007506d0
+  int32_t (*dial)(SessionManager*);                                           // SessionManager::Dial 0x00751a90
+  void (*cancelDialing)(SessionManager*);                                     // 0x00751b50
+  int32_t (*lockSession)(SessionManager*);                                    // SessionManager::LockSession 0x0074fac0
+  FLinkedList<FIDPPlayer>* (*getPlayers)(SessionManager*, FIDPSession* session);  // SessionManager::GetPlayers 0x00751850
+  FIDPSession* (*findMatchingSession)(SessionManager*, const LinkUpGuid* guid);   // SessionManager::FindMatchingSession 0x0074f800
+  int32_t (*sessionJoin)(SessionManager*, const LinkUpGuid* guid, const char* name);  // SessionManager::JoinSession 0x0074f8a0
+  int32_t (*createSession)(MultiPlayer*, const char* name, const char* player, int32_t maxPlayers);  // MultiPlayer::createSession 0x00606230
+  int32_t (*joinSession)(MultiPlayer*, const char* name, const char* player);  // MultiPlayer::joinSession 0x006064a0
+};
+extern LogNetCalls logNetCalls;
 void logLeaveSession();
 void logStopMusic();
 void logPlayMusic(int32_t tune, bool loop);

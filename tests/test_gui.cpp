@@ -1148,7 +1148,8 @@ TEST(gui_logistics_dialogs_guards) {
   logGenHooks.updateDisplay = [] { return int32_t(++updates); };
   const LogDlgHooks savedDlg = logDlgHooks;
   logDlgHooks.darken = [](lPort*) { ++darkens; };
-  logDlgHooks.cancelToMPlayer = [] { ++cancels; };
+  const LogMainHooks savedMain = logMainHooks;
+  logMainHooks.killTheGame = [] { ++cancels; };
   logisticsHeap = new UserHeap;
   EXPECT(logisticsHeap->init(0x100000, "LogisticsHeap") == 0);
   const uint32_t left = logisticsHeap->totalCoreLeft();
@@ -1319,6 +1320,7 @@ TEST(gui_logistics_dialogs_guards) {
   events.screenWindow = savedScreenWindow;
   ResourcePoints = savedPoints;
   logDlgHooks = savedDlg;
+  logMainHooks = savedMain;
   logGenHooks = savedLog;
   assertHooks = savedHooks;
   guiFonts.medBlackFont = savedFonts[0];

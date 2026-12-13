@@ -4404,7 +4404,7 @@ int32_t wgRoutine(const void* f) {
 int32_t wgExec(void (*f)()) {
   if (!f) return 0;
   if (f == wgLogCallback0) return 1;
-  if (f == wgLogCallback1) return 2;
+  if (f == wgLogCallback1 || f == CancelToMPlayer) return 2;
   if (f == TimerCallback) return 3;
   if (f == DestroyVersion) return 4;
   if (const int32_t id = wgTacRoutine(reinterpret_cast<const void*>(f))) return id;
@@ -7028,7 +7028,7 @@ PROBE void probe_lc_setup() {
   for (int32_t k = 0; k < 30; ++k) (&guiFonts.fonts[0][0])[k] = &wgFonts[k % 2];
   EmptyFile = "<empty>";
   logDlgHooks.darken = [](lPort*) { wgLog.insert(wgLog.end(), {20}); };
-  logDlgHooks.cancelToMPlayer = wgLogCallback1;
+  logMainHooks.killTheGame = [] { wgLog.insert(wgLog.end(), {2, 1}); };
   guiFonts.medBlackFont = &wgFonts[0];
   guiFonts.medWhiteFont = &wgFonts[1];
   guiFonts.medRedFont = &wgFonts[0];

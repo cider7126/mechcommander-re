@@ -1265,8 +1265,21 @@ struct LiSession : lObject {
   using lObject::init;
 };
 
+bool liRealNet = false;  // probe_nm_real: the network screens' own event routines (MC1-288) in place of the stand-ins
+
 int32_t liHandlerId(LiHandler fn) {
   if (fn == nullptr) return 0;
+  const LiHandler real[] = {LanScreenHandleEvent, PlayerListHandleEvent, ModemScreenHandleEvent, ModemListHandleEvent,
+                            SerialScreenHandleEvent, ComPortTextHandleEvent, ReadyRoomPlayerListHandleEvent};
+  for (int32_t k = 0; k < 7; ++k)
+    if (fn == real[k]) return k + 1;
+  if (fn == ImageHandleEvent) return 10;
+  if (fn == LoadSaveScreenHandleEvent) return 8;
+  if (fn == PrefScreenHandleEvent) return 9;
+  if (fn == SlideScreenBrightness) return 11;
+  if (fn == SlideMusicVolume) return 12;
+  if (fn == SlideRadioVolume) return 13;
+  if (fn == SlideFXVolume) return 14;
   for (int32_t k = 0; k < 14; ++k)
     if (fn == liHandlers[k]) return k + 1;
   if (fn == lToolButtonEventHandler) return 15;
@@ -1389,9 +1402,27 @@ PROBE void probe_li_setup(UserHeap* heap, int32_t demo, int32_t nameMode, const 
   logInitHooks.prefScreen = liHandlers[8];
   splashHooks.imageEvent = liHandlers[9];
   for (int32_t k = 0; k < 4; ++k) splashHooks.slideEvent[k] = liHandlers[10 + k];
+  if (liRealNet) {
+    logInitHooks.lanScreen = LanScreenHandleEvent;
+    logInitHooks.playerList = PlayerListHandleEvent;
+    logInitHooks.modemScreen = ModemScreenHandleEvent;
+    logInitHooks.modemList = ModemListHandleEvent;
+    logInitHooks.serialScreen = SerialScreenHandleEvent;
+    logInitHooks.comPortText = ComPortTextHandleEvent;
+    logInitHooks.readyRoomPlayerList = ReadyRoomPlayerListHandleEvent;
+    splashHooks.imageEvent = ImageHandleEvent;
+    logInitHooks.loadSaveScreen = LoadSaveScreenHandleEvent;
+    logInitHooks.prefScreen = PrefScreenHandleEvent;
+    splashHooks.slideEvent[0] = SlideScreenBrightness;
+    splashHooks.slideEvent[1] = SlideMusicVolume;
+    splashHooks.slideEvent[2] = SlideRadioVolume;
+    splashHooks.slideEvent[3] = SlideFXVolume;
+  }
   delete liPrep;
   liPrep = new InitPrep;
 }
+
+PROBE void probe_nm_real(int32_t on) { liRealNet = on != 0; }
 
 // Section 0 to 14, as Logistics::init runs them.
 PROBE void probe_li_run(int32_t section) {

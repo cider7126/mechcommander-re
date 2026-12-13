@@ -27,6 +27,7 @@
 #include "Camera/viewwin.h"
 #include "crt/strcmpi.h"
 #include "gui/winput.h"
+#include "logistics/loggen.h"
 #include "mission/mission.h"
 
 namespace sdlfe {
@@ -127,6 +128,15 @@ void sdlMemoryStatus(CrashMemory* memory) {
   const uint64_t bytes = uint64_t(SDL_GetSystemRAM()) * 0x100000;
   memory->totalPhys = uint32_t(bytes > 0x7fffffff ? 0x7fffffff : bytes);
 }
+
+// FIX (A): docs/fixes.md (LogNetHooks): DoExitToZone1's MessageBoxA and ConnectScreen's memory test from SDL.
+void sdlMessageBox(const char* text, const char* title) {
+  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, text, nullptr);
+}
+uint32_t sdlTotalPhysical() {
+  const uint64_t bytes = uint64_t(SDL_GetSystemRAM()) * 0x100000;
+  return uint32_t(bytes > 0xffffffffu ? 0xffffffffu : bytes);
+}
 }  // namespace
 
 void useNetDirectPlay() {
@@ -169,6 +179,9 @@ int run_app(const AppOptions& options) {
   useSdlAudio();
   useNetDirectPlay();
   const CrashHooks savedCrashHooks = crashHooks;
+  const LogNetHooks savedNetHooks = logNetHooks;
+  logNetHooks.messageBox = sdlMessageBox;
+  logNetHooks.totalPhysical = sdlTotalPhysical;
   if (const char* base = SDL_GetBasePath()) executablePath = std::string(base) + mcg::program_name();
   crashHooks.exePath = sdlExePath;
   crashHooks.operatingSystem = sdlOperatingSystem;
@@ -228,6 +241,7 @@ int run_app(const AppOptions& options) {
   display = headlessDisplay();
   gameHooks = GameHooks{};
   crashHooks = savedCrashHooks;
+  logNetHooks = savedNetHooks;
   setWriteFolder("");
   win32::setWriteRedirect("");
   if (!options.gameDir.empty()) std::filesystem::current_path(before, ec);

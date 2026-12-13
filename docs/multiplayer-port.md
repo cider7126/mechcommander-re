@@ -416,9 +416,8 @@ not ported yet, not fixes, and null does nothing.
 | `someoneCheckedIn`, `assignPlayer`, `setTeam1RP`, `setTeam2RP`, `setTeamTechBase`, `fileReport`, `loadMission` | M3b (MC1-287): now seams that default to the session screen's ported functions (`logSomeoneCheckedIn`, `logAssignPlayer` and the rest in `logsession.cpp`; no screen: nothing) |
 | `cancelBool` (`CancelBool` 0x006fe430) | M3b (MC1-287): now a seam that defaults to the ported `CancelBool` (`logmulti.cpp`) |
 | `sessionScreenSlot40` (the session screen's vtable slot 0x40, `draw` 0x0070dbe0) | M3 (MC1-286): now a seam that defaults to the ported `draw` |
+| `sessionScreenHooks.cancelToMPlayer`, `cancelToSession` (and `logDlgHooks.cancelToMPlayer`) | M1b (MC1-288): retired; `CancelToMPlayer` and `CancelToSession` are the ported functions in `logmain.cpp` |
 | `sessionScreenHooks.assignPlayer`, `cancelMission`, `controlsOn`, `controlsOff`, `someoneCheckedIn`, `setPlayerId`, `screenSwitch`, `loadMission`, `startMission`, `drawRoutine` | M3b (MC1-287): retired; the screen calls its own ported functions and hands its buttons and its paint the ported routines (`LoadMissionCallback`, `StartMissionCallback`, `lScreenSwitchEventHandler`, `SessionScreenDrawRoutine`) |
-| `sessionScreenHooks.cancelToMPlayer` (`logsession.h`): stands for `CancelToMPlayer` 0x00703800 (the exit button's routine when launched from the lobby; `CancelToMPlayer` in `logsession.cpp` calls it) | M1b (MC1-288) |
-| `sessionScreenHooks.cancelToSession` (`logsession.h`): stands for `CancelToSession` 0x007038b0 (the file screen's cancel button after the map button; `CancelToSession` in `logsession.cpp` calls it) | M1b (MC1-288) |
 | `sessionScreenHooks.sendPing` (`logsession.h`): stands for `SessionManager::SendPing` 0x00752f80, a test seam only (null: the real call); stays | none |
 
 `multiPlayerHooks.deleteMultiPlayer` is a test seam only: null runs `destroy` and delete.
@@ -694,7 +693,7 @@ What changed from MW3's:
 `--host` and `--join ADDR[:PORT]` are parsed by `net::parseNetStart` (N1) into `net::netStartOption` by `mcg` (N8).
 `--host` does nothing more. With `--join`, a TCP/IP connection made with no address takes it (`DirectPlay3::InitializeConnection`,
 FIX (A)): the connect screen's `DoTheTCPThang` (0x00703bc0) calls `ConnectTCP("")`, and nothing calls
-`MultiPlayer::connectInternet`. The options are stored but only reach play once M1b ports the connect screen; a
+`MultiPlayer::connectInternet`. The options reach play through the connect screen (M1b, MC1-288): the network button's `DoTheTCPThang`; a
 straight-to-lobby start would be an upgrade in `src/upgrades`, off by default. A thin `DirectPlay3` object
 (the slots of section 1, in a FIX (A) file) turns LinkUp's calls into the transport's and the transport's events into
 DPSYS_ messages in LinkUp's receive buffers, so `SessionManager` keeps the exe's code paths.

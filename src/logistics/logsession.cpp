@@ -46,14 +46,6 @@ bool intersects(const GuiRect& a, const GuiRect& b) {
 int32_t pointsOf(lTextObject* object) { return object->buffer != nullptr ? int32_t(std::atol(object->buffer)) : 0; }
 }  // namespace
 
-// stand for 0x00703800 and 0x007038b0 (docs/fixes.md SessionScreenHooks)
-void CancelToMPlayer() {
-  if (sessionScreenHooks.cancelToMPlayer != nullptr) sessionScreenHooks.cancelToMPlayer();
-}
-void CancelToSession() {
-  if (sessionScreenHooks.cancelToSession != nullptr) sessionScreenHooks.cancelToSession();
-}
-
 aObject* newSessionScreen() { return new SessionScreen; }
 
 void logActivateSession(aObject* screen, int32_t joined) { static_cast<SessionScreen*>(screen)->activate(joined); }
