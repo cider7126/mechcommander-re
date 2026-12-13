@@ -24,7 +24,7 @@ void usage() {
       "  --host                 host network games on the default port\n"
       "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
       "  --frames N             quit by itself after N steps of 1/30 s (tests)\n"
-      "  --script FILE          the real start, driven by FILE: lines 'FRAME click X Y', 'FRAME shot', 'FRAME win N' (the\n"
+      "  --script FILE          the real start, driven by FILE: lines 'FRAME click X Y', 'FRAME rclick X Y', 'FRAME key VK', 'FRAME state', 'FRAME shot', 'FRAME win N' (the\n"
       "                         mission's result N), 'FRAME quit' (debug)\n"
       "  --mission NAME         start straight in the mission NAME (mis0101), as logistics' launch does (debug)\n"
       "  --screenshot-every N   with --mission: a screenshot every N steps (debug)\n"

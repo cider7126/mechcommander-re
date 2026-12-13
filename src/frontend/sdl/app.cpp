@@ -28,7 +28,9 @@
 #include "crt/strcmpi.h"
 #include "gui/winput.h"
 #include "logistics/loggen.h"
+#include "iface/iface.h"
 #include "mission/mission.h"
+#include "Object/mover.h"
 
 namespace sdlfe {
 
@@ -56,6 +58,16 @@ void runScript(int32_t frame) {
       winput::mouseButton(MouseButton::left, true, 1);
     } else if (s.command == "click" && s.frame + 4 == frame) {
       winput::mouseButton(MouseButton::left, false, 1);
+    } else if (s.command == "rclick" && s.frame == frame) {
+      winput::mouseMove(s.a, s.b);
+    } else if (s.command == "rclick" && s.frame + 2 == frame) {
+      winput::mouseButton(MouseButton::right, true, 1);
+    } else if (s.command == "rclick" && s.frame + 4 == frame) {
+      winput::mouseButton(MouseButton::right, false, 1);
+    } else if (s.command == "key" && s.frame == frame) {
+      winput::key(uint8_t(s.a), 0, false, true);
+    } else if (s.command == "key" && s.frame + 2 == frame) {
+      winput::key(uint8_t(s.a), 0, false, false);
     } else if (s.command == "drag" && s.frame == frame) {
       winput::mouseMove(s.a, s.b);
     } else if (s.command == "drag" && s.frame + 2 == frame) {
@@ -70,6 +82,19 @@ void runScript(int32_t frame) {
       shell.takeScreenShot = 1;
     } else if (s.command == "win") {
       events.scenarioResult = uint32_t(s.a);
+    } else if (s.command == "state") {
+      std::fprintf(stderr, "state %d: turn %d time %.2f actual %.2f paused %d result %u movers %d lmb %d rmb %d\n", frame,
+                   events.turn, double(events.scenarioTime), double(events.actualTime), events.gamePaused,
+                   events.scenarioResult, Mover::numMovers, events.leftMouseButtonDown, events.rightMouseButtonDown);
+      if (events.theInterface != nullptr) {
+        InterfaceObject* const in = events.theInterface;
+        std::fprintf(stderr, "  selected %d lances %d\n", int(in->numSelected), int(in->numSelectedLances));
+        for (int i = 0; objectList != nullptr && i < in->numSelected && i < 12; i++)
+          if (auto* o = static_cast<GameObject*>(objectList->findObjectFromPart(in->selected[i]))) {
+            const vector_3d p = o->getPosition();
+            std::fprintf(stderr, "  part %d at %.1f %.1f %.1f\n", int(in->selected[i]), double(p.x), double(p.y), double(p.z));
+          }
+      }
     } else if (s.command == "quit") {
       ::display.postQuit();
     }

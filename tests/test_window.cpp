@@ -7,6 +7,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <iterator>
 #include <utility>
 #include <set>
@@ -1560,12 +1561,104 @@ TEST(mcg_campaign_plays_into_mission_2) {
   EXPECT(menu(0) == 0xa26014e1u);  // the main menu
   EXPECT(menu(1) == menu(4) && menu(4) == menu(5));  // the briefing's chrome, both briefings
   EXPECT(menu(1) != menu(0));
-  EXPECT(whole(6) == whole(7));  // mission 2, at rest
+  EXPECT(regionHash(shot[6], 130, 0, 640, 480) == regionHash(shot[7], 130, 0, 640, 480));  // mission 2, at rest (the minimap's strip animates)
   EXPECT(regionHash(shot[6], 130, 0, 640, 480) == 0x35c00b58u);  // left of it, the one thing that varies
   EXPECT(whole(2) != whole(6) && whole(3) != whole(2) && whole(3) != whole(6));  // mission 1, its results, mission 2
   const fs::path saves = write / "data" / "savegame";
   EXPECT(fs::exists(saves / "start1.pkk") && fs::exists(saves / "start2.pkk") && fs::exists(saves / "MIS0101.pkk"));
 }
+
+// MC1-295: the first campaign's missions 1 to 3 played from the main menu to their results, with real orders (each of three
+// mechs sent across the map twice) and a scripted win, headless in a process of its own: no assert, no error file, status
+// 0, and each mission's saves in the write folder. `play` is the steps each mission is played before the win.
+std::string campaignScript(int play) {
+  std::ostringstream s;
+  int t = 600;
+  s << t << " shot\n";
+  t += 100;
+  s << t << " click 480 160\n";
+  t += 500;
+  const int icons[3][2] = {{28, 440}, {68, 440}, {108, 440}};
+  const int first[3][2] = {{470, 340}, {500, 300}, {440, 380}};
+  const int second[3][2] = {{400, 150}, {550, 200}, {350, 350}};
+  for (int mission = 0; mission < 3; mission++) {
+    s << t << " drag 90 375 260 60\n";
+    t += 40;
+    s << t << " drag 45 375 315 60\n";
+    t += 40;
+    s << t << " drag 35 370 260 105\n";
+    t += 60;
+    s << t << " shot\n";
+    t += 100;
+    s << t << " click 585 337\n";
+    t += 400;
+    s << t << " shot\n";
+    t += 60;
+    for (int k = 0; k < 3; k++) {
+      s << t << " click " << icons[k][0] << ' ' << icons[k][1] << "\n";
+      t += 30;
+      s << t << " click " << first[k][0] << ' ' << first[k][1] << "\n";
+      t += 30;
+    }
+    t += play / 3;
+    s << t << " shot\n";
+    for (int k = 0; k < 3; k++) {
+      s << t + 10 << " click " << icons[k][0] << ' ' << icons[k][1] << "\n";
+      t += 30;
+      s << t + 10 << " click " << second[k][0] << ' ' << second[k][1] << "\n";
+      t += 30;
+    }
+    t += play / 3;
+    s << t + 1 << " shot\n";
+    t += play / 3 + 10;
+    s << t << " win 4\n";
+    t += 200;
+    s << t << " shot\n";
+    t += 100;
+    s << t << " click 540 30\n";
+    t += 500;
+    s << t << " shot\n";
+    t += 100;
+  }
+  s << t << " quit\n";
+  return s.str();
+}
+
+void playThreeMissions(int play, const char* folder) {
+  const fs::path write = fs::path(MCG_TEST_TMP) / folder;
+  fs::remove_all(write);
+  fs::create_directories(write);
+  { std::ofstream(write / "campaign.txt") << campaignScript(play); }
+  int status = 0;
+  const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                         (write / "campaign.txt").string() + "'",
+                                     status);
+  EXPECT(status == 0);
+  EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
+  EXPECT(!fs::exists(write / "default.err"));
+  const fs::path saves = write / "data" / "savegame";
+  for (const char* name : {"MIS0101.pkk", "MIS0102.pkk", "MIS0103.pkk", "start1.pkk", "start2.pkk", "start3.pkk"})
+    EXPECT(fs::exists(saves / name));
+  std::vector<std::vector<uint8_t>> shot;
+  for (int i = 1; i <= 19; i++) {
+    char name[32];
+    std::snprintf(name, sizeof name, "scrn%04d.tga", i);
+    shot.push_back(readAll((write / name).string()));
+    EXPECT(shot.back().size() == 18 + 768 + 640 * 480);
+    if (shot.back().size() != 18 + 768 + 640 * 480) return;
+  }
+  const auto whole = [&](int i) { return regionHash(shot[size_t(i)], 0, 0, 640, 480); };
+  for (int mission = 0; mission < 3; mission++) {
+    const int base = 1 + 6 * mission;  // the deployment, the mission's first step, two later ones, the results, the next briefing
+    EXPECT(whole(base) != whole(base + 1));
+    EXPECT(whole(base + 1) != whole(base + 4) && whole(base + 4) != whole(base + 5));
+    EXPECT(whole(base + 1) != whole(base + 2));  // the mechs moved
+  }
+}
+
+TEST(mcg_campaign_plays_missions_1_to_3) { playThreeMissions(600, "mcg_campaign_three"); }
+
+TEST(mcg_campaign_plays_missions_1_to_3_all) { playThreeMissions(2400, "mcg_campaign_three_all"); }
 
 TEST(mcg_mission_start_draws_frame_1) {
   const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_mission";
