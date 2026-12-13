@@ -22,7 +22,9 @@
 #include "Object/objtype.h"
 #include "Object/team.h"
 #include "Object/warrior.h"
+#include "Object/wchunk.h"
 #include "Terrain/terrain.h"
+#include "abl/ablgen.h"
 #include "ai/move.h"
 #include "check.h"
 #include "gui/events.h"
@@ -347,12 +349,35 @@ TEST(mechfire_handled_streak_miss_reports) {
   BattleMech* m = newMech(&type);
   Armed armed(m, 7, 99);
   MasterComponentList[2].weapon.flags = 1;
+  CurMoverWeaponFireChunk.init();  // (the chunk the network handed over: 0x682158 unpacks it)
   vector_3d point{20.0f, 5.0f, 0.0f};
   EXPECT(m->handleWeaponFire(0, nullptr, &point, 0, 0.0f, 0, 0, 0, -1) == 0);
   EXPECT(asserts.find("streaks shouldn't miss") != std::string::npos);
   EXPECT(armed.items[0].readyTime > 0.0f);
   m->inventory = nullptr;
   deleteMech(m);
+}
+
+// A fire chunk at a map cell dumped with no map (DebugWeaponFireChunk): the original reads GameMap through null; the
+// port's ground is 0.
+TEST(mechfire_chunk_dump_cell_with_no_map) {
+  World world;
+  ScenarioMap* const savedMap = GameMap;
+  const WeaponChunkHooks savedHooks = weaponChunkHooks;
+  GameMap = nullptr;
+  weaponChunkHooks.writeDebugFile = nullptr;
+  WeaponFireChunk c;
+  c.init();
+  c.targetType = 3;
+  c.targetCellRC[0] = 5, c.targetCellRC[1] = 6;
+  DebugWeaponFireChunk(&c, nullptr, nullptr);
+  const std::string text = ChunkDebugMsg;
+  const size_t at = text.find("target point = (");
+  const size_t end = text.find(")\n", at);
+  EXPECT(at != std::string::npos && end != std::string::npos);
+  if (at != std::string::npos && end != std::string::npos) EXPECT(text.compare(end - 10, 10, ", 0.000000") == 0);
+  weaponChunkHooks = savedHooks;
+  GameMap = savedMap;
 }
 
 // A target standing off the map, past the map's memory (tile row -1): the line of fire to it saves and sets no tile's

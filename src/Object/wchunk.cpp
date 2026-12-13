@@ -81,11 +81,12 @@ void appendTarget(GameObject* target) {
 }
 
 // A target point's cell as a world position: x from the column, y from the row, the ground's height.
+// FIX (A): with no map, the ground at 0 (the original reads GameMap through null: 0x0066206e, 0x00662090).
 void appendTargetPoint(int32_t row, int32_t col) {
   const float half = Terrain::metersMapSide * 0.5f;
   const float x = float((double(col) + 0.5) * double(MetersPerCell) - double(half));
   const float y = float((double(half) - double(row) * double(MetersPerCell)) - double(MetersPerCell) * 0.5);
-  const float z = GameMap->getTerrainElevation(vector_3d{x, y, 0.0f});
+  const float z = GameMap != nullptr ? GameMap->getTerrainElevation(vector_3d{x, y, 0.0f}) : 0.0f;
   char line[512];
   snprintf(line, sizeof(line), "target point = (%s, %s, %s)\n", crtFixed(x, 6).c_str(), crtFixed(y, 6).c_str(),
            crtFixed(z, 6).c_str());
