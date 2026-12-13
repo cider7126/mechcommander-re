@@ -5,9 +5,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "build_info.h"
 #include "frontend/sdl/app.h"
+#include "frontend/sdl/launcher.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "network/transport.h"
 
@@ -47,6 +49,8 @@ void usage() {
       "  --map-zoomed-out       with --show-map: at half size (debug)\n"
       "  --map-units            with --show-map: units of each kind on it, animated (debug)\n"
       "  --version              print the version and quit\n"
+      "  --status               print the launcher contract's JSON (the game files, the version) and quit\n"
+      "  --update --to TAG      update this copy to the release TAG, as the launcher asks (no window)\n"
       "  --help                 this text\n"
       "\n"
       "  Anything else goes to the game as its own command line: -mission N, + N, -network ADDRESS, -load FILE.\n",
@@ -64,6 +68,10 @@ int number(int argc, char** argv, int& i, int min) {
 }
 
 int main(int argc, char** argv) {
+  {
+    const std::vector<std::string> args(argv + 1, argv + argc);
+    if (sdlfe::launcher::serves(args)) return sdlfe::launcher::answer(args);
+  }
   sdlfe::AppOptions options;
   for (int i = 1; i < argc; ++i) {
     const char* a = argv[i];

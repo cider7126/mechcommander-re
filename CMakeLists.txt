@@ -10,7 +10,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(MCG_GAME_DIR "${CMAKE_SOURCE_DIR}/game" CACHE PATH "The MechCommander Gold copy the tests and tools read")
 
 # The version mcg --version gives: git's describe (a tag, or the commit) and the commit count.
-execute_process(COMMAND git describe --tags --match "v[0-9]*" --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+execute_process(COMMAND git describe --tags --match "mcg-v[0-9]*" --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
                 OUTPUT_VARIABLE MCG_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 execute_process(COMMAND git rev-list --count HEAD WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
                 OUTPUT_VARIABLE MCG_BUILD_NUMBER OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
@@ -393,6 +393,7 @@ if(TARGET SDL3::SDL3)
     src/frontend/sdl/app.cpp
     src/frontend/sdl/audio_sdl.cpp
     src/frontend/sdl/display_sdl.cpp
+    src/frontend/sdl/launcher.cpp
     src/frontend/sdl/net_enet.cpp
   )
   target_include_directories(mcgsdl PUBLIC src)
@@ -406,10 +407,11 @@ if(TARGET SDL3::SDL3)
   add_executable(mcgsdltests
     tests/main.cpp
     tests/test_window.cpp
+    tests/test_launcher.cpp
     tests/test_net_enet.cpp
     tests/test_dpobject.cpp
   )
-  target_include_directories(mcgsdltests PRIVATE tests)
+  target_include_directories(mcgsdltests PRIVATE tests extern/re-setup-kit/tests extern/re-setup-kit/third_party)
   target_link_libraries(mcgsdltests PRIVATE mcgsdl rekit_test_build)
   target_compile_definitions(mcgsdltests PRIVATE MCG_GAME_DIR="${MCG_GAME_DIR}" MCG_TEST_TMP_ROOT="${CMAKE_BINARY_DIR}"
     MCG_PROGRAM="$<TARGET_FILE:mcg>")
