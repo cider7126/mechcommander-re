@@ -20,6 +20,7 @@
 #include "gui/winput.h"
 #include "logistics/logdlg.h"
 #include "logistics/loggen.h"
+#include "logistics/logistics.h"
 #include "logistics/mrblock.h"
 #include "logistics/ticker.h"
 #include "HonorB.h"
@@ -36,6 +37,26 @@ void briefSetUpMainScreen(int32_t keepPrevious) { Logistics().setUpMainScreen(ke
 void briefSetUpBriefingScreen(int32_t slide) { Logistics().setUpBriefingScreen(slide); }
 void briefStartScenario(char* name) { events.mission->StartScenario(name); }
 int32_t briefIsChannelPlaying(int32_t channel) { return soundSystem->isChannelPlaying(channel); }
+// 0x006dd35d to 0x006dd36b, 0x006dd034 to 0x006dd047.
+// FIX (A): docs/fixes.md (BriefingScreen::setUpMission, setUpOperation): no chat window, no call (the original calls through 0).
+void briefShowSessionScreen(int32_t show) {
+  if (logFields.chatWindow != nullptr) logFields.chatWindow->ShowGUIWindow(show);
+}
+// 0x006dcfb8 to 0x006dd012.
+// FIX (A): docs/fixes.md (BriefingScreen::setUpMission, setUpOperation): no purchase or lab screen, skipped (the original reads
+// through 0).
+void briefRemoveLobbyTimers() {
+  auto* purchase = logFields.purchaseScreen;
+  if (purchase != nullptr && purchase->timerOn != 0) {
+    application->RemoveTimer(purchase, 7);
+    purchase->timerOn = 0;
+  }
+  auto* lab = static_cast<LogInvScreen*>(logFields.labScreen);
+  if (lab != nullptr && lab->timerOn != 0) {
+    application->RemoveTimer(lab, 8);
+    lab->timerOn = 0;
+  }
+}
 
 BriefingScreenHooks briefingScreenHooks;
 MechBriefDrag mechBriefDrag;

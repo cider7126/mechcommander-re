@@ -2832,8 +2832,8 @@ TEST(gui_logistics_l11_guards) {
   paneArt->init(0xd0, 0x200, -1);
   screen->mechPane->setDisplayPort(paneArt, 1, 0);
   logFields.briefingScreen = screen;
-  auto* lab = new lObject;
-  lab->init(0, 0, 0x380, 0x1e0, nullptr, nullptr);
+  auto* lab = new LogInvScreen;
+  lab->lObject::init(0, 0, 0x380, 0x1e0, nullptr, nullptr);
   logFields.labScreen = lab;
   logFields.ticker = new Ticker;
   logFields.reusableDialog = new ReusableDialog;
@@ -3035,8 +3035,8 @@ TEST(gui_logistics_l12_guards) {
   logFields.ticker->setFont(&dots);
   logFields.reusableDialog = new ReusableDialog;
   EXPECT(logFields.reusableDialog->init(0, 0, 0, 0, nullptr) == 0);
-  auto* lab = new lObject;
-  lab->init(0, 0, 0x380, 0x1e0, nullptr, nullptr);
+  auto* lab = new LogInvScreen;
+  lab->lObject::init(0, 0, 0x380, 0x1e0, nullptr, nullptr);
   logFields.labScreen = lab;
   static const char missionName[] = "gmission";
   logFields.missionName = missionName;
@@ -5114,4 +5114,39 @@ TEST(gui_logistics_l17_guards) {
   assertHooks = savedAssert;
   logisticsHeap = nullptr;
   if (!hadApplication) application = nullptr;
+}
+
+// MC1-298: a network briefing's pages show and hide the chat window (Logistics +0x50c, vtable +0xfc) and the operation
+// page clears the purchase and lab screens' lobby timers (+0x4e4, +0x4e8: RemoveTimer 7 and 8, +0x4c0), through
+// briefingScreenHooks' defaults; with none of the three, nothing is called (FIX (A)).
+TEST(gui_logistics_briefing_chat_and_lobby_timers) {
+  Gui gui;
+  const BriefingScreenHooks saved = briefingScreenHooks;
+  briefingScreenHooks = BriefingScreenHooks();
+  LogChatWindow* const savedChat = logFields.chatWindow;
+  LogInvScreen* const savedPurchase = logFields.purchaseScreen;
+  lObject* const savedLab = logFields.labScreen;
+  LogChatWindow chat;
+  LogInvScreen purchase, lab;
+  logFields.chatWindow = &chat, logFields.purchaseScreen = &purchase, logFields.labScreen = &lab;
+  application->AddTimer(&purchase, 7, 500, 0, 0, 0);
+  application->AddTimer(&lab, 8, 500, 0, 0, 0);
+  purchase.timerOn = lab.timerOn = 1;
+  EXPECT(briefingScreenHooks.showSessionScreen != nullptr && briefingScreenHooks.removeLobbyTimers != nullptr);
+  if (briefingScreenHooks.showSessionScreen == nullptr || briefingScreenHooks.removeLobbyTimers == nullptr) return;
+  briefingScreenHooks.showSessionScreen(-1);
+  EXPECT(chat.showing == -1);
+  briefingScreenHooks.showSessionScreen(0);
+  EXPECT(chat.showing == 0);
+  briefingScreenHooks.removeLobbyTimers();
+  EXPECT(purchase.timerOn == 0 && lab.timerOn == 0);
+  lab.timerOn = 1;
+  logFields.purchaseScreen = nullptr;
+  briefingScreenHooks.removeLobbyTimers();
+  EXPECT(lab.timerOn == 0);
+  logFields.chatWindow = nullptr, logFields.labScreen = nullptr;
+  briefingScreenHooks.showSessionScreen(-1);
+  briefingScreenHooks.removeLobbyTimers();
+  logFields.chatWindow = savedChat, logFields.purchaseScreen = savedPurchase, logFields.labScreen = savedLab;
+  briefingScreenHooks = saved;
 }

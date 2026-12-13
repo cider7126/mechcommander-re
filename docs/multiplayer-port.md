@@ -620,8 +620,9 @@ What the run found in the rebuild's own seams, both stand-ins left from before t
 network: `campaignHooks.mpResourceText` was unset, so the host's load of the network campaign called through 0
 (now `logMpResourceText`, the session screen's team points); and `scenarioHooks.timeGetTime` was unset, so
 `MissionStartTime` stayed 0 and ten seconds in the game stopped with "runningTime is not working...why?" (now a
-steady millisecond clock). `briefingScreenHooks.showSessionScreen` and `removeLobbyTimers` are still null on the
-network briefing's way back to the lobby (`logbri.cpp`); the run doesn't take that way.
+steady millisecond clock). `briefingScreenHooks.showSessionScreen` and `removeLobbyTimers` (the network briefing's chat
+window and the lobby timers, `logbri.cpp`) were null too; MC1-298 defaults them, and the run turns the briefing to its
+mission page and back.
 
 Not covered: units moving and firing between the two (the script can't place clicks on units whose places differ
 from run to run; N10's and N11's differential tests cover the messages). The host always takes UDP 27940 and

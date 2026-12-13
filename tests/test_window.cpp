@@ -1753,7 +1753,8 @@ TEST(mcg_mission_main_view_shows_terrain) {
 // MC1-279 (N12): two rebuilds play a network game over this machine's loopback, each headless in its own process,
 // through the real menus (docs/testing.md, "Two rebuilds over the network"): one hosts, the other finds the game on
 // the LAN and joins; the host puts both on teams in the lobby and loads Arena; each buys a mech and a pilot, pairs
-// them and deploys; both play the mission until the joiner leaves it (Escape, Enter), which ends it for both; both
+// them, turns the briefing to its mission page and back to the operation's (MC1-298: the chat window and the lobby
+// timers) and deploys; both play the mission until the joiner leaves it (Escape, Enter), which ends it for both; both
 // pass the results to the main menu and quit there. The scripts' waits keep the two in step.
 std::string lastLine(const std::string& out, const std::string& prefix) {
   const size_t at = out.rfind(prefix);
@@ -1770,7 +1771,7 @@ TEST(mcg_network_game_two_rebuilds) {
       "2500 wait screen 3\n2700 click 105 61\n2900 drag 300 60 100 200\n3000 click 316 299\n3150 click 200 190\n"
       "3300 drag 300 50 100 200\n3450 click 316 299\n3600 click 105 79\n3750 click 200 125\n"
       "3850 drag 60 122 420 240\n4000 click 200 190\n4100 drag 60 122 265 65\n4250 click 105 43\n"
-      "4400 drag 36 375 260 60\n4550 click 570 337\n4600 wait mission 7\n";
+      "4320 click 201 280\n4360 click 201 160\n4400 drag 36 375 260 60\n4550 click 570 337\n4600 wait mission 7\n";
   const char* ending = "5500 wait mission 6\n5600 click 537 30\n5800 wait mission 3\n5900 wait screen 1\n6000 click 480 393\n";
   {
     std::ofstream h(host / "host.txt");

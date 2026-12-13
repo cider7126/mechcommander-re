@@ -86,6 +86,8 @@ extern BriefingHooks briefingHooks;
 // FIX (A): docs/fixes.md (BriefingScreenHooks)
 void briefStartScenario(char* name);        // Mission::StartScenario 0x0072b720 on events.mission
 int32_t briefIsChannelPlaying(int32_t channel);  // SoundSystem::isChannelPlaying 0x0073a6c0
+void briefShowSessionScreen(int32_t show);  // [Logistics +0x50c] vtable +0xfc (LogChatWindow::ShowGUIWindow 0x0070b1e0)
+void briefRemoveLobbyTimers();  // 0x006dcfb8 to 0x006dd012
 void briefDrawScreenButtons();                   // Logistics::drawScreenButtons 0x006f3c30
 void briefSetUpPurchaseScreen(int32_t slide);    // Logistics::setUpPurchaseScreen 0x006f3780
 void briefSetUpRepairScreen(int32_t slide);      // Logistics::setUpRepairScreen 0x006f43f0
@@ -105,8 +107,8 @@ struct BriefingScreenHooks {
   void (*checkExit)() = CheckExit;                 // CheckExit 0x007062d0
   void (*startScenario)(char* name) = briefStartScenario;  // stands for Mission::StartScenario 0x0072b720
   int32_t (*isChannelPlaying)(int32_t channel) = briefIsChannelPlaying;  // stands for SoundSystem::isChannelPlaying 0x0073a6c0
-  void (*showSessionScreen)(int32_t show) = nullptr;       // stands for the screen at Logistics +0x50c, vtable +0xfc
-  void (*removeLobbyTimers)() = nullptr;           // stands for the screens at Logistics +0x4e4 and +0x4e8: RemoveTimer 7 and 8, +0x4c0 cleared
+  void (*showSessionScreen)(int32_t show) = briefShowSessionScreen;  // test seam: Logistics +0x50c, vtable +0xfc
+  void (*removeLobbyTimers)() = briefRemoveLobbyTimers;  // test seam: Logistics +0x4e4 and +0x4e8, RemoveTimer 7 and 8, +0x4c0
   void (*sendReadyForBattle)() = networkSendReadyForBattle;  // MultiPlayer::sendReadyForBattle 0x00606b60; a test seam
   void (*sendChat)(uint32_t to, const char* text) = networkSendChat;  // MultiPlayer::sendChat 0x00606690; a test seam
 };
