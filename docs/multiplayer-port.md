@@ -358,9 +358,13 @@ What the code does:
   early (from `timeGetTime`, against the counter's ticks, as the exe). A player whose oldest unacknowledged count is
   more than 127 behind its next is removed from the game (type 9). The receiver takes a count up to 127 ahead of the
   next it expects and holds it until the gap fills.
-- **Where it gives way**: at five messages a second to each player the loopback test delivers everything at 5% loss
-  each way; at 10% a message lost four times running (about one in 800) waits 9 seconds, 127 more go out, and the
-  player is dropped. The exe's numbers stay (Open).
+- **Where it gives way**: a player is dropped when one copy goes unacknowledged while 127 more go out. The tries
+  come at 0, 1.5, 4.5, 9, 15 and 22.5 seconds. At ten messages a second to a player, the window is 12.7 seconds, so
+  four failed tries drop the player: about 1 in 10,000 copies at 5% loss each way. The loopback test ran at that pace
+  until MC1-281, because its host sends each player two copies a round (one direct, one to the group), and it failed
+  about once in 12 runs: the host dropped a joiner, stopped resending to it (resends need the player active, +0x5e4),
+  and its last copies stayed unacknowledged. At five a second (the test's pace since), the window is 25.4 seconds and
+  six tries fit. At 20% loss even that pace drops players in most runs. The exe's numbers stay (Open).
 - **Pings**: the server sends the other players' numbers sorted by average latency (type 10, VC6's qsort); the
   others keep them as `playerOrder`, the server's successors. Latencies are each player's last five round trips.
 - **Files**: the begin (type 7) names the file and its folder under `HomeDirectory`; the pieces (type 8) end with a

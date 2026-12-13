@@ -348,8 +348,9 @@ TEST(dpobject_guaranteed_messages_under_loss) {
   UserHeap* before = linkUpHeap;
   linkUpHeap = nullptr;
   InitLinkUpHeap();
-  // (the pace: five a second to each player; a spread past 127 unacknowledged drops the player, IsVerifyListFull)
-  constexpr int32_t kPlayers = 3, kMessages = 100, kGapMs = 200;
+  // (the pace: the host's two a round to each player, five a second; a spread past 127 unacknowledged drops the player,
+  // IsVerifyListFull 0x0074b3f0: 25.4 s, six tries at +0x5e8's 1,500 ms steps)
+  constexpr int32_t kPlayers = 3, kMessages = 100, kGapMs = 400;
   const double loss = std::getenv("MCG_TEST_LOSS") ? std::atof(std::getenv("MCG_TEST_LOSS")) : 0.05;
   static Fixture fs[kPlayers];
   static SessionManager* m[kPlayers] = {};
