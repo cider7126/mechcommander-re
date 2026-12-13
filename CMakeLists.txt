@@ -223,6 +223,7 @@ add_library(mcgcore STATIC
   src/Terrain/terrmap.cpp
   src/Terrain/terrtxm.cpp
   src/Terrain/vertex.cpp
+  src/ai/genordr.cpp
   src/ai/move.cpp
   src/ai/globalmap.cpp
   src/Smacker/smacker.cpp
@@ -238,6 +239,7 @@ add_library(mcgcore STATIC
   src/logistics/ticker.cpp
   src/mission/mission.cpp
   src/iface/iface.cpp
+  src/iface/statwin.cpp
   src/iface/parser.cpp
   src/mission/scenario.cpp
   src/mission/scninit.cpp
@@ -300,6 +302,7 @@ add_executable(mcgtests
   tests/test_scenario_parts_bounds.cpp
   tests/test_warrior_bounds.cpp
   tests/test_elementals_bounds.cpp
+  tests/test_leftovers_bounds.cpp
   tests/test_missionres_bounds.cpp
   tests/test_tacmap_bounds.cpp
   tests/test_honorb.cpp

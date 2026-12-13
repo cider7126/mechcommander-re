@@ -488,3 +488,20 @@ The test keeps to what play can reach: a sensor strike's sensor made at its firs
 A dump's tile listing (a target not found) starts, in the fire dump, at the first chunk's id less its own item number and, for
 the second chunk, at its own id less the *first* chunk's item number (0x66276d). The status dump's second listing starts at the
 first chunk's id less the second's item number (0x685070). With no first chunk the port uses the second's own (docs/fixes.md).
+
+## The jump jets (MC1-293)
+
+`Jet` (class 0x19, 0xa8 bytes) is the flame and smoke behind a jumping mech; a `BattleMech` makes two (`createJumpFX`, packet 0x1c6)
+and gives each its index and itself (`Jet::setOwner`, `0x00672f60`). `JetType::createInstance` (`0x00672860`) makes the object;
+`init` (`0x00672900`) loads the appearance (error codes 0xdcdc005e none, 0xdcdc0050 not an appearance of class 6, 0xdcdc005f no
+memory), the smoke from `smokeObjectId` and the light from the type's +0x38.
+
+Each `update` (`0x00672b20`): the first moves it to the mech's jump point for its index and plays the type's sound; then it follows
+that point, sets `falling` once the mech's actor is airborne and the jet is lower than last turn, and stops the smoke while it
+falls. `depth` is 150 (the jet is drawn over the mech) or -150 (under it): the angle between the mech's facing (its frame's i
+vector) and UnitX, signed by the sign of i.y, past 90 degrees is behind. `render` (`0x00672d80`) draws the appearance unless it is
+falling, then the smoke and the light. `kill` and `getAppearancePtr` answer 0.
+
+`GeneralOrder` and `InfoWindow` (docs/abl.md "General orders", docs/mechs.md "Drawn") are never made by the game.
+
+Guards (`docs/fixes.md`, Jet): no owner after the first update, no sound system, no terrain.

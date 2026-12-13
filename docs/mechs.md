@@ -597,3 +597,19 @@ is kept only when read):
   TargetMoveModifierTable[10].
 - `[Mech:Damage]`: CriticalHitTable[4], MechTransferHitTable[8], MechSalvageChance.
 - `[Mech:Collision]`: collisionThreshold, objectThreshold, tonnageThreshold, treeDeflection, pivotAngle, pivotThrottle.
+
+## The info window (MC1-293)
+
+`InfoWindow` (`0x00694d00`, `0x00694d80`; a title window of 0x4c8 bytes) and `DrawMechInfo` (`0x00694de0`) draw "Damaged bits of
+<mech>" and a line, "<where> <component>", for each broken part of the mech whose part number the window holds. Nothing makes the
+window or points its paint routine at `DrawMechInfo`: ported for preservation, never called. `display` redraws every 500 ms.
+Guards: no title bar, an object that is not a mover, a part number past the 8 location names, a master id past the master list.
+
+## The pilot's leftovers (MC1-293)
+
+Never called, ported for preservation: `lockTacOrderQueue` and `unlockTacOrderQueue` (the flag at +0xd78), `checkSkill` (counts a try,
+and on a pass a success, never for skill 2; answers skill times modifier less a roll of 100 less 1: not a yes or no),
+`getAttackTargetPosition` (clears the attack orders when there is no target), `setDebugFlag` and `getDebugFlag`.
+`getAttackTargetPoint` (`0x0066cee0`) has two callers, both ported and reading the point directly: folded. `orderUseOrbitRange`
+(`0x006a9a00`) was ported inline in `warrior.h`. The allocators `ColorRange::operator new` and `delete` (`0x006b2220`, `0x006b2240`)
+have no callers (arrays use `new[]`); `LogMechList`'s (`0x006eae40`, `0x006eae60`) were already ported.

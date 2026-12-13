@@ -449,6 +449,29 @@ class MechWarrior {
   void setLastTarget(GameObject* target, int32_t keepDisabled, int32_t flag1e38);
   void setCurrentTarget(GameObject* target);
   void clearAttackOrders();
+  // MCX.EXE 2.99.7.2601 @ 0x006a3300 ?getAttackTargetPosition@MechWarrior@@QAEPAVGameObject@@AAVvector_3d@@@Z (MechWarrior::getAttackTargetPosition)
+  // Never called; preserved.
+  GameObject* getAttackTargetPosition(vector_3d& position);
+  // MCX.EXE 2.99.7.2601 @ 0x006a2920 ?lockTacOrderQueue@MechWarrior@@QAEXXZ (MechWarrior::lockTacOrderQueue)
+  // Never called; preserved.
+  void lockTacOrderQueue() { fieldd78 = 1; }
+  // MCX.EXE 2.99.7.2601 @ 0x006a2930 ?unlockTacOrderQueue@MechWarrior@@QAEXXZ (MechWarrior::unlockTacOrderQueue)
+  // Never called; preserved.
+  void unlockTacOrderQueue() { fieldd78 = 0; }
+  // MCX.EXE 2.99.7.2601 @ 0x006a2b90 ?checkSkill@MechWarrior@@QAEJJM@Z (MechWarrior::checkSkill)
+  // Never called; preserved.
+  int32_t checkSkill(int32_t skill, float modifier);
+  // MCX.EXE 2.99.7.2601 @ 0x006a8170 ?setDebugFlag@MechWarrior@@QAEXKH@Z (MechWarrior::setDebugFlag)
+  // Never called; preserved.
+  void setDebugFlag(uint32_t flag, int32_t on) {
+    if (on != 0)
+      debugFlag |= int32_t(flag);
+    else
+      debugFlag &= int32_t(~flag);
+  }
+  // MCX.EXE 2.99.7.2601 @ 0x006a81b0 ?getDebugFlag@MechWarrior@@QAEHK@Z (MechWarrior::getDebugFlag)
+  // Never called; preserved.
+  int32_t getDebugFlag(uint32_t flag) { return (uint32_t(debugFlag) & flag) != 0 ? 1 : 0; }
   void calcRank();
   void radioMessage(int32_t message, int32_t send);
   // MCX.EXE 2.99.7.2601 @ 0x006a2c10 ?injure@MechWarrior@@QAEHMH@Z (MechWarrior::injure)

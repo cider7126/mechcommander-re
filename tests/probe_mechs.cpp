@@ -75,7 +75,6 @@ struct ProbeJet : BigGameObject {
 std::map<uint32_t, ProbeJet*> jetByTwin;
 std::vector<uint32_t> jetPool;
 size_t jetNext = 0;
-GameObject* (*createBefore)(ObjectType*) = nullptr;
 int32_t hitAnswer = -1;
 bool hitStandIn = false, jumpStandIn = false, inventoryStandIn = false, netStandIn = false;
 uint64_t floatBits(float f) {
@@ -143,11 +142,6 @@ GameObject* jetOf(uint32_t twin) {
 std::map<BattleMech*, std::array<float, 256>> heightTables;
 int32_t (*collisionBefore)(ObjectType*, GameObject*, GameObject*) = nullptr;
 std::map<const float*, uint32_t> heightTwins;
-GameObject* createJet(ObjectType* type) {
-  if (type->objTypeNum != 0x1c6) return createBefore != nullptr ? createBefore(type) : nullptr;
-  const uint32_t twin = jetNext < jetPool.size() ? jetPool[jetNext++] : 0xbad1bad1u;
-  return makeJet(twin);
-}
 }  // namespace
 
 // The smokes: stand-ins for the original's (the test's blocks), each named by its twin; update (91) and the delete (92)
@@ -305,7 +299,7 @@ PROBE void probe_bm_unhook() {
 // The jump's and the mines' stand-ins, each logged: HitStandInMech's (72, 75, 76, 77), Jet::setOwner (74, the owner,
 // the jet's twin), a mine chunk (78, the row, the column, the side, size and kind), a mech type's handleCollision
 // (79, the collidee; 80, the collider), answering 0; a Jet's delete (73, its twin).
-// The JetType's instances: ProbeJets, their twins the pool's in turn; other types as before.
+// createJumpFX's jets: ProbeJets, their twins the pool's in turn.
 PROBE void probe_bm_jump_hooks(const uint32_t* pool, int32_t n, int32_t hit) {
   jetPool.assign(pool, pool + n);
   jetNext = 0;
@@ -322,8 +316,10 @@ PROBE void probe_bm_jump_hooks(const uint32_t* pool, int32_t n, int32_t hit) {
     bmLog.insert(bmLog.end(), {79, reinterpret_cast<uint64_t>(collidee), 0, 0, 80, reinterpret_cast<uint64_t>(collider), 0, 0});
     return 0;
   };
-  if (objectTypeHooks.createInstance != createJet) createBefore = objectTypeHooks.createInstance;
-  objectTypeHooks.createInstance = createJet;
+  battleMechHooks.createJet = []() -> GameObject* {
+    const uint32_t twin = jetNext < jetPool.size() ? jetPool[jetNext++] : 0xbad1bad1u;
+    return makeJet(twin);
+  };
 }
 // The original's address for the probe's height table, 0 for another.
 PROBE uint32_t probe_bm_heights_twin(const float* table) {
@@ -359,8 +355,7 @@ PROBE void probe_bm_jump_unhook() {
   hitStandIn = false;
   objectTypeHooks.handleCollision = collisionBefore;
   artilleryHooks.addMineChunk = networkAddMineChunk;
-  objectTypeHooks.createInstance = createBefore;
-  createBefore = nullptr;
+  battleMechHooks.createJet = nullptr;
 }
 // The mech's block and vertex.
 PROBE void probe_bm_block(BattleMech* m, int32_t* out) { m->getBlockAndVertexNumber(out[0], out[1]); }

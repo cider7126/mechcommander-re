@@ -94,11 +94,11 @@ struct MechCriticalSpace {
 };
 
 class BattleMech;
+void realSetJetOwner(GameObject* jet, BaseObject* owner);
 struct BattleMechHooks {
-  // Jet::setOwner (0x00672f60). Unset: none.
-  void (*setJetOwner)(GameObject* jet, BaseObject* owner) = nullptr;
-  // Jet::update (0x00672b20, slot +0x18). Unset: the object's own.
-  int32_t (*updateJet)(GameObject* jet) = nullptr;
+  void (*setJetOwner)(GameObject* jet, BaseObject* owner) = realSetJetOwner;  // Jet::setOwner 0x00672f60; a test seam
+  GameObject* (*createJet)() = nullptr;  // createObject(0x1c6) in createJumpFX (0x0067b14d); a test seam (null: createObject)
+  int32_t (*updateJet)(GameObject* jet) = nullptr;  // Jet::update 0x00672b20, slot +0x18; a test seam (null: the object's own)
 };
 extern const int8_t MechStateByGesture[28];  // 0x00790bc0
 extern BattleMechHooks battleMechHooks;

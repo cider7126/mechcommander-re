@@ -2900,6 +2900,37 @@ void MechWarrior::setLastTarget(GameObject* target, int32_t keepDisabled, int32_
 // MCX.EXE 2.99.7.2601 @ 0x006a32e0 ?setCurrentTarget@MechWarrior@@QAEXPAVGameObject@@@Z (MechWarrior::setCurrentTarget)
 void MechWarrior::setCurrentTarget(GameObject* target) { setLastTarget(target, 0, 0); }
 
+// MCX.EXE 2.99.7.2601 @ 0x006a3300 ?getAttackTargetPosition@MechWarrior@@QAEPAVGameObject@@AAVvector_3d@@@Z (MechWarrior::getAttackTargetPosition)
+GameObject* MechWarrior::getAttackTargetPosition(vector_3d& position) {
+  GameObject* const target = attackOrders.target;
+  if (target == nullptr) {
+    clearAttackOrders();
+    return nullptr;
+  }
+  position = target->getPosition();
+  return target;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006a2b90 ?checkSkill@MechWarrior@@QAEJJM@Z (MechWarrior::checkSkill)
+// FIX (A): docs/fixes.md (MechWarrior::checkSkill): a skill outside 0 to 3 reads past the pilot's tables: nothing is counted, 0.
+int32_t MechWarrior::checkSkill(int32_t skill, float modifier) {
+  if (skill < 0 || skill > 3) return 0;
+  int32_t count;
+  std::memcpy(&count, field6c + 4 + 8 * skill, 4);  // +0x70
+  ++count;
+  std::memcpy(field6c + 4 + 8 * skill, &count, 4);
+  skillPoints[skill] = float(double(SkillTry[skill]) + double(skillPoints[skill]));
+  const int32_t roll = RandomNumber(100);
+  const int32_t result = crt_ftol(double(int32_t(skills[skill])) * double(modifier)) - roll - 1;
+  if (result >= 0 && skill != 2) {
+    std::memcpy(&count, field6c + 0x24 + 8 * skill, 4);  // +0x90
+    ++count;
+    std::memcpy(field6c + 0x24 + 8 * skill, &count, 4);
+    skillPoints[skill] = float(double(SkillSuccess[skill]) + double(skillPoints[skill]));
+  }
+  return result;
+}
+
 // MCX.EXE 2.99.7.2601 @ 0x006a3350 ?clearAttackOrders@MechWarrior@@QAEXXZ (MechWarrior::clearAttackOrders)
 void MechWarrior::clearAttackOrders() {
   attackOrders.field04 = 1;

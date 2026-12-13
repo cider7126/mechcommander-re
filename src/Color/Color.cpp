@@ -71,6 +71,17 @@ void PaletteBlock::destroy() {
   rgb = nullptr;
 }
 
+// MCX.EXE 2.99.7.2601 @ 0x006b2220 ??2ColorRange@@SAPAXI@Z (ColorRange::operator new)
+void* ColorRange::operator new(size_t size) noexcept {
+  // FIX (A): docs/fixes.md (PaletteBlock, ElementBuffer operator new).
+  return systemHeapRunning() ? heapObjectNew(systemHeap, size, 0x24) : nullptr;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006b2240 ??3ColorRange@@SAXPAX@Z (ColorRange::operator delete)
+void ColorRange::operator delete(void* p) noexcept {
+  if (systemHeapRunning()) heapObjectDelete(systemHeap, p);
+}
+
 // MCX.EXE 2.99.7.2601 @ 0x006b2260 ??0ColorRange@@QAE@AAUColorRangeData@@PAVPalette@@@Z (ColorRange::ColorRange)
 ColorRange::ColorRange(const ColorRangeData& d, Palette* owner)
     : palette(owner),

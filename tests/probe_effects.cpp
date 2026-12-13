@@ -3,6 +3,7 @@
 // tests/differential/test_effects.py.
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 #include "netplayer.h"
@@ -20,6 +21,8 @@
 #include "Object/collsn.h"
 #include "Object/debris.h"
 #include "Object/explode.h"
+#include "Object/jet.h"
+#include "Object/mech.h"
 #include "Object/light.h"
 #include "Object/smoke.h"
 #include "Object/smokmgr.h"
@@ -32,6 +35,7 @@
 #include "gui/events.h"
 #include "sprite/actor.h"
 #include "sprite/armactor.h"
+#include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
 #include "Vfx/vfx.h"
 
@@ -76,6 +80,14 @@ CollisionSystem fxCollisions;
 CameraList fxCameras;
 int32_t fxCameraAdded = 0;
 
+// The jets' owner: a mech made of plain memory (nothing of its own run), the position, velocity and frame the test
+// sets, and an appearance whose only word read is airborne.
+struct FxMech : BattleMech {
+  static void* operator new(size_t n) { return std::calloc(1, n); }
+  static void operator delete(void*) {}
+};
+FxMech* fxMech = nullptr;
+
 // An appearance's block in the appearances' heap (0 for none).
 uint32_t appearanceBlock(const void* p) {
   return p != nullptr ? heapObjectAddress(AppearanceTypeList::appearanceHeap, p) : 0;
@@ -104,8 +116,9 @@ void shapePlace(const uint8_t* shape, uint32_t* out) {
 
 // ---- The objects
 
-// The object's kind: 0 Explosion, 1 Light, 2 Debris, 3 Smoke, -1 another.
+// The object's kind: 0 Explosion, 1 Light, 2 Debris, 3 Smoke, 4 Jet, -1 another.
 PROBE int32_t probe_fx_kind(GameObject* o) {
+  if (dynamic_cast<Jet*>(o) != nullptr) return 4;
   if (dynamic_cast<Explosion*>(o) != nullptr) return 0;
   if (dynamic_cast<Light*>(o) != nullptr) return 1;
   if (dynamic_cast<Debris*>(o) != nullptr) return 2;
@@ -129,7 +142,12 @@ PROBE void probe_fx_get(GameObject* o, uint8_t* img, uint64_t* ptrs) {
   std::memset(img, 0, 0xe0);
   std::memset(ptrs, 0, 12 * sizeof(uint64_t));
   probe_go_get(o, img, ptrs);
-  if (auto* e = dynamic_cast<Explosion*>(o)) {
+  if (auto* j = dynamic_cast<Jet*>(o)) {
+    put(img, 0x84, j->justCreated), put(img, 0x8c, j->jetIndex);
+    ptrs[7] = appearanceBlock(j->appearance);
+    put(img, 0x98, j->lastHeight), put(img, 0x9c, j->falling), put(img, 0xa4, j->depth);
+    ptrs[8] = ptr(j->light), ptrs[9] = ptr(j->smoke), ptrs[10] = j->owner != nullptr ? 1 : 0;
+  } else if (auto* e = dynamic_cast<Explosion*>(o)) {
     ptrs[7] = appearanceBlock(e->appearance);
     put(img, 0x88, e->justCreated), put(img, 0x8c, e->timer), put(img, 0x90, e->damageChunk);
     put(img, 0x94, e->blastDone);
@@ -167,7 +185,10 @@ PROBE void probe_fx_set(GameObject* o, const uint8_t* img) {
   probe_go_get(o, base, ptrs);
   std::memcpy(base, img, 0x84);
   probe_go_set(o, base, ptrs);
-  if (auto* e = dynamic_cast<Explosion*>(o)) {
+  if (auto* j = dynamic_cast<Jet*>(o)) {
+    j->justCreated = at<int32_t>(img, 0x84), j->jetIndex = at<int32_t>(img, 0x8c);
+    j->lastHeight = at<float>(img, 0x98), j->falling = at<int32_t>(img, 0x9c), j->depth = at<int32_t>(img, 0xa4);
+  } else if (auto* e = dynamic_cast<Explosion*>(o)) {
     e->justCreated = at<int32_t>(img, 0x88), e->timer = at<float>(img, 0x8c);
     e->damageChunk = at<float>(img, 0x90), e->blastDone = at<int32_t>(img, 0x94);
   } else if (auto* l = dynamic_cast<Light*>(o)) {
@@ -204,13 +225,16 @@ PROBE void probe_fx_set_spheres(GameObject* o, const uint8_t* in) {
 PROBE int32_t probe_fx_call(GameObject* o, int32_t fn, const uint64_t* a, uint64_t* out) {
   auto* debris = dynamic_cast<Debris*>(o);
   auto* smoke = dynamic_cast<Smoke*>(o);
+  auto* jet = dynamic_cast<Jet*>(o);
   auto I = [&](int k) { return int32_t(uint32_t(a[k])); };
   auto V = [&](int k) { return vector_3d{fl(a[k]), fl(a[k + 1]), fl(a[k + 2])}; };
   for (int k = 0; k < 9; k++) out[k] = 0;
   switch (fn) {
     case 0: out[0] = uint32_t(o->update()); return 1;
     case 1: o->render(); return 1;
-    case 2: out[0] = uint32_t(static_cast<BigGameObject*>(o)->onScreen()); return 1;
+    case 2:
+      out[0] = jet != nullptr ? uint32_t(jet->isVisible()) : uint32_t(static_cast<BigGameObject*>(o)->onScreen());
+      return 1;
     case 3: o->handleStaticCollision(); return 1;
     case 4: out[0] = uint32_t(o->kill()); return 1;
     case 5: o->init(); return 1;
@@ -257,12 +281,26 @@ PROBE int32_t probe_fx_call(GameObject* o, int32_t fn, const uint64_t* a, uint64
       if (auto* l = dynamic_cast<Light*>(o)) p = l->getAppearancePtr();
       if (debris) p = debris->getAppearance();
       if (smoke) p = smoke->getAppearancePtr();
+      if (jet) p = jet->getAppearancePtr();
       out[0] = appearanceBlock(p);
       return 1;
     }
     case 24: o->destroy(); return 1;
+    case 25: if (jet) jet->setOwner(a[0] != 0 ? fxMech : nullptr); return 1;
     default: return 0;
   }
+}
+
+// The jets' owner: its position (3), velocity (3) and frame (9), and whether its actor is airborne.
+PROBE void probe_fx_jet_owner(const float* v, int32_t airborne) {
+  if (fxMech == nullptr) {
+    fxMech = new FxMech;
+    fxMech->appearance = static_cast<MechActor*>(std::calloc(1, sizeof(MechActor)));
+  }
+  fxMech->position = {v[0], v[1], v[2]};
+  fxMech->velocity = {v[3], v[4], v[5]};
+  std::memcpy(&fxMech->frame.i.x, v + 6, 9 * sizeof(float));
+  static_cast<MechActor*>(fxMech->appearance)->airborne = airborne;
 }
 
 PROBE void probe_fx_create_explosion(int32_t type, float x, float y, float z, float damage, float radius) {

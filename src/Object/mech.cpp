@@ -1,5 +1,6 @@
 // The original's L:\mcx\Object\Mech.cpp (the type). docs/objects.md.
 #include "Object/mech.h"
+#include "Object/jet.h"
 #include "iface/iface.h"
 #include "network/multplyr.h"
 
@@ -2032,12 +2033,15 @@ float BattleMech::getJumpRange(int32_t* numOffsets, int32_t* jumpCost) {
   return float(double(numJumpJets) * double(Terrain::metersPerVertex) * 0.6666666666666666);
 }
 
+// MCX.EXE 2.99.7.2601 @ 0x00672f60 ?setOwner@Jet@@QAEXPAVBaseObject@@@Z (Jet::setOwner)
+void realSetJetOwner(GameObject* jet, BaseObject* owner) { static_cast<Jet*>(jet)->setOwner(owner); }
+
 // MCX.EXE 2.99.7.2601 @ 0x0067b140 ?createJumpFX@BattleMech@@QAEXXZ (BattleMech::createJumpFX)
 void BattleMech::createJumpFX() {
   if (jets[0] != nullptr || jets[1] != nullptr) return;
   for (GameObject*& jet : jets) {
-    jet = createObject(0x1c6);
-    // FIX (A): no jet made, or no Jet::setOwner; the original calls it on address 0.
+    jet = battleMechHooks.createJet != nullptr ? battleMechHooks.createJet() : createObject(0x1c6);
+    // FIX (A): docs/fixes.md (Jet): no jet made; the original calls Jet::setOwner on address 0.
     if (jet != nullptr && battleMechHooks.setJetOwner != nullptr) battleMechHooks.setJetOwner(jet, this);
   }
   if (craterManager != nullptr) craterManager->addCrater(7, position, 0);  // FIX (A): no crater manager

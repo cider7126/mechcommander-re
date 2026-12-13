@@ -911,3 +911,11 @@ unit, are `abl_pilots_orders_with_no_pilot` and `abl_pilots_orders_with_no_vehic
 `installGameHooks` (`src/abl/ablgamereal.cpp`, called by `installHonorB`) installs the hooks the ported classes answer
 (see docs/fixes.md); a mover's, building's, gate's and bridge's fields are read through `moverField` and
 `buildingField` before `classField` is asked. The tests still install their own hooks over these.
+
+## General orders (MC1-293)
+
+`GeneralOrder` (`0x006b8d20` to `0x006b8e80`, 0x10 bytes: object, class, pilot, module) is an object's own order script. Nothing in the
+exe makes one: it is ported for preservation, never called. `init(object, brain)` takes the object's pilot for a mech, vehicle,
+elemental or helicopter (classes 2, 3, 4, 8), makes a module and loads the brain; `execute` sets `CurObject`, `CurObjectClass`,
+`CurWarrior` and `CurGroup`, runs the module with the order parameter list (3 parameters, made by the first `init()`), and
+clears them; `destroy` frees the module. Guards: no object, no memory for the module, no pilot (`docs/fixes.md`, GeneralOrder).

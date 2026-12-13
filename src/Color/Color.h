@@ -46,6 +46,11 @@ class ColorRange {
   int32_t maxLitColor;       // +0x1c
   int32_t maxHazedColor;     // +0x20
 
+  // MCX.EXE 2.99.7.2601 @ 0x006b2220 ??2ColorRange@@SAPAXI@Z (ColorRange::operator new): never called; preserved
+  static void* operator new(size_t size) noexcept;
+  // MCX.EXE 2.99.7.2601 @ 0x006b2240 ??3ColorRange@@SAXPAX@Z (ColorRange::operator delete): never called; preserved
+  static void operator delete(void* p) noexcept;
+
   ColorRange() = default;
   // MCX.EXE 2.99.7.2601 @ 0x006b2260 ??0ColorRange@@QAE@AAUColorRangeData@@PAVPalette@@@Z (ColorRange::ColorRange)
   ColorRange(const ColorRangeData& data, Palette* owner);
