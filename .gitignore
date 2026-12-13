@@ -35,7 +35,7 @@ __pycache__/
 # Notes for the coding sessions: kept on disk, not published
 CLAUDE.md
 docs/worklogs/
-docs/for-owen.md
+docs/owner-notes.md
 
 # Packaging
 /deps/

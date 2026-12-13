@@ -231,7 +231,7 @@ def main():
     o.stub_import(MEMORY_STATUS, memory_status, 4)
     for exe_path in ('C:\\Games\\MCX.EXE', None):
         for user, machine, os_name, version, memory in (
-                ('owen', 'DESKTOP', 'Windows 95', '4.00.950', (31, 134217728, 67108864, 268435456, 201326592, 2147352576, 2000000000)),
+                ('user', 'DESKTOP', 'Windows 95', '4.00.950', (31, 134217728, 67108864, 268435456, 201326592, 2147352576, 2000000000)),
                 ('', '', '', '', (0,) * 7), ('x' * 40, 'y' * 40, 'Windows 98', '4.10.1998', (100, 0x7fffffff, 1, 1000, 999999999, -1 & 0xffffffff, 12))):
             registry.clear()
             if os_name or user:

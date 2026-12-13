@@ -14,7 +14,7 @@ setup kit's (`extern/re-setup-kit/DESIGN.md`, The launcher contract); this page 
 | folder name in the family's folder | `MechCommander Gold Rebuild` |
 | release files | `MCG-Rebuild-{tag}-setup.exe` (Windows Setup), `-win64.zip` (Windows folder), `-mac.dmg`, `-x86_64.AppImage`, `-linux-x86_64.tar.gz` |
 
-These are the lead's choice until the catalog story fixes them (Owen's question 542); each is one constant or one line
+These are the lead's choice until the catalog story fixes them (the catalog question); each is one constant or one line
 of `releaseFile` in `launcher.cpp`.
 
 ## --status

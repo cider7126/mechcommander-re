@@ -39,7 +39,7 @@ void fixHooks() {
   crashHooks.memoryStatus = [](CrashMemory* m) { *m = memoryNow; };
   crashHooks.exePath = [] { return "C:\\Games\\MCX.EXE"; };
   crashHooks.processor = [] { return "Test Processor"; };
-  crashHooks.userName = [] { return "owen"; };
+  crashHooks.userName = [] { return "user"; };
   crashHooks.machineName = [] { return "DESKTOP"; };
   crashHooks.operatingSystem = [] { return "Windows 95"; };
   crashHooks.operatingSystemVersion = [] { return "4.00.950"; };
