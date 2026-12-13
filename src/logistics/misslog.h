@@ -44,6 +44,10 @@ class MissionLogisticsBridge {
   int32_t logisticsVehicleProfileReader(const char* name);
   // MCX.EXE 2.99.7.2601 @ 0x00714ce0 ?logisticsWarriorProfileReader@MissionLogisticsBridge@@QAEJPAD@Z (never called; preserved)
   int32_t logisticsWarriorProfileReader(const char* name);
+  // MCX.EXE 2.99.7.2601 @ 0x00715d60 ?logisticsLoadGame@MissionLogisticsBridge@@QAEJPAD@Z (never called; preserved)
+  int32_t logisticsLoadGame(const char* name);
+  // MCX.EXE 2.99.7.2601 @ 0x00715d70 ?missionToLogisticsBridgeSave@MissionLogisticsBridge@@QAEJPAD@Z (never called; preserved)
+  int32_t missionToLogisticsBridgeSave(const char* name);
 };
 
 // What logisticsStartingFitWriter reads of the purchase lists (PurMechList, PurVehicleList, PurPilotList: L23, L24, L24b).

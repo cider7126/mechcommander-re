@@ -939,6 +939,8 @@ class Logistics {
   void loadQuickStart(FitIniFile* file);
   // MCX.EXE 2.99.7.2601 @ 0x006f4dc0 ?saveCampaign@Logistics@@QAEJPAD@Z
   int32_t saveCampaign(const char* name);
+  // MCX.EXE 2.99.7.2601 @ 0x006ffa50 ?processCheatCode@Logistics@@QAEXF@Z
+  void processCheatCode(int16_t key);
   // MCX.EXE 2.99.7.2601 @ 0x006f05a0 ?initializeMultiplayer@Logistics@@QAEXXZ
   void initializeMultiplayer();
   // MCX.EXE 2.99.7.2601 @ 0x006f0b10 ?SetupSlotsForMultiplayer@Logistics@@IAEXHH@Z

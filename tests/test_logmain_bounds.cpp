@@ -113,3 +113,71 @@ TEST(logmain_bounds_cinema_and_exit_without_their_objects) {
   CheckExit();
   EXPECT(nextGameState == 10);
 }
+
+// MC1-267: the save and load screens' callbacks (0x00702c50 to 0x007034c0): where the original reads a file list's names at a
+// selection that is not there (no screen, no pane, nothing selected, a selection past the count), these return.
+TEST(logmain_bounds_file_callbacks_without_a_list) {
+  World world("logmain_files_none");
+  logFields.fileScreenA = nullptr;
+  logFields.fileScreenB = nullptr;
+  logFields.currentScreen = nullptr;
+  LoadGame();
+  LoadMPGame();
+  SaveGameCallback();
+  ClearForSaveGameCallback();
+  SaveGame();
+  DeleteCallbackTrue();
+  DeleteCallbackFalse();
+  DeleteGame();
+  EXPECT(true);
+}
+
+TEST(logmain_bounds_file_callbacks_with_nothing_chosen) {
+  World world("logmain_files_unchosen");
+  alignas(GenericScreen) static char screenBlocks[2][sizeof(GenericScreen)];
+  alignas(FileScrollPane) static char paneBlocks[2][sizeof(FileScrollPane)];
+  GenericScreen* screens[2];
+  FileScrollPane* panes[2];
+  char one[] = "one";
+  char two[] = "two";
+  char* names[2] = {one, two};
+  for (int32_t k = 0; k < 2; ++k) {
+    screens[k] = ::new (screenBlocks[k]) GenericScreen;
+    panes[k] = ::new (paneBlocks[k]) FileScrollPane;
+    screens[k]->filePane = panes[k];
+    panes[k]->names = names;
+    panes[k]->nameEdit = nullptr;
+    panes[k]->directory = nullptr;
+  }
+  logFields.fileScreenA = screens[0];
+  logFields.fileScreenB = screens[1];
+  const int32_t cases[][2] = {{-1, 2}, {2, 2}, {5, 2}, {0, 0}, {-7, 0}};
+  for (const auto& c : cases) {
+    for (int32_t k = 0; k < 2; ++k) {
+      panes[k]->selected = c[0];
+      panes[k]->count = c[1];
+    }
+    for (aObject* shown : {static_cast<aObject*>(screens[0]), static_cast<aObject*>(screens[1])}) {
+      logFields.currentScreen = shown;
+      LoadGame();
+      LoadMPGame();
+      ClearForSaveGameCallback();
+      SaveGame();
+      DeleteCallbackTrue();
+      DeleteCallbackFalse();
+      DeleteGame();
+    }
+  }
+  aEvent event;
+  event.type = 0x1d;
+  LoadSaveScreenHandleEvent(screens[0], &event);
+  event.type = 0x1e;
+  event.wParam = 9;
+  LoadSaveScreenHandleEvent(screens[0], &event);
+  event.wParam = 5;
+  LoadSaveScreenHandleEvent(screens[0], &event);
+  EXPECT(true);
+  logFields.fileScreenA = nullptr;
+  logFields.fileScreenB = nullptr;
+  logFields.currentScreen = nullptr;
+}

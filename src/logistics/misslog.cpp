@@ -713,6 +713,10 @@ int32_t MissionLogisticsBridge::logisticsMechProfileReader(const char*) { return
 int32_t MissionLogisticsBridge::logisticsVehicleProfileReader(const char*) { return 0; }
 // MCX.EXE 2.99.7.2601 @ 0x00714ce0 ?logisticsWarriorProfileReader@MissionLogisticsBridge@@QAEJPAD@Z (never called; preserved)
 int32_t MissionLogisticsBridge::logisticsWarriorProfileReader(const char*) { return 0; }
+// MCX.EXE 2.99.7.2601 @ 0x00715d60 ?logisticsLoadGame@MissionLogisticsBridge@@QAEJPAD@Z (never called; preserved)
+int32_t MissionLogisticsBridge::logisticsLoadGame(const char*) { return 0; }
+// MCX.EXE 2.99.7.2601 @ 0x00715d70 ?missionToLogisticsBridgeSave@MissionLogisticsBridge@@QAEJPAD@Z (never called; preserved)
+int32_t MissionLogisticsBridge::missionToLogisticsBridgeSave(const char*) { return 0; }
 
 namespace {
 template <typename Node>

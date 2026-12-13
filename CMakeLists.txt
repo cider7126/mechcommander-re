@@ -233,6 +233,7 @@ add_library(mcgcore STATIC
   src/logistics/logdlg.cpp
   src/logistics/logbri.cpp src/logistics/mrblock.cpp src/logistics/logscreen.cpp src/logistics/logscrn.cpp src/logistics/logcampaign.cpp src/logistics/logdestroy.cpp src/logistics/logscenario.cpp src/logistics/logmulti.cpp
   src/logistics/loginit.cpp src/logistics/logpur.cpp src/logistics/purchase.cpp src/logistics/logrep.cpp src/logistics/logstart.cpp src/logistics/logmain.cpp
+  src/logistics/logcheat.cpp
   src/logistics/invblock.cpp
   src/logistics/ticker.cpp
   src/mission/mission.cpp

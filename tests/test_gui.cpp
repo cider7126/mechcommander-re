@@ -2612,6 +2612,7 @@ TEST(gui_logistics_l9_guards) {
   EXPECT(Logistics().saveCampaign("l10campaign") == 0 && std::filesystem::exists("l10campaign.sav"));
   EXPECT(bridge.logisticsStartingFitReader("x") == 0 && bridge.logisticsMechProfileReader("x") == 0);
   EXPECT(bridge.logisticsVehicleProfileReader("x") == 0 && bridge.logisticsWarriorProfileReader("x") == 0);
+  EXPECT(bridge.logisticsLoadGame("x") == 0 && bridge.missionToLogisticsBridgeSave("x") == 0);
   std::strcpy(saveTempPath, "nowhere/");
   EXPECT(bridge.logisticsMechProfileWriter("l9mech", mech, 0) != 0);
   EXPECT(bridge.logisticsVehicleProfileWriter("l9vehicle", vehicle, 0) != 0);

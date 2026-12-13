@@ -209,6 +209,32 @@ struct LogStartHooks {
 };
 extern LogStartHooks logStartHooks;
 
+// Logistics::processCheatCode 0x006ffa50 (logcheat.cpp). FIX (A): docs/fixes.md (LogCheatHooks).
+class MechRepairBlock;
+class BriefingScreen;
+void logCheatRepairArmor(MechRepairBlock* block, int32_t points);
+void logCheatRepairInternal(MechRepairBlock* block, int32_t points);
+void logCheatSetUpCompInv(LogInvScreen* screen, int32_t scroll, int32_t background);
+void logCheatCalcTonnages(BriefingScreen* screen);
+void logCheatBetty(uint32_t sample);
+void logCheatWindowText(const char* text);
+uint32_t logCheatFreeMemory();
+struct LogCheatHooks {
+  void (*repairArmor)(MechRepairBlock*, int32_t) = logCheatRepairArmor;     // MechRepairBlock::repairArmor 0x0071c0f0; a test seam
+  void (*repairInternal)(MechRepairBlock*, int32_t) = logCheatRepairInternal;  // MechRepairBlock::repairInternal 0x0071c510; a test seam
+  void (*setUpCompInv)(LogInvScreen*, int32_t, int32_t) = logCheatSetUpCompInv;  // LogInvScreen::setUpCompInv 0x0070a230; a test seam
+  void (*calcTonnages)(BriefingScreen*) = logCheatCalcTonnages;             // BriefingScreen::calcTonnages 0x006dbb10; a test seam
+  void (*playBettySample)(uint32_t) = logCheatBetty;                        // SoundSystem::playBettySample 0x0073a5d0; a test seam
+  void (*setWindowText)(const char*) = logCheatWindowText;                  // SetWindowTextA (0x00700037) on aSystem::window; a test seam
+  uint32_t (*freeMemory)() = logCheatFreeMemory;                            // UserHeap::totalCoreLeft 0x00647f70 on Logistics' heap; a test seam
+};
+extern LogCheatHooks logCheatHooks;
+extern int32_t LogCurCheatChar;   // 0x00808648
+extern int32_t LogCheatActive[7];  // 0x008085fc
+extern int32_t LogCheatMission;   // 0x00808654
+extern int8_t LogCheatNumber;     // 0x00797858
+void logProcessCheatCode(int16_t key);  // Logistics::processCheatCode 0x006ffa50 on globalLogPtr
+
 extern int32_t LoadingSolo;  // 0x00808660 (logmain.obj)
 extern int32_t whackTimer;   // 0x00808664 (logmain.obj)
 
@@ -234,12 +260,30 @@ void EasyToggle();                            // 0x00706170
 void RegularToggle();                         // 0x007061d0
 void HardToggle();                            // 0x00706230
 void DoExit();                                // 0x00706290
+void SaveCampaignCDTester(int32_t result);     // 0x007007f0
+void LoadCampaignCDTester(int32_t result);     // 0x00700800
+void SoloCampaignCDTester(int32_t result);     // 0x00700810
+void SaveScreen();                             // 0x00701200
+void LoadScreen();                             // 0x00701b10
+void SoloLoadScreen();                         // 0x00701e80
+void LoadGame();                               // 0x00702c50
+void LoadMPGame();                             // 0x00702d20
+void SaveWorkedCallback(int32_t result);       // 0x00702d60
+void SaveGameCallback();                       // 0x00702dd0
+void ClearForSaveGameCallback();               // 0x00702f50
+void SaveGame();                               // 0x00702fc0
+void DeleteCallbackTrue();                     // 0x00703310
+void DeleteCallbackFalse();                    // 0x00703470
+void DeleteGame();                             // 0x007034c0
+void LoadSaveScreenHandleEvent(aObject* screen, aEvent* event);  // 0x00705dd0
 void CheckExit();                             // 0x007062d0
 void logLeaveSession();
 void logStopMusic();
 void logPlayMusic(int32_t tune, bool loop);
 void logPlaySpeech(const char* pak, int32_t packet);
 void logGamma(int32_t level);
+int32_t logLoadCampaign(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots);
+int32_t logSaveCampaign(const char* name);
 void killTheGame();
 struct LogMainHooks {
   void (*leaveSession)() = logLeaveSession;  // MultiPlayer::leaveSession 0x00608fc0 on MPlayer; a test seam
@@ -248,6 +292,8 @@ struct LogMainHooks {
   void (*playDigitalMusic)(int32_t tune, bool loop) = logPlayMusic;       // SoundSystem::playDigitalMusic 0x0073a2e0; a test seam
   void (*playPilotSpeech)(const char* pak, int32_t packet) = logPlaySpeech;  // SoundSystem::playPilotSpeech 0x0073adc0; a test seam
   void (*gammaCorrect)(int32_t level) = logGamma;                         // aSystem::gammaCorrectCurrentPalette 0x00614da0; a test seam
+  int32_t (*loadCampaign)(const char*, const char*, int32_t, int32_t) = logLoadCampaign;  // Logistics::loadCampaign 0x006f4de0; a test seam
+  int32_t (*saveCampaign)(const char*) = logSaveCampaign;  // Logistics::saveCampaign 0x006f4dc0; a test seam
 };
 extern LogMainHooks logMainHooks;
 
@@ -669,7 +715,7 @@ struct LogInitHooks {
   void (*serialScreen)(aObject*, aEvent*) = nullptr;        // SerialScreenHandleEvent 0x00705fb0
   void (*comPortText)(aObject*, aEvent*) = nullptr;         // ComPortTextHandleEvent 0x00705f00
   void (*readyRoomPlayerList)(aObject*, aEvent*) = nullptr; // ReadyRoomPlayerListHandleEvent 0x00705be0
-  void (*loadSaveScreen)(aObject*, aEvent*) = nullptr;      // LoadSaveScreenHandleEvent 0x00705dd0
+  void (*loadSaveScreen)(aObject*, aEvent*) = LoadSaveScreenHandleEvent;      // LoadSaveScreenHandleEvent 0x00705dd0
   void (*prefScreen)(aObject*, aEvent*) = PrefScreenHandleEvent;  // PrefScreenHandleEvent 0x00706080
   UserHeap* (*makeHeap)() = nullptr;  // test seam: the heap Logistics::init makes (UserHeap 0x00647cd0, init 0x00647d40) when set
   int32_t (*registryPlayerName)(char* name, uint32_t* size) = nullptr;  // 0x006edbf0 MyGetUserName: RegQueryValueExA

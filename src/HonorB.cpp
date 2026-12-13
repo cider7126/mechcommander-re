@@ -449,5 +449,12 @@ void installHonorB() {
   splashHooks.slideEvent[1] = SlideMusicVolume;
   splashHooks.slideEvent[2] = SlideRadioVolume;
   splashHooks.slideEvent[3] = SlideFXVolume;
+  // FIX (A): docs/fixes.md (LogMainHooks): the save and load screens' buttons.
+  genericScreenCallbacks.saveScreen = SaveScreen;
+  genericScreenCallbacks.loadScreen = LoadScreen;
+  genericScreenCallbacks.loadGame = LoadGame;
+  genericScreenCallbacks.saveGame = SaveGame;
+  genericScreenCallbacks.deleteGame = DeleteGame;
+  splashHooks.menu[0x29] = SoloLoadScreen;
   installGameHooks();
 }
