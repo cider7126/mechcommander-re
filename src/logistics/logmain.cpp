@@ -47,6 +47,44 @@ int32_t logSaveCampaign(const char* name) { return static_cast<Logistics*>(globa
 // MCX.EXE 2.99.7.2601 @ 0x00614da0 ?gammaCorrectCurrentPalette@aSystem@@QAEXJ@Z; a test seam.
 void logGamma(int32_t level) { application->gammaCorrectCurrentPalette(level); }
 
+LogRegistryHooks logRegistryHooks;
+
+namespace {
+const char* const mcxRegistryKey = "Software\\Fasa Interactive\\MechCommander Expansion";  // 0x0079ef74
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00700840 ?CheckRegistryVersionNumber@@YA_NXZ (CheckRegistryVersionNumber)
+// FIX (A): docs/fixes.md (CheckRegistryVersionNumber): the registry is a hook; a key that didn't open isn't closed.
+bool CheckRegistryVersionNumber() {
+  uint32_t key = 0;
+  if (logRegistryHooks.openKey == nullptr || logRegistryHooks.openKey(mcxRegistryKey, &key) != 0) return false;
+  char found[100] = {};
+  char wanted[100] = {};
+  uint32_t size = 0x63;
+  if (logRegistryHooks.queryValue != nullptr) logRegistryHooks.queryValue(key, "Version", found, &size);
+  cLoadString(nullptr, 0x282, wanted, 0x63);
+  if (std::strncmp(found, wanted, 0xd) == 0 && found[0xd] == '.') return true;
+  if (logRegistryHooks.closeKey != nullptr) logRegistryHooks.closeKey(key);
+  return false;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00700950 ?WriteRegistryVersionNumber@@YAXXZ (WriteRegistryVersionNumber)
+// FIX (A): docs/fixes.md (CheckRegistryVersionNumber): the registry is a hook; a key that didn't open isn't closed;
+// the version text has room for its added dot (the original's buffer ends at its key handle).
+void WriteRegistryVersionNumber() {
+  uint32_t key = 0;
+  if (logRegistryHooks.openKey == nullptr || logRegistryHooks.openKey(mcxRegistryKey, &key) != 0) return;
+  char text[0x68] = {};
+  cLoadString(nullptr, 0x282, text, 0x63);
+  std::strcat(text, ".");
+  if (logRegistryHooks.setValue != nullptr)
+    logRegistryHooks.setValue(key, "Version", text, uint32_t(std::strlen(text)) + 1);
+  cLoadString(nullptr, 0x384, text, 0x63);
+  if (logRegistryHooks.setValue != nullptr)
+    logRegistryHooks.setValue(key, "Language", text, uint32_t(std::strlen(text)) + 1);
+  if (logRegistryHooks.closeKey != nullptr) logRegistryHooks.closeKey(key);
+}
+
 namespace {
 // ShowPreferences' screen (the logistics' +0x4dc): its elements, the sliders at +0xc to +0x18 and the difficulty buttons at
 // +0x20, +0x24, +0x28 of the element array.

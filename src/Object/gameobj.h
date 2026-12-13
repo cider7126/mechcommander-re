@@ -25,6 +25,7 @@ struct ObjectEvent;
 struct _WeaponShotInfo;
 
 // The original's frame_of_ref: three unit vectors, the object's own axes (getFrame).
+// MCX.EXE 2.99.7.2601 @ 0x0067d670 ??4frame_of_ref@@QAEAAV0@AAV0@@Z (frame_of_ref::operator=): the struct's own memberwise copy, never declared.
 struct frame_of_ref {
   vector_3d i;  // +0x00 the object's facing (the appearances' rotation: its angle from UnitX)
   vector_3d j;  // +0x0c

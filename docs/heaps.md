@@ -278,3 +278,17 @@ Functions not named above:
 - `PriorityQueue::downHeap` (0x006c52f0): Down while a child's key is smaller; of two equal children, the left.
 - `PriorityQueue::remove` (0x006c53b0): The top, with no check for an empty queue.
 - `PriorityQueue::find` (0x006c5450): The index of the first node with the id, from the sentinel up; 0 when there's none.
+
+## The library's last functions (MC1-294)
+
+Groundwork, callers from `mcx.asm`:
+
+- `NTBug_VirtualQuery` 0x00647330 (3 callers, all in `VMQuery`), `HeapManager::VMQuery` 0x006473d0 (2, both in `MemoryDump`), `GetMemStorageText`, `GetProtectText` (called only by the two line builders), `ConstructRgnInfoLine`, `ConstructBlkInfoLine` (1 each, `MemoryDump`): ported, never called; preserved (`MemoryDump` is a FIX (A) no-op). `VMQuery` walks an allocation's blocks keeping a four-entry protection history; a stack is guard blocks, or four or more blocks ending {0, 1, 4, 0}.
+- `UserHeap::sort` 0x00648760: no callers; ported as its own function, never called; preserved. It takes a reference to a block pointer and never reads it: its first use of the block is `[ebx]`, and EBX is never loaded in the function, so it sorts whatever block a caller left in EBX (the register is the block). The port's `sort(unusedArgument, ebx)` takes that register's value. The sorted insert the callers use is the same code inlined, `unlinkFrom` and `resort`; `diff_heap_sort` runs the original with EBX set and compares the head and the whole heap.
+- `_ScanLine` 0x0076f466: one caller, `_VFX_shape_scan` 0x0076f3a7, ported as `VFX_shape_scan_lib`; the row encoder in `src/Vfx/encode_vfx.cpp`, covered by `diff_shape_scan`. Already in.
+- `CheckRegistryVersionNumber` 0x00700840 and `WriteRegistryVersionNumber` 0x00700950: 8 callers (NewCampaign, NewMCXCampaign, SaveScreen, ConnectScreen, LoadScreen, SoloLoadScreen, ShowPreferences, ReplayCinema). The check compares 13 characters of the version string (0x282) and then wants a '.'; a match returns without closing the key.
+- `createTrafficLog` 0x006452f0: called only inside `File::open`'s four branches gated by `logFileTraffic` (0x007d8fa0), which nothing in the exe writes: never taken. The port has the four (0x0064558f the FNF line, 0x006455e8 FASTF, 0x0064568c CFHandle, 0x006457e0 CHILD, in `File::open` and the child's); `libtail_file_open_traffic_lines` sets the flag and reads each line back. The FNF line prints its `%s` from the register EBX, 0, so VC6's printf writes `(null)`.
+- `SignedRandomNumber` 0x00644bb0: no callers. `FastFile::operator new`/`delete`: `FastFileInit` 0x00644bf2 and `FastFileFini` 0x00644c83.
+- cvmath.h: `operator+=` (0x006af3f0) and `operator*=` (0x0063dee0) ported inline; the vector_3d copy constructor (0x006015e0), `vector_3d::operator=` (0x0063df10), `vector_2d::operator=` (0x006af3d0) and `frame_of_ref::operator=` (0x0067d670) are the structs' memberwise copies. `operator+`, `-`, `*`, `|`, `&` and `vector_2d` `-` were already in.
+
+Tests: `diff_library_last` (the original in Unicorn), `libtail_*` (ASan guards).

@@ -33,6 +33,11 @@ class FastFile {
   int32_t length = 0;                    // +0x10
   int32_t logicalPosition = 0;           // +0x14
 
+  // MCX.EXE 2.99.7.2601 @ 0x00644d10 ??2FastFile@@SAPAXI@Z (FastFile::operator new)
+  static void* operator new(size_t size) noexcept;
+  // MCX.EXE 2.99.7.2601 @ 0x00644d30 ??3FastFile@@SAXPAX@Z (FastFile::operator delete)
+  static void operator delete(void* p) noexcept;
+
   // MCX.EXE 2.99.7.2601 @ 0x00644d50 ??0FastFile@@QAE@XZ (FastFile::FastFile)
   FastFile() = default;
   // MCX.EXE 2.99.7.2601 @ 0x00644d70 ??1FastFile@@QAE@XZ (FastFile::~FastFile): empty; close is called first.

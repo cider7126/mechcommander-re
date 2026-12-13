@@ -1,5 +1,6 @@
 #include "Lib/Heap.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -85,6 +86,197 @@ int32_t HeapManager::decommitHeap(uint32_t size) {
 // FIX (A): docs/fixes.md (HeapManager::MemoryDump).
 void HeapManager::MemoryDump() {}
 
+HeapVMHooks heapVMHooks;
+uint32_t vmQueryGranularity = 0;  // 0x007d8fbc
+
+namespace {
+constexpr uint32_t MEM_COMMIT_ = 0x1000, MEM_RESERVE_ = 0x2000, MEM_FREE_ = 0x10000, MEM_PRIVATE_ = 0x20000;
+
+uint32_t queryOne(uint32_t address, MemoryBasicInfo* info) {
+  return heapVMHooks.virtualQuery != nullptr ? NTBug_VirtualQuery(address, info, 0x1c) : 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006475e0 (VMQuery's helper): the blocks of the region holding `address`, counted.
+// FIX (A): docs/fixes.md (HeapManager::VMQuery): no VirtualQuery: nothing counted, 0.
+int32_t vmQueryHelper(uint32_t address, VMQUERYHELP* help) {
+  uint32_t protectBlock[4] = {0, 0, 0, 0};
+  std::memset(help, 0, sizeof *help);
+  MemoryBasicInfo mbi;
+  std::memset(&mbi, 0, sizeof mbi);
+  if (queryOne(address, &mbi) != 0x1c) return 0;
+  const uint32_t regionBase = mbi.allocationBase;
+  uint32_t at = regionBase;
+  help->rgnStorage = mbi.type;
+  for (;;) {
+    if (queryOne(at, &mbi) == 0) break;
+    if (mbi.allocationBase != regionBase) break;
+    const uint32_t blockProtect = mbi.state != MEM_RESERVE_ ? mbi.protect : 0;
+    if (help->rgnBlocks < 4) {
+      protectBlock[help->rgnBlocks] = blockProtect;
+    } else {
+      std::memmove(&protectBlock[0], &protectBlock[1], 12);
+      protectBlock[3] = blockProtect;
+    }
+    help->rgnBlocks++;
+    help->rgnSize += mbi.regionSize;
+    if ((mbi.protect & 0x100) != 0) help->rgnGuardBlks++;
+    if (help->rgnStorage == MEM_PRIVATE_) help->rgnStorage = mbi.type;
+    at += mbi.regionSize;
+  }
+  help->rgnIsAStack = help->rgnGuardBlks > 0 || (help->rgnBlocks >= 4 && protectBlock[0] == 0 && protectBlock[1] == 1 &&
+                                                 protectBlock[2] == 4 && protectBlock[3] == 0)
+                          ? 1
+                          : 0;
+  return 1;
+}
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00647330 ?NTBug_VirtualQuery@@YAKPAXPAU_MEMORY_BASIC_INFORMATION@@K@Z (NTBug_VirtualQuery)
+uint32_t NTBug_VirtualQuery(uint32_t address, MemoryBasicInfo* info, uint32_t length) {
+  // FIX (A): docs/fixes.md (HeapManager::VMQuery): no VirtualQuery: 0.
+  const uint32_t got = heapVMHooks.virtualQuery != nullptr ? heapVMHooks.virtualQuery(address, info, length) : 0;
+  if (got == length) {
+    if (info->allocationBase % 0x1000 == 0xfff) info->allocationBase += 1;
+    if (info->regionSize % 0x1000 == 0xfff) info->regionSize += 1;
+    if (info->state != MEM_FREE_ && info->allocationProtect == 0) info->allocationProtect = 2;
+  }
+  return got;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006473d0 ?VMQuery@HeapManager@@IAEHPAXPAUVMQUERY@@@Z (HeapManager::VMQuery)
+int32_t HeapManager::VMQuery(uint32_t address, VMQUERY* query) {
+  if (vmQueryGranularity == 0 && heapVMHooks.allocationGranularity != nullptr)
+    vmQueryGranularity = heapVMHooks.allocationGranularity();
+  std::memset(query, 0, sizeof *query);
+  MemoryBasicInfo mbi;
+  std::memset(&mbi, 0, sizeof mbi);
+  const int32_t found = queryOne(address, &mbi) == 0x1c ? 1 : 0;
+  if (!found) return found;
+  switch (mbi.state) {
+    case MEM_FREE_:
+      query->blkBase = 0;
+      query->blkSize = 0;
+      query->blkProtect = 0;
+      query->blkStorage = MEM_FREE_;
+      break;
+    case MEM_RESERVE_:
+      query->blkBase = mbi.baseAddress;
+      query->blkSize = mbi.regionSize;
+      query->blkProtect = mbi.allocationProtect;
+      query->blkStorage = MEM_RESERVE_;
+      break;
+    case MEM_COMMIT_:
+      query->blkBase = mbi.baseAddress;
+      query->blkSize = mbi.regionSize;
+      query->blkProtect = mbi.protect;
+      query->blkStorage = mbi.type;
+      break;
+    default: break;
+  }
+  VMQUERYHELP help;
+  switch (mbi.state) {
+    case MEM_FREE_:
+      query->rgnBase = mbi.baseAddress;
+      query->rgnProtect = mbi.allocationProtect;
+      query->rgnSize = mbi.regionSize;
+      query->rgnStorage = MEM_FREE_;
+      query->rgnBlocks = 0;
+      query->rgnGuardBlks = 0;
+      query->rgnIsAStack = 0;
+      break;
+    case MEM_RESERVE_:
+    case MEM_COMMIT_:
+      query->rgnBase = mbi.allocationBase;
+      query->rgnProtect = mbi.allocationProtect;
+      vmQueryHelper(address, &help);
+      query->rgnSize = help.rgnSize;
+      query->rgnStorage = help.rgnStorage;
+      query->rgnBlocks = help.rgnBlocks;
+      query->rgnGuardBlks = help.rgnGuardBlks;
+      query->rgnIsAStack = help.rgnIsAStack;
+      break;
+    default: break;
+  }
+  return found;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00647770 ?GetMemStorageText@HeapManager@@IAEPBDK@Z (HeapManager::GetMemStorageText)
+const char* HeapManager::GetMemStorageText(uint32_t storage) {
+  switch (storage) {
+    case MEM_FREE_: return "Free   ";
+    case MEM_RESERVE_: return "Reserve";
+    case 0x1000000: return "Image  ";
+    case 0x40000: return "Mapped ";
+    case MEM_PRIVATE_: return "Private";
+    default: return "Unknown";
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00647800 ?GetProtectText@HeapManager@@IAEPADKPADH@Z (HeapManager::GetProtectText)
+char* HeapManager::GetProtectText(uint32_t protect, char* text, int32_t flags) {
+  const char* access = "Unknown";
+  switch (protect & ~0x300u) {
+    case 0x01: access = "----"; break;
+    case 0x02: access = "-R--"; break;
+    case 0x04: access = "-RW-"; break;
+    case 0x08: access = "-RWC"; break;
+    case 0x10: access = "E---"; break;
+    case 0x20: access = "ER--"; break;
+    case 0x40: access = "ERW-"; break;
+    case 0x80: access = "ERWC"; break;
+    default: break;
+  }
+  std::strcpy(text, access);
+  if (flags != 0) {
+    std::strcat(text, " ");
+    std::strcat(text, (protect & 0x100) != 0 ? "G" : "-");
+    std::strcat(text, (protect & 0x200) != 0 ? "N" : "-");
+  }
+  return text;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006479b0 ?ConstructRgnInfoLine@HeapManager@@IAEXPAUVMQUERY@@PADH@Z (HeapManager::ConstructRgnInfoLine)
+// FIX (A): docs/fixes.md (HeapManager::VMQuery): a line is cut to `size`; with no GetModuleFileNameA no module name, with no GetProcessHeap no heap named.
+void HeapManager::ConstructRgnInfoLine(VMQUERY* query, char* line, int32_t size) {
+  char part[64];
+  std::snprintf(part, sizeof part, "%08X     %s  %10u  ", query->rgnBase, GetMemStorageText(query->rgnStorage), query->rgnSize);
+  std::string text = part;
+  if (query->rgnStorage != MEM_FREE_) {
+    std::snprintf(part, sizeof part, "%5u  ", query->rgnBlocks);
+    text += part;
+    char protect[16];
+    text += GetProtectText(query->rgnProtect, protect, 0);
+  }
+  text += "     ";
+  if (query->rgnBase != 0 && heapVMHooks.moduleFileName != nullptr && size > int32_t(text.size())) {
+    const uint32_t room = std::min<uint32_t>(uint32_t(size) - uint32_t(text.size()), 0x10000);
+    std::string name(room + 1, '\0');
+    heapVMHooks.moduleFileName(query->rgnBase, name.data(), room);
+    name[room] = 0;
+    text += name.c_str();
+  }
+  if (heapVMHooks.processHeap != nullptr && query->rgnBase == heapVMHooks.processHeap()) text += "Default Process Heap";
+  if (query->rgnIsAStack != 0) text += "Thread Stack";
+  text += "\n";
+  if (size > 0) {
+    std::snprintf(line, size_t(size), "%s", text.c_str());
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00647ad0 ?ConstructBlkInfoLine@HeapManager@@IAEXPAUVMQUERY@@PADH@Z (HeapManager::ConstructBlkInfoLine)
+// FIX (A): docs/fixes.md (HeapManager::VMQuery): a line is cut to `size`.
+void HeapManager::ConstructBlkInfoLine(VMQUERY* query, char* line, int32_t size) {
+  char part[64];
+  std::snprintf(part, sizeof part, "   %08X  %s  %10u         ", query->blkBase, GetMemStorageText(query->blkStorage), query->blkSize);
+  std::string text = part;
+  if (query->blkStorage != MEM_FREE_) {
+    char protect[16];
+    text += GetProtectText(query->blkProtect, protect, 1);
+  }
+  text += "\n";
+  if (size > 0) std::snprintf(line, size_t(size), "%s", text.c_str());
+}
+
 
 // MCX.EXE 2.99.7.2601 @ 0x00647cd0 ??0UserHeap@@QAE@XZ (UserHeap::UserHeap)
 UserHeap::UserHeap() {}
@@ -154,7 +346,7 @@ uint32_t UserHeap::coreLeft() {
   return block(block(firstNearBlock)->previous)->blockSize - 8;
 }
 
-// sort 0x00648760
+// MCX.EXE 2.99.7.2601 @ 0x00648760 ?sort@UserHeap@@IAEXAAPAUHeapBlock@@@Z (UserHeap::sort): the unlink half; resort is the other
 void UserHeap::unlinkFrom(uint32_t b, uint32_t& head) {
   HeapBlock* p = block(b);
   if (p->next == b) {
@@ -164,6 +356,15 @@ void UserHeap::unlinkFrom(uint32_t b, uint32_t& head) {
   if (b == head) head = p->next;
   block(p->next)->previous = p->previous;
   block(p->previous)->next = p->next;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00648760 ?sort@UserHeap@@IAEXAAPAUHeapBlock@@@Z (UserHeap::sort): never called; preserved. docs/heaps.md:
+// the block is EBX, which the original never loads from its argument, so `ebx` stands for the register; the head is this+0x24.
+void UserHeap::sort(uint32_t& unusedArgument, uint32_t ebx) {
+  (void)unusedArgument;
+  uint32_t head = firstNearBlock;
+  resort(ebx, head);
+  firstNearBlock = head;
 }
 
 void UserHeap::resort(uint32_t b, uint32_t& head) {

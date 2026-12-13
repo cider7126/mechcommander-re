@@ -26,6 +26,12 @@ inline int32_t add32(int32_t a, int32_t b) { return int32_t(uint32_t(a) + uint32
 
 }
 
+// MCX.EXE 2.99.7.2601 @ 0x00644d10 ??2FastFile@@SAPAXI@Z (FastFile::operator new)
+void* FastFile::operator new(size_t size) noexcept { return std::malloc(size); }
+
+// MCX.EXE 2.99.7.2601 @ 0x00644d30 ??3FastFile@@SAXPAX@Z (FastFile::operator delete)
+void FastFile::operator delete(void* p) noexcept { std::free(p); }
+
 FastFileRecord* FastFile::record(int32_t index) {
   if (index < 0 || index >= numFiles || !files[index].inUse) return nullptr;
   return &files[index];

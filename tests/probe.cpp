@@ -606,6 +606,11 @@ PROBE int32_t probe_heap_free(UserHeap* h, uint32_t address) {
   }
   return h->free(h->at(address));
 }
+// UserHeap::sort on a block (the register EBX of the original's caller).
+PROBE void probe_heap_sort(UserHeap* h, uint32_t block) {
+  uint32_t unused = 0;
+  h->sort(unused, block);
+}
 PROBE uint32_t probe_heap_total_core_left(UserHeap* h) { return h->totalCoreLeft(); }
 PROBE uint32_t probe_heap_core_left(UserHeap* h) { return h->coreLeft(); }
 PROBE void probe_heap_walk(UserHeap* h, int32_t printIt, int32_t skipAllocated) { h->walkHeap(printIt, skipAllocated); }

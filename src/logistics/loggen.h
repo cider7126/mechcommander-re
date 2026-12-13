@@ -202,10 +202,23 @@ void NewCampaign();             // 0x00700aa0
 void NewMCXCampaign();          // 0x00700e50
 void NewCampaignCDTester(int32_t result);  // 0x007007c0
 void MCXCampaignCDTester(int32_t result);  // 0x007007d0
-// FIX (A): docs/fixes.md (NewCampaign): CheckRegistryVersionNumber 0x00700840 and WriteRegistryVersionNumber 0x00700950.
+// The registry the version check and write read and set: null is the original's "not found" (the key doesn't open).
+// FIX (A): docs/fixes.md (CheckRegistryVersionNumber).
+struct LogRegistryHooks {
+  int32_t (*openKey)(const char* key, uint32_t* handle) = nullptr;  // RegOpenKeyExA @ 0x0070088a (check), 0x0070099a (write): HKEY_LOCAL_MACHINE, KEY_READ: 0 opened
+  int32_t (*queryValue)(uint32_t handle, const char* name, char* data, uint32_t* size) = nullptr;  // RegQueryValueExA @ 0x007008f5 (check): 0 found
+  void (*setValue)(uint32_t handle, const char* name, const char* data, uint32_t size) = nullptr;  // RegSetValueExA @ 0x00700a20 (Version), 0x00700a84 (Language), both through EBX (write): REG_SZ
+  void (*closeKey)(uint32_t handle) = nullptr;  // RegCloseKey @ 0x00700940 (check, no match), 0x00700a8b (write)
+};
+extern LogRegistryHooks logRegistryHooks;
+// MCX.EXE 2.99.7.2601 @ 0x00700840 ?CheckRegistryVersionNumber@@YA_NXZ (CheckRegistryVersionNumber)
+bool CheckRegistryVersionNumber();
+// MCX.EXE 2.99.7.2601 @ 0x00700950 ?WriteRegistryVersionNumber@@YAXXZ (WriteRegistryVersionNumber)
+void WriteRegistryVersionNumber();
+// FIX (A): docs/fixes.md (NewCampaign): the version check and write are hooks, defaulting to the ported ones.
 struct LogStartHooks {
-  bool (*checkRegistryVersion)() = nullptr;   // 0x00700840 CheckRegistryVersionNumber
-  void (*writeRegistryVersion)() = nullptr;   // 0x00700950 WriteRegistryVersionNumber
+  bool (*checkRegistryVersion)() = CheckRegistryVersionNumber;   // 0x00700840 CheckRegistryVersionNumber
+  void (*writeRegistryVersion)() = WriteRegistryVersionNumber;   // 0x00700950 WriteRegistryVersionNumber
 };
 extern LogStartHooks logStartHooks;
 

@@ -14,7 +14,7 @@ int FastFileInit(const char* fname) {
     ffLastError = -1;
     return 0;
   }
-  FastFile* ff = new (std::nothrow) FastFile;
+  FastFile* ff = new FastFile;
   fastFiles[numFastFiles] = ff;
   int32_t result = ff->open(fname);
   if (result != 0) {

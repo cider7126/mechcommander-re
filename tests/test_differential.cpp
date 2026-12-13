@@ -49,6 +49,7 @@ TEST(diff_cloadstring) { EXPECT(run_script("test_cloadstring.py")); }
 TEST(diff_assert) { EXPECT(run_script("test_assert.py")); }
 TEST(diff_file_more) { EXPECT(run_script("test_file_more.py")); }
 TEST(diff_heap) { EXPECT(run_script("test_heap.py")); }
+TEST(diff_heap_sort) { EXPECT(run_script("test_heap_sort.py")); }
 TEST(diff_sort) { EXPECT(run_script("test_sort.py")); }
 TEST(diff_pqueue) { EXPECT(run_script("test_pqueue.py")); }
 TEST(diff_hbdate) { EXPECT(run_script("test_hbdate.py")); }
@@ -206,6 +207,7 @@ TEST(diff_multiplayer_hits) { EXPECT(run_script("test_multiplayer_hits.py")); }
 TEST(diff_wchunk) { EXPECT(run_script("test_wchunk.py")); }
 TEST(diff_artlry) { EXPECT(run_script("test_artlry.py")); }
 TEST(diff_effects) { EXPECT(run_script("test_effects.py")); }
+TEST(diff_library_last) { EXPECT(run_script("test_library_last.py")); }
 TEST(diff_shots) { EXPECT(run_script("test_shots.py")); }
 TEST(diff_trains) { EXPECT(run_script("test_trains.py")); }
 TEST(diff_teams) { EXPECT(run_script("test_teams.py")); }

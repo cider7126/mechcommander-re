@@ -103,6 +103,9 @@ class File {
 };
 
 extern int32_t newPosition;  // 0x007d8fa8
+extern File* fileTrafficLog;  // 0x007d8fa4
+// MCX.EXE 2.99.7.2601 @ 0x006452f0 ?createTrafficLog@@YAXXZ (createTrafficLog)
+void createTrafficLog();
 
 // MCX.EXE 2.99.7.2601 @ 0x00645340 ?fileExists@@YAHPAD@Z (fileExists)
 int fileExists(const char* fname);

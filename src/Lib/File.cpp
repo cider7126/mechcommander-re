@@ -1,6 +1,8 @@
 #include "Lib/File.h"
 
 #include <cstdlib>
+#include <cstdarg>
+#include <cstdio>
 #include <cstring>
 #include <new>
 
@@ -13,6 +15,7 @@ using namespace win32;
 uint32_t File::lastError = 0;
 int File::logFileTraffic = 0;
 int32_t newPosition = 0;
+File* fileTrafficLog = nullptr;
 
 
 void* File::operator new(size_t size) noexcept { return fileObjectNew(size, 0x4c); }
@@ -38,6 +41,21 @@ void File::imageCopy(uint8_t* to, size_t at, size_t n) const {
 
 // MCX.EXE 2.99.7.2601 @ 0x00645450 ??1File@@QAE@XZ (File::~File)
 File::~File() { File::close(); }
+
+// MCX.EXE 2.99.7.2601 @ 0x0064558f, 0x006455e8, 0x0064568c, 0x006457e0 (File::open's traffic lines, with logFileTraffic set: never
+// taken, nothing writes the flag): the log made when there is none, then a line of the 0x12c-byte buffer.
+// FIX (A): docs/fixes.md (createTrafficLog): the line is cut to its buffer; no log file: no line.
+namespace {
+void trafficLine(const char* format, ...) {
+  if (fileTrafficLog == nullptr) createTrafficLog();
+  char line[0x12c];
+  va_list args;
+  va_start(args, format);
+  std::vsnprintf(line, sizeof line, format, args);
+  va_end(args);
+  if (fileTrafficLog != nullptr) fileTrafficLog->writeLine(line);
+}
+}
 
 // MCX.EXE 2.99.7.2601 @ 0x00645480 ?open@File@@UAEJPADW4FileMode@@J@Z (File::open)
 int32_t File::open(const char* fname, FileMode mode, int32_t numChild) {
@@ -66,9 +84,11 @@ int32_t File::open(const char* fname, FileMode mode, int32_t numChild) {
     if (!fastFile) {
       runningHeapFree(fileName);
       fileName = nullptr;
+      if (logFileTraffic != 0) trafficLine("FNF       Length: 0000000000    File: %s", "(null)");  // 0x0064558f
       return 2;
     }
     fastFileHandle = fastFile->openFast(fileName);
+    if (logFileTraffic != 0) trafficLine("FASTF     Length: %010d    File: %s", int32_t(fileSize()), fileName);  // 0x006455e8
     inRAM = 1;
     imageSize = fileSize();
     fileImage = static_cast<uint8_t*>(systemHeapMalloc(uint32_t(imageSize)));
@@ -83,6 +103,7 @@ int32_t File::open(const char* fname, FileMode mode, int32_t numChild) {
     }
     return 0;
   }
+  if (logFileTraffic != 0) trafficLine("CFHandle  Length: %010d    File: %s", int32_t(fileSize()), fileName);  // 0x0064568c
   logicalPosition = 0;
   length = isOpen() ? fileSize() : 0;
   parent = nullptr;
@@ -106,6 +127,7 @@ int32_t File::open(File* parentFile, uint32_t fileSize_, int32_t numChild) {
   fileName = parentFile->getFilename();
   fileMode = parentFile->fileMode;
   handle = parentFile->handle;
+  if (logFileTraffic != 0) trafficLine("CHILD     Length: %010d    File: %s", int32_t(fileSize_), parentFile->getFilename());  // 0x006457e0
   int32_t result = parentFile->addChild(this);
   if (result != 0) return result;
   if (numChild == -1) {
@@ -607,4 +629,12 @@ int fileOpenAlready(const char* fname) {
   if (!h) return 1;
   CloseHandle(h);
   return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006452f0 ?createTrafficLog@@YAXXZ (createTrafficLog)
+// FIX (A): docs/fixes.md (createTrafficLog): no memory for the file: not created (the original calls create on 0).
+void createTrafficLog() {
+  if (fileTrafficLog != nullptr && fileTrafficLog->isOpen() != 0) return;
+  fileTrafficLog = new File;
+  if (fileTrafficLog != nullptr) fileTrafficLog->create("filetraffic.log");
 }

@@ -17,6 +17,49 @@ constexpr int32_t HEAP_NO_RESERVE = -0x4522fff7;   // 0xbadd0009
 constexpr uint32_t HEAP_CORRUPT = 0xbadd0005;
 constexpr uint32_t HEAP_PAGE = 0x1000;  // FIX (A): docs/fixes.md (UserHeap).
 
+// The Windows memory map's records, as the original lays them out (32-bit addresses). FIX (A): docs/fixes.md (HeapManager::VMQuery).
+struct MemoryBasicInfo {  // 0x1c bytes, _MEMORY_BASIC_INFORMATION
+  uint32_t baseAddress;        // +0x00
+  uint32_t allocationBase;     // +0x04
+  uint32_t allocationProtect;  // +0x08
+  uint32_t regionSize;         // +0x0c
+  uint32_t state;              // +0x10
+  uint32_t protect;            // +0x14
+  uint32_t type;               // +0x18
+};
+struct VMQUERY {  // 0x2c bytes
+  uint32_t rgnBase;        // +0x00
+  uint32_t rgnProtect;     // +0x04
+  uint32_t rgnSize;        // +0x08
+  uint32_t rgnStorage;     // +0x0c
+  uint32_t rgnBlocks;      // +0x10
+  uint32_t rgnGuardBlks;   // +0x14
+  uint32_t rgnIsAStack;    // +0x18
+  uint32_t blkBase;        // +0x1c
+  uint32_t blkProtect;     // +0x20
+  uint32_t blkSize;        // +0x24
+  uint32_t blkStorage;     // +0x28
+};
+struct VMQUERYHELP {  // 0x14 bytes
+  uint32_t rgnSize;       // +0x00
+  uint32_t rgnStorage;    // +0x04
+  uint32_t rgnBlocks;     // +0x08
+  uint32_t rgnGuardBlks;  // +0x0c
+  uint32_t rgnIsAStack;   // +0x10
+};
+// The Windows calls the memory report makes (VirtualQuery, GetSystemInfo, GetModuleFileNameA, GetProcessHeap): null is
+// the original's "not found" path. FIX (A): docs/fixes.md (HeapManager::VMQuery).
+struct HeapVMHooks {
+  uint32_t (*virtualQuery)(uint32_t address, MemoryBasicInfo* info, uint32_t length) = nullptr;  // import 0x0077a0d4: the bytes filled
+  uint32_t (*allocationGranularity)() = nullptr;                                                 // import 0x0077a0d0
+  uint32_t (*moduleFileName)(uint32_t module, char* name, uint32_t size) = nullptr;              // import 0x0077a0dc: the length
+  uint32_t (*processHeap)() = nullptr;                                                           // import 0x0077a0d8
+};
+extern HeapVMHooks heapVMHooks;
+extern uint32_t vmQueryGranularity;  // 0x007d8fbc
+// MCX.EXE 2.99.7.2601 @ 0x00647330 ?NTBug_VirtualQuery@@YAKPAXPAU_MEMORY_BASIC_INFORMATION@@K@Z (NTBug_VirtualQuery)
+uint32_t NTBug_VirtualQuery(uint32_t address, MemoryBasicInfo* info, uint32_t length);
+
 class HeapManager {
  public:
   uint8_t* heap = nullptr;        // +0x04
@@ -42,6 +85,17 @@ class HeapManager {
   int32_t commitHeap(uint32_t size = 0);
   int32_t decommitHeap(uint32_t size = 0);
   void MemoryDump();
+  // The report's pieces (protected in the original); MemoryDump stands where it was.
+  // MCX.EXE 2.99.7.2601 @ 0x006473d0 ?VMQuery@HeapManager@@IAEHPAXPAUVMQUERY@@@Z (HeapManager::VMQuery)
+  int32_t VMQuery(uint32_t address, VMQUERY* query);
+  // MCX.EXE 2.99.7.2601 @ 0x00647770 ?GetMemStorageText@HeapManager@@IAEPBDK@Z (HeapManager::GetMemStorageText)
+  const char* GetMemStorageText(uint32_t storage);
+  // MCX.EXE 2.99.7.2601 @ 0x00647800 ?GetProtectText@HeapManager@@IAEPADKPADH@Z (HeapManager::GetProtectText)
+  char* GetProtectText(uint32_t protect, char* text, int32_t flags);
+  // MCX.EXE 2.99.7.2601 @ 0x006479b0 ?ConstructRgnInfoLine@HeapManager@@IAEXPAUVMQUERY@@PADH@Z (HeapManager::ConstructRgnInfoLine)
+  void ConstructRgnInfoLine(VMQUERY* query, char* line, int32_t size);
+  // MCX.EXE 2.99.7.2601 @ 0x00647ad0 ?ConstructBlkInfoLine@HeapManager@@IAEXPAUVMQUERY@@PADH@Z (HeapManager::ConstructBlkInfoLine)
+  void ConstructBlkInfoLine(VMQUERY* query, char* line, int32_t size);
   // MCX.EXE 2.99.7.2601 @ 0x00649050 ?owner@HeapManager@@QAEKXZ (HeapManager::owner)
   uint32_t owner() { return whoMadeMe; }
   // MCX.EXE 2.99.7.2601 @ 0x00649070 ?tSize@HeapManager@@QAEKXZ (HeapManager::tSize)
@@ -85,6 +139,10 @@ class UserHeap : public HeapManager {
   int32_t getLastError();
 
   HeapBlock* block(uint32_t address) { return reinterpret_cast<HeapBlock*>(at(address)); }
+
+ // MCX.EXE 2.99.7.2601 @ 0x00648760 ?sort@UserHeap@@IAEXAAPAUHeapBlock@@@Z (UserHeap::sort): never called; preserved.
+  // Protected in the original, public for the probe. The argument is never read: docs/heaps.md.
+  void sort(uint32_t& unusedArgument, uint32_t ebx);
 
  protected:
   void relink(uint32_t newBlock);

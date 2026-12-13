@@ -79,8 +79,8 @@ struct Encoder {
     }
   }
 
-  // MCX.EXE 2.99.7.2601 @ 0x006b5973 (VFX_shape_scan's row encoder): `length` pixels from `p`. Three equal pixels
-  // @ 0x0076f466 (_ScanLine)
+  // MCX.EXE 2.99.7.2601 @ 0x006b5973 (VFX_shape_scan's row encoder)
+  // MCX.EXE 2.99.7.2601 @ 0x0076f466 _ScanLine (vfx.lib's row encoder, the same routine: VFX_shape_scan_lib)
   void row(const uint8_t* p, uint32_t length, uint8_t background) {
     const uint8_t* s = p;
     auto write = [&](int32_t kind, int32_t adjust) {
