@@ -487,6 +487,10 @@ class Brief(tb.Bridge):
             what += f': screen call {which}'
         else:
             target = self.last if self.last and self.drag_on() and r.random() < 0.9 else None
+            grabbed = self.o.r32(self.app + 0xaa0)
+            if grabbed:  # every event goes to the grabbed block (handleEvent 0x00610fb0)
+                target = next(((kind, i) for kind, count in ((0, self.nm), (1, self.nv)) for i in range(count)
+                               if o.r32((self.mech(i) + 0x24c) if kind == 0 else (self.vehicle(i) + 0xc8)) == grabbed), target)
             if target is None:
                 kind = r.choice((0, 1)) if self.nv else 0
                 count = self.nm if kind == 0 else self.nv

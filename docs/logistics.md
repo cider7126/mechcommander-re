@@ -565,6 +565,15 @@ movie itself is not played there (the Smacker player has its own tests); `gui_lo
 wild inputs: a deployed mech and vehicle with no block, drop zones at 1e9 meters, a force over the limit, a missing movie.
 `diff_logistics_brief` (L11) now runs the original's real `setUpDeploy`, `calcTonnages` and `drawTonnageBar` too.
 
+While a block is grabbed, `diff_logistics_brief` sends every event to that block, as the game's `handleEvent`
+(0x00610fb0) does (MC1-290). Before that, one event in ten during a drag went to another block. A release on a block
+that wasn't the dragged one placed that block's unit in a second slot. Dragging it out of one slot and dropping it on
+the other then made its own block delete itself, and `MechBriefBlock::handleEvent` read the freed block's +0x4bc
+(0x006de7a5). The game can't reach that, because the grab sends everything to the dragged block. The panes' world puts
+a freed block's old bytes back (`on_free`), so the original read stale pixels and crashed. The test had passed since
+L11 only because no seed hit the sequence until MC1-262 added three draws to the bridge's `make_force`, which moved
+seed 238's stream.
+
 ## L13: moving between the logistics screens (MC1-240)
 
 Ported in `src/logistics/logscreen.cpp` (methods of the empty `Logistics` class, which work on `logFields`):
