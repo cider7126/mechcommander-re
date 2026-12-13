@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -32,6 +33,7 @@
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
+#include "network/multplyr.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/abutton.h"
 #include "gui/afont.h"
@@ -1817,6 +1819,50 @@ TEST(mcg_network_game_two_rebuilds) {
   EXPECT(hostStatus == 0);
   EXPECT(joinStatus == 0);
   EXPECT(joinOut.find("games 1, players 1") != std::string::npos);  // the joiner found the host's game on the LAN
+}
+
+// MC1-297: the SDL front end installs multiPlayerHooks.asyncKeyState (the stand-in for GetAsyncKeyState 0x0077a21c) for
+// the length of a run and puts the old one back; the hook pumps SDL's events and answers from winput's key state
+// (docs/fixes.md, StartMultiplayerGame). Both callers of the hook run before the window exists, where SDL has no keyboard
+// (docs/multiplayer-port.md), so the hook itself is tested: a pushed Escape reads as pressed, once, then held, then up.
+TEST(mcg_async_key_state_hook_reads_sdl_escape) {
+  headless();
+  static bool installed = false;
+  installed = false;
+  const auto start = gameHooks.startMultiplayerGame;
+  gameHooks.startMultiplayerGame = [](char*) -> int32_t {
+    installed = multiPlayerHooks.asyncKeyState != nullptr;
+    return 0;
+  };
+  EXPECT(multiPlayerHooks.asyncKeyState == nullptr);
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = std::string(MCG_TEST_TMP) + "/mcg_async_key";
+  o.commandLine = "-network x";
+  o.frames = 2;
+  sdlfe::run_app(o);
+  EXPECT(installed);
+  EXPECT(multiPlayerHooks.asyncKeyState == nullptr);  // put back
+  gameHooks.startMultiplayerGame = start;
+
+  EXPECT(SDL_InitSubSystem(SDL_INIT_VIDEO));
+  winput::reset();
+  const auto push = [](bool down) {
+    SDL_Event e;
+    SDL_zero(e);
+    e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    e.key.scancode = SDL_SCANCODE_ESCAPE;
+    e.key.down = down;
+    EXPECT(SDL_PushEvent(&e));
+  };
+  EXPECT(sdlfe::asyncKeyState(0x1b) == 0);
+  push(true);
+  EXPECT(uint16_t(sdlfe::asyncKeyState(0x1b)) == 0x8001);  // down, and pressed since the last call
+  EXPECT(uint16_t(sdlfe::asyncKeyState(0x1b)) == 0x8000);  // held
+  push(false);
+  EXPECT(sdlfe::asyncKeyState(0x1b) == 0);
+  SDL_QuitSubSystem(SDL_INIT_VIDEO);
+  winput::reset();
 }
 
 // MC1-311: the widescreen upgrade (docs/widescreen.md, ours): the real SDL display opened at each output with the

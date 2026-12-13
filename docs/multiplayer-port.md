@@ -455,7 +455,7 @@ receipt (0x11), start planning (0x13), start and end the scenario (0x14, 0x15), 
 (0x24), file inquiry and report (0x25, 0x26), load mission (0x27), start (0x28), join team (0x29), switch screen
 (0x2a), resource points (0x2b) and techbase (0x2c); `getCheckSum`; and the debug pair `TestMsgCallback` and
 `SendAndReceiveTestMessages` (Asystem.cpp's: an endless send-and-receive loop of type 0x64 that only Escape ends, an
-assert "User exited"; called by `StartMultiplayerGame` 0x006106a0, ported in N12). Never called, ported and
+assert "User exited"; called by `StartMultiplayerGame` 0x006106a0, ported in N12). In the rebuild Escape can't reach these waits: they run before the window exists, and SDL has no keyboard without one (docs/fixes.md, `asyncKeyState`); a waiting `-network` start is ended from its terminal (Ctrl+C) or by closing it. Never called, ported and
 preserved: `sendPlayerCheckInReceipt` (0x006069c0), `sendFile` (0x00608420) and `updateServer` (0x00608610): none of
 the three addresses is in the exe's bytes or its disassembly. `ABLi_getDebugger` was marked never called; the exe
 calls it from 34 places, these handlers among them, and the mark is gone.

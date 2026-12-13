@@ -267,8 +267,10 @@ int run_app(const AppOptions& options) {
   useNetDirectPlay();
   const CrashHooks savedCrashHooks = crashHooks;
   const LogNetHooks savedNetHooks = logNetHooks;
+  const MultiPlayerHooks savedMultiPlayerHooks = multiPlayerHooks;
   logNetHooks.messageBox = sdlMessageBox;
   logNetHooks.totalPhysical = sdlTotalPhysical;
+  multiPlayerHooks.asyncKeyState = sdlfe::asyncKeyState;
   if (const char* base = SDL_GetBasePath()) executablePath = std::string(base) + mcg::program_name();
   crashHooks.exePath = sdlExePath;
   crashHooks.operatingSystem = sdlOperatingSystem;
@@ -331,6 +333,7 @@ int run_app(const AppOptions& options) {
   gameHooks = GameHooks{};
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;
+  multiPlayerHooks = savedMultiPlayerHooks;
   setWriteFolder("");
   win32::setWriteRedirect("");
   if (!options.gameDir.empty()) std::filesystem::current_path(before, ec);

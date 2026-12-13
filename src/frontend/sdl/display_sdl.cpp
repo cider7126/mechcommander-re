@@ -218,6 +218,17 @@ bool peekMessage(DisplayMessage* m) {
   return winput::peek(m);
 }
 
+// FIX (A): docs/fixes.md (StartMultiplayerGame): GetAsyncKeyState 0x0077a21c reads the keyboard with no message loop;
+// the waits that read it never reach peekMessage, so the pending events are taken here first.
+int16_t pumpedKeyState(int32_t vk) {
+  SDL_Event e;
+  while (SDL_PollEvent(&e)) {
+    DisplayMessage now;
+    if (translate(e, &now)) winput::post(now.message, now.wParam, now.lParam);
+  }
+  return winput::asyncKeyState(vk);
+}
+
 void waitMessage() {
   if (!winput::waiting()) SDL_WaitEvent(nullptr);
 }
@@ -351,6 +362,8 @@ int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y) {
   toScreen(wx, wy, x, y);
   return renderer != nullptr;
 }
+
+int16_t asyncKeyState(int32_t vk) { return pumpedKeyState(vk); }
 
 void useSdlDisplay() {
   display = Display{open, setFullScreen, close, present, peekMessage, waitMessage, postQuit, defWindowProc,
