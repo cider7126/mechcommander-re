@@ -1689,6 +1689,7 @@ TEST(gui_logistics_splash_chat_guards) {
   writePicture(dir + "logart/splashsupbup.tga", 13, 15, 0x22);
   writePicture(dir + "logart/splashsdnbup.tga", 13, 15, 0x23);
   writePicture(dir + "logart/lsbdw04.tga", 40, 10, 0x24);
+  for (const char* chatPicture : {"lsbdw05", "lsbdw06", "lsbdw07"}) writePicture(dir + chatPicture + std::string(".tga"), 12, 10, 0x26);
   writePicture(dir + "g_bg.tga", 60, 40, 5);
   writePicture(dir + "g_up.tga", 20, 10, 6);
   writeBytes(dir + "none.txt", {});
@@ -2169,6 +2170,7 @@ TEST(gui_logistics_chat_lost_player_lights) {
   std::filesystem::create_directories(dir + "logart");
   writeBar(dir, 14);
   writePicture(dir + "logart/lsbdw04.tga", 40, 10, 0x24);
+  for (const char* chatPicture : {"lsbdw05", "lsbdw06", "lsbdw07"}) writePicture(dir + chatPicture + std::string(".tga"), 12, 10, 0x26);
   writeBytes(dir + "two.txt", {65, 66, 0x25, 0x63, 66, 0x25});
   writePicture(dir + "dbox_top.tga", 30, 8, 5);
   writePicture(dir + "dbox_middle.tga", 30, 4, 6);

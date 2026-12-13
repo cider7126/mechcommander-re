@@ -44,6 +44,7 @@ LTOOL_VTABLE, LBUTTON_VTABLE, LSPINNER_VTABLE, PLAYER_VTABLE = 0x00781d14, 0x007
 CHAT_VTABLE, CHAT_SIZE, CHAT_INIT, CHAT_INPUT_VTABLE = 0x007832b0, 0x4d0, 0x0070aed0, 0x00783790
 ASSIGN, CANCEL_MISSION, CONTROLS_ON, CONTROLS_OFF, CHECKED_IN, SET_ID = (0x0070e6b0, 0x0070fa30, 0x00710030, 0x00710180, 0x0070ef90,
                                                                         0x0070c570)
+CANCEL_TO_MPLAYER, CANCEL_TO_SESSION = 0x00703800, 0x007038b0
 CANCEL, SEND_PING, SEND_GROUP, CLOADSTRING, SET_STRING = 0x00703650, 0x00752f80, 0x00753470, 0x0075aa30, 0x006e1a20
 OPERATOR_NEW, OPERATOR_DELETE = 0x007602a4, 0x007602b2
 ADD_TIMER, REMOVE_TIMER = 0x00615530, 0x006155f0
@@ -52,11 +53,12 @@ SCREEN_WINDOW, MPLAYER, LAUNCHED = 0x007ab154, 0x007a9e2c, 0x0080a850
 PING_UNTIL, PINGING = 0x00808684, 0x00808688
 LG_BLACK, LG_WHITE, MED_WHITE = 0x007ab1b8, 0x007ab1c0, 0x007ab1a0
 TABLE, COLORS = 0x007aadf8, 0x1484
-ROUTINES = {0x0070b780: 1, 0x0070c730: 2, 0x0070c7d0: 3, 0x0070cac0: 4, 0x00703800: 5, 0x00703650: 6, 0x006fe650: 7}
+ROUTINES = {0x0070b780: 1, 0x0070c730: 2, 0x0070c7d0: 3, 0x0070cac0: 4, 0x00703800: 5, 0x00703650: 6, 0x006fe650: 7, 0x0070c5d0: 8,
+            0x0070c5f0: 9, 0x0070c900: 10, 0x0070c980: 11, 0x0070c9d0: 12, 0x0070ca20: 13, 0x0070ca70: 14, 0x0070b750: 15, 0x0070b6e0: 16}
 SIGS = {
     'probe_lb_world': ([], None), 'probe_lb_font': ([], None),
     'probe_lb_net': ([I32] * 8, None), 'probe_lb_make': ([], None), 'probe_lb_scrub': ([], None), 'probe_lb_call': ([I32, I32], None),
-    'probe_lb_event': ([I32] * 5, None), 'probe_lb_set': ([I32] * 4, None), 'probe_lb_dump': ([ctypes.POINTER(I32)], I32),
+    'probe_lb_event': ([I32] * 5, None), 'probe_lb_call4': ([I32] * 5, None), 'probe_lb_child': ([I32] * 7, None), 'probe_lb_set': ([I32] * 4, None), 'probe_lb_dump': ([ctypes.POINTER(I32)], I32),
     'probe_lb_pixels': ([S], I32), 'probe_lb_timers': ([ctypes.POINTER(I32)], I32),
     'probe_lb_log': ([ctypes.POINTER(I32), I32], I32), 'probe_lb_free': ([], None), 'probe_ch_make': ([I32] * 5, I32),
     'probe_ch_setup': ([ctypes.POINTER(I32)], None), 'probe_load_strings': ([S], I32),
@@ -85,7 +87,7 @@ class Lobby(tbr.Brief):
             fn = getattr(p, name)
             fn.argtypes, fn.restype = args, res
         self.lblog, self.pairs, self.clock = [], [], 0
-        self.seen.update(screens=0, activations=0, joined=0, cancels=0, draws=0, groups=0, timers=0, sends=0, pings=0, drops=0,
+        self.seen.update(dialogs=0, ops=0, keys=0, screens=0, activations=0, joined=0, cancels=0, draws=0, groups=0, timers=0, sends=0, pings=0, drops=0,
                          hits=0, spins=0)
         exe = next(f for f in (tw.ROOT / 'game' / 'install').iterdir() if f.name.upper() == 'MCX.EXE')
         if not p.probe_load_strings(str(exe).encode()):
@@ -96,40 +98,50 @@ class Lobby(tbr.Brief):
             self.lb_tga(art / f'{name}.tga', w, h, made)
         (art / 'logart').mkdir(exist_ok=True)
         self.lb_tga(art / 'logart' / 'lsbdw04.tga', 184, 26, made)
-        for name in ('lsc_p0', 'lsc_p1', 'lsc_p2', 'lsc_p3', 'lsc_p4', 'lsc_p5', 'lsc_p6', 'lsc_pn', 'lsc_pg', 'lsc_pg1'):
+        for name in ('lsbdw05', 'lsbdw06', 'lsbdw07'):
+            self.lb_tga(art / f'{name}.tga', 12, 26, made)
+        for name in ('lsc_p0', 'lsc_p1', 'lsc_p2', 'lsc_p3', 'lsc_p4', 'lsc_p5', 'lsc_p6', 'lsc_pn', 'lsc_pg', 'lsc_pg1', 'lsc_ph'):
             self.lb_tga(art / 'logart' / f'{name}.tga', 12, 12, made)
-        for addr, k in ((LG_BLACK, 0), (LG_WHITE, 1), (MED_WHITE, 1)):
+        for name, (w, h) in (('dbox_top', (200, 30)), ('dbox_middle', (200, 14)), ('dbox_bottom', (200, 30)), ('bh_okay', (0x3f, 0xe)),
+                             ('bg_okay', (0x3f, 0xe)), ('bh_cancel', (0x3f, 0xe)), ('bg_cancel', (0x3f, 0xe))):
+            self.lb_tga(art / f'{name}.tga', w, h, made)
+        for addr, k in ((LG_BLACK, 0), (LG_WHITE, 1), (MED_WHITE, 1), (0x007ab198, 0), (0x007ab1a4, 0), (0x007ab1b0, 1)):
             o.u32(addr, self.fonts_at[k])
         p.probe_lb_font()
-        # lToolButton and lSpinnerButton are lButton on both sides; PlayerNameObject and lChatInput are lObject.
-        o.write(LTOOL_VTABLE, o.read(LBUTTON_VTABLE, 0x148))
-        o.write(LSPINNER_VTABLE, o.read(LBUTTON_VTABLE, 0x148))
-        thunk = o.alloc(0x40)
-        o.write(thunk, bytes([0x6a, 0x00]) + bytes([0xff, 0x74, 0x24, 0x18]) * 5 + bytes([0xe8]) +
-                struct.pack('<i', LOBJ_INIT - (thunk + 2 + 20 + 5)) + bytes([0xc2, 0x14, 0x00]))
-        o.write(CHAT_INPUT_VTABLE, o.read(LOBJ_VTABLE, 0x134))
-        o.u32(CHAT_INPUT_VTABLE + 4, thunk)
-        for slot in (0x40, 0x54):
-            o.u32(PLAYER_VTABLE + slot, o.r32(LOBJ_VTABLE + slot))
         o.stub_function(tw.ASSERT, self.assert_text)
         o.stub_function(OPERATOR_NEW, lambda o_: o_.alloc(o_.arg(0) or 1))
         o.stub_function(OPERATOR_DELETE, lambda o_: 0)
         o.stub_function(CLOADSTRING, self.load_string, 0)
-        o.stub_function(ASSIGN, lambda o_: (self.lblog.extend([81, s32(o_.arg(0)), o_.arg(1) & 0xff, o_.arg(2) & 0xff, s32(o_.arg(3))]), 0)[1], 0x10)
-        for code, addr in ((82, CANCEL_MISSION), (83, CONTROLS_ON), (84, CONTROLS_OFF), (85, CHECKED_IN), (87, CANCEL), (88, SEND_PING)):
+        for code, addr in ((87, CANCEL), (88, SEND_PING), (90, CANCEL_TO_MPLAYER), (91, CANCEL_TO_SESSION)):
             o.stub_function(addr, (lambda c: lambda o_: (self.lblog.append(c), 0)[1])(code), 0)
-        o.stub_function(0x0070cac0, lambda o_: 0, 0)
-        o.stub_function(SET_ID, lambda o_: (self.lblog.extend([86, s32(o_.arg(0))]), 0)[1], 4)
+        fake = o.alloc(8)
+        vt = o.alloc(4 * 64)
+        code_base = o.alloc(16 * 64)
+        o.u32(fake, vt)
+        for k in range(64):
+            slot = code_base + 16 * k
+            o.u32(vt + 4 * k, slot)
+            o.write(slot, b'\x90' * 16)
+            o.stub_function(slot, (lambda k_: lambda o_: (self.lblog.extend([92, k_, s32(o_.arg(1)), s32(o_.arg(2))]) if k_ in (3, 7) else self.fail(f'DirectPlay slot {k_}'), 0)[1])(k), 12)
+        self.fake_dp = fake
 
         def send_group(o_):
             size = o_.arg(2)
-            self.lblog.extend([89, s32(o_.arg(0)), size] + list(o_.read(o_.arg(1), 16 if size == 0x10 and o_.read(o_.arg(1), 2) == b'\x2b\x10' else min(size, 12))))
+            raw = bytearray(o_.read(o_.arg(1), 16 if size == 0x10 and o_.read(o_.arg(1), 2) == b'\x2b\x10' else min(size, 12)))
+            if raw[:2] in (b'\x27\x10', b'\x28\x10'):
+                raw[8:12] = bytes(4)
+            self.lblog.extend([89, s32(o_.arg(0)), size] + list(raw))
             return 0
         o.stub_function(SEND_GROUP, send_group, 0xc)
         o.stub_import(IMP_TIME, lambda o_: self.clock, 0)
+        o.stub_import(0x0077a290, lambda o_: 530, 0)
+        o.stub_import(tw.GET_CURSOR_POS, lambda o_: (o_.write(o_.arg(0), bytes(8)), 1)[1], 4)
         o.stub_import(IMP_INTERSECT, self.lb_intersect, 12)
         o.stub_function(ADD_TIMER, self.add_timer, 0x18)
         o.stub_function(REMOVE_TIMER, self.remove_timer, 8)
+        link_heap = self.new_heap()
+        self.init(link_heap, 0x100000, 'LinkUpHeap')
+        o.u32(0x0080a690, link_heap[0])
         lg = self.logistics
         window = o.call(LOBJ_NEW, stack_args=(0x4bc,))
         o.call(tw.OBJ_CTOR, ecx=window)
@@ -159,6 +171,13 @@ class Lobby(tbr.Brief):
         self.vc(chat, 0xfc, 0)
         o.u32(lg + 0x50c, chat)
         self.chat = chat
+        dialog = o.call(LOBJ_NEW, stack_args=(0x4ec,))
+        o.call(tw.OBJ_CTOR, ecx=dialog)
+        o.write(dialog + 0x4ac, bytes(0x4ec - 0x4ac))
+        o.u32(dialog, 0x00782a44)
+        self.vc(dialog, 0x04, 0, 0, 0, 0, 0)
+        o.u32(lg + 0x18a8, dialog)
+        self.dialog = dialog
         self.mp = o.alloc(0x2460)
         o.write(self.mp, bytes(0x2460))
         p.probe_lb_world()
@@ -218,6 +237,7 @@ class Lobby(tbr.Brief):
         if local < 0 or not players:
             o.u32(manager + 0xc8, 0)
         o.u32(manager + 0xc0, 0x77)
+        o.u32(manager + 0x13c, self.fake_dp)
         o.u32(manager + 0xac, 1 if current else 0)
         o.u32(manager + 0x130, server)
         head = tail = 0
@@ -228,7 +248,19 @@ class Lobby(tbr.Brief):
             block = o.alloc(0x400)
             o.write(block, bytes(0x400))
             o.u32(block + 4, gid)
-            o.write(block + 0x158, struct.pack('<4I', 0, 0, count, 0))
+            ghead = gtail = 0
+            for pid in range(1, count + 1):
+                datum = o.alloc(16)
+                o.u32(datum, pid)
+                node = o.alloc(0x10)
+                o.write(node, bytes(0x10))
+                o.u32(node + 8, datum)
+                if gtail:
+                    o.u32(gtail + 4, node)
+                else:
+                    ghead = node
+                gtail = node
+            o.write(block + 0x158, struct.pack('<4I', gtail, ghead, count, ghead))
             link = o.alloc(0x10)
             o.write(link, bytes(0x10))
             o.u32(link + 8, block)
@@ -379,6 +411,18 @@ class Lobby(tbr.Brief):
             v.append(s32(r32(lights + 0x4bc)))
             for k in range(6):
                 v += [s32(r32(lights + 0x4c0 + 4 * k)), s32(r32(lights + 0x4d8 + 4 * k))]
+        dlg = self.dialog
+        v += [s32(r32(dlg + off)) for off in (0x4bc, 0x4c0)] + [self.lb_rid(r32(dlg + 0x4c8))] + [s32(r32(dlg + off)) for off in (0x4cc, 0x4d0, 0x4d4)]
+        v.append(int(r32(dlg + 0x4c4) != 0))
+        text = self.lb_read(r32(dlg + 0x4c4))
+        v += [len(text)] + list(text)
+        for off in (0x4d8, 0x4dc):
+            b = r32(dlg + off)
+            cb = r32(b + 0x4d0)
+            v += [self.lb_rid(r32(cb + 4)) if cb else -1, s32(r32(b + 0x4d4))]
+        self.lb_port(v, r32(r32(dlg + 0x4d8) + 0x4c0))
+        self.lb_port(v, r32(r32(dlg + 0x4d8) + 0x4c4))
+        self.lb_object(v, dlg)
         v += [s32(r32(self.mp + 0x3b4 + 4 * k)) for k in range(6)]
         v += [self.lb_rid(r32(self.mp + 0x408)), s32(r32(PING_UNTIL)), s32(r32(PINGING))]
         return v
@@ -403,6 +447,7 @@ class Lobby(tbr.Brief):
         buf = ctypes.create_string_buffer(0x280 * 0x1e0 + 16)
         n = p.probe_lb_pixels(buf)
         got = None if n < 0 else buf.raw[:n]
+        self.seen['dialogs'] += int(o.r32(self.dialog + 0x4c4) != 0)
         want = self.orig_pixels(self.scr_addr)
         if got != want:
             k = next((j for j in range(min(len(got or b''), len(want or b''))) if got[j] != want[j]), None)
@@ -446,11 +491,106 @@ class Lobby(tbr.Brief):
         o.call(HANDLE, ecx=self.scr_addr, stack_args=(ev,))
         self.probe.probe_lb_event(typ, obj, x, y, w)
 
+    def lb_pair(self, addr, which, orig_args, probe_args):
+        self.o.call(addr, ecx=self.scr_addr, stack_args=[u(a) for a in orig_args])
+        self.probe.probe_lb_call4(which, *probe_args)
+
+    def lb_child_event(self, r):
+        o = self.o
+        scr = self.scr_addr
+        which = r.randrange(17)
+        offs = [0x4bc, 0x4c0, 0x4d8, 0x4dc, 0x4e0, 0x4e4, 0x4f4, 0x4f8, 0x4fc, 0x500] + [0x508 + 4 * k for k in range(6)]
+        target = o.r32(scr + offs[which]) if which < 16 else o.r32(o.r32(self.logistics + 0x50c) + 0x4c4)
+        typ = r.choice((1, 1, 2, 3, 4, 5, 7, 9, 9, 0x1d, 0x13))
+        x, y = r.randrange(-4, 0x100), r.randrange(-4, 0x30)
+        w = r.choice((0, 1, 5, 0x20))
+        key = r.choice((0, 8, 13, 27, 0x41, 0x7a, 0x30, 0x20, 0xff, 0x7f))
+        flags = r.randrange(64) if r.random() < 0.5 else r.choice((0, 1, 1, 0x20))
+        ev = o.alloc(0x30)
+        o.write(ev, bytes(0x30))
+        o.u32(ev, typ)
+        o.write(ev + 8, bytes([flags & 1, (flags >> 1) & 1, (flags >> 2) & 1, (flags >> 3) & 1, (flags >> 4) & 1, (flags >> 5) & 1, key]))
+        o.u32(ev + 0x14, u(x))
+        o.u32(ev + 0x18, u(y))
+        o.u32(ev + 0x1c, w)
+        self.vc(target, 0x54, ev)
+        self.probe.probe_lb_child(which, typ, x, y, w, key, flags)
+        self.seen['hits'] += 1
+
+    def lb_slots_ok(self, idx=None, pid=None):
+        o = self.o
+        slots = [o.r32(self.scr_addr + 0x528 + 4 * k) for k in range(6)]
+        ids = [o.r32(o.r32(self.scr_addr + 0x508 + 4 * k) + 0x4c8) for k in range(6)]
+        if idx is not None:
+            ids[idx] = pid
+        return 0 not in slots and all(sl == 0xffffffff or sl in ids for sl in slots)
+
+    def lb_nameless(self, pid):
+        o = self.o
+        return any(o.r32(o.r32(self.scr_addr + 0x508 + 4 * k) + 0x4c8) == pid and o.r32(o.r32(self.scr_addr + 0x508 + 4 * k) + 0x4c0) == 0
+                   for k in range(6))
+
+    def lb_m3b(self, r):
+        self.seen['ops'] += 1
+        ids = [0x10, 0x13, 0x16, 0x19, 0x1c, 0x1f, 0x99, 0xffffffff]
+        roll = r.random()
+        if roll < 0.2:
+            if not self.lb_slots_ok():
+                return
+            names = [self.o.r32(self.o.r32(self.scr_addr + 0x508 + 4 * k) + 0x4c8) for k in range(6)]
+            pid, team, slot, flag = r.choice([n for n in names if n not in (0, 0xffffffff)] or [0x10]), r.choice((0, 0, 1)), r.choice((0, 1, 2)), r.choice((0, -1, 1))
+            self.lb_pair(0x0070e6b0, 0, (pid, team, slot, flag), (pid if pid < 0x80000000 else pid - 2 ** 32, team, slot, flag))
+        elif roll < 0.3:
+            pid, have = r.choice(ids), r.choice((0, 1))
+            if self.lb_nameless(pid):
+                return
+            self.lb_pair(0x0070f040, 5, (pid, have), (pid if pid < 0x80000000 else pid - 2 ** 32, have, 0, 0))
+        elif roll < 0.4:
+            team, tb = r.choice((0, 1)), r.choice((-1, 0, 1, 2))
+            self.lb_pair(0x0070fec0, 6, (team, tb), (team, tb, 0, 0))
+        elif roll < 0.45:
+            self.lb_pair(0x0070ef90, 3, (), (0, 0, 0, 0))
+        elif roll < 0.5:
+            on = r.random() < 0.5
+            self.lb_pair(0x00710030 if on else 0x00710180, 1 if on else 2, (), (0, 0, 0, 0))
+        elif roll < 0.55:
+            self.lb_pair(0x0070fb70, 7, (), (0, 0, 0, 0))
+        elif roll < 0.62:
+            pts = r.choice((0, 1, 5, 99, 1000, 100000))
+            two = r.random() < 0.5
+            self.lb_pair(0x0070ec80 if two else 0x0070ec40, 9 if two else 8, (pts,), (pts, 0, 0, 0))
+        elif roll < 0.67:
+            self.o.call(0x0070fa30, ecx=self.scr_addr)
+            self.probe.probe_lb_call(4, 0)
+        elif roll < 0.7:
+            for idx in range(6):
+                state = r.choice((0xff, 0, 0, 1, 2))
+                if self.o.r32(self.o.r32(self.scr_addr + 0x508 + 4 * idx) + 0x4c0) == 0:
+                    state = 0xff  # (the original reads a name that is not there through 0)
+                self.o.write(self.o.r32(self.scr_addr + 0x508 + 4 * idx) + 0x4bc, bytes([state]))
+                self.probe.probe_lb_set(15, idx, state, 0)
+            for idx in r.sample(range(6), r.randrange(1, 7)):
+                pid = self.o.r32(self.o.r32(self.scr_addr + 0x508 + 4 * idx) + 0x4c8)
+                have = r.choice((0, 1))
+                if self.lb_nameless(pid):
+                    continue
+                self.lb_pair(0x0070f040, 5, (pid, have), (pid if pid < 0x80000000 else pid - 2 ** 32, have, 0, 0))
+                self.lb_compare('file reports')
+        elif roll < 0.72:
+            self.o.call(0x0070c5d0)
+            self.probe.probe_lb_call4(10, 0, 0, 0, 0)
+        else:
+            self.lb_child_event(r)
+
     def lb_step(self, r, rnd, k):
         o, p = self.o, self.probe
         scr = self.scr_addr
         what = f'round {rnd} step {k}'
         roll = r.random()
+        if r.random() < 0.5:
+            self.lb_m3b(r)
+            self.lb_compare(what, heap=(k % 8 == 0))
+            return
         if roll < 0.14:
             joined = r.choice((0, 0, 1))
             o.call(ACTIVATE, ecx=scr, stack_args=(joined,))
@@ -503,7 +643,10 @@ class Lobby(tbr.Brief):
             x, y = r.choice(DROP_SPOTS) if r.random() < 0.8 else (r.randrange(0, 0x290), r.randrange(0, 0x1f0))
             self.vc(o.r32(scr + 0x508 + 4 * idx), 0x1c, x, y, 0)
             p.probe_lb_set(5, idx, x, y)
-            pid = r.choice((0xffffffff, 0x10, 0x13, 0x1234))
+            pid = r.choice((0x10, 0x13, 0x16, 0x1234))
+            if not self.lb_slots_ok(idx, pid):
+                self.lb_compare(what, heap=(k % 8 == 0))
+                return
             o.u32(o.r32(scr + 0x508 + 4 * idx) + 0x4c8, pid)
             p.probe_lb_set(4, idx, s32(pid), 0)
             self.lb_event(0x1d, idx, 0, 0, 0)
@@ -526,10 +669,12 @@ class Lobby(tbr.Brief):
         for a in (o.r32(lg + 4), o.r32(lg + 0x50c), o.r32(lg)):
             if a and o.r32(a + 0x474) == scr:
                 self.vc(scr, 0x2c, a)
+        kids = {scr} | {o.r32(scr + off) for off in (0x4bc, 0x4c0, 0x4c4, 0x4c8, 0x4cc, 0x4d0, 0x4d4, 0x4d8, 0x4dc, 0x4e0, 0x4e4, 0x4f4, 0x4f8, 0x4fc, 0x500)}
+        kids |= {o.r32(scr + 0x508 + 4 * k) for k in range(6)}
         o.call(DELETE, ecx=scr, stack_args=(1,))
         self.probe.probe_lb_free()
         o.u32(lg + 0x4b8, 0)
-        self.pairs = [pair for pair in self.pairs if pair[0] != scr]
+        self.pairs = [pair for pair in self.pairs if pair[0] not in kids]
         self.compare_heap(self.lheap, 'logisticsHeap', f'round {rnd}: the screen freed')
 
 
@@ -562,7 +707,7 @@ def main():
     s = t.seen
     finish(True, f'OK: the lobby screen, {calls} steps in {rounds} rounds ({s["screens"]} screens, {s["activations"]} activations '
                  f'({s["joined"]} joined, {s["cancels"]} cancelled), {s["draws"]} draws, {s["timers"]} timers, {s["drops"]} drops, '
-                 f'{s["sends"]} messages, {s["pings"]} pings), against the original')
+                 f'{s["sends"]} messages, {s["pings"]} pings; {s["ops"]} M3b calls, {s["hits"]} events to the children, {s["dialogs"]} dialog texts), against the original')
 
 
 if __name__ == '__main__':

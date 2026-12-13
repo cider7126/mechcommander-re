@@ -1269,6 +1269,7 @@ int32_t liHandlerId(LiHandler fn) {
   if (fn == nullptr) return 0;
   for (int32_t k = 0; k < 14; ++k)
     if (fn == liHandlers[k]) return k + 1;
+  if (fn == lToolButtonEventHandler) return 15;
   return -1;
 }
 
@@ -1282,7 +1283,7 @@ int32_t liKind(aObject* p) {
   if (t == typeid(ReusableDialog)) return 6;
   if (t == typeid(RefitDialog)) return 7;
   if (t == typeid(BriefingScreen)) return 8;
-  if (t == typeid(lButton)) return 9;
+  if (t == typeid(lButton) || t == typeid(lToolButton)) return 9;
   if (t == typeid(lTextObject)) return 10;
   if (t == typeid(lScrollTextObject)) return 11;
   return 12;

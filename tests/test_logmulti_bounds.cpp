@@ -246,6 +246,7 @@ TEST(logmulti_bounds_find_without_a_player) {
 TEST(logmulti_bounds_deploy_without_a_slot_or_list) {
   World world("logmulti_deploy");
   MultiPlayer& mp = session(3, 2);
+  mp.localPlayer = 0;  // (the shared MultiPlayer keeps the last test's)
   uint8_t buffer[500] = {};
   logFields.field18f8 = buffer;
   for (auto& team : logFields.dropSlots)

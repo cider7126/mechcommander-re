@@ -855,9 +855,9 @@ char logSessionTechbase(aObject* screen, int32_t team);
 void logDoExit();
 void logSendToGroup(void* manager, uint32_t group, void* message, uint32_t size);
 struct LogMultiHooks {
-  // stands for SessionScreen::fillDPIDArray 0x0070fac0 (M3): a team's players' ids, 1 this machine's team
+  // test seam: SessionScreen::fillDPIDArray 0x0070fac0: a team's players' ids, 1 this machine's team
   void (*fillDPIDArray)(aObject* screen, uint32_t* out, int32_t* count, int32_t team) = logFillDPIDArray;
-  // stands for the session screen's +0x504 (team 0) or +0x505 byte: 1 the Inner Sphere's techbase (M3)
+  // test seam: the session screen's +0x504 (team 0) or +0x505 byte: 1 the Inner Sphere's techbase
   char (*sessionTechbase)(aObject* screen, int32_t team) = logSessionTechbase;
   void (*doExit)() = logDoExit;  // stands for DoExit 0x00706290 (M1)
   // test seam: SessionManager::SendMessageToGroupGuaranteed 0x00753470
@@ -867,6 +867,8 @@ extern LogMultiHooks logMultiHooks;
 
 // MCX.EXE 2.99.7.2601 @ 0x008084fc ?holdString@@3PADA
 extern char holdString[0x100];
+// MCX.EXE 2.99.7.2601 @ 0x006fe430 ?CancelBool@@YAXJ@Z (CancelBool)
+void CancelBool(int32_t result);
 // MCX.EXE 2.99.7.2601 @ 0x006fe470 ?LostPlayerHandler@@YAXJ@Z (LostPlayerHandler)
 void LostPlayerHandler(int32_t result);
 // MCX.EXE 2.99.7.2601 @ 0x006fe650 ?LogisticsChatCallback@@YAXPAVFIDPMessage@@PAX@Z (LogisticsChatCallback)

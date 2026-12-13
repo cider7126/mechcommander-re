@@ -412,20 +412,13 @@ not ported yet, not fixes, and null does nothing.
 | `handleAppChat`, `sendChat`, `sendPlayerSetup`, `sendStartScenario` and the N9 handlers | N9 (MC1-276): now seams that default to the ported functions |
 | `sendPlayerArtillery`, `handleAppPlayerOrder`, `handleAppPlayerMoverGroup`, `handleAppPlayerArtillery`, `handleAppMoverUpdate`, `handleAppTurretUpdate`, `handleAppMoverWeaponFireUpdate`, `handleAppTurretWeaponFireUpdate`, `handleAppMoverCriticalHitUpdate` | N10 (MC1-277): now seams that default to the ported functions |
 | `handleAppWeaponHitUpdate`, `handleAppWorldStateUpdate`, `sendWorldStateUpdate`, `sendWeaponHitUpdate` (the last two added by N10, for `updateClients`) | N11 (MC1-278): now seams that default to the ported functions |
-| `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer`, `someoneCheckedIn` (Logistics and the session screen) | M2b (milestone 4, not filed yet) |
-| `cancelBool` (`CancelBool` 0x006fe430) | M3b (MC1-287) |
+| `handleDeployForceMessage`, `handleRemoveForceMessage`, `handlePrepareScenarioMessage`, `handleLostPlayer` (Logistics) | M2b (milestone 4, not filed yet) |
+| `someoneCheckedIn`, `assignPlayer`, `setTeam1RP`, `setTeam2RP`, `setTeamTechBase`, `fileReport`, `loadMission` | M3b (MC1-287): now seams that default to the session screen's ported functions (`logSomeoneCheckedIn`, `logAssignPlayer` and the rest in `logsession.cpp`; no screen: nothing) |
+| `cancelBool` (`CancelBool` 0x006fe430) | M3b (MC1-287): now a seam that defaults to the ported `CancelBool` (`logmulti.cpp`) |
 | `sessionScreenSlot40` (the session screen's vtable slot 0x40, `draw` 0x0070dbe0) | M3 (MC1-286): now a seam that defaults to the ported `draw` |
-| `sessionScreenHooks.assignPlayer` (`logsession.h`): stands for `SessionScreen::assignPlayer` 0x0070e6b0 | M3b (MC1-287) |
-| `sessionScreenHooks.cancelMission` (`logsession.h`): stands for `SessionScreen::cancelMission` 0x0070fa30 | M3b (MC1-287) |
-| `sessionScreenHooks.controlsOn` (`logsession.h`): stands for `SessionScreen::controlsOn` 0x00710030 | M3b (MC1-287) |
-| `sessionScreenHooks.controlsOff` (`logsession.h`): stands for `SessionScreen::controlsOff` 0x00710180 | M3b (MC1-287) |
-| `sessionScreenHooks.someoneCheckedIn` (`logsession.h`): stands for `SessionScreen::someoneCheckedIn` 0x0070ef90 | M3b (MC1-287) |
-| `sessionScreenHooks.setPlayerId` (`logsession.h`): stands for `PlayerNameObject::setPlayerId` 0x0070c570 | M3b (MC1-287) |
-| `sessionScreenHooks.screenSwitch` (`logsession.h`): stands for `lScreenSwitchEventHandler` 0x0070b780 (the session and exit buttons' routine) | M3b (MC1-287) |
-| `sessionScreenHooks.loadMission` (`logsession.h`): stands for `LoadMissionCallback` 0x0070c730 (the map button's routine) | M3b (MC1-287) |
-| `sessionScreenHooks.startMission` (`logsession.h`): stands for `StartMissionCallback` 0x0070c7d0 (the begin button's routine) | M3b (MC1-287) |
-| `sessionScreenHooks.drawRoutine` (`logsession.h`): stands for `SessionScreenDrawRoutine` 0x0070cac0 (the screen's paint routine) | M3b (MC1-287) |
-| `sessionScreenHooks.cancelToMPlayer` (`logsession.h`): stands for `CancelToMPlayer` 0x00703800 (the exit button's routine when launched from the lobby) | M1b (MC1-288) |
+| `sessionScreenHooks.assignPlayer`, `cancelMission`, `controlsOn`, `controlsOff`, `someoneCheckedIn`, `setPlayerId`, `screenSwitch`, `loadMission`, `startMission`, `drawRoutine` | M3b (MC1-287): retired; the screen calls its own ported functions and hands its buttons and its paint the ported routines (`LoadMissionCallback`, `StartMissionCallback`, `lScreenSwitchEventHandler`, `SessionScreenDrawRoutine`) |
+| `sessionScreenHooks.cancelToMPlayer` (`logsession.h`): stands for `CancelToMPlayer` 0x00703800 (the exit button's routine when launched from the lobby; `CancelToMPlayer` in `logsession.cpp` calls it) | M1b (MC1-288) |
+| `sessionScreenHooks.cancelToSession` (`logsession.h`): stands for `CancelToSession` 0x007038b0 (the file screen's cancel button after the map button; `CancelToSession` in `logsession.cpp` calls it) | M1b (MC1-288) |
 | `sessionScreenHooks.sendPing` (`logsession.h`): stands for `SessionManager::SendPing` 0x00752f80, a test seam only (null: the real call); stays | none |
 
 `multiPlayerHooks.deleteMultiPlayer` is a test seam only: null runs `destroy` and delete.
@@ -478,7 +471,7 @@ seams of the same kind.
 **Stand-ins added** (`multiPlayerHooks`, null does nothing): `setPlayerStatus` (`MPPlayerLights::setPlayerStatus`
 0x00700330, the lights at Logistics +0x04) and `initializeMultiplayer` (`Logistics::initializeMultiplayer` 0x006f05a0),
 retired by M2b; `assignPlayer`, `setTeam1RP`, `setTeam2RP`, `setTeamTechBase`, `fileReport` and `loadMission`
-(`SessionScreen` 0x0070e6b0, 0x0070ec40, 0x0070ec80, 0x0070fec0, 0x0070f040, 0x0070f290), retired by M3b (MC1-287);
+(`SessionScreen` 0x0070e6b0, 0x0070ec40, 0x0070ec80, 0x0070fec0, 0x0070f040, 0x0070f290) are now seams defaulting to the ported functions (M3b, MC1-287);
 `sessionScreenSlot40` (the session screen's vtable slot 0x40, `draw`) was retired by M3 (MC1-286). `asyncKeyState` stands for `GetAsyncKeyState` (null: no key
 down).
 

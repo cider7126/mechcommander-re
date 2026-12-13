@@ -18,6 +18,7 @@
 #include "logistics/ticker.h"
 #include "mission/mission.h"
 #include "netsession.h"
+#include "logistics/logdlg.h"
 #include "network/multplyr.h"
 
 #define PROBE extern "C" __attribute__((visibility("default")))
@@ -33,6 +34,11 @@ FIDPSession ssSession;
 std::string ssMission, ssPlayers;
 
 void push(std::initializer_list<int32_t> v) { ssLog.insert(ssLog.end(), v); }
+struct SsDirectPlay : IDirectPlay3 {
+  int32_t Receive(uint32_t*, uint32_t*, uint32_t, void*, uint32_t*) override { return DPERR_NOMESSAGES; }
+  int32_t AddPlayerToGroup(uint32_t g, uint32_t p) override { push({92, 3, int32_t(g), int32_t(p)}); return 0; }
+  int32_t DeletePlayerFromGroup(uint32_t g, uint32_t p) override { push({92, 7, int32_t(g), int32_t(p)}); return 0; }
+};
 
 int32_t sumOf(const uint8_t* data, int32_t n) {
   int32_t h = 0;
@@ -49,6 +55,15 @@ int32_t routineId(const void* f) {
   if (f == reinterpret_cast<const void*>(&CancelToMPlayer)) return 5;
   if (f == reinterpret_cast<const void*>(&Cancel)) return 6;
   if (f == reinterpret_cast<const void*>(&LogisticsChatCallback)) return 7;
+  if (f == reinterpret_cast<const void*>(&MPCancelCallback)) return 8;
+  if (f == reinterpret_cast<const void*>(&MPLoadWorkedCallback)) return 9;
+  if (f == reinterpret_cast<const void*>(&techTabRoutine)) return 10;
+  if (f == reinterpret_cast<const void*>(&incrementTeam1RP)) return 11;
+  if (f == reinterpret_cast<const void*>(&incrementTeam2RP)) return 12;
+  if (f == reinterpret_cast<const void*>(&decrementTeam1RP)) return 13;
+  if (f == reinterpret_cast<const void*>(&decrementTeam2RP)) return 14;
+  if (f == reinterpret_cast<const void*>(&ChatTeamButtonEventHandler)) return 15;
+  if (f == reinterpret_cast<const void*>(&lToolButtonEventHandler)) return 16;
   return -1;
 }
 
@@ -121,22 +136,24 @@ PROBE void probe_lb_world() {
     logFields.chatWindow->ShowGUIWindow(0);
   }
   auto& h = sessionScreenHooks;
-  h.assignPlayer = [](SessionScreen*, uint32_t id, char team, char slot, int32_t flag) {
-    push({81, int32_t(id), uint8_t(team), uint8_t(slot), flag});
-  };
-  h.cancelMission = [](SessionScreen*) { push({82}); };
-  h.controlsOn = [](SessionScreen*) { push({83}); };
-  h.controlsOff = [](SessionScreen*) { push({84}); };
-  h.someoneCheckedIn = [](SessionScreen*) { push({85}); };
-  h.setPlayerId = [](PlayerNameObject*, uint32_t id) { push({86, int32_t(id)}); };
+  h.cancelToMPlayer = []() { push({90}); };
+  h.cancelToSession = []() { push({91}); };
   h.sendPing = [](SessionManager*) { push({88}); };
   logGenHooks.cancel = []() { push({87}); };
   logMultiHooks.sendToGroup = [](void*, uint32_t group, void* message, uint32_t size) {
     push({89, int32_t(group), int32_t(size)});
     const bool fourth = size == 0x10 && static_cast<uint8_t*>(message)[0] == 0x2b && static_cast<uint8_t*>(message)[1] == 0x10;
-    for (uint32_t k = 0; k < size && k < (fourth ? 16u : 12u); ++k) push({static_cast<uint8_t*>(message)[k]});
+    const bool masked = static_cast<uint8_t*>(message)[1] == 0x10 && (static_cast<uint8_t*>(message)[0] == 0x27 || static_cast<uint8_t*>(message)[0] == 0x28);
+    for (uint32_t k = 0; k < size && k < (fourth ? 16u : 12u); ++k) push({masked && k >= 8 && k < 12 ? 0 : static_cast<uint8_t*>(message)[k]});
   };
   linkUpHooks.milliseconds = []() { return ssClock; };
+  briefingScreenHooks.setUpMainScreen = [](int32_t) { push({87}); };
+  logFields.currentScreen = ssWindow;
+  logFields.mainScreen = nullptr;
+  if (logFields.reusableDialog == nullptr) {
+    logFields.reusableDialog = new ReusableDialog;
+    logFields.reusableDialog->init(0, 0, 0, 0, nullptr);
+  }
 }
 
 // MPlayer: on or off; host and server flags; the first and second groups' counts (-1 no group); the session players'
@@ -157,6 +174,8 @@ PROBE void probe_lb_net(int32_t on, int32_t host, int32_t server, int32_t count1
   m.localId = 0x77;
   m.isServer = uint32_t(server);
   m.currentSession = current != 0 ? &ssSession : nullptr;
+  static SsDirectPlay dp;
+  m.directPlay = &dp;
   ssNet.sessionManager = &m;
   while (m.groups.head) {
     FIDPGroup* g = m.groups.head->data;
@@ -192,8 +211,42 @@ PROBE void probe_lb_call(int32_t which, int32_t arg) {
     case 1: ssScreen->draw(); break;
     case 2: ssScreen->destroy(); break;
     case 3: ssScreen->display(); break;
+    case 4: ssScreen->cancelMission(); break;
     default: break;
   }
+}
+
+// 0 assignPlayer(a, b, c, d), 1 controlsOn, 2 controlsOff, 3 someoneCheckedIn, 4 setPlayerId(name object a, id b), 5 fileReport(a as
+// a name index, b the state), 6 setTeamTechBase(a, b), 7 checkGoodToGo, 8 setTeam1RP(a), 9 setTeam2RP(a)
+PROBE void probe_lb_call4(int32_t which, int32_t a, int32_t b, int32_t c, int32_t d) {
+  switch (which) {
+    case 0: ssScreen->assignPlayer(uint32_t(a), char(b), char(c), d); break;
+    case 1: ssScreen->controlsOn(); break;
+    case 2: ssScreen->controlsOff(); break;
+    case 3: ssScreen->someoneCheckedIn(); break;
+    case 4: ssScreen->playerNames[a]->setPlayerId(uint32_t(b)); break;
+    case 5: ssScreen->fileReport(uint32_t(a), b); break;
+    case 6: ssScreen->setTeamTechBase(char(a), char(b)); break;
+    case 10: MPCancelCallback(); break;
+    case 7: ssScreen->checkGoodToGo(); break;
+    case 8: ssScreen->setTeam1RP(a); break;
+    case 9: ssScreen->setTeam2RP(a); break;
+    default: break;
+  }
+}
+
+// An event to a child: 0 session button, 1 exit button, 2-5 the spinners, 6-9 the techbase buttons, 10-15 the name objects, 16 the
+// chat input; flags: bit 0 left, 1 middle, 2 right, 3 alt, 4 ctrl, 5 shift.
+PROBE void probe_lb_child(int32_t which, int32_t type, int32_t x, int32_t y, int32_t wParam, int32_t key, int32_t flags) {
+  aObject* const targets[17] = {ssScreen->sessionButton, ssScreen->exitButton, ssScreen->team1Up, ssScreen->team1Down, ssScreen->team2Up,
+                                ssScreen->team2Down, ssScreen->techButton[0], ssScreen->techButton[1], ssScreen->techButton[2],
+                                ssScreen->techButton[3], ssScreen->playerNames[0], ssScreen->playerNames[1], ssScreen->playerNames[2],
+                                ssScreen->playerNames[3], ssScreen->playerNames[4], ssScreen->playerNames[5], logFields.chatWindow->input};
+  aEvent e;
+  e.type = type, e.x = x, e.y = y, e.wParam = uint32_t(wParam), e.key = uint8_t(key);
+  e.left = flags & 1, e.middle = (flags >> 1) & 1, e.right = (flags >> 2) & 1, e.alt = (flags >> 3) & 1, e.ctrl = (flags >> 4) & 1,
+  e.shift = (flags >> 5) & 1;
+  targets[which]->handleEvent(&e);
 }
 
 // type; the object of a drop (the index of a name object, -1 none); x, y; wParam
@@ -222,6 +275,7 @@ PROBE void probe_lb_set(int32_t what, int32_t a, int32_t b, int32_t c) {
     case 12: std::memset(ssScreen->mapName, 0, sizeof ssScreen->mapName); if (a != 0) std::strncpy(ssScreen->mapName, "MapName", 11); break;
     case 13: ssNet.isHost = a; break;
     case 14: ssNet.clanGroup = uint32_t(a); break;
+    case 15: ssScreen->playerNames[a]->fileState = uint8_t(b); break;
     default: break;
   }
 }
@@ -234,7 +288,7 @@ PROBE int32_t probe_lb_dump(int32_t* out) {
   portOf(v, s->lbackground);
   v.insert(v.end(), {s->numPlayers, s->rowsFilled, s->slotA[0], s->slotA[1], s->slotA[2], s->slotB[0], s->slotB[1], s->slotB[2],
                      s->team1Sent, s->team2Sent, s->techbase1, s->techbase2, int32_t(s->missionText != nullptr),
-                     int32_t(s->field54c != nullptr), int32_t(s->playersText != nullptr)});
+                     int32_t(s->missionFile != nullptr), int32_t(s->playersText != nullptr)});
   for (int32_t k = 0; k < 12; ++k) v.push_back(uint8_t(s->mapName[k]));
   for (int32_t k = 0; k < 6; ++k) {
     if (s->dropTargets != nullptr && k < s->dropTargetCount)
@@ -267,7 +321,7 @@ PROBE int32_t probe_lb_dump(int32_t* out) {
     objectOf(v, p);
     if (p == nullptr) continue;
     portOf(v, p->lportValue);
-    v.insert(v.end(), {p->field4bc, int32_t(p->playerId), p->field4cc, p->name != nullptr, p->font == guiFonts.lgWhiteFont});
+    v.insert(v.end(), {p->fileState, int32_t(p->playerId), p->draggable, p->name != nullptr, p->font == guiFonts.lgWhiteFont});
   }
   aObject* chat = logFields.chatWindow;
   objectOf(v, chat);
@@ -279,6 +333,18 @@ PROBE int32_t probe_lb_dump(int32_t* out) {
   if (lights != nullptr) {
     v.insert(v.end(), {lights->numPlayers});
     for (int32_t k = 0; k < 6; ++k) v.insert(v.end(), {int32_t(lights->ids[k]), lights->status[k]});
+  }
+  if (ReusableDialog* dlg = logFields.reusableDialog) {
+    v.insert(v.end(), {dlg->twoButton, dlg->middleRows, routineId(reinterpret_cast<const void*>(dlg->callbackRoutine)), dlg->timeout,
+                       dlg->timeoutResult, dlg->keepCallback, dlg->text != nullptr ? 1 : 0});
+    const std::string text = dlg->text != nullptr ? dlg->text : "";
+    v.push_back(int32_t(text.size()));
+    for (char c : text) v.push_back(uint8_t(c));
+    for (lDialogButton* b : {dlg->button1, dlg->button2})
+      v.insert(v.end(), {b->callbackValue != nullptr ? routineId(reinterpret_cast<const void*>(b->callbackValue->execRoutine)) : -1, b->disabled});
+    portOf(v, dlg->button1->upPicture);
+    portOf(v, dlg->button1->downPicture);
+    objectOf(v, dlg);
   }
   for (int32_t k = 0; k < 6; ++k) v.push_back(ssNet.sessionCheckedIn[k]);
   v.insert(v.end(), {routineId(reinterpret_cast<const void*>(ssNet.chatCallback)), int32_t(sessionPingUntil), sessionPinging});

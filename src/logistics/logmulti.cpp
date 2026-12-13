@@ -17,6 +17,7 @@
 #include "LinkUp/linkup.h"
 #include "logistics/logbri.h"
 #include "logistics/logdlg.h"
+#include "logistics/logsession.h"
 #include "logistics/loggen.h"
 #include "logistics/ticker.h"
 #include "main.h"
@@ -124,10 +125,19 @@ int32_t paintScheme(int32_t index) {
 int32_t unitType(const void* unit) { return *static_cast<const int32_t*>(unit); }
 }
 
-// MCX.EXE 2.99.7.2601 @ 0x0070fac0 ?fillDPIDArray@SessionScreen@@QAEXPAKAAJH@Z (M3): the stand-in, none
-void logFillDPIDArray(aObject*, uint32_t*, int32_t* count, int32_t) { *count = 0; }
-// The session screen's +0x504 or +0x505 (M3): the stand-in, the Inner Sphere's
-char logSessionTechbase(aObject*, int32_t) { return 1; }
+// MCX.EXE 2.99.7.2601 @ 0x0070fac0 ?fillDPIDArray@SessionScreen@@QAEXPAKAAJH@Z
+void logFillDPIDArray(aObject* screen, uint32_t* out, int32_t* count, int32_t team) {
+  if (screen == nullptr) {  // FIX (A): docs/fixes.md (SessionScreen::fillDPIDArray): no session screen
+    *count = 0;
+    return;
+  }
+  static_cast<SessionScreen*>(screen)->fillDPIDArray(out, count, team);
+}
+// The session screen's +0x504 (team 0, the local team's) or +0x505 byte
+char logSessionTechbase(aObject* screen, int32_t team) {
+  if (screen == nullptr) return 1;  // FIX (A): docs/fixes.md (SessionScreen::fillDPIDArray): no session screen
+  return team == 0 ? static_cast<SessionScreen*>(screen)->techbase1 : static_cast<SessionScreen*>(screen)->techbase2;
+}
 // DoExit 0x00706290 (M1): the stand-in, none
 void logDoExit() {}
 void logSendToGroup(void* manager, uint32_t group, void* message, uint32_t size) {
@@ -1142,4 +1152,13 @@ void logInitializeMultiplayer() { Logistics().initializeMultiplayer(); }
 void logSetUpMPPurchasing(const char* file) { Logistics().setUpMPPurchasing(file); }
 int32_t logPrepareMultiplayerScenario(char* name, const char* bridge) {
   return Logistics().prepareMultiplayerScenario(name, bridge);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x006fe430 ?CancelBool@@YAXJ@Z (CancelBool)
+void CancelBool(int32_t) {
+  if (launchedFromLobby != 0 && events.MPlayer != nullptr) {
+    logMainHooks.killTheGame();
+    return;
+  }
+  Cancel();
 }

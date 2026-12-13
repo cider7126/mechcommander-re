@@ -44,8 +44,8 @@ GLOBAL_LOG, IN_DEMO, LOBBY, MPLAYER, TURN = 0x00808634, 0x00808798, 0x0080a850, 
 OBJECT_PATH, SAVE_PATH, MISSION_PATH, EMPTY_FILE, MED_WHITE = 0x007942ec, 0x007aa828, 0x0079433c, 0x0080864c, 0x007ab1a0
 KILL_THE_GAME = 0x00758d50
 CLASS = {0x781aac: 2, 0x7832b0: 3, 0x782cac: 4, 0x782b78: 5, 0x782a44: 6, 0x782910: 7, 0x782f14: 8, 0x7816f0: 9, 0x781838: 10,
-         0x781f9c: 11}
-HANDLERS = {0x705d30: 1, 0x705ae0: 2, 0x706020: 3, 0x705a70: 4, 0x705fb0: 5, 0x705f00: 6, 0x705be0: 7, 0x705dd0: 8, 0x706080: 9, 0x705a50: 10, 0x706090: 11, 0x7060b0: 12, 0x7060f0: 13, 0x706130: 14}
+         0x781f9c: 11, 0x781d14: 9}
+HANDLERS = {0x705d30: 1, 0x705ae0: 2, 0x706020: 3, 0x705a70: 4, 0x705fb0: 5, 0x705f00: 6, 0x705be0: 7, 0x705dd0: 8, 0x706080: 9, 0x705a50: 10, 0x706090: 11, 0x7060b0: 12, 0x7060f0: 13, 0x706130: 14, 0x70b6e0: 15}
 OBJECTS = (0x00, 0x4b4, 0x4b8, 0x4bc, 0x4c0, 0x4c4, 0x4c8, 0x4cc, 0x4d0, 0x4d4, 0x4d8, 0x4dc, 0x4e0, 0x4e4, 0x4e8, 0x50c, 0x18a4,
            0x18a8, 0x18ac, 0x18b0)
 PORTS = (0x1130, 0x1134, 0x1138, 0x113c, 0x1144, 0x1148, 0x1150, 0x1158, 0x115c, 0x1160, 0x1164, 0x1168, 0x116c, 0x1170, 0x10ec,
@@ -74,14 +74,11 @@ class Init(ts.Screens):
             raise SystemExit('FAIL: the port could not read the exe\'s strings')
         p.probe_ar_fatal_hooks()
         self.write_art()
-        # lToolButton (its own init, not ported) is lButton on both sides.
-        o.write(0x00781d14, o.read(0x007816f0, 0x148))
-        # lChatInput (not ported) is lObject on both sides (test_logistics_chat.py).
         thunk = o.alloc(0x40)
         o.write(thunk, bytes([0x6a, 0x00]) + bytes([0xff, 0x74, 0x24, 0x18]) * 5 + bytes([0xe8]) +
                 struct.pack('<i', tp.LOBJ_INIT - (thunk + 2 + 20 + 5)) + bytes([0xc2, 0x14, 0x00]))
         # (the session screen too: its init is a hook, and the port's stand-in is an lObject)
-        for vtable in (0x00783790, 0x0078317c):
+        for vtable in (0x0078317c,):
             o.write(vtable, o.read(tp.LOBJ_VTABLE, 0x134))
             o.u32(vtable + 4, thunk)
         self.name_mode = 0
@@ -158,8 +155,7 @@ class Init(ts.Screens):
     def object(self, v, a):
         v.append(self.kind(a))
         if a:
-            tool = self.o.r32(a) == 0x781d14  # (lToolButton's own init, which sets lToolButtonEventHandler, is not ported)
-            v += [0 if tool else HANDLERS.get(self.o.r32(a + 0x4a0), -1 if self.o.r32(a + 0x4a0) else 0), s32(self.o.r32(a + 0x494))]
+            v += [HANDLERS.get(self.o.r32(a + 0x4a0), -1 if self.o.r32(a + 0x4a0) else 0), s32(self.o.r32(a + 0x494))]
 
 
     def element(self, v, e):

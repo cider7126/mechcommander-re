@@ -4354,8 +4354,9 @@ int32_t wgClass(aObject* o) {
                                    &typeid(LogChatWindow)};
   if (t == typeid(FileScrollPane)) return 28;
   if (t == typeid(lChatInput)) return 27;
+  const std::type_info& as = t == typeid(lToolButton) ? typeid(lButton) : t;  // lToolButton's own fields are compared apart
   for (int32_t k = 0; k < int32_t(std::size(order)); ++k)
-    if (t == *order[k]) return k;
+    if (as == *order[k]) return k;
   return 99;
 }
 
@@ -6475,6 +6476,8 @@ PROBE void probe_br_font() {
 }
 // MC1-286's: the fonts the session screen writes in.
 PROBE void probe_lb_font() {
+  guiFonts.medBlackFont = guiFonts.medRedFont = &wgFonts[0];
+  guiFonts.medBlueFont = &wgFonts[1];
   guiFonts.lgBlackFont = &wgFonts[0];
   guiFonts.lgWhiteFont = &wgFonts[1];
   guiFonts.medWhiteFont = &wgFonts[1];

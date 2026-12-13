@@ -10,8 +10,7 @@ events and timers, then deletes the windows. After each call: its result, every 
 ports, the scroll pane's fields), the chat window's own fields and strip, the log, the pixels (the scrolled text) and
 every 8 calls the heaps.
 
-What the port stands in for (docs/fixes.md): lChatInput (not ported yet) is lObject on both sides (the original's
-vtable at 0x783790 holds lObject's), the players come from GetPlayer's stand-in, and the font table holds the two
+What the port stands in for (docs/fixes.md): the players come from GetPlayer's stand-in, and the font table holds the two
 fonts the harness loads.
 """
 import ctypes
@@ -55,19 +54,16 @@ class Chat(ts.Screens):
         self.vtables = {c[1]: k for k, c in enumerate(CLASSES)}
         self.vtables[ts.VTABLE[ts.FSP]] = tp.PANE
         self.vtables[CHAT_INPUT_VTABLE] = tp.LOBJECT
+        self.vtables[0x00781d14] = tc.BUTTON  # lToolButton, the chat input's team button
         tc.MINE = tc.MINE + (chat_cls,)
         p.probe_ch_make.argtypes, p.probe_ch_make.restype = [I32] * 5, I32
         p.probe_ch_setup.argtypes, p.probe_ch_setup.restype = [ctypes.POINTER(I32)], None
-        # lChatInput is lObject (its vtable, 0x134 bytes, holds lObject's slots).
-        o.write(CHAT_INPUT_VTABLE, o.read(LOBJECT_VTABLE, 0x134))
-        # lChatInput::init's first call, lObject::init(x, y, w, h, 0, 0): slot 4 a thunk that makes the call.
-        thunk = o.alloc(0x40)
-        code = bytes([0x6a, 0x00]) + bytes([0xff, 0x74, 0x24, 0x18]) * 5 + bytes([0xe8]) + \
-            struct.pack('<i', LOBJ_INIT - (thunk + 2 + 20 + 5)) + bytes([0xc2, 0x14, 0x00])
-        o.write(thunk, code)
-        o.u32(CHAT_INPUT_VTABLE + 4, thunk)
+        o.stub_import(tw.GET_CURSOR_POS, lambda o_: (o_.write(o_.arg(0), bytes(8)), 1)[1], 4)
+        o.stub_import(0x0077a290, lambda o_: 530, 0)
         made = random.Random(233)
         td.tga(Path(self.art_dir.name) / 'logart' / 'lsbdw04.tga', 184, 26, made)
+        for name in ('lsbdw05', 'lsbdw06', 'lsbdw07'):
+            td.tga(Path(self.art_dir.name) / f'{name}.tga', 12, 26, made)
         # The fonts table: both fonts, none for the last two colors' third size.
         for c in range(10):
             for k in range(3):

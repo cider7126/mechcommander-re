@@ -18,6 +18,7 @@
 #include "gui/display.h"
 #include "gui/events.h"
 #include "logistics/logbri.h"
+#include "logistics/logdlg.h"
 #include "logistics/loggen.h"
 #include "logistics/logistics.h"
 #include "logistics/logsession.h"
@@ -74,9 +75,13 @@ struct World {
     for (const char* pic : {"ses_bh_is", "ses_bg_is", "ses_bh_clan", "ses_bg_clan"}) picture(std::string(pic) + ".tga", 0x27, 0xe);
     for (int32_t i = 1; i <= 6; ++i) picture("ses_p" + std::to_string(i) + ".tga", 0x90, 0xe);
     picture("ses_bk00.tga", 0x280, 0x1e0);
+    for (const char* pic : {"dbox_top", "dbox_bottom"}) picture(std::string(pic) + ".tga", 200, 30);
+    picture("dbox_middle.tga", 200, 14);
+    for (const char* pic : {"bh_okay", "bg_okay", "bh_cancl", "bg_cancl"}) picture(std::string(pic) + ".tga", 0x3f, 0xe);
     picture("logart/lsbdw04.tga", 184, 26);
+    for (const char* pic : {"lsbdw05", "lsbdw06", "lsbdw07"}) picture(std::string(pic) + ".tga", 12, 26);
     for (int32_t i = 0; i <= 6; ++i) picture("logart/lsc_p" + std::to_string(i) + ".tga", 12, 12);
-    for (const char* pic : {"lsc_pn", "lsc_pg", "lsc_pg1"}) picture(std::string("logart/") + pic + ".tga", 12, 12);
+    for (const char* pic : {"lsc_pn", "lsc_pg", "lsc_pg1", "lsc_ph"}) picture(std::string("logart/") + pic + ".tga", 12, 12);
     asserts = 0;
     assertHooks.showDialog = [](const char*, uint32_t) {
       ++asserts;
@@ -98,6 +103,7 @@ struct World {
     logisticsHeap->init(0x800000, "LogisticsHeap");
     logFields = LogisticsFields{};
     guiFonts.lgWhiteFont = guiFonts.lgBlackFont = guiFonts.medWhiteFont = &blank;
+    guiFonts.medBlackFont = guiFonts.medRedFont = guiFonts.medBlueFont = guiFonts.whiteFont = &blank;
     for (auto& row : guiFonts.fonts)
       for (aFont*& f : row) f = &blank;
     auto* base = new lObject;
@@ -106,6 +112,8 @@ struct World {
     logMultiHooks.sendToGroup = [](void*, uint32_t, void*, uint32_t) {};
     logGenHooks.cancel = []() {};
     sessionScreenHooks = SessionScreenHooks{};
+    logFields.reusableDialog = new ReusableDialog;
+    logFields.reusableDialog->init(0, 0, 0, 0, nullptr);
     linkUpHooks.milliseconds = []() -> uint32_t { return 5; };
   }
   ~World() {
@@ -225,7 +233,7 @@ TEST(logsession_bounds_drop_of_another_object) {
   SessionScreen* screen = makeScreen();
   session(3, 1);
   assigns = 0;
-  sessionScreenHooks.assignPlayer = [](SessionScreen*, uint32_t, char, char, int32_t) { ++assigns; };
+  logMultiHooks.sendToGroup = [](void*, uint32_t, void*, uint32_t) { ++assigns; };
   aObject other;
   aEvent event;
   event.type = 0x1d;
@@ -235,7 +243,7 @@ TEST(logsession_bounds_drop_of_another_object) {
   screen->handleEvent(&event);
   event.object = screen->playerNames[0];
   screen->handleEvent(&event);
-  EXPECT(assigns == 1);
+  EXPECT(assigns == 0);  // no lights: assignPlayer returns (FIX (A))
   delete screen;
   logFields.sessionScreen = nullptr;
 }
@@ -269,4 +277,220 @@ TEST(logsession_bounds_draw_and_timer_without_a_manager_or_group) {
   screen->draw();
   delete screen;
   logFields.sessionScreen = nullptr;
+}
+
+// MC1-287: the functions the lobby screen's buttons and the network's messages reach (assignPlayer, fileReport, loadMission, the
+// callbacks, the chat input). The original reads each through a null MPlayer, manager, local player, lights or name object, past
+// the three slots, the six names and the 1024-byte message buffers.
+namespace {
+SessionScreen* activeScreen(int32_t players, int32_t local) {
+  SessionScreen* screen = makeScreen();
+  session(players, local);
+  screen->activate(0);
+  return screen;
+}
+
+void leave(SessionScreen* screen) {
+  logFields.networkWindow = nullptr;
+  delete screen;
+  logFields.sessionScreen = nullptr;
+}
+}  // namespace
+
+// 0x0070e6b0: no MPlayer, no manager, and the defaults multiPlayerHooks holds with no session screen.
+TEST(logsession_bounds_assign_without_a_network) {
+  World world("logsession_assign_nonet");
+  SessionScreen* screen = makeScreen();
+  events.MPlayer = nullptr;
+  screen->assignPlayer(0x10, 0, 0, 0);
+  screen->assignPlayer(0x10, 1, 0, 0);
+  MultiPlayer& mp = testMultiPlayer();
+  mp.sessionManager = nullptr;
+  events.MPlayer = &mp;
+  screen->assignPlayer(0x10, 1, 1, 0);
+  session(3, 1);
+  logAssignPlayer(nullptr, 0x10, 1, 1, 0);
+  logSetTeam1RP(nullptr, 5);
+  logSetTeam2RP(nullptr, 5);
+  logSetTeamTechBase(nullptr, 1, 1);
+  logFileReport(nullptr, 0x10, 1);
+  logLoadMission(nullptr, "none");
+  leave(screen);
+}
+
+// 0x0070e6b0: a team, a slot or an id the screen has no place for: the original indexes its slot tables and its names by them.
+TEST(logsession_bounds_assign_slot_team_and_id_outside) {
+  World world("logsession_assign_outside");
+  SessionScreen* screen = activeScreen(3, 1);
+  const int8_t teams[] = {0, 1, 2, 3, -1, 0x7f, -128};
+  const int8_t slots[] = {-1, 0, 1, 2, 3, 0x40, 0x7f, -128};
+  const uint32_t ids[] = {0x10, 0x11, 0x12, 0x999, 0xffffffffu, 0};
+  for (int8_t team : teams)
+    for (int8_t slot : slots)
+      for (uint32_t id : ids)
+        for (int32_t flag : {0, -1}) screen->assignPlayer(id, team, slot, flag);
+  leave(screen);
+}
+
+// 0x0070e6b0: no lights, no local player, and a seventh player the six names cannot hold.
+TEST(logsession_bounds_assign_without_lights_or_local_player_or_a_seventh_player) {
+  World world("logsession_assign_lights");
+  SessionScreen* screen = activeScreen(9, 1);
+  for (uint32_t id = 0x10; id < 0x19; ++id)
+    for (int8_t team : {1, 2, 0}) screen->assignPlayer(id, team, 0, 0);
+  logFields.networkWindow = nullptr;
+  for (uint32_t id = 0x10; id < 0x19; ++id) screen->assignPlayer(id, 1, 1, 0);
+  testSessionManager().localPlayer = nullptr;
+  for (uint32_t id = 0x10; id < 0x19; ++id) screen->assignPlayer(id, 2, 2, -1);
+  leave(screen);
+}
+
+// 0x0070f040: names the original reads through 0 and a report whose text outgrows the 1024-byte buffer.
+TEST(logsession_bounds_file_report_without_names_and_with_long_ones) {
+  World world("logsession_report");
+  SessionScreen* screen = activeScreen(6, 1);
+  for (PlayerNameObject* object : screen->playerNames) object->fileState = 0;
+  for (PlayerNameObject* object : screen->playerNames) screen->fileReport(object->playerId, 0);
+  for (PlayerNameObject* object : screen->playerNames) object->fileState = 1;
+  screen->fileReport(0xdeadbeef, 0);
+  const std::string longName(600, 'N');
+  for (PlayerNameObject* object : screen->playerNames) {
+    object->setPlayerName(longName.c_str());
+    object->fileState = 1;
+  }
+  screen->fileReport(screen->playerNames[0]->playerId, 0);
+  for (PlayerNameObject* object : screen->playerNames) {
+    object->fileState = 1;
+    if (object->name != nullptr) logisticsHeap->free(object->name);
+    object->name = nullptr;
+  }
+  screen->fileReport(screen->playerNames[0]->playerId, 0);
+  leave(screen);
+}
+
+// 0x0070f290: no MPlayer, no manager, a file that is not there (host and not), and a name that outgrows the message buffers.
+TEST(logsession_bounds_load_mission_without_a_network_or_a_file) {
+  World world("logsession_load");
+  EXPECT(loadStringResources((std::string(MCG_GAME_DIR) + "/install/MCX.EXE").c_str()));
+  SessionScreen* screen = makeScreen();
+  events.MPlayer = nullptr;
+  screen->loadMission("nothing");
+  MultiPlayer& mp = session(3, 1);
+  for (int32_t host : {0, 1}) {
+    mp.isHost = host;
+    screen->loadMission("nothing");
+    screen->loadMission("");
+    screen->loadMission(std::string(3000, 'x').c_str());
+  }
+  mp.sessionManager = nullptr;
+  screen->loadMission("nothing");
+  languageOffset = 0x8000;  // the table's ids are not there: cLoadString answers empty, as in the tests that load nothing
+  leave(screen);
+}
+
+// 0x0070c5f0, 0x0070c7d0, 0x0070c900, 0x007102c0, 0x0070ef90, 0x0070fb70, 0x0070fac0, 0x0070cac0: with no mission file, MPlayer,
+// manager or local player.
+TEST(logsession_bounds_callbacks_and_helpers_without_a_mission_or_network) {
+  World world("logsession_callbacks");
+  SessionScreen* screen = makeScreen();
+  events.MPlayer = nullptr;
+  StartMissionCallback();
+  screen->someoneCheckedIn();
+  screen->checkGoodToGo();
+  screen->controlsOn();
+  screen->controlsOff();
+  screen->lockControls(1);
+  screen->lockControls(0);
+  uint32_t ids[6];
+  int32_t count = 0;
+  screen->fillDPIDArray(ids, &count, 0);
+  EXPECT(count >= 0 && count <= 3);
+  screen->fillDPIDArray(ids, &count, 1);
+  EXPECT(count >= 0 && count <= 3);
+  SessionScreenDrawRoutine(screen);
+  logFields.sessionScreen = nullptr;
+  SessionScreenDrawRoutine(screen);
+  logFields.sessionScreen = screen;
+  screen->missionFile = static_cast<char*>(logisticsHeap->malloc(8));
+  std::memcpy(screen->missionFile, "mission", 8);
+  screen->rowsFilled = 0;
+  screen->checkGoodToGo();
+  MultiPlayer& mp = testMultiPlayer();
+  mp.sessionManager = nullptr;
+  events.MPlayer = &mp;
+  StartMissionCallback();
+  screen->someoneCheckedIn();
+  screen->checkGoodToGo();
+  screen->controlsOn();
+  screen->controlsOff();
+  screen->lockControls(1);
+  screen->fillDPIDArray(ids, &count, 0);
+  const MultiPlayerHooks hooks = multiPlayerHooks;
+  multiPlayerHooks.removeTimer = [](aObject*, int16_t) {};
+  multiPlayerHooks.playBettySample = [](uint32_t) -> int32_t { return 0; };
+  multiPlayerHooks.initializeMultiplayer = []() {};
+  multiPlayerHooks.loadCampaign = [](const char*, const char*, int32_t, int32_t) -> int32_t { return 0; };
+  multiPlayerHooks.setUpBriefingScreen = [](int32_t) -> int32_t { return 0; };
+  session(3, 1, false);
+  testSessionGroup(0, 0);
+  screen->checkGoodToGo();
+  testSessionGroup(0x31, 2);
+  screen->checkGoodToGo();
+  StartMissionCallback();
+  screen->someoneCheckedIn();
+  screen->fillDPIDArray(ids, &count, 0);
+  screen->fillDPIDArray(ids, &count, 1);
+  logisticsHeap->free(screen->missionFile);
+  screen->missionFile = nullptr;
+  multiPlayerHooks = hooks;
+  leave(screen);
+}
+
+// 0x0070c900: a techbase button pressed with no MPlayer or manager (the original reads the manager through 0).
+TEST(logsession_bounds_tech_tab_without_a_network) {
+  World world("logsession_tech");
+  SessionScreen* screen = makeScreen();
+  aEvent down;
+  down.type = 1;
+  events.MPlayer = nullptr;
+  for (lToolButton* button : screen->techButton) techTabRoutine(button, &down);
+  MultiPlayer& mp = testMultiPlayer();
+  mp.sessionManager = nullptr;
+  mp.isHost = 1;
+  events.MPlayer = &mp;
+  for (lToolButton* button : screen->techButton) techTabRoutine(button, &down);
+  down.type = 2;
+  techTabRoutine(screen->techButton[0], &down);
+  leave(screen);
+}
+
+// 0x0070bee0: a chat line sent with no MPlayer, no manager or no local player, and typed past the 255 bytes of its buffer.
+TEST(logsession_bounds_chat_input_send_and_overtype) {
+  World world("logsession_chat");
+  auto* chat = new LogChatWindow;
+  chat->init(7, 0x44, 0xbf, 0x101, 100000);
+  lChatInput* input = chat->input;
+  application->setText(input);
+  aEvent key;
+  key.type = 10;
+  auto type = [&](uint8_t code, int32_t times) {
+    key.key = code;
+    for (int32_t i = 0; i < times; ++i) input->handleEvent(&key);
+  };
+  type('a', 400);
+  EXPECT(input->length == 0xff);
+  events.MPlayer = nullptr;
+  type(0xd, 1);
+  type('b', 3);
+  MultiPlayer& mp = testMultiPlayer();
+  mp.sessionManager = nullptr;
+  events.MPlayer = &mp;
+  type(0xd, 1);
+  session(2, 1, false);
+  type('c', 3);
+  type(0xd, 1);
+  type(8, 5);
+  EXPECT(input->length == 0);
+  type(0xd, 1);
+  delete chat;
 }

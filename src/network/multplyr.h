@@ -380,6 +380,14 @@ void logHandleRemoveForceMessage(uint32_t from, const void* message);
 void logHandlePrepareScenarioMessage();
 void logHandleLostPlayer(uint32_t id, int32_t teammate);
 void logSetPlayerStatus(class aObject* lights, uint32_t id, int32_t status);
+void CancelBool(int32_t result);  // logmulti.cpp: CancelBool 0x006fe430
+void logAssignPlayer(class aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t flag);  // logsession.cpp
+void logSetTeam1RP(class aObject* screen, int32_t points);
+void logSetTeam2RP(class aObject* screen, int32_t points);
+void logSetTeamTechBase(class aObject* screen, int32_t team, int32_t techBase);
+void logFileReport(class aObject* screen, uint32_t id, int32_t haveIt);
+void logLoadMission(class aObject* screen, const char* name);
+void logSomeoneCheckedIn();
 void logSessionScreenDraw(class aObject* screen);  // logsession.cpp: the screen's vtable slot 0x40 (SessionScreen::draw 0x0070dbe0)
 struct MultiPlayerHooks {
   NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
@@ -426,21 +434,19 @@ struct MultiPlayerHooks {
   NetHandler handleRemoveForceMessage = logHandleRemoveForceMessage;  // test seam: 0x006fde30 (MC1-285)
   void (*handlePrepareScenarioMessage)() = logHandlePrepareScenarioMessage;  // test seam: 0x006fe670 (MC1-285)
   void (*handleLostPlayer)(uint32_t id, int32_t teammate) = logHandleLostPlayer;  // test seam: 0x006fe570 (MC1-285)
-  void (*someoneCheckedIn)() = nullptr;  // stands for SessionScreen::someoneCheckedIn on Logistics +0x4b8 (M2b)
-  void (*cancelBool)(int32_t) = nullptr;  // stands for CancelBool 0x006fe430 (M3)
+  void (*someoneCheckedIn)() = logSomeoneCheckedIn;  // SessionScreen::someoneCheckedIn 0x0070ef90 on Logistics +0x4b8
+  void (*cancelBool)(int32_t) = CancelBool;  // CancelBool 0x006fe430
   // test seam: MPPlayerLights::setPlayerStatus 0x00700330 (MC1-285)
   void (*setPlayerStatus)(aObject* lights, uint32_t id, int32_t status) = logSetPlayerStatus;
-  // stands for SessionScreen::assignPlayer 0x0070e6b0 (M3)
-  void (*assignPlayer)(aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t local) = nullptr;
-  void (*setTeam1RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam1RP 0x0070ec40 (M3)
-  void (*setTeam2RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam2RP 0x0070ec80 (M3)
+  // SessionScreen::assignPlayer 0x0070e6b0, setTeam1RP 0x0070ec40 and setTeam2RP 0x0070ec80
+  void (*assignPlayer)(aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t local) = logAssignPlayer;
+  void (*setTeam1RP)(aObject* screen, int32_t points) = logSetTeam1RP;
+  void (*setTeam2RP)(aObject* screen, int32_t points) = logSetTeam2RP;
   void (*sessionScreenSlot40)(aObject* screen) = logSessionScreenDraw;  // test seam: SessionScreen vtable +0x40 (MC1-286)
-  // stands for SessionScreen::setTeamTechBase 0x0070fec0 (M3)
-  void (*setTeamTechBase)(aObject* screen, int32_t team, int32_t techBase) = nullptr;
-  // stands for SessionScreen::fileReport 0x0070f040 (M3)
-  void (*fileReport)(aObject* screen, uint32_t id, int32_t haveIt) = nullptr;
-  // stands for SessionScreen::loadMission 0x0070f290 (M3)
-  void (*loadMission)(aObject* screen, const char* name) = nullptr;
+  // SessionScreen::setTeamTechBase 0x0070fec0, fileReport 0x0070f040 and loadMission 0x0070f290
+  void (*setTeamTechBase)(aObject* screen, int32_t team, int32_t techBase) = logSetTeamTechBase;
+  void (*fileReport)(aObject* screen, uint32_t id, int32_t haveIt) = logFileReport;
+  void (*loadMission)(aObject* screen, const char* name) = logLoadMission;
   void (*initializeMultiplayer)() = logInitializeMultiplayer;  // test seam: Logistics::initializeMultiplayer 0x006f05a0
   // test seams, defaulting to the ported aSystem::RemoveTimer 0x006155f0, SoundSystem::playBettySample 0x0073a5d0,
   // Logistics::setUpSessionScreen 0x006f4390, loadCampaign 0x006f4de0 and setUpBriefingScreen 0x006f3dc0

@@ -27,6 +27,7 @@
 #include "gui/afont.h"
 #include "gui/aport.h"
 #include "gui/asystem.h"
+#include "gui/winput.h"
 #include "logistics/lport.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
@@ -2268,4 +2269,241 @@ void LogChatWindow::reset() {
   VFX_pane_wipe(shown->frame(), 0x10);
   pane->setDisplayPort(shown, -1, -1);
   input->text[0] = 0;
+}
+
+// ---------------------------------------------------------------- lToolButton
+// MCX.EXE 2.99.7.2601 @ 0x0070b6e0 lToolButtonEventHandler
+void lToolButtonEventHandler(aObject* object, aEvent* event) {
+  auto* button = static_cast<lToolButton*>(object);
+  if (event->type == 1) {
+    if (button->disabled == 0) {
+      button->toggled = button->toggled == 0 ? 1 : 0;
+      button->draw();
+      button->callback()->exec();
+    }
+  } else if (event->type == 4) {
+    if (application->grabbedObject() != nullptr) application->release();
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070b750 ChatTeamButtonEventHandler
+void ChatTeamButtonEventHandler(aObject* object, aEvent* event) {
+  lToolButtonEventHandler(object, event);
+  object->parent->handleEvent(event);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070b780 lScreenSwitchEventHandler
+void lScreenSwitchEventHandler(aObject* object, aEvent* event) {
+  auto* button = static_cast<lToolButton*>(object);
+  if (event->type == 1 && button->disabled == 0 && button->toggled == 0) {
+    button->toggled = -1;
+    button->draw();
+    button->callback()->exec();
+  }
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070b7d0 lToolButton::init
+int32_t lToolButton::init(int32_t x, int32_t y, int32_t w, int32_t h, const char* name) {
+  toggled = 0;
+  const int32_t result = lButton::init(x, y, w, h, name);
+  if (result == 0) setEventRoutine(lToolButtonEventHandler);
+  return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070b820 lToolButton::handleEvent
+void lToolButton::handleEvent(aEvent* event) {
+  if (event->type == 1) {
+    logGenHooks.playSample(eventRoutine == nullptr ? 0x33 : clickSound);  // the original tests +0x4a0, not disabled
+  } else if (event->type != 4) {
+    lButton::handleEvent(event);
+    return;
+  }
+  aObject::handleEvent(event);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070b880 lToolButton::draw
+void lToolButton::draw() {
+  lPort* picture;
+  if (disabled != 0) {
+    picture = grayPicture;
+  } else if (toggled == 0) {
+    if (over == 0) {
+      int32_t cx, cy;
+      winput::cursorPos(&cx, &cy);  // FIX (A): docs/fixes.md (aObject): GetCursorPos
+      cx -= globalX();
+      cy -= globalY();
+      picture = cx <= width() && cy <= height() ? overPicture : upPicture;
+    } else {
+      picture = overPicture;
+    }
+  } else {
+    picture = downPicture;
+  }
+  if (picture != nullptr)
+    picture->copyTo(lportValue->frame(), 0, 0, 0);
+  else
+    VFX_pane_wipe(lportValue->frame(), backColorValue);
+  lObject::draw();
+}
+
+// ---------------------------------------------------------------- lChatInput
+// MCX.EXE 2.99.7.2601 @ 0x0070bbb0 lChatInput::init
+int32_t lChatInput::init(int32_t atX, int32_t atY, int32_t w, int32_t h, const char* name) {
+  uint32_t result = uint32_t(lObject::init(atX, atY, w, h, nullptr, nullptr));
+  Assert(result == 0, result, " Couldn't init chatsend window", nullptr);
+  teamButton = new lToolButton;
+  result = uint32_t(teamButton->init(1, 1, 0xc, 0x1a, nullptr));
+  Assert(result == 0, result, " Couldn't init team button for chatsend window", nullptr);
+  result = uint32_t(teamButton->setOverPicture("lsbdw06.tga"));
+  const bool loaded = result == 0;
+  Assert(loaded, result, " Couldn't load upstate team button for chatsend window", nullptr);
+  teamButton->setDownPicture("lsbdw07.tga");
+  Assert(loaded, result, " Couldn't load downstate team button for chatsend window", nullptr);
+  teamButton->setUpPicture("lsbdw05.tga");
+  Assert(loaded, result, " Couldn't load graystate team button for chatsend window", nullptr);
+  teamButton->toggled = 0;
+  teamButton->setEventRoutine(ChatTeamButtonEventHandler);
+  addChild(teamButton);
+  cursorX = 0x15;
+  if (name != nullptr) std::strncpy(text, name, 0xff);
+  font = guiFonts.whiteFont;
+  backColorValue = 0x10;
+  draw();
+  return 0;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070bd20 lChatInput::destroy
+void lChatInput::destroy() {
+  if (teamButton != nullptr) {
+    delete teamButton;
+    teamButton = nullptr;
+  }
+  lObject::destroy();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070bd50 lChatInput::draw
+void lChatInput::draw() {
+  VFX_pane_wipe(lportValue->frame(), backColorValue);
+  blink = -1;
+  int32_t y = 1;
+  char* line = text;
+  if (text[0] != 0) {
+    int32_t fits = font->charactersToWidth(reinterpret_cast<uint8_t*>(line), width() - 0x18, 0);
+    while (fits > 0 && fits < int32_t(std::strlen(line))) {
+      char* rest = line + fits;
+      const char saved = *rest;
+      *rest = 0;
+      aFont::writeString(font, lportValue->frame(), 0x14, y, reinterpret_cast<uint8_t*>(line), -1);
+      *rest = saved;
+      line = rest;
+      fits = font->charactersToWidth(reinterpret_cast<uint8_t*>(line), width() - 0x14, -1);
+      y += 3 + font->height();
+    }
+    aFont::writeString(font, lportValue->frame(), 0x14, y, reinterpret_cast<uint8_t*>(line), -1);
+  }
+  lObject::draw();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070be80 lChatInput::display
+void lChatInput::display() {
+  const int32_t bottom = font->height() + 3 + cursorY;
+  const int32_t color = int8_t(((blink != 0 ? 0xf1 : 0) & 0xff) + 0x1f);
+  VFX_line_draw(lportValue->frame(), cursorX, cursorY, cursorX, bottom, 0, color);
+  lObject::display();
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070bee0 lChatInput::handleEvent
+void lChatInput::handleEvent(aEvent* event) {
+  switch (event->type) {
+    case 1:
+      application->setText(this);
+      aObject::handleEvent(event);
+      return;
+    case 10:
+      if (application->textObject() == this) {
+        const uint8_t key = event->key;
+        if (key == 8) {
+          if (length != 0) {
+            text[length - 1] = 0;
+            --length;
+            setCursorPos(length);
+            draw();
+          }
+        } else if (key == 0xd) {
+          auto* mp = static_cast<MultiPlayer*>(events.MPlayer);
+          if (mp != nullptr && length != 0) {
+            auto* chat = static_cast<LogChatWindow*>(parent);
+            auto* manager = static_cast<SessionManager*>(mp->sessionManager);
+            // FIX (A): docs/fixes.md (lChatInput::handleEvent): the original reads the manager's local player through 0.
+            if (manager != nullptr && manager->localPlayer != nullptr) {
+              int32_t kind;
+              if (teamButton->toggled == 0) {
+                multiPlayerHooks.sendChat(mp, 0, text);
+                kind = 6;
+              } else {
+                multiPlayerHooks.sendChat(mp, uint32_t(mp->teamTarget), text);
+                kind = 4;
+              }
+              chat->processChatString(manager->localPlayer->id, text, kind);
+            }
+          }
+          std::memset(text, 0, 0xff);
+          length = 0;
+          setCursorPos(0);
+          draw();
+          aObject::handleEvent(event);
+          return;
+        } else if (length < 0xff && ((key > 0x1f && key < 0x7f) || (key > 0xbe && key < 0xfe)) && key != 0x25) {
+          text[length] = char(key);
+          ++length;
+          setCursorPos(length);
+          draw();
+          aObject::handleEvent(event);
+          return;
+        }
+      }
+      break;
+    case 0x13:
+      if (event->wParam == 0) {
+        blink = blink == 0 ? 1 : 0;
+        aObject::handleEvent(event);
+        return;
+      }
+      break;
+    case 0x1e:
+      if (event->wParam == 7) {
+        application->AddTimer(this, 0, int32_t(logGenHooks.caretBlinkTime ? logGenHooks.caretBlinkTime() : 530), 0, 0, 0);
+        aObject::handleEvent(event);
+        return;
+      }
+      if (event->wParam == 8) {
+        application->RemoveTimer(this, 0);
+        aObject::handleEvent(event);
+        return;
+      }
+      break;
+  }
+  aObject::handleEvent(event);
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0070c160 lChatInput::setCursorPos
+void lChatInput::setCursorPos(int32_t position) {
+  char saved = 0;
+  if (position < length) {
+    saved = text[position];
+    text[position] = 0;
+  }
+  char* line = text;
+  cursorX = 0x14;
+  cursorY = 0;
+  if (text[0] != 0) {
+    int32_t fits = font->charactersToWidth(reinterpret_cast<uint8_t*>(line), width() - 0x18, 0);
+    while (fits > 0 && fits < int32_t(std::strlen(line))) {
+      line += fits;
+      fits = font->charactersToWidth(reinterpret_cast<uint8_t*>(line), width() - 0x14, 0);
+      cursorY += font->height() + 3;
+    }
+    cursorX = font->width(reinterpret_cast<uint8_t*>(line)) + 0x15;
+  }
+  if (saved != 0) text[position] = saved;
 }

@@ -605,35 +605,57 @@ class GenericScreen : public lObject {
   lButton* cancelButton = nullptr;   // +0x4d8
 };
 
-// vtable 0x00781d14 (lToolButton: M3b's own init, draw and events are not ported: it acts as an lButton)
-// FIX (A): docs/fixes.md (lToolButton).
+// vtable 0x00781d14
 class lToolButton : public lButton {
  public:
   static void* operator new(size_t size) noexcept { return newBlock(size, 0x4f4); }
+  // MCX.EXE 2.99.7.2601 @ 0x0070b7d0 ?init@lToolButton@@UAEJJJJJPAD@Z (lToolButton::init)
+  int32_t init(int32_t x, int32_t y, int32_t w, int32_t h, const char* name = nullptr) override;
+  // MCX.EXE 2.99.7.2601 @ 0x0070b820 ?handleEvent@lToolButton@@UAEXPAVaEvent@@@Z (lToolButton::handleEvent)
+  void handleEvent(aEvent* event) override;
+  // MCX.EXE 2.99.7.2601 @ 0x0070b880 ?draw@lToolButton@@UAEXXZ (lToolButton::draw)
+  void draw() override;
+
   int32_t toggled = 0;  // +0x4e4 (the difficulty buttons: EasyToggle, RegularToggle, HardToggle, ShowPreferences)
   int32_t team = 0;     // +0x4e8 (the session screen's techbase buttons: 1 or 2)
   int32_t isTech = 0;   // +0x4ec (the session screen's techbase buttons: 1 the Inner Sphere's, -1 the Clans')
   int32_t field4f0 = 0; // +0x4f0
 };
 
-// vtable 0x00783790 (lChatInput: M3b's own functions are not ported: it acts as an lObject)
-// FIX (A): docs/fixes.md (lChatInput).
+// MCX.EXE 2.99.7.2601 @ 0x0070b6e0 ?lToolButtonEventHandler@@YAXPAVaObject@@PAVaEvent@@@Z (lToolButtonEventHandler)
+void lToolButtonEventHandler(aObject* object, aEvent* event);
+// MCX.EXE 2.99.7.2601 @ 0x0070b750 ?ChatTeamButtonEventHandler@@YAXPAVaObject@@PAVaEvent@@@Z (ChatTeamButtonEventHandler)
+void ChatTeamButtonEventHandler(aObject* object, aEvent* event);
+// MCX.EXE 2.99.7.2601 @ 0x0070b780 ?lScreenSwitchEventHandler@@YAXPAVaObject@@PAVaEvent@@@Z (lScreenSwitchEventHandler)
+void lScreenSwitchEventHandler(aObject* object, aEvent* event);
+
+// vtable 0x00783790 (0x5d4 bytes)
 class lChatInput : public lObject {
  public:
   static void* operator new(size_t size) noexcept { return newBlock(size, 0x5d4); }
-  // MCX.EXE 2.99.7.2601 @ 0x0070bbb0 ?init@lChatInput@@UAEJJJJJPAD@Z (lChatInput::init: its first call, lObject::init)
-  int32_t init(int32_t atX, int32_t atY, int32_t w, int32_t h, const char*) override {
-    return lObject::init(atX, atY, w, h, nullptr, nullptr);
-  }
+  // MCX.EXE 2.99.7.2601 @ 0x0070bd20 ??_GlChatInput@@UAEPAXI@Z (lChatInput::`scalar deleting destructor')
+  ~lChatInput() override { lChatInput::destroy(); }
+  // MCX.EXE 2.99.7.2601 @ 0x0070bbb0 ?init@lChatInput@@UAEJJJJJPAD@Z (lChatInput::init)
+  int32_t init(int32_t atX, int32_t atY, int32_t w, int32_t h, const char* name) override;
   using lObject::init;
+  // MCX.EXE 2.99.7.2601 @ 0x0070bd20 ?destroy@lChatInput@@UAEXXZ (lChatInput::destroy)
+  void destroy() override;
+  // MCX.EXE 2.99.7.2601 @ 0x0070bd50 ?draw@lChatInput@@UAEXXZ (lChatInput::draw)
+  void draw() override;
+  // MCX.EXE 2.99.7.2601 @ 0x0070be80 ?display@lChatInput@@UAEXXZ (lChatInput::display)
+  void display() override;
+  // MCX.EXE 2.99.7.2601 @ 0x0070bee0 ?handleEvent@lChatInput@@UAEXPAVaEvent@@@Z (lChatInput::handleEvent)
+  void handleEvent(aEvent* event) override;
+  // MCX.EXE 2.99.7.2601 @ 0x0070c160 ?setCursorPos@lChatInput@@QAEXJ@Z (lChatInput::setCursorPos)
+  void setCursorPos(int32_t position);
 
-  int32_t field4bc = 0;       // +0x4bc
+  lToolButton* teamButton = nullptr;  // +0x4bc
   char text[0x100] = {};      // +0x4c0
-  int32_t field5c0 = 0;       // +0x5c0
-  int32_t field5c4 = 0;       // +0x5c4
-  int32_t field5c8 = 0;       // +0x5c8
-  int32_t field5cc = 0;       // +0x5cc
-  int32_t field5d0 = 0;       // +0x5d0
+  int32_t length = 0;         // +0x5c0
+  int32_t cursorX = 0;        // +0x5c4
+  int32_t cursorY = 0;        // +0x5c8
+  int32_t blink = 0;          // +0x5cc
+  aFont* font = nullptr;      // +0x5d0
 };
 
 // vtable 0x00781aac
