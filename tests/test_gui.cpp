@@ -3454,6 +3454,7 @@ TEST(gui_logistics_l13_guards) {
   std::memcpy(terrainPath, savedTerrain, sizeof terrainPath);
   std::memcpy(missionPath, savedMissionPath, sizeof missionPath);
   std::filesystem::current_path(savedDir);
+  if (!hadApplication) application = nullptr;
 }
 
 // L18: the mech lab's inventory screen with blocks, lists, pictures and ports missing (the original reads address 0): each guard

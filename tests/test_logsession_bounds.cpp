@@ -134,6 +134,7 @@ struct World {
     logisticsHeap = heap;
     guiFonts = fonts;
     testSessionClear();
+    if (madeApp != nullptr) application = nullptr;
   }
 };
 
