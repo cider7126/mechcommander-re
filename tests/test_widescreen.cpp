@@ -1,13 +1,16 @@
 // The widescreen upgrade's setting and its arithmetic (src/upgrades/widescreen, docs/widescreen.md): ours, not the
 // original's.
 #include <filesystem>
+#include <new>
 #include <fstream>
 #include <sstream>
 #include <string>
 
 #include "check.h"
 #include "fixes/fixes.h"
+#include "upgrades/widescreen/battlefield.h"
 #include "upgrades/widescreen/widescreen.h"
+#include "crt/rand.h"
 
 namespace ws = upgrades::widescreen;
 
@@ -113,4 +116,57 @@ TEST(widescreen_setting_in_mcg_cfg) {
   EXPECT(mcfix::readSettings(path) && !ws::enabled());
   ws::settings() = saved;
   mcfix::options().bugFixes = savedFixes;
+}
+
+// MC1-312: the game's frame for each output: 480 high, as wide as the output's shape (even), or 640 wide for an output
+// narrower than 4:3.
+TEST(widescreen_frame_size) {
+  const auto size = [](int32_t w, int32_t h) {
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::Settings{w, h}, &fw, &fh);
+    return std::to_string(fw) + "x" + std::to_string(fh);
+  };
+  EXPECT(size(1920, 1080) == "854x480");
+  EXPECT(size(1280, 720) == "854x480");
+  EXPECT(size(3840, 2160) == "854x480");
+  EXPECT(size(2560, 1080) == "1138x480");
+  EXPECT(size(1920, 1200) == "768x480");
+  EXPECT(size(1280, 960) == "640x480");
+  EXPECT(size(1280, 1024) == "640x512");
+  EXPECT(size(0, 0) == "640x480");
+}
+
+// MC1-312: a test run in the original's view sees camera 1 as 640x480 around the same middle, and the camera is back
+// after it; the upgrade's own numbers leave the game's random numbers alone.
+TEST(widescreen_original_view_and_own_numbers) {
+  alignas(CameraList) static unsigned char room[sizeof(CameraList)];  // never destroyed: its nodes are the heaps'
+  static CameraList* const cameras = ::new (room) CameraList;
+  static Camera camera;
+  static bool added = false;
+  camera.id = 1, camera.active = 1;
+  camera.width = 854.0f, camera.height = 480.0f, camera.halfWidth = 427.0f, camera.halfHeight = 240.0f;
+  if (!added) cameras->add(&camera), added = true;
+  CameraList* const saved = cameraList;
+  cameraList = cameras;
+  const auto seen = [] {
+    const double x = 330.0 + camera.halfWidth;  // a point 330 to the right of the middle
+    return int32_t(x >= 0.0 && x <= camera.width);
+  };
+  EXPECT(seen() == 1);
+  float during[4] = {};
+  EXPECT(ws::originalView([&] {
+           during[0] = camera.width, during[1] = camera.height, during[2] = camera.halfWidth, during[3] = camera.halfHeight;
+           return seen();
+         }) == 0);
+  EXPECT(during[0] == 640.0f && during[1] == 480.0f && during[2] == 320.0f && during[3] == 240.0f);
+  EXPECT(camera.width == 854.0f && camera.height == 480.0f && camera.halfWidth == 427.0f && camera.halfHeight == 240.0f);
+  cameraList = nullptr;
+  EXPECT(ws::originalView(seen) == 1);
+  cameraList = saved;
+  crt_srand(99);
+  for (int i = 0; i < 100; i++) {
+    const int32_t r = ws::ownRandomNumber(50), d = ws::ownRollDice(50);
+    EXPECT(r >= 0 && r < 50 && (d == 0 || d == 1));
+  }
+  EXPECT(crt::randSeed() == 99);
 }

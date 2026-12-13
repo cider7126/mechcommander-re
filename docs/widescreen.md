@@ -16,7 +16,7 @@ on stderr and not taken. The code: `upgrades::widescreen::settings()`, `parse`, 
 ## The picture
 
 The window opens at W x H (resizable); in full screen the display mode nearest W x H is asked for, else the desktop.
-Each frame, the 640x480 frame goes where `upgrades::widescreen::fit` puts it in the window's current output:
+Each frame, the game's frame (640x480 in MC1-311; the output's shape since MC1-312, below) goes where `upgrades::widescreen::fit` puts it in the window's current output:
 
 - **Integer**: when a whole scale fills one side exactly (1280x960, 1920x1440, 2560x1440 at 3x), the frame is drawn
   at that scale, nearest-neighbor: every pixel a square block.
@@ -84,8 +84,8 @@ wider frame needs nothing more from this piece.
 
 Fixed in the shell: the cursor's first place, 320,240 (`AG_mouseX`/`Y`, 0x0078aaf0; the port's `--mission` start
 too); the frame-rate graph's columns (`UpdateDisplay`, a debug overlay); the startup window's art and text
-(`aStartupWindow::display`, about 60 positions, around 320,240); and the port's `wipeScreen` before a movie (640x480
-bytes, so only the top of a larger buffer; the movie itself is drawn at 640x480).
+(`aStartupWindow::display`, about 60 positions, around 320,240); and the port's `wipeScreen` before a movie (the
+whole screen since MC1-312; the movie itself is drawn at 640x480).
 
 ### The battlefield (MC1-312)
 
@@ -104,8 +104,35 @@ Fixed:
   called): a wider view only keeps it on.
 - The story screen between missions: a 640x480 picture at 0,0 (`Mission::run`, 0x0072b5b1).
 - A wider view shows more of the map. A small map shows black past its edges (mis0101 at 1280x1024 shows the whole
-  map), and `Camera::setPosition` (0x006afd90) clamps the camera's center to the map, not the view's edges. Whether
-  to zoom (the frame a fixed height, wider only) is 312's question.
+  map), and `Camera::setPosition` (0x006afd90) clamps the camera's center to the map, not the view's edges.
+
+What 312 does (the frame, kept 480 high, takes the output's shape):
+
+- **The frame's size.** `frameSize`: 480 high and as wide as the output's shape, rounded to even (854x480 at 16:9,
+  1138x480 at 21:9, 768x480 at 16:10), or 640 wide and taller for an output narrower than 4:3 (640x512 at 5:4). No
+  zoom: the map's scale is the original's, the view only wider. `gameHooks.systemInit` is wrapped
+  (`wideSystemInit`, `src/frontend/sdl/app.cpp`): the original's `systemInit` reads `Resolution`, then the frame's size
+  goes into `displayWidth`/`displayHeight`, which `aSystem::start` copies to the application, exactly the original's
+  own path. The battlefield then fills it by itself (above). The mission's first cursor goes to the frame's middle.
+- **Play stays the original's.** Sight, sensors, fog and the AI never read the view. Four places in the original do:
+  - `Elemental::update` (0x0065dbb0): an infantry squad off screen is taken off (its pilot told, `status` 2);
+  - `BattleMech::update` (0x0067b780) and `GroundVehicle::update` (0x0066df10): a unit told to leave by the map's
+    edge (`checkMapEdge`) is removed once off screen;
+  - `Smoke::update` (0x00693e80): a puff landing on the ground draws its sideways speed from the game's random
+    numbers only while on screen.
+
+  With the upgrade on, each asks the original's view instead: `originalView` (`battlefield.h`) runs the test with
+  camera 1's width, height and halves at 640x480 around the same middle, then puts them back; the wide test still
+  runs after it for what's drawn. A puff seen only in the wide margins (`active` 2) draws from the upgrade's own
+  numbers (`ownRollDice`, `ownRandomNumber`).
+- **The start noise** (`StepNoise`, `UpdateDisplay`) draws a random number per pixel pair across the whole screen;
+  past 640x480 it draws from `ownRand`, so the game's numbers run as in the original.
+- **Checked, and drawing only:** the bullets', explosions', fires', lights', lasers', trains' and artillery's
+  `onScreen` set only their appearance's visibility; `Artillery`'s and `Debris`' random numbers are drawn in their
+  updates whatever the view; the animations' timing ignores visibility (`SpriteTree::getGesture`,
+  `ElementalTree::getGesture`); the buildings' sounds by visibility follow sound's real time already.
+- **Not yet:** the logistics screens and the front end stay 640x480 at 0,0 inside the wider frame, black to the right
+  (MC1-314), and the mission panels keep their corners (MC1-313).
 
 ### The mission interface (MC1-313)
 
@@ -168,5 +195,13 @@ screen are smaller numbers the scan can't tell from others; they were counted fr
   with `DirectDraw` off) at the three outputs; the script's `shot` writes the output (`out0001.bmp`, only with the
   upgrade on) beside the frame (`scrn0001.tga`): its size, black bars, the frame's pixels where the fit puts them; the
   setting written to `mcg.cfg`, kept for the next start, dropped by `off`.
+- `widescreen_frame_size`, `widescreen_original_view_and_own_numbers` (mcgtests, MC1-312): the frame at each shape;
+  the camera at 640x480 during an original-view test and restored after; the own numbers leave the game's seed.
+- `mcg_widescreen_battlefield_plays_the_same` (mcgsdltests, MC1-312): the first campaign's mission 3 with combat, off
+  and at 1920x1080 and 3840x2160, on the script's `steady` clocks and `seed 7` with the sound off (the music's and the
+  radio's random numbers follow sound's real time): the same selection and orders (107 pixels right, the view's
+  middle), then `world` at 1000, 2000 and 3000 frames must match line for line (`docs/testing.md`); the wide shot
+  shows the map past column 640.
 - The breaks: a bound, the upscale, the mapping's offset and the save's replace (the unit tests); the window's
-  mapping and the stretch (the SDL tests).
+  mapping and the stretch (the SDL tests); the frame's rounding, the original view's halves and the own numbers on
+  the game's `crt_rand` (the 312 unit tests); the start noise on the game's numbers (the play test).

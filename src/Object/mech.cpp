@@ -68,6 +68,7 @@
 #include "main.h"
 #include "mission/scenario.h"
 #include "sprite/mactor.h"
+#include "upgrades/widescreen/battlefield.h"
 
 int32_t DefaultMechCrashAvoidSelf = 1;
 int32_t DefaultMechCrashAvoidPath = 1;
@@ -2613,8 +2614,12 @@ int32_t BattleMech::update() {
       if (actor != nullptr) actor->rightArmGone = 1;  // FIX (A): no actor
     }
   }
+  // UPGRADE (widescreen): docs/widescreen.md
+  const int32_t seenThen =
+      checkMapEdge != 0 && upgrades::widescreen::enabled() ? upgrades::widescreen::originalView([this] { return onScreen(); }) : 1;
   const int32_t seen = onScreen();
-  if (checkMapEdge != 0 && seen == 0 && !ejected) objectType->handleDestruction(this, nullptr);
+  if (checkMapEdge != 0 && (upgrades::widescreen::enabled() ? seenThen : seen) == 0 && !ejected)
+    objectType->handleDestruction(this, nullptr);
   if (actor != nullptr) {
     actor->field08 = seen;
     actor->setMovePath(crew != nullptr ? crew->getMovePath() : nullptr);  // FIX (A): no pilot

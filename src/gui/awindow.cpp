@@ -30,8 +30,8 @@ aObject* smackWindowPointer = nullptr;
 namespace {
 // FIX (A): docs/fixes.md (window).
 void wipeScreen() {
-  uint8_t* p = screenPort->frame()->window->buffer;
-  std::memset(p, 0, 640 * 480);
+  const WINDOW* w = screenPort->frame()->window;
+  std::memset(w->buffer, 0, size_t(w->x_max + 1) * size_t(w->y_max + 1));
 }
 
 // FIX (A): docs/fixes.md (aSmackerWindow).

@@ -191,7 +191,7 @@ need it) makes the scratch root the working folder for its lifetime, so the path
 
 ## Scripts that wait (ours, not the original's)
 
-`mcg --script FILE` (`src/frontend/sdl/app.cpp`, `docs/fixes.md` `AppOptions::script`) runs lines at their step. Two
+`mcg --script FILE` (`src/frontend/sdl/app.cpp`, `docs/fixes.md` `AppOptions::script`) runs lines at their step. The
 commands are test tooling of the rebuild's own, with nothing like them in the original:
 
 - `STEP wait WHAT N` holds the script's steps (the frames still run) until the state `WHAT` is `N`: `mission` (the
@@ -199,6 +199,13 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
   `screenState`: 1 the main menu, 8 the lobby, 14 the ready room), `games` (the sessions found) or `players` (the
   players in the session or the sessions found). After 3600 frames the run prints "mcg script: wait timed out" and quits.
 - `STEP key VK` presses the Windows virtual key `VK` (27 Escape, 13 Enter) and lets it go two frames later.
+- `STEP steady` (MC1-312) puts the clocks play reads on the frame count: the scenario's `timeGetTime` and the
+  display's tick count, 100/3 ms a frame. `STEP seed N` sets the game's random seed. With the sound off as well (a
+  write folder's `system.cfg` without `[UseSound]` and `[UseMusic]`: the music and the radio draw random numbers at
+  sound's real-time moments), two runs of a script play the same.
+- `STEP world` prints every object that counts (not smoke, debris, lights or explosions), from the object list: its
+  part, class, place, status and damage, and for a mover its pilot's order and its sensor's contacts; then camera 1's
+  place, and `world F: turn T rand SEED objects N hash H`. `mcg_widescreen_battlefield_plays_the_same` compares them.
 
 Each change of the four states is printed to stderr (`mcg script: step S (frame F): mission M, screen S, games G,
 players P`), which is what `mcg_network_game_two_rebuilds` (`docs/multiplayer-port.md`, N12) reads.

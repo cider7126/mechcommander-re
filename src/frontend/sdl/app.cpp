@@ -33,7 +33,18 @@
 #include "logistics/loggen.h"
 #include "iface/iface.h"
 #include "mission/mission.h"
+#include "mission/scenario.h"
 #include "Object/mover.h"
+#include "Camera/camera.h"
+#include "Camera/camlist.h"
+#include "Object/contact.h"
+#include "Object/debris.h"
+#include "Object/explode.h"
+#include "Object/light.h"
+#include "Object/smoke.h"
+#include "Object/objque.h"
+#include "Object/warrior.h"
+#include "crt/rand.h"
 
 namespace sdlfe {
 
@@ -152,6 +163,44 @@ void runScript(int32_t frame) {
             std::fprintf(stderr, "  part %d at %.1f %.1f %.1f\n", int(in->selected[i]), double(p.x), double(p.y), double(p.z));
           }
       }
+    } else if (s.command == "steady") {  // MC1-312: docs/testing.md
+      scenarioHooks.timeGetTime = [] { return uint32_t(events.turn) * 100u / 3u; };
+      ::display.tickCount = [] { return uint32_t(framesRun) * 100u / 3u; };
+    } else if (s.command == "seed") {  // MC1-312: docs/testing.md
+      crt_srand(uint32_t(s.a));
+    } else if (s.command == "world") {  // MC1-312: docs/testing.md
+      uint64_t hash = 1469598103934665603ull;
+      const auto mix = [&](const void* p, size_t n) {
+        for (size_t i = 0; i < n; i++) hash = (hash ^ static_cast<const uint8_t*>(p)[i]) * 1099511628211ull;
+      };
+      int32_t objects = 0;
+      for (ObjectQueueNode* list = objectList != nullptr ? objectList->head : nullptr; list != nullptr; list = list->next)
+        for (BaseObject* at = list->head; at != nullptr; at = at->queueNext) {
+          auto* o = dynamic_cast<GameObject*>(at);
+          if (o == nullptr || dynamic_cast<Smoke*>(at) || dynamic_cast<Debris*>(at) || dynamic_cast<Light*>(at) ||
+              dynamic_cast<Explosion*>(at))
+            continue;
+          ++objects;
+          const vector_3d p = o->getPosition();
+          const float damage = o->getDamage();
+          mix(&o->partId, sizeof o->partId), mix(&p, sizeof p), mix(&o->status, sizeof o->status), mix(&damage, sizeof damage);
+          if (auto* m = dynamic_cast<Mover*>(o)) {
+            const int32_t order = m->pilot != nullptr ? m->pilot->curTacOrder.code : -1;
+            mix(&order, sizeof order);
+            const int32_t seen = m->sensor != nullptr ? m->sensor->numContacts : -1;
+            const int32_t found = m->sensor != nullptr ? m->sensor->totalContacts : -1;
+            mix(&seen, sizeof seen), mix(&found, sizeof found);
+            if (seen > 0) mix(m->sensor->contacts, size_t(seen) * sizeof m->sensor->contacts[0]);
+            std::fprintf(stderr, "  mover %d class %d at %.3f %.3f %.3f status %d damage %.3f order %d contacts %d found %d\n",
+                         int(o->partId), int(o->objectClass), double(p.x), double(p.y), double(p.z), int(o->status), double(damage),
+                         int(order), int(seen), int(found));
+          }
+        }
+      if (Camera* eye = cameraList != nullptr ? cameraList->findCameraFromIDNumber(1) : nullptr)
+        std::fprintf(stderr, "  camera at %.3f %.3f %.3f\n", double(eye->position.x), double(eye->position.y),
+                     double(eye->position.z));
+      std::fprintf(stderr, "world %d: turn %d rand %u objects %d hash %016llx\n", frame, events.turn,
+                   unsigned(crt::randSeed()), int(objects), static_cast<unsigned long long>(hash));
     } else if (s.command == "quit") {
       ::display.postQuit();
     }
@@ -164,6 +213,12 @@ void countFrame() {
   if ((shotFrame != 0 && framesRun == shotFrame) || (shotEvery != 0 && framesRun % shotEvery == 0))
     shell.takeScreenShot = 1;
   if (framesToRun > 0 && framesRun >= framesToRun) ::display.postQuit();
+}
+
+// UPGRADE (widescreen): docs/widescreen.md
+void wideSystemInit() {
+  systemInit();
+  upgrades::widescreen::frameSize(upgrades::widescreen::settings(), &shell.displayWidth, &shell.displayHeight);
 }
 
 // FIX (A): docs/fixes.md (AppOptions::mission): the game's own segment start (-mission N: init reads missionName's
@@ -182,7 +237,10 @@ int32_t userInitLimited() {
       return -1;
     }
     m->scenarioId = index;
-    winput::mouseMove(320, 240);  // FIX (A): docs/fixes.md (AppOptions::mission): the cursor starts in the screen's middle, not its corner (ScrollScreen scrolls the view away from a cursor outside the scroll rectangle)
+    if (upgrades::widescreen::enabled())  // UPGRADE (widescreen): docs/widescreen.md
+      winput::mouseMove(shell.displayWidth / 2, shell.displayHeight / 2);
+    else
+      winput::mouseMove(320, 240);  // FIX (A): docs/fixes.md (AppOptions::mission): the cursor starts in the screen's middle, not its corner (ScrollScreen scrolls the view away from a cursor outside the scroll rectangle)
   }
   if (result == 0 && (framesToRun > 0 || shotFrame != 0 || shotEvery != 0 || !script.empty())) {
     framesRun = 0;
@@ -299,6 +357,7 @@ int run_app(const AppOptions& options) {
   } else {
     // FIX (A): docs/fixes.md (installHonorB).
     installHonorB();
+    if (upgrades::widescreen::enabled()) gameHooks.systemInit = wideSystemInit;  // UPGRADE (widescreen): docs/widescreen.md
     framesToRun = options.frames;
     startMission = options.mission;
     startWindowed = !startMission.empty();  // FIX (A): docs/fixes.md (AppOptions::mission): a mission run opens in a window
@@ -331,6 +390,7 @@ int run_app(const AppOptions& options) {
   const int code = WinMain(line.data());
   display = headlessDisplay();
   gameHooks = GameHooks{};
+  scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;
   multiPlayerHooks = savedMultiPlayerHooks;

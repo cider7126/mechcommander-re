@@ -18,6 +18,11 @@ std::string text(const Settings& s);
 bool readLine(const std::string& name, const std::string& value);
 bool save(const std::string& path);
 
+void frameSize(const Settings& s, int32_t* w, int32_t* h);
+
+bool beyondOriginal(int32_t x, int32_t y);
+int ownRand();
+
 struct Fit {
   int32_t x = 0, y = 0, w = 0, h = 0;
   bool integer = true;

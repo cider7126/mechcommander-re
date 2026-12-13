@@ -58,6 +58,7 @@
 #include "sprite/gvactor.h"
 #include "sprite/lactor.h"
 #include "sprite/puactor.h"
+#include "upgrades/widescreen/battlefield.h"
 
 int32_t DefaultGroundVehicleCrashAvoidSelf = 1;
 int32_t DefaultGroundVehicleCrashAvoidPath = 1;
@@ -1826,8 +1827,11 @@ int32_t GroundVehicle::update() {
     }
   }
   int32_t seen = 0;
+  int32_t seenThen = 0;  // UPGRADE (widescreen): docs/widescreen.md
   if (appearance != nullptr) {
     appearance->update();
+    if (checkMapEdge != 0 && upgrades::widescreen::enabled())  // UPGRADE (widescreen): docs/widescreen.md
+      seenThen = upgrades::widescreen::originalView([this] { return onScreen(); });
     seen = onScreen();
     appearance->field08 = seen;
     if (field8b8 == 0) {
@@ -1836,7 +1840,8 @@ int32_t GroundVehicle::update() {
       field8b4 = static_cast<PUAppearance*>(appearance)->setCombatMode(combat) == 2 ? 1 : 0;
     }
   }
-  if (checkMapEdge != 0 && seen == 0 && !ejected) objectType->handleDestruction(this, nullptr);
+  if (checkMapEdge != 0 && (upgrades::widescreen::enabled() ? seenThen : seen) == 0 && !ejected)  // UPGRADE (widescreen): docs/widescreen.md
+    objectType->handleDestruction(this, nullptr);
 
   float v = -speed;
   const vector_3d iOld = frame.i, jOld = frame.j;

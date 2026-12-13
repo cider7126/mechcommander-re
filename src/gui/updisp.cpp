@@ -22,6 +22,7 @@
 #include "gui/events.h"
 #include "gui/mouse.h"
 #include "gui/winput.h"
+#include "upgrades/widescreen/widescreen.h"
 
 uint8_t* connectShape = nullptr;  // 0x0080943c
 MouseState mouse;
@@ -95,6 +96,16 @@ struct KeptNoise {
 } keptNoise;
 }  // namespace
 
+// UPGRADE (widescreen): docs/widescreen.md
+static int32_t noiseRoll(int32_t row, int32_t odds) {
+  return upgrades::widescreen::beyondOriginal(0, row) ? (upgrades::widescreen::ownRand() * 100 >> 15) < odds : RollDice(odds);
+}
+
+// UPGRADE (widescreen): docs/widescreen.md
+static int noiseRand(int32_t pair, int32_t row) {
+  return upgrades::widescreen::beyondOriginal(pair * 2, row) ? upgrades::widescreen::ownRand() : crt_rand();
+}
+
 // FIX (A): docs/fixes.md (aSystem::run): the loop of 0x61e522 and 0x61e567 into the kept rows.
 void StepNoise(int32_t noise, int32_t noiseOdds) {
   keptNoise.valid = false;
@@ -105,11 +116,11 @@ void StepNoise(int32_t noise, int32_t noiseOdds) {
   keptNoise.pixels.assign(size_t(keptNoise.width) * size_t(keptNoise.height), 0);
   keptNoise.valid = true;
   for (int32_t row = 0; row < keptNoise.height; ++row) {
-    if (RollDice(noiseOdds) == 0) continue;  // 0x61e522
+    if (noiseRoll(row, noiseOdds) == 0) continue;  // 0x61e522
     keptNoise.rolled[size_t(row)] = 1;
     uint8_t* p = keptNoise.pixels.data() + size_t(row) * size_t(keptNoise.width);
     for (int32_t pair = 0; pair < application->width() >> 1; ++pair) {
-      const int r = crt_rand();  // 0x61e567
+      const int r = noiseRand(pair, row);  // 0x61e567
       p[0] = uint8_t(r) & 0x1f;
       p[1] = uint8_t(r >> 5) & 0x1f;
       p += 2;
@@ -166,12 +177,12 @@ int32_t UpdateDisplay(int32_t screenShot, int32_t noise, int32_t noiseOdds, int3
                       frame->window->buffer + (frame->window->x_max + 1) * y);
   } else if (noise != 0 && noiseOdds != 0 && application->height() > 0) {
     do {
-      if (RollDice(noiseOdds) != 0) {  // 0x61e522
+      if (noiseRoll(row, noiseOdds) != 0) {  // 0x61e522
         uint8_t* p = frame->window->buffer + (frame->window->x_max + 1) * row;
         if ((application->width() & ~1) > 0) {
           int32_t pair = 0;
           do {
-            const int r = crt_rand();  // 0x61e567
+            const int r = noiseRand(pair, row);  // 0x61e567
             p[0] = uint8_t(r) & 0x1f;
             p[1] = uint8_t(r >> 5) & 0x1f;
             p += 2;

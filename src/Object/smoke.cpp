@@ -23,6 +23,7 @@
 #include "gui/asystem.h"
 #include "gui/display.h"
 #include "gui/events.h"
+#include "upgrades/widescreen/battlefield.h"
 
 uint32_t totalSmokes = 0;  // 0x007e3fc4
 
@@ -244,16 +245,25 @@ int32_t Smoke::update() {
     if (sphere.landed == 0 && type->hasRotation == 0 && land != nullptr) {
       const float ground = land->getTerrainElevation(sphere.position);
       if (ground > sphere.position.z) {
-        int32_t speed = RollDice(50) ? RandomNumber(crt_ftol(double(sphere.velocity.z) * 0.5))
-                                     : -RandomNumber(crt_ftol(double(sphere.velocity.z) * 0.5));
+        // UPGRADE (widescreen): docs/widescreen.md
+        const bool own = sphere.active == 2;
+        const auto roll = [own](int32_t p) { return own ? upgrades::widescreen::ownRollDice(p) : RollDice(p); };
+        const auto number = [own](int32_t r) { return own ? upgrades::widescreen::ownRandomNumber(r) : RandomNumber(r); };
+        int32_t speed = roll(50) ? number(crt_ftol(double(sphere.velocity.z) * 0.5))
+                                 : -number(crt_ftol(double(sphere.velocity.z) * 0.5));
         sphere.velocity.x = float(speed);
-        speed = RollDice(50) ? RandomNumber(crt_ftol(double(sphere.velocity.z) * 0.5))
-                             : -RandomNumber(crt_ftol(double(sphere.velocity.z) * 0.5));
+        speed = roll(50) ? number(crt_ftol(double(sphere.velocity.z) * 0.5))
+                         : -number(crt_ftol(double(sphere.velocity.z) * 0.5));
         sphere.velocity.y = float(speed);
         sphere.velocity.z = 0.1f;
         sphere.position.z = ground;
         sphere.landed = 1;
       }
+    }
+    if (upgrades::widescreen::enabled()) {  // UPGRADE (widescreen): docs/widescreen.md
+      const int32_t then = sphere.active == 1 ? upgrades::widescreen::originalView([this, i] { return isVisible(i); }) : 0;
+      spheres[i].active = isVisible(i) != 0 ? (then != 0 ? 1 : 2) : 0;
+      continue;
     }
     spheres[i].active = isVisible(i);
   }

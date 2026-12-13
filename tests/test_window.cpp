@@ -1897,9 +1897,9 @@ TEST(sdl_widescreen_mouse_through_the_window) {
 }
 
 // MC1-311: the game at 1280x720, 1920x1080 and 3840x2160, headless in a window (prefs.cfg's DirectDraw off): the
-// script's shot writes the output (out0001.bmp) beside the frame (scrn0001.tga). The output is that size, its bars
-// black, and the frame's pixels are where the fit puts them; the setting is written to mcg.cfg and the next start
-// keeps it; off, no output shot and the line goes.
+// script's shot writes the output (out0001.bmp) beside the frame (scrn0001.tga). The output is that size, the frame
+// (the output's shape, MC1-312) fills it and its pixels are where the fit puts them; the setting is written to mcg.cfg
+// and the next start keeps it; off, no output shot and the line goes.
 std::vector<uint8_t> windowedPrefs() {
   std::ifstream in(install() + "/prefs.cfg", std::ios::binary);
   std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -1932,15 +1932,18 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   };
   const auto check = [](const fs::path& write, int32_t w, int32_t h) {
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::Settings{w, h}, &fw, &fh);
     SDL_Surface* loaded = SDL_LoadBMP((write / "out0001.bmp").string().c_str());
     EXPECT(loaded != nullptr);
     if (loaded == nullptr) return;
     SDL_Surface* shot = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_XRGB8888);
     SDL_DestroySurface(loaded);
     const std::vector<uint8_t> tga = readAll((write / "scrn0001.tga").string());
+    const size_t tgaSize = 18 + 768 + size_t(fw) * size_t(fh);
     EXPECT(shot != nullptr && shot->w == w && shot->h == h);
-    EXPECT(tga.size() == 18 + 768 + 640 * 480);
-    if (shot == nullptr || shot->w != w || shot->h != h || tga.size() != 18 + 768 + 640 * 480) {
+    EXPECT(tga.size() == tgaSize);
+    if (shot == nullptr || shot->w != w || shot->h != h || tga.size() != tgaSize) {
       if (shot) SDL_DestroySurface(shot);
       return;
     }
@@ -1950,17 +1953,17 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     };
     const bool topDown = (tga[17] & 0x20) != 0;
     const auto frame = [&](int32_t x, int32_t y) {
-      const uint8_t i = tga[18 + 768 + size_t(topDown ? y : 479 - y) * 640 + size_t(x)];
+      const uint8_t i = tga[18 + 768 + size_t(topDown ? y : fh - 1 - y) * size_t(fw) + size_t(x)];
       const uint8_t* c = &tga[18 + size_t(i) * 3];
       return uint32_t(c[2]) << 16 | uint32_t(c[1]) << 8 | c[0];
     };
-    const ws::Fit f = ws::fit(w, h, 640, 480);
-    EXPECT(f.x > 0 && at(0, 0) == 0 && at(f.x - 1, h / 2) == 0 && at(w - 1, h - 1) == 0);
+    const ws::Fit f = ws::fit(w, h, fw, fh);
+    EXPECT(f.w >= w - 2 || f.h >= h - 2);  // the frame has the output's shape: no bars to speak of
     int32_t same = 0, tried = 0;
-    for (int32_t fy = 4; fy < 480; fy += 16)
-      for (int32_t fx = 4; fx < 640; fx += 16) {
+    for (int32_t fy = 4; fy < fh; fy += 16)
+      for (int32_t fx = 4; fx < fw; fx += 16) {
         float ox = 0, oy = 0;
-        ws::toOutput(f, 640, 480, fx, fy, &ox, &oy);
+        ws::toOutput(f, fw, fh, fx, fy, &ox, &oy);
         ++tried;
         if (at(int32_t(ox), int32_t(oy)) == frame(fx, fy)) ++same;
       }
@@ -1981,6 +1984,63 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
   start(root / "1920x1080", "off");
   EXPECT(!fs::exists(root / "1920x1080" / "out0001.bmp") && fs::exists(root / "1920x1080" / "scrn0001.tga"));
   EXPECT(cfg(root / "1920x1080").empty());
+}
+
+// MC1-312: the battlefield at 16:9 shows more of the map and plays the same. The first campaign's mission 3 with
+// combat, off and at 1920x1080 and 3840x2160 (an 854x480 frame), on the steady clocks with the sound off (the music's
+// and the radio's dice follow the sound's real time) and the same seed; the same selection and orders (the view's
+// middle 107 pixels to the right). Every mover's place, status, order and sensor contacts, the other objects that
+// count, and the game's random numbers are the same at each check; the wide frame shows the map past the original's
+// 640 columns.
+TEST(mcg_widescreen_battlefield_plays_the_same) {
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  std::ifstream systemIn(install() + "/system.cfg", std::ios::binary);
+  std::string system((std::istreambuf_iterator<char>(systemIn)), std::istreambuf_iterator<char>());
+  for (const char* block : {"[UseSound]", "[UseMusic]"}) {
+    const size_t at = system.find(block);
+    EXPECT(at != std::string::npos);
+    if (at != std::string::npos) system.replace(at + 1, 3, "Not");
+  }
+  const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_widescreen_play";
+  const auto play = [&](const std::string& resolution, int32_t dx) {
+    const fs::path write = root / (resolution.empty() ? "off" : resolution);
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    std::ofstream(write / "system.cfg", std::ios::binary) << system;
+    std::ofstream(write / "s.txt") << "1 steady\n2 seed 7\n400 drag " << 180 + dx << " 150 " << 500 + dx
+                                   << " 400\n450 click " << 420 + dx << " 300\n600 shot\n1000 world\n2000 world\n"
+                                   << "3000 world\n3001 quit\n";
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
+                                           "' --mission mis0103 --script '" + (write / "s.txt").string() + "'" +
+                                           (resolution.empty() ? "" : " --resolution " + resolution),
+                                       status);
+    EXPECT(status == 0);
+    std::istringstream lines(out);
+    std::string line, world;
+    while (std::getline(lines, line))
+      if (line.rfind("world ", 0) == 0 || line.rfind("  mover ", 0) == 0 || line.rfind("  camera ", 0) == 0)
+        world += line + "\n";
+    return std::pair{world, readAll((write / "scrn0001.tga").string())};
+  };
+  const auto off = play("", 0);
+  const auto wide = play("1920x1080", 107);
+  const auto widest = play("3840x2160", 107);
+  for (const char* check : {"world 1000", "world 2000", "world 3000"}) EXPECT(off.first.find(check) != std::string::npos);
+  EXPECT(off.first.find(" status 2 ") != std::string::npos);  // something was destroyed: there was combat
+  EXPECT(wide.first == off.first);
+  EXPECT(widest.first == off.first);
+  if (wide.first != off.first) std::printf("off:\n%s\n1920x1080:\n%s", off.first.c_str(), wide.first.c_str());
+  EXPECT(off.second.size() == 18 + 768 + 640 * 480 && wide.second.size() == 18 + 768 + 854 * 480);
+  if (wide.second.size() == 18 + 768 + 854 * 480) {
+    int32_t lit = 0, tried = 0;
+    for (int32_t y = 100; y < 400; y += 10)
+      for (int32_t x = 660; x < 850; x += 10, ++tried)
+        if (wide.second[18 + 768 + size_t(y) * 854 + size_t(x)] != 0) ++lit;
+    EXPECT(lit * 10 >= tried * 9);  // the map past the original's 640 columns
+  }
 }
 
 TEST(mcg_refuses_a_mission_it_hasnt_got) {

@@ -1,5 +1,7 @@
 #include "upgrades/widescreen/widescreen.h"
 
+#include "upgrades/widescreen/battlefield.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -63,6 +65,27 @@ bool save(const std::string& path) {
   for (const std::string& line : lines) out << line << '\n';
   return bool(out);
 }
+
+void frameSize(const Settings& s, int32_t* w, int32_t* h) {
+  *w = 640, *h = 480;
+  if (s.width <= 0 || s.height <= 0) return;
+  if (int64_t(s.width) * 3 >= int64_t(s.height) * 4)
+    *w = int32_t((int64_t(s.width) * 480 + s.height) / (2 * s.height)) * 2;
+  else
+    *h = int32_t((int64_t(s.height) * 640 + s.width) / (2 * s.width)) * 2;
+}
+
+bool beyondOriginal(int32_t x, int32_t y) { return enabled() && (x >= 640 || y >= 480); }
+
+int ownRand() {
+  static uint32_t seed = 0x2545f491u;
+  seed ^= seed << 13, seed ^= seed >> 17, seed ^= seed << 5;
+  return int(seed >> 17);
+}
+
+int32_t ownRollDice(int32_t percent) { return (ownRand() * 100 >> 15) < percent; }
+
+int32_t ownRandomNumber(int32_t range) { return int32_t(ownRand() * range) >> 15; }
 
 Fit fit(int32_t outW, int32_t outH, int32_t frameW, int32_t frameH) {
   Fit f;

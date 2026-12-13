@@ -43,6 +43,7 @@
 #include "gui/events.h"
 #include "mission/scenario.h"
 #include "sprite/lactor.h"
+#include "upgrades/widescreen/battlefield.h"
 
 
 float elmDamageOnImpact = 0.0f;
@@ -899,8 +900,11 @@ int32_t Elemental::update() {
                                double(stepZ) * double(stepZ)) +
                      double(field7c8));
     position.z = land != nullptr ? land->getTerrainElevation(position) : 0.0f;  // FIX (A): no land, 0
+    // UPGRADE (widescreen): docs/widescreen.md
+    const int32_t visibleThen =
+        upgrades::widescreen::enabled() ? upgrades::widescreen::originalView([this] { return onScreen(); }) : 0;
     const int32_t visible = onScreen();
-    if (visible == 0) {
+    if ((upgrades::widescreen::enabled() ? visibleThen : visible) == 0) {
       if (checkMapEdge != 0) {
         objectType->handleDestruction(this, nullptr);
         field8d0 = 1;
