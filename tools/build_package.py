@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
 import shutil
 import struct
@@ -44,14 +45,14 @@ FIRST_RUN_FRAMES = 90
 
 def run(*args, **kwargs):
     print("+", " ".join(str(a) for a in args), flush=True)
-    subprocess.run([str(a) for a in args], check=True, **kwargs)
+    return subprocess.run([str(a) for a in args], check=True, **kwargs)
 
 
 def platform_name():
     if os.name == "nt":
         return "win64"
     if sys.platform == "darwin":
-        raise RuntimeError("The Mac package is MC1-307's (tools/build_package_mac.py)")
+        return "mac"
     return "linux-x86_64"
 
 
@@ -116,7 +117,10 @@ def check_stamp(binary, label):
 
 def configure_and_build(root, build, sdl, label):
     args = ["cmake", "-S", str(root), "-B", str(build), f"-DMCG_SDL_SOURCE_DIR={sdl}", "-DMCG_TRIM_PATHS=ON", f"-DMCG_RELEASE_TAG={release_tag(label)}"]
-    if os.name == "nt":
+    if sys.platform == "darwin":
+        args += ["-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0",
+                 "-DCMAKE_OSX_ARCHITECTURES=" + ";".join(MAC_ARCHITECTURES)]
+    elif os.name == "nt":
         args += ["-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DMCG_WINDOWS_GUI=ON"]  # in a vcvars64 prompt
     else:
         args += ["-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_BUILD_RPATH=$ORIGIN", "-DCMAKE_BUILD_RPATH_USE_ORIGIN=ON"]
@@ -284,6 +288,18 @@ def check_utf8_code_pages(folder):
     if without:
         raise RuntimeError("No UTF-8 code page in the manifest of " + ", ".join(without))
     print("UTF-8 code page: " + ", ".join(p.name for p in programs))
+
+
+MAC_ARCHITECTURES = ("x86_64", "arm64")
+
+
+def check_architectures(files, archs=None):
+    """Every one of `files` holds both architectures (`archs` gives a file's, lipo's by default)."""
+    archs = archs or (lambda file: subprocess.run(["lipo", "-archs", str(file)], capture_output=True, text=True, check=True).stdout.split())
+    wrong = [f"{file.name} ({' '.join(found) or 'none'})" for file in files
+             if set(found := archs(file)) != set(MAC_ARCHITECTURES)]
+    if wrong:
+        raise RuntimeError("Not universal: " + ", ".join(wrong))
 
 
 def write_files_record(root, folder):
@@ -494,12 +510,169 @@ def appimage(root, stage, output, label, tools, game, sdl):
     print(f"AppImage {image}")
 
 
+APP_NAME = "MechCommander Gold Rebuild"
+BUNDLE_ID = "io.github.mechcommanderre.mcg"
+SIGNER = "extern/re-setup-kit/tools/macos/sign_notarize.sh"
+
+
+def developer_id():
+    """Whether a Developer ID signs this package: RE_SIGN_IDENTITY names one (the environment alone says who signs)."""
+    return bool(os.environ.get("RE_SIGN_IDENTITY"))
+
+
+def mac_plist(label, minos):
+    """The app's Info.plist; its version is the program's (program_version)."""
+    version = program_version(label)
+    return {"CFBundleName": APP_NAME, "CFBundleDisplayName": APP_NAME, "CFBundleIdentifier": BUNDLE_ID,
+            "CFBundleExecutable": PROGRAM, "CFBundleIconFile": PROGRAM, "CFBundlePackageType": "APPL",
+            "CFBundleShortVersionString": version, "CFBundleVersion": version, "CFBundleDevelopmentRegion": "en",
+            "CFBundleInfoDictionaryVersion": "6.0", "LSMinimumSystemVersion": minos,
+            "LSApplicationCategoryType": "public.app-category.games", "NSHighResolutionCapable": True,
+            "NSHumanReadableCopyright": "A fan rebuild; MechCommander is a trademark of its owners. Needs your own copy of MechCommander Gold."}
+
+
+def build_rpaths(otool_lines):
+    """The LC_RPATH paths in `otool -l`'s lines, each once, in order (a folder name with a space stays whole)."""
+    found = (re.match(r"\s*path (.*) \(offset \d+\)$", otool_lines[i + 2])
+             for i, line in enumerate(otool_lines) if "cmd LC_RPATH" in line and i + 2 < len(otool_lines))
+    return list(dict.fromkeys(m.group(1) for m in found if m))
+
+
+def cdhash(bundle):
+    said = subprocess.run(["codesign", "-dvvv", str(bundle)], capture_output=True, text=True).stderr
+    found = re.search(r"(?m)^CDHash=([0-9a-f]+)$", said)
+    return found.group(1) if found else None
+
+
+def sign_app(root, app, frameworks, exe, entitlements):
+    """With a Developer ID, the kit's `app`; without one, ad hoc. Then checked either way."""
+    if developer_id():
+        run(str(root / SIGNER), "app", str(app), "--entitlements", entitlements)
+    else:
+        for lib in sorted(frameworks.iterdir()):
+            run("codesign", "--force", "--sign", "-", str(lib))
+        run("codesign", "--force", "--sign", "-", "--entitlements", entitlements, str(exe))
+        run("codesign", "--force", "--sign", "-", "--entitlements", entitlements, str(app))
+    run("codesign", "--verify", "--deep", "--strict", str(app))
+
+
+def smoke_mac(app, label, game):
+    """The smoke on an unlaunched ditto copy of the signed app (the built app itself is never started: a launched,
+    notarized bundle can't be stapled), the program run headless (SDL's dummy video: no app comes to the front)."""
+    with tempfile.TemporaryDirectory(prefix="mcg-mac-smoke-") as scratch:
+        copy = Path(scratch) / "app" / app.name
+        copy.parent.mkdir()
+        run("ditto", str(app), str(copy))
+        if cdhash(copy) is None or cdhash(copy) != cdhash(app):
+            raise RuntimeError(f"The app's copy isn't signed as the app is: {cdhash(copy)} vs {cdhash(app)}")
+        smoke(copy / "Contents/MacOS" / PROGRAM, label, game)
+        plist = plistlib.loads((copy / "Contents/Info.plist").read_bytes())
+        if plist["CFBundleShortVersionString"] != program_version(label):
+            raise RuntimeError(f"The bundle says {plist['CFBundleShortVersionString']}, not {program_version(label)}")
+
+
+def package_mac(root, build, sdl, output, label, game):
+    """MechCommander Gold Rebuild.app and MCG-Rebuild-v<X.Y.Z>-mac.dmg: the program in Contents/MacOS, the settings
+    and notices in Contents/Resources (SDL_GetBasePath), SDL3 in Contents/Frameworks named @rpath, every binary
+    universal, signed ad hoc or with a Developer ID (RE_SIGN_IDENTITY, RE_NOTARY_PROFILE) and notarized then."""
+    if developer_id():
+        run(str(root / SIGNER), "check")
+    binary = configure_and_build(root, build, sdl, label)
+    check_stamp(binary, label)
+    app = output / f"{APP_NAME}.app"
+    if app.exists():
+        shutil.rmtree(app)
+    macos, frameworks, resources = (app / "Contents" / d for d in ("MacOS", "Frameworks", "Resources"))
+    for d in (macos, frameworks, resources):
+        d.mkdir(parents=True)
+    exe = macos / PROGRAM
+    shutil.copy2(binary, exe)
+
+    def dependencies(file):
+        lines = subprocess.run(["otool", "-L", str(file)], capture_output=True, text=True, check=True).stdout.splitlines()
+        return sorted({l.strip().split(" (")[0] for l in lines[1:] if l.startswith(("\t", " "))})
+
+    def system(path):
+        return path.startswith(("/System/", "/usr/lib/"))
+
+    copied, todo = {}, [exe]
+    while todo:
+        file = todo.pop()
+        for dep in dependencies(file):
+            leaf = Path(dep).name
+            if system(dep) or dep in copied or dep.startswith(("@executable_path", "@loader_path")) or leaf == file.name:
+                continue
+            if not dep.startswith("@rpath/"):
+                raise RuntimeError(f"{file.name} loads {dep} from outside the build: build its own copy")
+            found = [p for p in build.rglob(leaf) if p.is_file() or p.is_symlink()]
+            if not found:
+                raise RuntimeError(f"{dep}: not in {build}")
+            target = frameworks / leaf
+            if not target.exists():
+                shutil.copy2(found[0].resolve(), target)
+                target.chmod(0o644)
+                run("install_name_tool", "-id", f"@rpath/{leaf}", str(target), stderr=subprocess.DEVNULL)
+                todo.append(target)
+            copied[dep] = leaf
+    for rpath in build_rpaths(subprocess.run(["otool", "-l", str(exe)], capture_output=True, text=True, check=True).stdout.splitlines()):
+        run("install_name_tool", "-delete_rpath", rpath, str(exe))
+    run("install_name_tool", "-add_rpath", "@executable_path/../Frameworks", str(exe))
+    left = [d for f in [exe, *frameworks.iterdir()] for d in dependencies(f) if not (system(d) or d.startswith("@"))]
+    if left:
+        raise RuntimeError("still outside the app: " + ", ".join(sorted(set(left))))
+    require_libraries(frameworks, "libSDL3*")
+    check_architectures([exe, *sorted(frameworks.iterdir())])
+    stage_common(root, build, sdl, resources)
+    iconset = output / "mcg.iconset"
+    if iconset.exists():
+        shutil.rmtree(iconset)
+    iconset.mkdir()
+    png = root / "tools/package/mcg.png"
+    for n in (16, 32, 128, 256):
+        for scale, suffix in ((1, ""), (2, "@2x")):
+            run("sips", "-z", str(n * scale), str(n * scale), str(png), "--out",
+                str(iconset / f"icon_{n}x{n}{suffix}.png"), stdout=subprocess.DEVNULL)
+    run("iconutil", "-c", "icns", str(iconset), "-o", str(resources / f"{PROGRAM}.icns"))
+    shutil.rmtree(iconset)
+    minos = re.search(r"minos (\S+)", subprocess.run(["otool", "-l", str(exe)], capture_output=True, text=True, check=True).stdout)
+    with open(app / "Contents/Info.plist", "wb") as f:
+        plistlib.dump(mac_plist(label, minos.group(1) if minos else "12.0"), f)
+    check_paths(root, app, root, sdl)
+    write_files_record(root, resources)
+    sign_app(root, app, frameworks, exe, str(root / "tools/package/mcg.entitlements"))
+    check_notices(resources / "licenses")
+    check_files_record(resources)
+    smoke_mac(app, label, game)
+    if developer_id():
+        run(str(root / SIGNER), "notarize", str(app))
+    dmg = output / f"{file_stem(label)}-mac.dmg"
+    stage = output / "dmg"
+    if stage.exists():
+        shutil.rmtree(stage)
+    (stage / APP_NAME).mkdir(parents=True)
+    run("ditto", str(app), str(stage / APP_NAME / app.name))
+    (stage / "Applications").symlink_to("/Applications")
+    shutil.copy2(resources / "README.txt", stage / "Read me.txt")
+    check_paths(root, stage, root, sdl)
+    if dmg.exists():
+        dmg.unlink()
+    run("hdiutil", "create", "-volname", APP_NAME, "-srcfolder", str(stage), "-ov", "-format", "UDZO", str(dmg), stdout=subprocess.DEVNULL)
+    shutil.rmtree(stage)
+    if developer_id():
+        run(str(root / SIGNER), "dmg", str(dmg), str(app))
+    write_digest(dmg)
+    print(f"App: {app}\nDMG: {dmg}")
+    return dmg
+
+
 def package(root, build, sdl, output, label, game=None, installer=False, appid=None, tools=None):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", label):
         raise ValueError("Invalid package label")
     check_setup_appid(label, appid)
     check_version_file(root, label)
     check_release_tree(root, label)
+    if platform_name() == "mac":
+        return package_mac(root, build, sdl, output, label, game)
     windows = platform_name() == "win64"
     name = f"{file_stem(label)}-{platform_name()}"
     stage = output / name

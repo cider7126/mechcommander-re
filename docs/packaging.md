@@ -44,6 +44,19 @@ with zlib and liblzma (`deps/archive`, git-ignored): `tools/deps/build_archive.s
 and passes it to the kit; the package script refuses a build without the pinned static one, and ships its licenses.
 The packages' smoke does not yet read a zip: mcg has no importer until MC1-303.
 
+## The Mac package (MC1-307)
+
+`build_package.py` on a Mac makes `MechCommander Gold Rebuild.app` and `MCG-Rebuild-v<X.Y.Z>-mac.dmg` (with its `.sha256`):
+the program in `Contents/MacOS`, SDL3 in `Contents/Frameworks` named `@rpath` (every binary universal, x86_64 and
+arm64, macOS 12 and later), the settings, files record and licenses in `Contents/Resources`, an `Info.plist` whose
+version is the program's, an icon made from the placeholder. Without `RE_SIGN_IDENTITY` the app is signed ad hoc, as a
+check build is; with it, the kit's `tools/macos/sign_notarize.sh` signs (`app`), notarizes (`notarize`, before the image
+is made, so every image carries a stapled app) and signs, notarizes and staples the image (`dmg`); who signs comes from
+the environment alone. The smoke runs on an unlaunched `ditto` copy (a notarized bundle that was started can't be
+stapled), with SDL's dummy video, so nothing comes to the front, and reads the version from the bundle's plist. The
+image holds a `MechCommander Gold Rebuild/` folder with only the app, an Applications link and the read-me.
+`tools/deps/build_archive.sh mac` builds the universal libarchive.
+
 ## Version
 
 `VERSION` holds `1.0.0`. A release's tag is `mcg-v` plus it; `--version` and `--status` report it, a development
@@ -51,4 +64,4 @@ build reports git's describe.
 
 ## Not done here
 
-The Mac package and its signing (MC1-307), publishing. The icon is a plain placeholder (`tools/package/mcg.png`, on Linux only): the game's own artwork is not ours to ship.
+Publishing. The icon is a plain placeholder (`tools/package/mcg.png`, on Linux only): the game's own artwork is not ours to ship.
