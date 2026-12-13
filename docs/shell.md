@@ -305,9 +305,10 @@ above don't end, and a non-zero result ends there (it always returns 0). Then:
   and stops reading at the first slot that isn't a word.
 
 **`mcg`'s own options** (`--game`, `--write-dir`, `--original`, `--frames`, `--show-gif`, `--screenshot-frame`,
-`--log-events`, `--show-window`, `--sound`, `--play-sample`, `--play-music`, `--play-movie`, `--movie-in-window`) are
-taken out. Before the game starts, `mcg` reads its own settings file, `mcg.cfg` in the write folder (`bugfixes = 0`
-turns the bug-fix switch off, `docs/fixes.md`); `--original` turns it off over the file.
+`--log-events`, `--show-window`, `--sound`, `--play-sample`, `--play-music`, `--play-movie`, `--movie-in-window`,
+`--resolution`) are taken out. Before the game starts, `mcg` reads its own settings file, `mcg.cfg` in the write folder (`bugfixes = 0`
+turns the bug-fix switch off, `docs/fixes.md`); `--original` turns it off over the file. `resolution = WxH` there (or `--resolution`, which writes it) turns on
+the widescreen upgrade, `docs/widescreen.md`.
 The rest is joined with spaces into the game's line.
 
 ## Where the game writes (FIX (B))

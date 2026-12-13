@@ -8,6 +8,7 @@
 
 #include "build_info.h"
 #include "frontend/sdl/app.h"
+#include "upgrades/widescreen/widescreen.h"
 #include "network/transport.h"
 
 namespace {
@@ -21,6 +22,8 @@ void usage() {
       "  --game DIR             the game's install folder (default: the current folder)\n"
       "  --write-dir DIR        where the game writes its files (default: this program's user folder)\n"
       "  --original             the game's own bugs left as they were (the settings file's bugfixes = 0)\n"
+      "  --resolution WxH|off   show the game at W x H, sharply scaled (an upgrade, off by default); saved in the\n"
+      "                         settings file (mcg.cfg in the write folder)\n"
       "  --host                 host network games on the default port\n"
       "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
       "  --frames N             quit by itself after N steps of 1/30 s (tests)\n"
@@ -136,6 +139,15 @@ int main(int argc, char** argv) {
         return 2;
       }
       options.script = argv[++i];
+      continue;
+    }
+    if (std::strcmp(a, "--resolution") == 0) {
+      upgrades::widescreen::Settings s;
+      if (i + 1 >= argc || !upgrades::widescreen::parse(argv[i + 1], s)) {
+        std::fprintf(stderr, "mcg: --resolution takes WxH, from 640x480 to 5120x2160, or off (mcg --help)\n");
+        return 2;
+      }
+      options.resolution = argv[++i];
       continue;
     }
     if (std::strcmp(a, "--mission") == 0) {

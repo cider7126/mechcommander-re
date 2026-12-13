@@ -14,6 +14,7 @@ struct AppOptions {
   int screenshotEvery = 0;
   std::string mission;      // FIX (A): docs/fixes.md (AppOptions::mission).
   std::string script;       // FIX (A): docs/fixes.md (AppOptions::script).
+  std::string resolution;   // UPGRADE (widescreen): docs/widescreen.md
   bool logEvents = false;
   bool showWindow = false;
   bool sound = false;

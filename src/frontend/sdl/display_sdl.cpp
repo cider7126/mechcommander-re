@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <string>
 #include <vector>
 
 #include <mutex>
@@ -10,6 +11,7 @@
 #include "gui/asystem.h"
 #include "gui/display.h"
 #include "gui/winput.h"
+#include "upgrades/widescreen/widescreen.h"
 
 namespace sdlfe {
 
@@ -20,6 +22,51 @@ SDL_Texture* texture = nullptr;
 int32_t texWidth = 0, texHeight = 0;
 std::vector<uint32_t> argb;
 bool videoStarted = false;
+// UPGRADE (widescreen): docs/widescreen.md
+namespace ws = upgrades::widescreen;
+bool wide = false;
+SDL_Texture* upscaled = nullptr;
+int32_t upscaledFactor = 0;
+std::string outputShot;
+
+ws::Fit wideFit() {
+  int w = 0, h = 0;
+  if (renderer) SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
+  return ws::fit(w, h, texWidth, texHeight);
+}
+
+void presentWide() {
+  const ws::Fit f = wideFit();
+  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+  SDL_RenderClear(renderer);
+  const SDL_FRect to{float(f.x), float(f.y), float(f.w), float(f.h)};
+  if (f.integer || f.upscale <= 1) {
+    SDL_RenderTexture(renderer, texture, nullptr, &to);
+  } else {
+    if (upscaledFactor != f.upscale) {
+      if (upscaled) SDL_DestroyTexture(upscaled);
+      upscaled = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, texWidth * f.upscale,
+                                   texHeight * f.upscale);
+      upscaledFactor = upscaled ? f.upscale : 0;
+      if (upscaled) SDL_SetTextureScaleMode(upscaled, SDL_SCALEMODE_LINEAR);
+    }
+    if (upscaled) {
+      SDL_SetRenderTarget(renderer, upscaled);
+      SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+      SDL_SetRenderTarget(renderer, nullptr);
+      SDL_RenderTexture(renderer, upscaled, nullptr, &to);
+    } else {
+      SDL_RenderTexture(renderer, texture, nullptr, &to);
+    }
+  }
+  if (!outputShot.empty()) {
+    if (SDL_Surface* shot = SDL_RenderReadPixels(renderer, nullptr)) {
+      if (!SDL_SaveBMP(shot, outputShot.c_str())) SDL_Log("mcg: no output screenshot: %s", SDL_GetError());
+      SDL_DestroySurface(shot);
+    }
+    outputShot.clear();
+  }
+}
 
 bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
@@ -27,12 +74,14 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
     return false;
   }
   videoStarted = true;
-  if (!SDL_CreateWindowAndRenderer(title, width, height, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
+  wide = ws::enabled();  // UPGRADE (widescreen): docs/widescreen.md
+  const int32_t windowW = wide ? ws::settings().width : width, windowH = wide ? ws::settings().height : height;
+  if (!SDL_CreateWindowAndRenderer(title, windowW, windowH, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
     SDL_Log("mcg: no window: %s", SDL_GetError());
     return false;
   }
   SDL_SetRenderVSync(renderer, 1);
-  SDL_SetRenderLogicalPresentation(renderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+  if (!wide) SDL_SetRenderLogicalPresentation(renderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX);
   texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
   if (!texture) {
     SDL_Log("mcg: no screen texture: %s", SDL_GetError());
@@ -42,6 +91,13 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   texWidth = width;
   texHeight = height;
   argb.assign(size_t(width) * size_t(height), 0);
+  if (fullScreen && wide) {  // UPGRADE (widescreen): docs/widescreen.md
+    const SDL_DisplayMode* mode = nullptr;
+    SDL_DisplayMode closest;
+    if (SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(window), windowW, windowH, 0.0f, true, &closest))
+      mode = &closest;
+    SDL_SetWindowFullscreenMode(window, mode);
+  }
   if (fullScreen) SDL_SetWindowFullscreen(window, true);
   winput::reset();
   SDL_StartTextInput(window);
@@ -53,6 +109,10 @@ void setFullScreen(bool on) {
 }
 
 void close() {
+  if (upscaled) SDL_DestroyTexture(upscaled);  // UPGRADE (widescreen): docs/widescreen.md
+  upscaled = nullptr;
+  upscaledFactor = 0;
+  wide = false;
   if (texture) SDL_DestroyTexture(texture);
   if (renderer) SDL_DestroyRenderer(renderer);
   if (window) SDL_DestroyWindow(window);
@@ -73,6 +133,11 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   const size_t n = size_t(width) * size_t(height);
   for (size_t i = 0; i < n; ++i) argb[i] = lut[pixels[i]];
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
+  if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
+    presentWide();
+    SDL_RenderPresent(renderer);
+    return;
+  }
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
   SDL_RenderTexture(renderer, texture, nullptr, nullptr);
@@ -83,6 +148,10 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
 void toScreen(float wx, float wy, int32_t* x, int32_t* y) {
   float lx = wx, ly = wy;
   if (renderer) SDL_RenderCoordinatesFromWindow(renderer, wx, wy, &lx, &ly);
+  if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
+    ws::toFrame(wideFit(), texWidth, texHeight, lx, ly, x, y);
+    return;
+  }
   *x = int32_t(SDL_floorf(lx));
   *y = int32_t(SDL_floorf(ly));
 }
@@ -178,7 +247,9 @@ void captureMouse(bool on) { SDL_CaptureMouse(on); }
 void warpCursor(int32_t x, int32_t y) {
   if (!window) return;
   float wx = float(x), wy = float(y);
-  if (renderer) SDL_RenderCoordinatesToWindow(renderer, float(x) + 0.5f, float(y) + 0.5f, &wx, &wy);
+  float rx = float(x) + 0.5f, ry = float(y) + 0.5f;
+  if (wide) ws::toOutput(wideFit(), texWidth, texHeight, x, y, &rx, &ry);  // UPGRADE (widescreen): docs/widescreen.md
+  if (renderer) SDL_RenderCoordinatesToWindow(renderer, rx, ry, &wx, &wy);
   SDL_WarpMouseInWindow(window, wx, wy);
 }
 
@@ -272,6 +343,13 @@ bool windowsKey(int32_t sdlScancode, uint8_t* vk, uint8_t* scan, bool* extended)
     case SDL_SCANCODE_RALT: return set(VK_MENU, 0x38, true);
     default: return false;
   }
+}
+
+// UPGRADE (widescreen): docs/widescreen.md
+void requestOutputShot(const std::string& path) { outputShot = path; }
+int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y) {
+  toScreen(wx, wy, x, y);
+  return renderer != nullptr;
 }
 
 void useSdlDisplay() {

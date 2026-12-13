@@ -4,6 +4,7 @@
 #include <string>
 
 #include "fixes/fixes.h"
+#include "upgrades/widescreen/widescreen.h"
 
 namespace mcfix {
 namespace {
@@ -31,6 +32,7 @@ bool readSettings(const std::string& path) {
     const std::string value = eq == std::string::npos ? "" : trim(line.substr(eq + 1));
     if (name == "bugfixes" && (value == "0" || value == "1")) {
       options().bugFixes = value == "1";
+    } else if (upgrades::widescreen::readLine(name, value)) {  // UPGRADE (widescreen): docs/widescreen.md
     } else {
       std::fprintf(stderr, "mcg: %s line %d not understood: %s\n", path.c_str(), number, line.c_str());
     }

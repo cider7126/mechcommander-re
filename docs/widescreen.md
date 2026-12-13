@@ -1,0 +1,172 @@
+# Widescreen
+
+The original draws a 640x480 frame of 256 colors. Widescreen is an upgrade of ours (`src/upgrades/widescreen/`,
+off by default) in four pieces: this one (MC1-311) shows the frame at any resolution and screen shape, sharply
+scaled, with the mouse mapped to it; MC1-312 widens the battlefield, MC1-313 the mission interface and MC1-314 the
+logistics screens. With the upgrade off, the game is exactly as before.
+
+## The setting
+
+`resolution = WxH` in the rebuild's settings file (`mcg.cfg` in the write folder, `docs/fixes.md` "The bug-fix
+switch"), from 640x480 to 5120x2160; no line, or `off`, is the original's window. `mcg --resolution WxH` (or `off`)
+sets it and writes it to the file, keeping the file's other lines; the next start reads it. A bad value is reported
+on stderr and not taken. The code: `upgrades::widescreen::settings()`, `parse`, `readLine` (called from
+`mcfix::readSettings`), `save` (called from `run_app`).
+
+## The picture
+
+The window opens at W x H (resizable); in full screen the display mode nearest W x H is asked for, else the desktop.
+Each frame, the 640x480 frame goes where `upgrades::widescreen::fit` puts it in the window's current output:
+
+- **Integer**: when a whole scale fills one side exactly (1280x960, 1920x1440, 2560x1440 at 3x), the frame is drawn
+  at that scale, nearest-neighbor: every pixel a square block.
+- **Sharp**: otherwise the frame is drawn at the next whole scale above the fit (nearest-neighbor, into a texture
+  of its own) and that is filtered down to the fit (linear). The pixels stay square and sharp; only their edges are
+  blended, at most one output pixel wide.
+- The frame keeps its shape: the side that doesn't fill gets black bars (pillarbox at 16:9, letterbox at 5:4). It is
+  never stretched.
+
+| Output | Frame's place | How |
+|---|---|---|
+| 1280x720 | 960x720 at 160,0 | 2x, then down to 1.5x |
+| 1920x1080 | 1440x1080 at 240,0 | 3x, then down to 2.25x |
+| 3840x2160 | 2880x2160 at 480,0 | 5x, then down to 4.5x |
+| 2560x1440 | 1920x1440 at 320,0 | 3x exactly |
+| 1280x960 | the whole output | 2x exactly |
+
+With the upgrade off, the window keeps SDL's letterbox presentation of a 640x480 texture, scaled nearest, as before
+(`docs/fixes.md`, "on SDL, a texture scaled to the window").
+
+## The mouse
+
+A window position becomes the frame's through the same rectangle (`toFrame`): the output pixel (the window's point
+through SDL's render coordinates, so a high-density display maps too), less the rectangle's corner, scaled to 640x480
+and clamped to it: the bars give the nearest edge. Warping the cursor goes the other way (`toOutput`, a frame pixel's
+center). The game sees the same 640x480 positions as before.
+
+## The map: where the game assumes 640x480
+
+Sized for MC1-312 to 314. Found three ways: `tools/widescreen_scan.py` over the exe's disassembly (the immediates
+640, 639, 480, 479, the size globals and fields, the float constants of the screen's size), a read of the port's
+code by area, and the original's own larger screens run headless (below). Addresses are the original's; the port's
+function carries the same address.
+
+### The original already runs larger: `Resolution`
+
+`prefs.cfg`'s hidden `l Resolution = 1|2|3` (`docs/discoveries.md`) makes the whole game 800x600, 1024x768 or
+1280x1024: `systemInit` (0x007590d0) sets `displayWidth`/`displayHeight` (0x007a9e70, 0x007aa920) and `aSystem::start`
+(0x00612c10) copies them into `screenWidth`/`screenHeight` (`application` +0x8fc, +0x900), which `width()` (0x00614780)
+and `height()` (0x00614790) return. The port does this today (checked headless, `--mission mis0101` and the main
+menu, 800x600 and 1280x1024, windowed):
+
+- **The battlefield fills the larger screen.** The terrain, the objects and the edge scrolling all follow it.
+- **The mission interface keeps its corners.** The tactical map stays at the top left, the mech bar at the bottom
+  left, at their 640x480 sizes.
+- **The logistics screens stay 640x480 at the top left**, with black to the right and below.
+
+So the seam for 312 to 314 is the original's own: the upgrade sets `displayWidth`/`displayHeight` to a wider frame
+(e.g. 854x480 or 1280x720, any size, not only the three presets), `fit` scales that frame as it does 640x480, and
+each piece fixes what doesn't follow. `fit` and the mouse already take the frame's size from the texture, so a
+wider frame needs nothing more from this piece.
+
+### The size variables (the shell)
+
+| What | Where | Follows a new size? |
+|---|---|---|
+| `GAME_SCREEN_WIDTH`/`HEIGHT` 640x480 | `RealWinMain` pushes them, 0x00610e7a, to `aSystem::start` | the request only; `systemInit` replaces it |
+| `displayWidth`/`displayHeight` | set at 0x00612c10 from the request, then by `Resolution` | the source |
+| `screenWidth`/`screenHeight` (`width()`, `height()`) | stored at 0x00612f25 and 0x00612f2e | yes: everything below reads them |
+| `screenPort` | made at 0x00612c10 from the request (640x480), not `screenWidth` | takes the real size at the first `aLockScreen` (0x006104ff) |
+| `gWidth`/`gHeight` (0x00789f70, 0x00789f74) | the DirectDraw surface's size: `startupDirectDraw` 0x0060dd47, `resetDirectDraw` 0x0060e060 and 0x0060e1a5 | yes; read by `aLockScreen`, `InitWindowMode` 0x006125fd, `InitFullScreen` 0x00612792, `UpdateDisplay` 0x0061e990, `blankScreen` 0x0061e0d9, `SaveMouseBackBuffer` 0x0061dfdc, `EraseMouseInBuffer` 0x0061f098, `LockScreen` 0x0061f387, `GrabScreenImage` 0x0075e630 (never called) |
+| `Mission::run`'s `resetDirectDraw(width(), height())` | 0x0072af00 (`resetDisplay`) | yes |
+| the edge-scroll rectangle | `setScrollRect` 0x0060e400, at start: 1 in from the left and top, 4 from the right and bottom | yes |
+| the port's SDL texture | `display_sdl` `open`, at the size asked | yes (made at the frame's size; a frame of another size is dropped) |
+
+Fixed in the shell: the cursor's first place, 320,240 (`AG_mouseX`/`Y`, 0x0078aaf0; the port's `--mission` start
+too); the frame-rate graph's columns (`UpdateDisplay`, a debug overlay); the startup window's art and text
+(`aStartupWindow::display`, about 60 positions, around 320,240); and the port's `wipeScreen` before a movie (640x480
+bytes, so only the top of a larger buffer; the movie itself is drawn at 640x480).
+
+### The battlefield (MC1-312)
+
+Follows the size: the main view's holder (`aMainWindow::init` 0x006ad940, resized to the application on event 0x12)
+and its panes (`aHolderObject::Retile` 0x006163c0); the camera's width, height and halves, re-read from the pane
+every frame (`Camera::render` 0x006af420; `viewWindow::resize` 0x006ad4e0); the terrain's projection and its
+visible-block culling (`TerrainWindow::render` 0x0073ca10, against the pane); every object's on-screen test and
+screen position (`BattleMech::onScreen` 0x0067afd0, `GroundVehicle::onScreen` 0x0066d670, `BigGameObject::onScreen`
+0x00665380, the `recalcBounds` and `isVisible` of the appearances, trees, smoke, fire, artillery: all against the
+camera's width and halves).
+
+Fixed:
+- `CAMERAS.FIT`'s window (70,30 to 570,362) gives the camera's size until its first frame; `Retile` replaces it.
+- The pause picture at y = 60 (`Camera::render`), centered in x.
+- The smooth scroll ("swoopy") is off under 250 pixels (`viewWindow::resize`) or 150 (`Camera::init` 0x006ae550, never
+  called): a wider view only keeps it on.
+- The story screen between missions: a 640x480 picture at 0,0 (`Mission::run`, 0x0072b5b1).
+- A wider view shows more of the map. A small map shows black past its edges (mis0101 at 1280x1024 shows the whole
+  map), and `Camera::setPosition` (0x006afd90) clamps the camera's center to the map, not the view's edges. Whether
+  to zoom (the frame a fixed height, wider only) is 312's question.
+
+### The mission interface (MC1-313)
+
+Two panels, placed from the screen's corners: the tactical map (`TacticalMap::init` 0x007406c0, at 0,0; slid off the
+left when hidden, `HideMe` 0x00745d50) and the mech bar (`InterfaceObject::init` 0x006cb920: `resize(640, 61)` at
+0x006cb9a3, `moveTo(0, height() - 62)`; again on resize, `aMechBar::handleEvent` 0x006ca290). Everything else in them
+is placed inside the panel: about 230 positions, nearly all in `TacticalMap` (`init` 42, `draw` 14,
+`SetDisplayType` 13, `display` 12, `drawPilot` 10; the map's rectangle 6,34 to 135,163, its scroll buttons, the
+tabs, the palette strip, the briefing and salvage views at 5,34 118x184) and the bar's icons (`aMechBar::display`,
+`LanceIcon::display`, `FriendlyMechIcon`). They need no change for a wider screen; the panels' anchors do the work.
+What 313 decides: the bar's 640 width (wider, or centered); the tactical map's scale (`worldToTacMap` 0x007436d0,
+`tacMapToWorld` 0x007437d0: the map drawn into the panel, not the screen); and whether the panels grow at high
+resolutions, where 640x480 panels are small.
+
+Data: `IFACE.FIT` (drag distance 20, scroll speeds; its `[ABL Window]` at 0,400 is the debugger's), `windows.fit`
+(`TacHidden`, `MainZoomed`), `CAMERAS.FIT` above.
+
+### The logistics screens (MC1-314)
+
+Every screen is a 640x480 object at 0,0 with its art and controls placed inside: `BriefingScreen::init` 0x006da4b0
+(push 640, 480 at 0x006da4c0), `PurchaseScreen::init` 0x007064c0, `RepairScreen::init` 0x00707410,
+`Logistics::init` 0x006edcc0 (the load, save and preferences screens at 0x006eed3c, the session screen in the
+same function). Inside them: about 95 positions in the
+briefing screen, 133 in the purchase screen, 168 in the repair screen, 78 in the shared inventory blocks
+(`invblock.cpp`), each a copy, a text, a hit rectangle or a pane, in screen coordinates (the screen is at 0,0), and
+the full-screen backgrounds (`lsbbk00.tga`, `lspbk00.tga`, `lsrbk00.tga` and the like). One absolute rectangle in the
+exe: `BriefingScreen::handleEvent`'s 211,367 to 639,479 (0x006dc727).
+
+The rest, also placed in screen coordinates: the session (lobby) screen, 640x480 at 0,0 (about 50 positions); the
+chat window (25); the dialogs (42): the purchase dialog at 229,162 (`Logistics::init`, 0x006eef3b), `ReusableDialog`
+centered on 320,240 (`activate` 0x006e0b20) or on the application's width at y = 200 (`init` 0x006e0420, which
+follows); the main menu, preferences, load and save screens and the network menus, placed from their FIT files
+(`mainScreen.fit`, `mpscreen.fit`, `lanscreen.fit`, `prefScreen.fit` and the like: data, about 60 positions in code);
+the slide between screens, a 427x462 pane copied to 211,16 (`Logistics::transition` 0x006fce70 and the `setUp`
+screens); and the mission results screen (`MissionResultsScreen::init` 0x0072c5b0, its children placed from 40,15,
+about 120 positions; its haze follows the application's size, `display` 0x0072cf00).
+
+The simplest plan for 314: keep each logistics screen a 640x480 frame and show it pillarboxed at any output (this
+piece's `fit`, switched per screen), since nothing in them follows a size; moving them as a block needs an offset in
+the screen object, the hit tests and the mouse.
+
+### What the scan's hits are
+
+`python3 tools/widescreen_scan.py` lists 182 instructions. Outside the C runtime, after dropping a symbol's offset
+(`<function+0x280>`) and stack frames: the size globals (42, the shell above), `application`'s size fields (5), and
+20 immediates. Of those, the real sizes are `RealWinMain` 0x00610e7a, `InterfaceObject::init` 0x006cb9a3, the logistics
+screens' inits and `Mission::run` above, and `BriefingScreen::handleEvent` 0x006dc727; 640 at 0x0061120d, 0x00612cee
+and 0x00724c38 is a string's number (`cLoadString`), and `Scenario::init` 0x0073049b's is a structure's offset. The
+float constants of the screen's size: none (0.75 at 0x0077c248 is a damage ratio). Positions inside a panel or a
+screen are smaller numbers the scan can't tell from others; they were counted from the port's code.
+
+## Tests
+
+- `tests/test_widescreen.cpp` (mcgtests): the setting's values, the fit at each output (the table above and more),
+  the mapping both ways at 1280x720, 1920x1080, 3840x2160 and 1280x960, and `mcg.cfg` read, replaced and dropped.
+- `sdl_widescreen_mouse_through_the_window` (mcgsdltests): the real SDL display opened at each of the three outputs,
+  window points mapped to the frame's corners, its middle, a quarter point and the bars; off, the window is the
+  frame's.
+- `mcg_widescreen_shows_the_game_at_each_resolution` (mcgsdltests): the game in a window (a write folder's prefs.cfg
+  with `DirectDraw` off) at the three outputs; the script's `shot` writes the output (`out0001.bmp`, only with the
+  upgrade on) beside the frame (`scrn0001.tga`): its size, black bars, the frame's pixels where the fit puts them; the
+  setting written to `mcg.cfg`, kept for the next start, dropped by `off`.
+- The breaks: a bound, the upscale, the mapping's offset and the save's replace (the unit tests); the window's
+  mapping and the stretch (the SDL tests).

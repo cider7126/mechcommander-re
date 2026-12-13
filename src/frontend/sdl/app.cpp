@@ -20,6 +20,7 @@
 #include "LinkUp/sessionmanager.h"
 #include "gui/asystem.h"
 #include "fixes/fixes.h"
+#include "upgrades/widescreen/widescreen.h"
 #include "gui/debugstart.h"
 #include "Engine/Writegif.h"
 #include "gui/display.h"
@@ -53,6 +54,7 @@ struct ScriptStep {
 };
 std::vector<ScriptStep> script;
 int32_t scriptHeld = 0;
+int32_t outputShots = 0;
 int32_t scriptWaited = 0;
 int32_t scriptReport[4] = {-1, -1, -1, -1};
 
@@ -130,6 +132,11 @@ void runScript(int32_t frame) {
       continue;
     } else if (s.command == "shot") {
       shell.takeScreenShot = 1;
+      if (upgrades::widescreen::enabled()) {  // UPGRADE (widescreen): docs/widescreen.md
+        char name[16];
+        std::snprintf(name, sizeof name, "out%04d.bmp", ++outputShots);
+        requestOutputShot(inWriteFolder(name));
+      }
     } else if (s.command == "win") {
       events.scenarioResult = uint32_t(s.a);
     } else if (s.command == "state") {
@@ -245,9 +252,14 @@ int run_app(const AppOptions& options) {
   if (!writeDir.empty()) std::filesystem::create_directories(writeDir, ec);
   setWriteFolder(writeDir);
   win32::setWriteRedirect(writeDir);  // FIX (B): docs/fixes.md (win32 file layer)
+  upgrades::widescreen::settings() = {};  // UPGRADE (widescreen): docs/widescreen.md
   if (!writeDir.empty() && !mcfix::readSettings((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be read");
   if (options.original) mcfix::options().bugFixes = false;
+  // UPGRADE (widescreen): docs/widescreen.md
+  if (!options.resolution.empty() && upgrades::widescreen::parse(options.resolution, upgrades::widescreen::settings()) &&
+      !writeDir.empty() && !upgrades::widescreen::save((std::filesystem::path(writeDir) / "mcg.cfg").string()))
+    SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
   if (!loadStringResources(win32::diskPath("MCX.EXE").c_str()))
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
   useSdlDisplay();
@@ -293,7 +305,7 @@ int run_app(const AppOptions& options) {
     shotEvery = options.screenshotEvery;
     if (!options.script.empty()) shotScreenColors = shell.paletteEntries;
     script.clear();
-    scriptHeld = scriptWaited = 0;
+    scriptHeld = scriptWaited = outputShots = 0;
     if (!options.script.empty()) {
       std::ifstream in(options.script);
       std::string text;

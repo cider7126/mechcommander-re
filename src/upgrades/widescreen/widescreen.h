@@ -1,0 +1,31 @@
+#pragma once
+// UPGRADE (widescreen): docs/widescreen.md
+#include <cstdint>
+#include <string>
+
+namespace upgrades::widescreen {
+
+struct Settings {
+  int32_t width = 0;
+  int32_t height = 0;
+};
+Settings& settings();
+bool enabled();
+
+bool parse(const std::string& text, Settings& out);
+std::string text(const Settings& s);
+
+bool readLine(const std::string& name, const std::string& value);
+bool save(const std::string& path);
+
+struct Fit {
+  int32_t x = 0, y = 0, w = 0, h = 0;
+  bool integer = true;
+  int32_t upscale = 1;
+};
+Fit fit(int32_t outW, int32_t outH, int32_t frameW, int32_t frameH);
+
+void toFrame(const Fit& f, int32_t frameW, int32_t frameH, float outX, float outY, int32_t* x, int32_t* y);
+void toOutput(const Fit& f, int32_t frameW, int32_t frameH, int32_t x, int32_t y, float* outX, float* outY);
+
+}  // namespace upgrades::widescreen

@@ -244,6 +244,7 @@ add_library(mcgcore STATIC
   src/mission/scenario.cpp
   src/mission/scninit.cpp
   src/fixes/settings.cpp
+  src/upgrades/widescreen/widescreen.cpp
 )
 target_include_directories(mcgcore PUBLIC src)
 target_compile_definitions(mcgcore PRIVATE MCG_VERSION="${MCG_VERSION}" MCG_BUILD_NUMBER=${MCG_BUILD_NUMBER})
@@ -329,6 +330,7 @@ add_executable(mcgtests
   tests/test_pu_tint.cpp
   tests/test_drawlist.cpp
   tests/test_shell.cpp
+  tests/test_widescreen.cpp
   tests/test_input.cpp
   tests/test_gui.cpp
   tests/test_sound.cpp

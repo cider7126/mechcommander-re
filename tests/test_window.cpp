@@ -32,6 +32,7 @@
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
+#include "upgrades/widescreen/widescreen.h"
 #include "gui/abutton.h"
 #include "gui/afont.h"
 #include "gui/alistbox.h"
@@ -1816,6 +1817,124 @@ TEST(mcg_network_game_two_rebuilds) {
   EXPECT(hostStatus == 0);
   EXPECT(joinStatus == 0);
   EXPECT(joinOut.find("games 1, players 1") != std::string::npos);  // the joiner found the host's game on the LAN
+}
+
+// MC1-311: the widescreen upgrade (docs/widescreen.md, ours): the real SDL display opened at each output with the
+// frame sharply scaled in it, and a window point mapped to the frame's (the frame's corners, its middle, the bars
+// clamped); off, the window is the frame's.
+TEST(sdl_widescreen_mouse_through_the_window) {
+  headless();
+  namespace ws = upgrades::widescreen;
+  const Display saved = display;
+  const ws::Settings savedSetting = ws::settings();
+  sdlfe::useSdlDisplay();
+  for (const auto& out : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{3840, 2160}}) {
+    ws::settings() = {out.first, out.second};
+    EXPECT(display.open("mcg widescreen", 640, 480, false));
+    const ws::Fit f = ws::fit(out.first, out.second, 640, 480);
+    int32_t x = -1, y = -1;
+    EXPECT(sdlfe::mouseFromWindow(float(f.x) + 0.25f, float(f.y) + 0.25f, &x, &y) && x == 0 && y == 0);
+    EXPECT(sdlfe::mouseFromWindow(float(f.x + f.w) - 0.25f, float(f.y + f.h) - 0.25f, &x, &y) && x == 639 && y == 479);
+    EXPECT(sdlfe::mouseFromWindow(float(f.x) + f.w / 2.0f, float(f.y) + f.h / 2.0f, &x, &y) && x == 320 && y == 240);
+    EXPECT(sdlfe::mouseFromWindow(float(f.x) + f.w * 0.75f, float(f.y) + f.h * 0.25f, &x, &y) && x == 480 && y == 120);
+    EXPECT(sdlfe::mouseFromWindow(1.0f, float(out.second / 2), &x, &y) && x == 0 && y == 240);  // the left bar
+    EXPECT(sdlfe::mouseFromWindow(float(out.first - 1), float(out.second / 2), &x, &y) && x == 639 && y == 240);
+    display.close();
+  }
+  ws::settings() = {};
+  EXPECT(display.open("mcg", 640, 480, false));
+  int32_t x = -1, y = -1;
+  EXPECT(sdlfe::mouseFromWindow(100.5f, 200.5f, &x, &y) && x == 100 && y == 200);
+  display.close();
+  ws::settings() = savedSetting;
+  display = saved;
+}
+
+// MC1-311: the game at 1280x720, 1920x1080 and 3840x2160, headless in a window (prefs.cfg's DirectDraw off): the
+// script's shot writes the output (out0001.bmp) beside the frame (scrn0001.tga). The output is that size, its bars
+// black, and the frame's pixels are where the fit puts them; the setting is written to mcg.cfg and the next start
+// keeps it; off, no output shot and the line goes.
+std::vector<uint8_t> windowedPrefs() {
+  std::ifstream in(install() + "/prefs.cfg", std::ios::binary);
+  std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  const size_t at = text.find("b DirectDraw = T");
+  if (at != std::string::npos) text[at + 15] = 'F';
+  return std::vector<uint8_t>(text.begin(), text.end());
+}
+
+TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
+  namespace ws = upgrades::widescreen;
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  EXPECT(std::string(prefs.begin(), prefs.end()).find("b DirectDraw = F") != std::string::npos);
+  const auto start = [&](const fs::path& write, const std::string& resolution) {
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    std::ofstream(write / "s.txt") << "400 shot\n440 quit\n";
+    fs::remove(write / "out0001.bmp");
+    fs::remove(write / "scrn0001.tga");
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                           (write / "s.txt").string() + "'" +
+                                           (resolution.empty() ? "" : " --resolution " + resolution),
+                                       status);
+    EXPECT(status == 0);
+    EXPECT(out.find("SSERT") == std::string::npos && out.find("ssert") == std::string::npos);
+  };
+  const auto cfg = [](const fs::path& write) {
+    std::ifstream in(write / "mcg.cfg");
+    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  };
+  const auto check = [](const fs::path& write, int32_t w, int32_t h) {
+    SDL_Surface* loaded = SDL_LoadBMP((write / "out0001.bmp").string().c_str());
+    EXPECT(loaded != nullptr);
+    if (loaded == nullptr) return;
+    SDL_Surface* shot = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_XRGB8888);
+    SDL_DestroySurface(loaded);
+    const std::vector<uint8_t> tga = readAll((write / "scrn0001.tga").string());
+    EXPECT(shot != nullptr && shot->w == w && shot->h == h);
+    EXPECT(tga.size() == 18 + 768 + 640 * 480);
+    if (shot == nullptr || shot->w != w || shot->h != h || tga.size() != 18 + 768 + 640 * 480) {
+      if (shot) SDL_DestroySurface(shot);
+      return;
+    }
+    const auto at = [&](int32_t x, int32_t y) {
+      return reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(shot->pixels) + size_t(y) * shot->pitch)[x] &
+             0xffffffu;
+    };
+    const bool topDown = (tga[17] & 0x20) != 0;
+    const auto frame = [&](int32_t x, int32_t y) {
+      const uint8_t i = tga[18 + 768 + size_t(topDown ? y : 479 - y) * 640 + size_t(x)];
+      const uint8_t* c = &tga[18 + size_t(i) * 3];
+      return uint32_t(c[2]) << 16 | uint32_t(c[1]) << 8 | c[0];
+    };
+    const ws::Fit f = ws::fit(w, h, 640, 480);
+    EXPECT(f.x > 0 && at(0, 0) == 0 && at(f.x - 1, h / 2) == 0 && at(w - 1, h - 1) == 0);
+    int32_t same = 0, tried = 0;
+    for (int32_t fy = 4; fy < 480; fy += 16)
+      for (int32_t fx = 4; fx < 640; fx += 16) {
+        float ox = 0, oy = 0;
+        ws::toOutput(f, 640, 480, fx, fy, &ox, &oy);
+        ++tried;
+        if (at(int32_t(ox), int32_t(oy)) == frame(fx, fy)) ++same;
+      }
+    EXPECT(same * 10 >= tried * 8);
+    if (same * 10 < tried * 8) std::printf("  %dx%d: %d of %d frame pixels in place\n", w, h, same, tried);
+    SDL_DestroySurface(shot);
+  };
+  const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_widescreen";
+  for (const auto& out : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{3840, 2160}}) {
+    const std::string name = std::to_string(out.first) + "x" + std::to_string(out.second);
+    fs::remove_all(root / name);
+    start(root / name, name);
+    check(root / name, out.first, out.second);
+    EXPECT(cfg(root / name) == "resolution = " + name + "\n");
+  }
+  start(root / "1920x1080", "");  // kept from mcg.cfg
+  check(root / "1920x1080", 1920, 1080);
+  start(root / "1920x1080", "off");
+  EXPECT(!fs::exists(root / "1920x1080" / "out0001.bmp") && fs::exists(root / "1920x1080" / "scrn0001.tga"));
+  EXPECT(cfg(root / "1920x1080").empty());
 }
 
 TEST(mcg_refuses_a_mission_it_hasnt_got) {
