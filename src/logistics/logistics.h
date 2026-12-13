@@ -811,6 +811,7 @@ void campaignAddPurVehicle(PurVehicleList* list, const char* name, int32_t count
 void campaignModPurVehicle(PurVehicleList* list, const char* name, int32_t count);
 // The routines Logistics::loadCampaign and the purchasing set-ups call that belong to later stories.
 // FIX (A): docs/fixes.md (CampaignHooks).
+const char* logMpResourceText(int32_t team);
 struct CampaignHooks {
   PurMechList* (*newMechList)() = campaignNewMechList;                      // PurMechList::PurMechList 0x0071faf0 (L23)
   void (*destroyMechList)(PurMechList* list) = campaignDestroyMechList;     // PurMechList::destroy 0x0071fb10
@@ -841,8 +842,8 @@ struct CampaignHooks {
   // test seam: Logistics::prepareMultiplayerScenario 0x006fe6a0; its answer is prepareScenario's
   int32_t (*prepareMultiplayerScenario)(char* name, const char* bridge) = logPrepareMultiplayerScenario;
   void (*saveCampaign)(const char* text) = nullptr;            // test seam: unset runs Logistics::saveCampaign 0x006f4dc0
-  // stands for the text at [[[session screen +0x4cc (team 0) or +0x4d0] +0x4c0]]
-  const char* (*mpResourceText)(int32_t team) = nullptr;
+  // test seam: the session screen's resource points text (0x006f5379 to 0x006f539b)
+  const char* (*mpResourceText)(int32_t team) = logMpResourceText;
   // test seam: null runs the real Mission::initAgain 0x0072a7a0
   void (*initAgain)(char* name) = nullptr;
 };
@@ -869,6 +870,10 @@ extern LogMultiHooks logMultiHooks;
 extern char holdString[0x100];
 // MCX.EXE 2.99.7.2601 @ 0x006fe430 ?CancelBool@@YAXJ@Z (CancelBool)
 void CancelBool(int32_t result);
+// MCX.EXE 2.99.7.2601 @ 0x006fe450 ?BackToSession@@YAXXZ (BackToSession): never called; preserved.
+void BackToSession();
+// MCX.EXE 2.99.7.2601 @ 0x006fe460 ?BackToSessionBool@@YAXJ@Z (BackToSessionBool): never called; preserved.
+void BackToSessionBool(int32_t result);
 // MCX.EXE 2.99.7.2601 @ 0x006fe470 ?LostPlayerHandler@@YAXJ@Z (LostPlayerHandler)
 void LostPlayerHandler(int32_t result);
 // MCX.EXE 2.99.7.2601 @ 0x006fe650 ?LogisticsChatCallback@@YAXPAVFIDPMessage@@PAX@Z (LogisticsChatCallback)

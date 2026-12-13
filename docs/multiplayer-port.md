@@ -455,7 +455,7 @@ receipt (0x11), start planning (0x13), start and end the scenario (0x14, 0x15), 
 (0x24), file inquiry and report (0x25, 0x26), load mission (0x27), start (0x28), join team (0x29), switch screen
 (0x2a), resource points (0x2b) and techbase (0x2c); `getCheckSum`; and the debug pair `TestMsgCallback` and
 `SendAndReceiveTestMessages` (Asystem.cpp's: an endless send-and-receive loop of type 0x64 that only Escape ends, an
-assert "User exited"; called by `StartMultiplayerGame` 0x006106a0, not ported yet). Never called, ported and
+assert "User exited"; called by `StartMultiplayerGame` 0x006106a0, ported in N12). Never called, ported and
 preserved: `sendPlayerCheckInReceipt` (0x006069c0), `sendFile` (0x00608420) and `updateServer` (0x00608610): none of
 the three addresses is in the exe's bytes or its disassembly. `ABLi_getDebugger` was marked never called; the exe
 calls it from 34 places, these handlers among them, and the mark is gone.
@@ -603,6 +603,41 @@ which the chunk can't carry (`WeaponHitChunk::unpack` makes it 10 bits times 0.2
 the grabs, the senders, `updateClients`, both handlers directly and through the application callback) against the
 original, comparing the messages' bytes, the calls made, both lists and the tallies, the map's tiles and the pilots'
 kill tallies (about 74,000 checks). The guards are `tests/test_multiplayer_bounds.cpp`'s.
+
+### Two rebuilds play (N12)
+
+`tests/test_window.cpp`'s `mcg_network_game_two_rebuilds` starts two `mcg`s on this machine's loopback, headless
+and silent: one `--host`, one `--join 127.0.0.1`, each with a script (`docs/testing.md`, "Scripts that wait"). Both
+go through the real menus: MULTIPLAYER, NETWORK, the TCP/IP notice; the host makes a game and the joiner picks it
+from the list once it shows (`wait games 1`); the host takes the ready room's GO, puts both players on teams, loads
+Arena (no time limit; the other maps' 1200 seconds are too long for a test) and begins planning. Each buys a mech
+and a pilot, fits them in the mech bay, drops the mech in the briefing and begins the mission. Once both are in the
+mission (state 7), the joiner leaves through Escape and "Exit multiplayer?"; the host's `playerLeftGame` ends the
+game, both reach the results (state 6), take NEXT MISSION back to the main menu and quit there. The test checks both
+reach two players, the mission, the results and the main menu with no session, and that neither asserts or times out.
+
+What the run found in the rebuild's own seams, both stand-ins left from before the mission was reached over the
+network: `campaignHooks.mpResourceText` was unset, so the host's load of the network campaign called through 0
+(now `logMpResourceText`, the session screen's team points); and `scenarioHooks.timeGetTime` was unset, so
+`MissionStartTime` stayed 0 and ten seconds in the game stopped with "runningTime is not working...why?" (now a
+steady millisecond clock). `briefingScreenHooks.showSessionScreen` and `removeLobbyTimers` are still null on the
+network briefing's way back to the lobby (`logbri.cpp`); the run doesn't take that way.
+
+Not covered: units moving and firing between the two (the script can't place clicks on units whose places differ
+from run to run; N10's and N11's differential tests cover the messages). The host always takes UDP 27940 and
+27941, so two copies of the test can't run at once on one machine.
+
+`multiplayer_receive_fuzz` (`tests/test_multiplayer_bounds.cpp`) hands every message kind, random or cut short in
+LinkUp's 0x200-byte buffer, to `MultiPlayerApplicationCallback` in a mission with a full roster and turrets, as
+server and client, under the address sanitizer. It found one more of the original's reads past its objects: an order
+naming a commander's place that holds a turret (rows 6 to 10 are the turret roster's) sorts and orders the turret as
+a mover (`docs/fixes.md`, `handleAppPlayerOrder`).
+
+`StartMultiplayerGame` (0x006106a0, the command line's `-network`) is ported: it opens the mission's `[Multiplayer]`
+block, makes the MultiPlayer, and when not lobbied hosts (waiting for the players, Escape gives up) or joins (Escape
+gives up), then waits for its player number and runs `SendAndReceiveTestMessages`. `BackToSession` (0x006fe450) and
+`BackToSessionBool` (0x006fe460) set up the session screen; no pointer to either is in the exe: never called;
+preserved.
 
 ## 3. The game's messages
 
@@ -801,8 +836,8 @@ a struct onto a buffer.
   delay and reordering. Checks: every guaranteed message arrives once and in order, a full verify list removes the
   player, the server moves when it leaves.
 - **Two processes on this Mac's loopback**, headless and silent: one hosts, one finds it on the LAN and joins, both
-  reach the session screen, chat, launch a small mission, see each other's units move and fire, and end the game.
-- **The receive path fuzzed**: random and truncated messages never crash.
+  reach the session screen, launch a small mission, and end the game (N12; moving and firing aren't covered).
+- **The receive path fuzzed**: random and truncated messages never crash (N12).
 
 ## 7. The split
 

@@ -20,6 +20,7 @@
 #include "Object/gameobj.h"
 #include "Object/group.h"
 #include "Object/mover.h"
+#include "Object/objque.h"
 #include "Object/team.h"
 #include "Object/turret.h"
 #include "ai/move.h"
@@ -682,4 +683,86 @@ TEST(multiplayer_world_senders_without_buffer) {
   p.numWeaponHitChunks = 3, p.numWorldStateChunks = 2;
   EXPECT(p.sendWeaponHitUpdate(0) == 0 && p.sendWorldStateUpdate(0) == 0 && asserts == 0);
   EXPECT(p.numWeaponHitChunks == 3 && p.numWorldStateChunks == 2);
+}
+
+// MC1-279 (N12): the receive path fuzzed. Every message kind, its body random or cut short (the rest of LinkUp's
+// 0x200-byte buffer zeros, 0xff or random), reaches MultiPlayerApplicationCallback 0x006046a0 in a mission with a full
+// roster and turrets, as server and as client; the world's calls are seams that do nothing. Nothing reads or writes
+// past the buffer or the game's tables (under the address sanitizer, a read past our memory fails the run).
+namespace {
+class FuzzMover : public N10Mover {
+ public:
+  int32_t handleWeaponHit(_WeaponShotInfo*, int32_t) override { return 0; }
+};
+void quietWorld() {
+  MultiPlayerHooks& h = multiPlayerHooks;
+  h.terrainElevation = [](vector_3d&) { return 0.0f; };
+  h.calcJumpGoals = [](vector_3d, int32_t count, vector_3d*, GameObject*) { return count; };
+  h.groupHandleTacticalOrder = [](MoverGroup*, TacticalOrder, int32_t, vector_3d*, int32_t) { return 0; };
+  h.callArtillery = [](int32_t, int32_t, vector_3d, int32_t, int32_t) {};
+  h.setGroup = [](Commander*, int32_t, int32_t, GameObject**, int32_t) { return 0; };
+  h.findObjectFromPart = [](int32_t) -> BaseObject* { return nullptr; };
+  h.createExplosion = [](int32_t, vector_3d&, float, float) {};
+  h.lightOnFire = [](GameObject*, float) {};
+  h.handleMultiplayMessage = [](int32_t, int32_t) {};
+  h.radioMessage = [](MechWarrior*, int32_t, int32_t) {};
+  h.doRefit = [](Mover*, float, float&, int32_t) { return 0; };
+  h.removeTimer = [](aObject*, int16_t) {};
+  h.playBettySample = [](uint32_t) { return 0; };
+  h.setUpSessionScreen = [] { return 0; };
+  h.loadCampaign = [](const char*, const char*, int32_t, int32_t) { return 0; };
+  h.setUpBriefingScreen = [](int32_t) { return 0; };
+  h.initializeMultiplayer = [] {};
+  h.deleteMultiPlayer = [](MultiPlayer*) {};
+  h.sendChat = nullptr, h.sendPlayerSetup = nullptr, h.sendStartScenario = nullptr;
+}
+}  // namespace
+
+TEST(multiplayer_receive_fuzz) {
+  uint32_t seed = 0x2791;
+  const auto next = [&seed] { return seed = seed * 1103515245u + 12345u, seed >> 16; };
+  for (int32_t server : {1, 0}) {
+    Saved saved;
+    MultiPlayer p;
+    InMission mission(p, server);
+    quietWorld();
+    MechWarrior pilot;
+    FuzzMover* movers[24];
+    for (int32_t i = 0; i < 24; i++) {
+      movers[i] = ::new FuzzMover;
+      movers[i]->pilot = (i & 1) ? &pilot : nullptr;
+      p.roster[i] = movers[i];
+    }
+    p.numMovers = 24;
+    N10Turret* turrets[16];
+    for (int32_t i = 0; i < 16; i++) p.turretRoster[i] = turrets[i] = ::new N10Turret;
+    p.numTurrets = 16;
+    ObjectQueue* const listBefore = objectList;
+    ScenarioMap* const mapBefore = GameMap;
+    ObjectQueue queue;
+    objectList = &queue;
+    ScenarioMap map;
+    MapTile tiles[4] = {};
+    map.map = tiles, map.height = 2, map.width = 2;
+    GameMap = &map;
+    auto* message = new FIDPMessage(0, 0x200);
+    for (int32_t round = 0; round < 300; round++) {
+      for (uint32_t kind = 0; kind < 0x30; kind++) {
+        uint8_t* body = message->buffer;
+        const uint32_t length = next() % 0x201;
+        const int32_t tail = int32_t(next() % 3);
+        for (uint32_t i = 0; i < 0x200; i++)
+          body[i] = i < length ? uint8_t(next()) : tail == 0 ? 0 : tail == 1 ? 0xff : uint8_t(next());
+        const uint16_t word = uint16_t((next() & 0xfc00) | kind);
+        std::memcpy(body, &word, 2);
+        message->fromId = 1 + next() % 3;
+        if (kind == 9 || kind == 6 || kind == 0xc) continue;  // the session's own: leave and server switch (N8's tests)
+        MultiPlayerApplicationCallback(message, 0);
+      }
+    }
+    delete message;
+    objectList = listBefore, GameMap = mapBefore;
+    p.numMovers = 0, p.numTurrets = 0;
+  }
+  EXPECT(true);
 }

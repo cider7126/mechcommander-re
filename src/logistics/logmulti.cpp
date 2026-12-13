@@ -1162,3 +1162,9 @@ void CancelBool(int32_t) {
   }
   Cancel();
 }
+
+// MCX.EXE 2.99.7.2601 @ 0x006fe450 ?BackToSession@@YAXXZ (BackToSession): never called; preserved.
+void BackToSession() { static_cast<Logistics*>(globalLogPtr)->setUpSessionScreen(); }
+
+// MCX.EXE 2.99.7.2601 @ 0x006fe460 ?BackToSessionBool@@YAXJ@Z (BackToSessionBool): never called; preserved.
+void BackToSessionBool(int32_t) { static_cast<Logistics*>(globalLogPtr)->setUpSessionScreen(); }

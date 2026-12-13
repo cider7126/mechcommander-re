@@ -2014,6 +2014,11 @@ void handleAppPlayerOrder(uint32_t, const void* data) {
   Mover* movers[12] = {};
   Mover* point = nullptr;
   const int32_t count = order.getGroup(commanderId, movers, &point, 0);
+  // FIX (A): docs/fixes.md (handleAppPlayerOrder): a commander's place that holds a turret (rows 6 to 10) is empty.
+  for (int32_t i = 0; i < count; i++) {
+    const int32_t kind = movers[i] != nullptr ? movers[i]->objectClass : 2;
+    if (kind != 2 && kind != 3 && kind != 4 && kind != 8) movers[i] = nullptr;
+  }
   const uint8_t flags = message[9];
   auto group = [&](int32_t g) {
     return commander != nullptr ? commander->getGroup(g) : nullptr;  // vtable +0x18. FIX (A): docs/fixes.md (handleAppPlayerOrder)

@@ -40,6 +40,11 @@
 #include "gui/winput.h"
 #include "main.h"
 #include "mission/scenario.h"
+#include "Lib/Inifile.h"
+#include "LinkUp/dplay.h"
+#include "LinkUp/dpplayer.h"
+#include "LinkUp/sessionmanager.h"
+#include "network/multplyr.h"
 
 aSystem* application = nullptr;
 ShellState shell;
@@ -164,6 +169,67 @@ int RealWinMain(void* instance, void* previous, char* commandLine, int show) {
   delete application;
   application = nullptr;
   return 0;
+}
+
+namespace {
+int16_t escapeKey() { return multiPlayerHooks.asyncKeyState ? multiPlayerHooks.asyncKeyState(0x1b) : 0; }
+// [[MPlayer +0x04] +0xc8] +0x5d8: the local player's number.
+// FIX (A): docs/fixes.md (StartMultiplayerGame): no manager or local player: -1, not yet (the original reads through 0).
+int32_t localPlayerNumber() {
+  auto* manager = static_cast<SessionManager*>(static_cast<MultiPlayer*>(events.MPlayer)->sessionManager);
+  return manager != nullptr && manager->localPlayer != nullptr ? manager->localPlayer->playerNumber : -1;
+}
+}  // namespace
+
+// MCX.EXE 2.99.7.2601 @ 0x006106a0 ?StartMultiplayerGame@@YAHPAD@Z (StartMultiplayerGame)
+// FIX (A): docs/fixes.md (StartMultiplayerGame): GetAsyncKeyState 0x0077a21c through multiPlayerHooks.asyncKeyState,
+// Sleep 0x0077a094 through the display.
+int32_t StartMultiplayerGame(char* name) {
+  int32_t result = 0;  // ebx
+  FullPathFileName path;
+  FitIniFile file;
+  escapeKey();  // 0x6106bd
+  path.init(missionPath, name, "");
+  if (file.open(path, READ, 0x32) != 0 || file.seekBlock("Multiplayer") != 0) return 0;
+  uint32_t spins = 0;  // the argument's slot, [ebp+8]
+  auto* player = new MultiPlayer;  // MultiPlayer::operator new 0x00604e40, size 0x2458
+  if (player != nullptr) player->init();
+  events.MPlayer = player;
+  Assert(player != nullptr, 0, " Unable to create MultiPlayer object ", nullptr);
+  const int32_t made = static_cast<MultiPlayer*>(events.MPlayer)->init(0x7d000, 0x100, 100);
+  Assert(made == 0, 0, "could not initialize multiplayer", nullptr);
+  auto* mp = static_cast<MultiPlayer*>(events.MPlayer);
+  if (mp->init(&file) == DPERR_NOTLOBBIED) {  // vtable slot 0, 0x610795
+    const int32_t wanted = mp->numPlayers();
+    if (mp->isServer != 0) {
+      mp->createSession(nullptr, nullptr, 6);
+      while (mp->playersInSession() < wanted) {
+        if (++spins % 0x32 == 0) {
+          mp->processReceiveList();
+          Assert((~uint8_t(escapeKey()) & 1) != 0, 0, "User exited", nullptr);  // the low bit, 0x610809
+        }
+      }
+      Assert(mp->playersInSession() > 1, 0, "No other players joined in time.", nullptr);
+    } else {
+      int32_t joined;
+      do {
+        while (++spins % 0x32 != 0) {
+        }
+        Assert(((~uint32_t(uint16_t(escapeKey())) >> 0xf) & 1) != 0, 0, "User exited", nullptr);
+        joined = mp->joinSession(nullptr, nullptr);
+        Assert(joined != -2, uint32_t(joined), "Error joining session!", nullptr);
+      } while (joined != 0);
+    }
+    result = -1;
+  }
+  ::display.sleep(200);  // 0x6108b3
+  mp->processReceiveList();
+  while (localPlayerNumber() < 0) {
+    mp->processReceiveList();
+    Assert(((~uint32_t(uint16_t(escapeKey())) >> 0xf) & 1) != 0, 0, "User exited", nullptr);
+  }
+  SendAndReceiveTestMessages();
+  return result;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00610940 ?ParseCommandLine@@YAXPAD@Z (ParseCommandLine)

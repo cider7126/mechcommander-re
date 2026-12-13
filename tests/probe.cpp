@@ -1480,13 +1480,14 @@ PROBE int32_t probe_parse_command_line(char* line, int32_t* segment, char* pak, 
   shell.globalGameSegment = *segment;
   delete[] shell.startupPakFile;
   shell.startupPakFile = nullptr;
+  const auto savedStart = gameHooks.startMultiplayerGame;
   gameHooks.startMultiplayerGame = [](char* a) {
     called = true;
     started = a;
     return int32_t(0);
   };
   ParseCommandLine(line);
-  gameHooks.startMultiplayerGame = nullptr;
+  gameHooks.startMultiplayerGame = savedStart;
   *segment = shell.globalGameSegment;
   std::snprintf(pak, size_t(size), "%s", shell.startupPakFile ? shell.startupPakFile : "");
   // The address as an offset into the line (the original's is a pointer into its own copy): -1 none, -2 not a word

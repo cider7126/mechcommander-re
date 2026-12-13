@@ -189,6 +189,20 @@ The original's `spritePath` is 80 bytes, so a test hands it a path relative to t
 source folder, and a build folder away from it (a worktree's scratchpad) makes that path long. `InTestTmp` (in the tests that
 need it) makes the scratch root the working folder for its lifetime, so the path is short wherever the build is.
 
+## Scripts that wait (ours, not the original's)
+
+`mcg --script FILE` (`src/frontend/sdl/app.cpp`, `docs/fixes.md` `AppOptions::script`) runs lines at their step. Two
+commands are test tooling of the rebuild's own, with nothing like them in the original:
+
+- `STEP wait WHAT N` holds the script's steps (the frames still run) until the state `WHAT` is `N`: `mission` (the
+  mission's flow, `Mission` +0x00: 3 the front end, 7 in the mission, 6 the results), `screen` (logistics'
+  `screenState`: 1 the main menu, 8 the lobby, 14 the ready room), `games` (the sessions found) or `players` (the
+  players in the session or the sessions found). After 3600 frames the run prints "mcg script: wait timed out" and quits.
+- `STEP key VK` presses the Windows virtual key `VK` (27 Escape, 13 Enter) and lets it go two frames later.
+
+Each change of the four states is printed to stderr (`mcg script: step S (frame F): mission M, screen S, games G,
+players P`), which is what `mcg_network_game_two_rebuilds` (`docs/multiplayer-port.md`, N12) reads.
+
 ## Test state
 
 A test sets up every global it reads and puts it back. The cell-to-world tables and constants (`tileRowToWorldCoord`,

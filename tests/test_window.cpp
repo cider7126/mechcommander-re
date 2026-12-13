@@ -13,6 +13,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "Camera/camera.h"
@@ -1714,6 +1715,73 @@ TEST(mcg_mission_main_view_shows_terrain) {
     for (int x = 200; x < 600; ++x)
       if (tga[18 + 768 + size_t(479 - y) * 640 + size_t(x)] != 16) ++lit;
   EXPECT(lit > 150 * 400 * 9 / 10);
+}
+
+// MC1-279 (N12): two rebuilds play a network game over this machine's loopback, each headless in its own process,
+// through the real menus (docs/testing.md, "Two rebuilds over the network"): one hosts, the other finds the game on
+// the LAN and joins; the host puts both on teams in the lobby and loads Arena; each buys a mech and a pilot, pairs
+// them and deploys; both play the mission until the joiner leaves it (Escape, Enter), which ends it for both; both
+// pass the results to the main menu and quit there. The scripts' waits keep the two in step.
+std::string lastLine(const std::string& out, const std::string& prefix) {
+  const size_t at = out.rfind(prefix);
+  return at == std::string::npos ? std::string() : out.substr(at, out.find('\n', at) - at);
+}
+
+TEST(mcg_network_game_two_rebuilds) {
+  const fs::path host = fs::path(MCG_TEST_TMP) / "mcg_net_host", join = fs::path(MCG_TEST_TMP) / "mcg_net_join";
+  fs::remove_all(host);
+  fs::remove_all(join);
+  fs::create_directories(host);
+  fs::create_directories(join);
+  const char* logistics =
+      "2500 wait screen 3\n2700 click 105 61\n2900 drag 300 60 100 200\n3000 click 316 299\n3150 click 200 190\n"
+      "3300 drag 300 50 100 200\n3450 click 316 299\n3600 click 105 79\n3750 click 200 125\n"
+      "3850 drag 60 122 420 240\n4000 click 200 190\n4100 drag 60 122 265 65\n4250 click 105 43\n"
+      "4400 drag 36 375 260 60\n4550 click 570 337\n4600 wait mission 7\n";
+  const char* ending = "5500 wait mission 6\n5600 click 537 30\n5800 wait mission 3\n5900 wait screen 1\n6000 click 480 393\n";
+  {
+    std::ofstream h(host / "host.txt");
+    h << "600 click 480 218\n750 click 477 228\n900 click 366 268\n1050 click 557 325\n1200 click 557 315\n"
+         "1300 wait players 2\n1400 click 560 253\n1700 drag 60 361 340 315\n1800 drag 60 361 535 315\n"
+         "1900 click 310 218\n2100 click 375 177\n2200 click 568 397\n2400 click 540 445\n"
+      << logistics << ending;
+    std::ofstream j(join / "join.txt");
+    j << "600 click 480 218\n750 click 477 228\n900 click 366 268\n1100 wait games 1\n1150 click 400 176\n"
+         "1300 click 557 303\n1400 wait players 2\n"
+      << logistics << "5000 key 27\n5100 key 13\n" << ending;
+  }
+  const auto args = [](const fs::path& write, const char* script, const char* net) {
+    return "--game '" + install() + "' --write-dir '" + write.string() + "' --script '" + (write / script).string() +
+           "' --frames 20000 " + net;
+  };
+  int hostStatus = 0, joinStatus = 0;
+  std::string hostOut;
+  std::thread hosting([&] { hostOut = runProgram(args(host, "host.txt", "--host"), hostStatus); });
+  SDL_Delay(3000);
+  const std::string joinOut = runProgram(args(join, "join.txt", "--join 127.0.0.1"), joinStatus);
+  hosting.join();
+  struct Report {
+    const std::string &hostOut, &joinOut;
+    const decltype(check::failures) before = check::failures;
+    ~Report() {
+      if (check::failures == before) return;
+      std::printf("  host's run ends: %s\n  joiner's run ends: %s\n",
+                  hostOut.substr(hostOut.size() > 1500 ? hostOut.size() - 1500 : 0).c_str(),
+                  joinOut.substr(joinOut.size() > 1500 ? joinOut.size() - 1500 : 0).c_str());
+    }
+  } report{hostOut, joinOut};
+  for (const std::string* out : {static_cast<const std::string*>(&hostOut), &joinOut}) {
+    EXPECT(out->find("ssert") == std::string::npos && out->find("SSERT") == std::string::npos);
+    EXPECT(out->find("Fatal") == std::string::npos);
+    EXPECT(out->find("wait timed out") == std::string::npos);
+    EXPECT(out->find(", players 2") != std::string::npos);  // in one session
+    EXPECT(out->find("mission 7, screen 3") != std::string::npos);  // the mission
+    EXPECT(out->find("mission 6, screen 3") != std::string::npos);  // its results
+    EXPECT(lastLine(*out, "mcg script: step").find("mission 3, screen 1, games 0, players 0") != std::string::npos);
+  }
+  EXPECT(hostStatus == 0);
+  EXPECT(joinStatus == 0);
+  EXPECT(joinOut.find("games 1, players 1") != std::string::npos);  // the joiner found the host's game on the LAN
 }
 
 TEST(mcg_refuses_a_mission_it_hasnt_got) {

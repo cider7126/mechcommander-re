@@ -1,15 +1,19 @@
 // The shell where the port leaves the original (FIX (A), docs/shell.md): the command line's words past the frame,
 // the single-copy lock and the error report's folder. Run under the address sanitizer too.
+#include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
 #include "Lib/writefolder.h"
 #include "check.h"
 #include "gui/asystem.h"
+#include "gui/events.h"
 #include "gui/instance.h"
 #include "main.h"
+#include "mission/scenario.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -35,6 +39,7 @@ Parsed parse(const std::string& text) {
   p.line.push_back('\0');
   current = &p;
   shell.globalGameSegment = 0;
+  const auto savedStart = gameHooks.startMultiplayerGame;
   gameHooks.startMultiplayerGame = [](char* a) {
     current->network = true;
     const char* b = current->line.data();
@@ -42,7 +47,7 @@ Parsed parse(const std::string& text) {
     return int32_t(0);
   };
   ParseCommandLine(p.line.data());
-  gameHooks.startMultiplayerGame = nullptr;
+  gameHooks.startMultiplayerGame = savedStart;
   delete[] shell.startupPakFile;
   shell.startupPakFile = nullptr;
   return p;
@@ -150,4 +155,28 @@ TEST(shell_error_report_in_write_folder) {
   EXPECT(fs::exists(dir + "/default.err"));
   EXPECT(!fs::exists(run + "/default.1st"));
   EXPECT(!fs::exists(run + "/default.err"));
+}
+
+// MC1-279: the command line's -network start (StartMultiplayerGame 0x006106a0) with no such file, or a file with no
+// [Multiplayer] block: 0, and no MultiPlayer made.
+TEST(shell_network_start_without_a_multiplayer_file) {
+  namespace fs = std::filesystem;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/shell_network/";
+  fs::create_directories(dir);
+  {
+    std::ofstream fit(dir + "nomp.fit", std::ios::binary);
+    fit << "FITini\r\n[General]\r\nl MissionNumber = 1\r\nFITend\r\n";
+  }
+  char saved[sizeof missionPath];
+  std::memcpy(saved, missionPath, sizeof missionPath);
+  std::snprintf(missionPath, sizeof missionPath, "%s", dir.c_str());
+  void* const savedPlayer = events.MPlayer;
+  events.MPlayer = nullptr;
+  char nosuch[] = "nosuch.fit", nomp[] = "nomp.fit";
+  EXPECT(StartMultiplayerGame(nosuch) == 0);
+  EXPECT(events.MPlayer == nullptr);
+  EXPECT(StartMultiplayerGame(nomp) == 0);
+  EXPECT(events.MPlayer == nullptr);
+  events.MPlayer = savedPlayer;
+  std::memcpy(missionPath, saved, sizeof missionPath);
 }

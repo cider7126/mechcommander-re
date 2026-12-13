@@ -17,12 +17,21 @@
 #include "logistics/logbri.h"
 #include "logistics/loggen.h"
 #include "logistics/logistics.h"
+#include "logistics/logsession.h"
 #include "logistics/misslog.h"
 #include "logistics/mrblock.h"
 #include "main.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
 #include "network/multplyr.h"
+
+// [[Logistics +0x4b8 (the session screen) +0x4cc (team 0) or +0x4d0] +0x4c0] (0x006f5379 to 0x006f539b).
+// FIX (A): docs/fixes.md (Logistics::loadCampaign): no session screen or text: "0" (the original reads through 0).
+const char* logMpResourceText(int32_t team) {
+  auto* screen = static_cast<SessionScreen*>(logFields.sessionScreen);
+  lTextObject* text = screen == nullptr ? nullptr : team == 0 ? screen->team1Points : screen->team2Points;
+  return text != nullptr && text->buffer != nullptr ? text->buffer : "0";
+}
 
 CampaignHooks campaignHooks;
 

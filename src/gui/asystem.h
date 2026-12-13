@@ -248,12 +248,15 @@ extern uint32_t memoryTotalPhys;  // 0x007ab1e4 memoryStatus->dwTotalPhys (+0x8)
 extern int32_t force32MB;         // 0x0080a870
 extern int32_t force16MB;         // 0x0080a874
 
+// MCX.EXE 2.99.7.2601 @ 0x006106a0 ?StartMultiplayerGame@@YAHPAD@Z (StartMultiplayerGame)
+int32_t StartMultiplayerGame(char* name);
+
 struct GameHooks {
   void (*systemInit)() = nullptr;  // stands for systemInit 0x007590d0
   int32_t (*userInit)() = nullptr;  // stands for userInit 0x0075a470
   void (*userDestroy)() = nullptr;  // stands for userDestroy 0x0075a880
-  // StartMultiplayerGame 0x006106a0
-  int32_t (*startMultiplayerGame)(char* address) = nullptr;
+  // test seam: StartMultiplayerGame 0x006106a0
+  int32_t (*startMultiplayerGame)(char* address) = StartMultiplayerGame;
   // globalLogPtr 0x00808634
   bool (*logisticsUp)() = nullptr;
 };

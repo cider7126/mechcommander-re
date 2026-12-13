@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -24,6 +25,7 @@
 #include "gui/display.h"
 #include "gui/events.h"
 #include "main.h"
+#include "network/multplyr.h"
 #include "Camera/viewwin.h"
 #include "crt/strcmpi.h"
 #include "gui/winput.h"
@@ -47,10 +49,58 @@ struct ScriptStep {
   int32_t frame;
   std::string command;
   int32_t a, b, c, d;
+  std::string what;
 };
 std::vector<ScriptStep> script;
+int32_t scriptHeld = 0;
+int32_t scriptWaited = 0;
+int32_t scriptReport[4] = {-1, -1, -1, -1};
+
+// FIX (A): docs/testing.md (the script's wait): ours, not the original's; a wait's states: the mission's flow
+// (Mission +0x00), logistics' screen (screenState), and the session manager's sessions (+0x14) and players (+0x24).
+int32_t scriptState(const std::string& what) {
+  if (what == "mission") return events.mission != nullptr ? events.mission->state : -1;
+  if (what == "screen") return logFields.screenState;
+  if (what == "players" || what == "games") {
+    auto* mp = static_cast<MultiPlayer*>(events.MPlayer);
+    auto* manager = mp != nullptr ? static_cast<SessionManager*>(mp->sessionManager) : nullptr;
+    if (manager == nullptr) return 0;
+    return what == "players" ? manager->players.Size() : manager->sessions.Size();
+  }
+  return -1;
+}
+
+void reportScriptStates(int32_t frame) {
+  const int32_t now[4] = {scriptState("mission"), scriptState("screen"), scriptState("games"), scriptState("players")};
+  if (std::memcmp(now, scriptReport, sizeof now) == 0) return;
+  std::memcpy(scriptReport, now, sizeof now);
+  std::fprintf(stderr, "mcg script: step %d (frame %d): mission %d, screen %d, games %d, players %d\n",
+               frame - scriptHeld, frame, now[0], now[1], now[2], now[3]);
+}
+
+// FIX (A): docs/testing.md (the script's wait): 'STEP wait WHAT N' holds the script's steps until the state WHAT is N,
+// up to 3600 frames; past that the run quits with the line "mcg script: wait timed out".
+bool scriptWaiting(int32_t step) {
+  for (const ScriptStep& s : script) {
+    if (s.command != "wait" || s.frame != step || scriptState(s.what) == s.a) continue;
+    if (++scriptWaited > 3600) {
+      std::fprintf(stderr, "mcg script: wait timed out at step %d: %s is %d, not %d\n", step, s.what.c_str(),
+                   scriptState(s.what), s.a);
+      ::display.postQuit();
+    }
+    return true;
+  }
+  scriptWaited = 0;
+  return false;
+}
 
 void runScript(int32_t frame) {
+  reportScriptStates(frame);
+  if (scriptWaiting(frame - scriptHeld)) {
+    ++scriptHeld;
+    return;
+  }
+  frame -= scriptHeld;
   for (const ScriptStep& s : script) {
     if (s.command == "click" && s.frame == frame) {
       winput::mouseMove(s.a, s.b);
@@ -243,13 +293,15 @@ int run_app(const AppOptions& options) {
     shotEvery = options.screenshotEvery;
     if (!options.script.empty()) shotScreenColors = shell.paletteEntries;
     script.clear();
+    scriptHeld = scriptWaited = 0;
     if (!options.script.empty()) {
       std::ifstream in(options.script);
       std::string text;
       while (std::getline(in, text)) {
         std::istringstream words(text);
-        ScriptStep step{0, "", 0, 0, 0, 0};
+        ScriptStep step{0, "", 0, 0, 0, 0, ""};
         if (words >> step.frame >> step.command && step.command[0] != '#') {
+          if (step.command == "wait") words >> step.what;
           words >> step.a >> step.b >> step.c >> step.d;
           script.push_back(step);
         }

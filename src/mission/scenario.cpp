@@ -2,6 +2,7 @@
 #include "mission/scenario.h"
 #include "network/multplyr.h"
 
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 
@@ -70,7 +71,14 @@ namespace {
 constexpr int32_t TIMER_BASE = 0x49f1;
 
 bool inRange(const Scenario* s, int32_t objective) { return objective >= 0 && objective < s->numObjectives; }
-uint32_t gameClock() { return scenarioHooks.timeGetTime ? scenarioHooks.timeGetTime() : 0; }
+// FIX (A): docs/fixes.md (Scenario::update): timeGetTime 0x0077a304 (import) is a steady clock in milliseconds; the
+// hook is a test seam.
+uint32_t gameClock() {
+  if (scenarioHooks.timeGetTime) return scenarioHooks.timeGetTime();
+  return uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now().time_since_epoch())
+                      .count());
+}
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0072fa10 ?update@Scenario@@QAEJXZ (Scenario::update)
