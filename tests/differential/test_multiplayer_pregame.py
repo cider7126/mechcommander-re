@@ -10,7 +10,8 @@ handler on a random body, handleAppChat and TestMsgCallback on a message, getChe
 application callback on the pre-game kinds. After each: the DirectPlay calls with the messages' bytes, the stand-ins'
 calls in order, the manager, MultiPlayer's words, the pilots' flags, the asserts.
 
-Stood in for on both sides, logged: MPPlayerLights::setPlayerStatus and Logistics::initializeMultiplayer (M2b),
+Stood in for on both sides, logged: MPPlayerLights::setPlayerStatus and Logistics::initializeMultiplayer (ported in
+MC1-284 and MC1-285, tested in test_logistics_multi.py and tests/test_logmulti_bounds.cpp),
 SessionScreen's assignPlayer, setTeam1RP, setTeam2RP, its vtable slot 0x40, setTeamTechBase, fileReport and loadMission
 (M3), Logistics::handlePrepareScenarioMessage, and through the port's seams aSystem::RemoveTimer,
 SoundSystem::playBettySample, Logistics::setUpSessionScreen, loadCampaign and setUpBriefingScreen; the ABL debugger's

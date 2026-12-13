@@ -251,6 +251,20 @@ def difficulty(o, probe, level, player, enemy):
     probe.probe_difficulty(level, (ctypes.c_int32 * 2)(*player), (ctypes.c_int32 * 2)(*enemy))
 
 
+def child(script, args):
+    """A command and environment running `script` with `args` in a process of its own, under asan_python.py's set-up when
+    this one runs under it (the interpreter with ASan's runtime and the environment's packages)."""
+    cmd = [sys.executable, '-I', script] + list(args)
+    site = os.environ.get('MCG_SITE_PACKAGES')
+    if site:
+        cmd = [os.environ.get('MCG_ASAN_PYTHON', sys.executable), '-I', '-c', 'import runpy, sys; sys.path.insert(0, {!r}); '
+               'sys.argv = {!r}; runpy.run_path({!r}, run_name="__main__")'.format(site, [script] + list(args), script)]
+    env = dict(os.environ)
+    if 'MCG_ASAN_RUNTIME' in os.environ:
+        env['DYLD_INSERT_LIBRARIES'] = os.environ['MCG_ASAN_RUNTIME']
+    return cmd, env
+
+
 def finish(ok, line):
     """Print the result line and leave: exit 0 when it matched, 1 when it didn't. os._exit, past ctypes' and
     Unicorn's teardown."""

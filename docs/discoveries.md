@@ -1966,3 +1966,20 @@ When a mission ends the game writes the next mission's starting force from what 
   theirs are written over; with four or more on the second, its mech lists run on into the first team's vehicle lists.
   The first team's third player's lists are never freed when the network game ends.
 - Every vehicle in a network mission gets a new crew (`PCREWB`, `pbrain`) of its own; a mech keeps its own pilot.
+
+## Units, chat and players coming and going in a network game's logistics (MC1-285)
+
+- When a player deploys a mech the game can't file under that player (no list of theirs), it writes `nomechlist.log`
+  (the player, their id and the owners of the six mech lists) and asks for the file to be saved: a leftover debugging
+  aid from the network tests.
+- A teammate's deployed unit shows on your briefing screen in its slot, and the team's tonnage is counted again; when
+  they take it back, the slot is drawn empty again. The other team's units are kept out of sight.
+- A chat line arriving in logistics plays the chat sound and starts the current screen's chat timer (the briefing, the
+  purchase or the mech lab screen), except on the briefing screen in its second state, where the line appears silently.
+- When a player leaves, a dialog names them and closes itself after five seconds. If a dialog whose OK leaves the game
+  is already up, the lost player's waits until that one is closed (its OK still leaves).
+- The players' lights in the session screen: a waiting player's light has a mark over it; once the first player is
+  ready, the ready players' lights blink green twice a second. With six players, a status sent for someone not among
+  them (a player who has left) is written over the lights' width, so the ready lights then blink in the wrong places;
+  with a status of 0 the width is 0, and pointing at the lights crashes the original (a division by zero; the rebuild
+  ignores it).

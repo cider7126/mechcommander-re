@@ -89,6 +89,8 @@ int32_t missionPrepareScenario(void* log, char* name, const char* bridge);  // L
 void* missionNewLogistics();                                  // operator new 0x007602a4 (0x1908 bytes) and Logistics' inline constructor
 void missionLogisticsInit(void* log);                         // Logistics::init 0x006edcc0
 void missionLobbyFailedDialog(void* log, const char* text);   // Mission::init's lobby-failed dialog 0x0072a310..0x0072a3c7
+// LogisticsChatCallback 0x006fe650 (logistics/logmulti.cpp)
+void LogisticsChatCallback(class FIDPMessage* message, void* data);
 struct MissionHooks {
   // the real operator new 0x007602a4 and Logistics' inline constructor by default (a test seam)
   void* (*newLogistics)() = missionNewLogistics;
@@ -108,7 +110,7 @@ struct MissionHooks {
   void (*lobbyFailedDialog)(void* log, const char* text) = missionLobbyFailedDialog;
   // MissionLogisticsBridge::missionResultsStartingFitWriter 0x007111e0 (the real writer by default)
   int32_t (*writeBridge)(char* name) = missionWriteBridge;
-  void (*logisticsChat)(class FIDPMessage* message, void* data) = nullptr;  // stands for LogisticsChatCallback 0x006fe650 (MC1-211)
+  void (*logisticsChat)(class FIDPMessage* message, void* data) = LogisticsChatCallback;  // test seam: 0x006fe650 (MC1-285)
   void (*checkForCDInDrive)(int32_t planet, int32_t flag) = nullptr;  // stands for checkForCDInDrive 0x00758da0 (MC1-191)
   void (*killTheGame)() = nullptr;  // stands for killTheGame 0x00758d50 (MC1-191)
   // FIX (A): docs/fixes.md (Mission): GetSystemTime and GetDriveTypeA.

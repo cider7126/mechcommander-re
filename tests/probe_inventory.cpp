@@ -72,10 +72,10 @@ int32_t item_position(InventoryList* list, int32_t index) {
 // masters: n * 4 ints (masterID, form, type, 0); ranges: n floats (the long range); names: n * 30 bytes.
 PROBE void probe_inv_setup(int32_t n, const int32_t* masters, const float* ranges, const char* names, int32_t idCount,
                            const uint32_t* idTable, const int32_t* values, const char* path, const char* desc) {
-  invMasters.assign(size_t(n), MasterComponent());
+  invMasters.assign(size_t(n < 0x100 ? 0x100 : n), MasterComponent());
+  std::memset(static_cast<void*>(invMasters.data()), 0, invMasters.size() * sizeof(MasterComponent));
   for (int32_t i = 0; i < n; ++i) {
     MasterComponent& mc = invMasters[size_t(i)];
-    std::memset(&mc, 0, sizeof mc);
     mc.masterID = masters[i * 4];
     mc.form = masters[i * 4 + 1];
     mc.weapon.type = int16_t(masters[i * 4 + 2]);
@@ -1666,4 +1666,133 @@ PROBE int32_t probe_lm_dump(int32_t* out, char* text, int32_t size) {
 PROBE int32_t probe_lm_commander(int32_t kind, int32_t h, int32_t index) {
   if (kind == 1) return brNodeAt(pilVehicleLists[size_t(h)]->head, index)->commanderId;
   return brNodeAt(mechLists[size_t(h)]->head, index)->commanderId;
+}
+
+// MC1-285's (test_logistics_force.py): Logistics' force messages (M2b) on MC1-284's network game.
+namespace {
+std::vector<int32_t> lfSent;
+LogMech* lfMech(int32_t h, int32_t index) { return brNodeAt(mechLists[size_t(h)]->head, index); }
+}  // namespace
+// The sends caught: group, size and the bytes of each.
+PROBE void probe_lf_hooks() {
+  lfSent.clear();
+  briefingHooks = BriefingHooks{};
+}
+// artPath, short: RemoveForceAtDropSlot's picture name fits the original's 64 bytes only with the game's short paths.
+PROBE void probe_lf_art(const char* art) { std::snprintf(artPath, sizeof artPath, "%s", art); }
+// Each round, after the world's set-up clears them: the stood-in blocks freed and logged as the pilots test's.
+PROBE void probe_lf_blocks() {
+  logMechHooks.destroyBlock = pilDestroyBlock;
+  logVehicleHooks.destroyBlock = pilDestroyBlock;
+  logMultiHooks.sendToGroup = [](void*, uint32_t group, void* message, uint32_t size) {
+    lfSent.push_back(int32_t(group));
+    lfSent.push_back(int32_t(size));
+    for (uint32_t i = 0; i < size; ++i) lfSent.push_back(static_cast<uint8_t*>(message)[i]);
+  };
+}
+PROBE int32_t probe_lf_sent(int32_t* out, int32_t cap) {
+  const int32_t n = int32_t(lfSent.size());
+  if (n > cap) return -n;
+  std::memcpy(out, lfSent.data(), lfSent.size() * 4);
+  lfSent.clear();
+  return n;
+}
+// Logistics' list `which` (0..5 mechs, 6..11 vehicles, 12 mpWarriors) as a handle of the mech or pilot tests' kind.
+// kind 0 a mech list, 1 a vehicle list (a fourth enemy's mech list lies at 6..: docs/logistics.md, M2), 2 mpWarriors
+PROBE int32_t probe_lf_adopt(int32_t which, int32_t kind) {
+  if (kind == 0) {
+    mechLists.push_back(static_cast<LogMechList*>(logFields.mpLists[which]));
+    return int32_t(mechLists.size()) - 1;
+  }
+  if (kind == 1) {
+    pilVehicleLists.push_back(static_cast<LogVehicleList*>(logFields.mpLists[which]));
+    return int32_t(pilVehicleLists.size()) - 1;
+  }
+  pilWarriorLists.push_back(logFields.mpWarriors);
+  return int32_t(pilWarriorLists.size()) - 1;
+}
+PROBE void probe_lf_mech(int32_t h, int32_t index, int32_t pilot, int32_t variant, int32_t nameIndex) {
+  LogMech* m = lfMech(h, index);
+  m->pilot = pilot, m->nameVariant = variant, m->nameIndex = nameIndex;
+}
+PROBE void probe_lf_vehicle(int32_t h, int32_t index, int32_t nameIndex) {
+  brNodeAt(pilVehicleLists[size_t(h)]->head, index)->nameIndex = nameIndex;
+}
+// op 0 SendAddMechMessage (mech list h's index), 1 SendAddVehicleMessage (vehicle list h's), 2 SendRemoveForceMessage,
+// 3 HandleDeployForceMessage, 4 HandleRemoveForceMessage, 5 FindMPMechList, 6 FindMPVehicleList (the list's place in
+// mpLists, -1 none; FindMPMechList's index in *found).
+PROBE int32_t probe_lf_call(int32_t op, int32_t h, int32_t index, int32_t row, int32_t column, uint32_t from,
+                            const uint8_t* message, int32_t teammate, int32_t* found) {
+  Logistics log;
+  auto place = [](void* list) {
+    for (int32_t i = 0; i < 12; ++i)
+      if (list != nullptr && logFields.mpLists[i] == list) return i;
+    return -1;
+  };
+  switch (op) {
+    case 0: log.SendAddMechMessage(lfMech(h, index), row, column); return 0;
+    case 1: log.SendAddVehicleMessage(brNodeAt(pilVehicleLists[size_t(h)]->head, index), row, column); return 0;
+    case 2: log.SendRemoveForceMessage(row, column); return 0;
+    case 3: log.HandleDeployForceMessage(from, message); return 0;
+    case 4: log.HandleRemoveForceMessage(from, message); return 0;
+    case 5: return place(log.FindMPMechList(from, teammate, found));
+    case 6: return place(log.FindMPVehicleList(from, teammate));
+    default: return -2;
+  }
+}
+// Each network list's units: commander, part flag, drop row and column, and a mech's warrior's id (-1 none); then the
+// drop slots' units by list place and index (-1 none).
+// A mech's pilot's id, -2 once it has left mpWarriors (a remove from another player frees it: docs/discoveries.md).
+static int32_t lfWarriorId(LogWarrior* w) {
+  if (w == nullptr) return -1;
+  for (LogWarrior* x = logFields.mpWarriors != nullptr ? logFields.mpWarriors->head : nullptr; x != nullptr; x = x->next)
+    if (x == w) return w->id;
+  return -2;
+}
+PROBE int32_t probe_lf_units(int32_t* out) {
+  std::vector<int32_t> v;
+  for (int32_t i = 0; i < 12; ++i) {
+    if (logFields.mpLists[i] == nullptr) continue;
+    if (i < 6) {
+      for (LogMech* m = static_cast<LogMechList*>(logFields.mpLists[i])->head; m != nullptr; m = m->next)
+        v.insert(v.end(), {m->commanderId, m->field84, m->dropRow, m->dropColumn, lfWarriorId(m->warrior)});
+    } else {
+      for (LogVehicle* x = static_cast<LogVehicleList*>(logFields.mpLists[i])->head; x != nullptr; x = x->next)
+        v.insert(v.end(), {x->commanderId, x->field84, x->dropRow, x->dropColumn});
+    }
+    v.push_back(-5);
+  }
+  for (auto& team : logFields.dropSlots)
+    for (DropSlot* s : team) {
+      int32_t where = -1, at = -1;
+      if (s != nullptr && s->unit != nullptr) {
+        for (int32_t i = 0; i < 12 && where < 0; ++i) {
+          if (logFields.mpLists[i] == nullptr) continue;
+          int32_t k = 0;
+          if (i < 6) {
+            for (LogMech* m = static_cast<LogMechList*>(logFields.mpLists[i])->head; m != nullptr; m = m->next, ++k)
+              if (m == s->unit) where = i, at = k;
+          } else {
+            for (LogVehicle* x = static_cast<LogVehicleList*>(logFields.mpLists[i])->head; x != nullptr; x = x->next, ++k)
+              if (x == s->unit) where = i, at = k;
+          }
+        }
+        if (where < 0) where = 99;
+      }
+      v.push_back(where);
+      v.push_back(at);
+    }
+  std::memcpy(out, v.data(), v.size() * 4);
+  return int32_t(v.size());
+}
+// deleteMech's call to the lab screen's pane (removeFromInventoryPane), logged: 1 a repair block, 0 none.
+namespace {
+std::vector<int32_t> lfPane;
+}  // namespace
+PROBE int32_t probe_lf_pane(int32_t* out) {
+  logMechHooks.removeFromInventoryPane = [](void* block) { lfPane.push_back(block != nullptr); };
+  const int32_t n = int32_t(lfPane.size());
+  std::memcpy(out, lfPane.data(), lfPane.size() * 4);
+  lfPane.clear();
+  return n;
 }

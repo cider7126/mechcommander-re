@@ -12,6 +12,7 @@
 #include "check.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
+#include "logistics/logbri.h"
 #include "logistics/loggen.h"
 #include "logistics/logistics.h"
 #include "main.h"
@@ -222,4 +223,165 @@ TEST(logmulti_bounds_scenario_without_a_home_team) {
     ++zeros;
   EXPECT(zeros == 4);  // colors 6 and 7 twice each (the home slot's is color 0)
   EXPECT(out.find("FITend\r\n\r\n") != std::string::npos);
+}
+
+// MC1-285 (logistics/logmulti.cpp, docs/fixes.md). 0x006fd5e0: an id with no list Asserts and writes nomechlist.log, where
+// the original reads the name of the player GetPlayer did not find (null + 4); the port writes no name.
+TEST(logmulti_bounds_find_without_a_player) {
+  World world("logmulti_find");
+  session(2, 1);
+  int32_t index = 7;
+  EXPECT(Logistics().FindMPMechList(99, 1, &index) == nullptr);
+  EXPECT(index == -1 && asserts == 1);
+  EXPECT(assertsSeen.find(" Could not find a List to add mech to.  Save nomechlist.log file!!!!!!!!! ") != std::string::npos);
+  const std::string log = slurp("nomechlist.log");
+  EXPECT(log.find("Deploying mech - isTeammate = 1\n") != std::string::npos || log.find("Deploying mech - isTeammate = 1\r\n") != std::string::npos);
+  EXPECT(log.find("Player is with id: 99") != std::string::npos);
+  EXPECT(log.find("Friendly List DPID 2 = NULL List!") != std::string::npos && log.find("Enemy List DPID 0 = NULL List!") != std::string::npos);
+  EXPECT(Logistics().FindMPVehicleList(99, 0) == nullptr && asserts == 2);
+}
+
+// 0x006fdbd0: row 3 (a slot past the 12) writes past both teams' drop slots; a sender with no list, or a mech, pilot or
+// vehicle name past the network lists, adds through 0. The port leaves them.
+TEST(logmulti_bounds_deploy_without_a_slot_or_list) {
+  World world("logmulti_deploy");
+  MultiPlayer& mp = session(3, 2);
+  uint8_t buffer[500] = {};
+  logFields.field18f8 = buffer;
+  for (auto& team : logFields.dropSlots)
+    for (auto*& s : team) s = new DropSlot{};
+  uint8_t message[0x20] = {0x20, 0x10};
+  message[8] = 1 | 3 << 4;  // a mech of the Inner Sphere, row 3
+  Logistics log;
+  log.HandleDeployForceMessage(3, message);
+  EXPECT(asserts == 0);
+  for (auto& team : logFields.dropSlots)
+    for (DropSlot* s : team) EXPECT(s->unit == nullptr);
+  message[8] = 1 | 2 << 4;  // row 2: no list for player 3
+  log.HandleDeployForceMessage(3, message);
+  EXPECT(asserts == 1);
+  message[8] = 0 | 2 << 4;  // a vehicle: no list either
+  log.HandleDeployForceMessage(3, message);
+  EXPECT(asserts == 2);
+  // Lists, but names past the network lists (netMechs, netWarriors and netVehicles empty).
+  auto* mechs = new LogMechList;
+  mechs->owner = 3;
+  auto* vehicles = new LogVehicleList;
+  vehicles->owner = 3;
+  logFields.mpLists[3] = mechs, logFields.mpLists[9] = vehicles;
+  message[8] = 1 | 2 | 2 << 4;  // (Clan: the other team's lists)
+  log.HandleDeployForceMessage(3, message);
+  message[8] = 0 | 2 | 2 << 4;
+  log.HandleDeployForceMessage(3, message);
+  EXPECT(asserts == 2 && mechs->count == 0 && vehicles->count == 0);
+  for (auto& team : logFields.dropSlots)
+    for (DropSlot* s : team) EXPECT(s->unit == nullptr);
+  EXPECT(mp.localPlayer == 0);
+}
+
+// 0x006fde70: a slot outside the 12, a drop slot not made, a unit whose sender has no list (removeMech and removeVehicle
+// through 0) or a mech with no pilot (its id read through 0): the port takes the unit off its slot and leaves the rest.
+TEST(logmulti_bounds_remove_without_a_list) {
+  World world("logmulti_remove");
+  session(3, 2);
+  Logistics log;
+  EXPECT(log.RemoveForceAtDropSlot(-1, 3, 0) == 0 && log.RemoveForceAtDropSlot(12, 3, 0) == 0);
+  EXPECT(log.RemoveForceAtDropSlot(4, 3, 0) == 0);  // no drop slot
+  for (auto& team : logFields.dropSlots)
+    for (auto*& s : team) s = new DropSlot{};
+  logFields.mpWarriors = new LogWarriorList;
+  static LogMech mech;
+  std::memset(static_cast<void*>(&mech), 0, sizeof mech);
+  mech.one = 1;
+  static LogVehicle vehicle;
+  std::memset(static_cast<void*>(&vehicle), 0, sizeof vehicle);
+  vehicle.two = 2;
+  logFields.dropSlots[1][4]->unit = &mech;
+  logFields.dropSlots[1][5]->unit = &vehicle;
+  EXPECT(log.RemoveForceAtDropSlot(4, 3, 0) == 1 && asserts == 1);
+  EXPECT(log.RemoveForceAtDropSlot(5, 3, 0) == 1 && asserts == 2);
+  EXPECT(logFields.dropSlots[1][4]->unit == nullptr && logFields.dropSlots[1][5]->unit == nullptr);
+  EXPECT(log.RemoveForceAtDropSlot(4, 3, 0) == 0 && asserts == 2);
+}
+
+// 0x006fe1c0: a mech whose pilot is not in warriorsB reads the pilot's name index through 0 (the port leaves 0xff); more
+// copies than the 500-byte message holds ((500 - 0xd) / 2) write past Logistics +0x18f8's buffer.
+TEST(logmulti_bounds_send_keeps_to_the_message) {
+  World world("logmulti_send");
+  session(2, 2);
+  static uint8_t buffer[600];
+  std::memset(buffer, 0xee, sizeof buffer);
+  logFields.field18f8 = buffer;
+  logFields.warriorsB = new LogWarriorList;
+  static uint32_t sentSize = 0;
+  static int32_t sends = 0;
+  sentSize = 0, sends = 0;
+  logMultiHooks.sendToGroup = [](void*, uint32_t, void*, uint32_t size) { sentSize = size, ++sends; };
+  auto* inventory = new InventoryList;
+  static LogInventoryItem item;
+  std::memset(static_cast<void*>(&item), 0, sizeof item);
+  item.masterId = 9;
+  LogInventoryStat** tail = &item.stats;
+  for (int32_t k = 0; k < 300; ++k) {
+    *tail = inventory->createStat(uint8_t(k), 0, 0, 0, 0, 1, 0xff);
+    tail = &(*tail)->next;
+  }
+  inventory->head = &item;
+  static LogMech mech;
+  std::memset(static_cast<void*>(&mech), 0, sizeof mech);
+  mech.one = 1, mech.pilot = 4, mech.inventory = inventory;
+  Logistics().SendAddMechMessage(&mech, 1, 2);
+  const uint32_t most = (500 - 0xd) / 2;
+  EXPECT(sends == 1 && sentSize == most * 2 + 0xd && buffer[0xc] == uint8_t(most));
+  EXPECT(buffer[10] == 0xff && buffer[0xd] == 9 && buffer[0xd + 2 * (most - 1)] == 9);
+  for (size_t i = 0xd + 2 * most; i < sizeof buffer; ++i) EXPECT(buffer[i] == 0xee);
+  EXPECT(asserts == 0);
+}
+
+// 0x00700310 and 0x00700330: an index outside the six ids writes past them; more than six players walk past the ids
+// (the port stops at six, where the original's seventh is lightWidth: an unknown id's status lands there, kept);
+// 0x00700620 divides by lightWidth 0.
+TEST(logmulti_bounds_lights_keep_to_their_six) {
+  alignas(MPPlayerLights) static uint8_t room[sizeof(MPPlayerLights)];
+  auto* lights = ::new (static_cast<void*>(room)) MPPlayerLights();
+  lights->numPlayers = 9;
+  lights->lightWidth = 7;
+  lights->setPlayerID(-1, 5);
+  lights->setPlayerID(6, 5);
+  lights->setPlayerID(8, 5);
+  for (uint32_t id : lights->ids) EXPECT(id == 0);
+  for (int32_t s : lights->status) EXPECT(s == 0);  // (ids[6] and ids[8]: status[0] and status[2])
+  EXPECT(lights->lightWidth == 7 && lights->numPlayers == 9);  // (ids[-1]: numPlayers)
+  for (int32_t i = 0; i < 6; ++i) lights->setPlayerID(i, uint32_t(i + 1));
+  lights->setPlayerStatus(42, 3);  // (a status past 2: no light, no draw)
+  EXPECT(lights->lightWidth == 7);
+  for (int32_t s : lights->status) EXPECT(s == 0);
+  lights->parent = reinterpret_cast<aObject*>(room);  // (only tested for null)
+  lights->lightWidth = 0;
+  aEvent event;
+  event.type = 1;
+  event.x = 0x100;
+  lights->handleEvent(&event);
+  lights->parent = nullptr;
+  EXPECT(lights->lightWidth == 0);
+}
+
+// 0x006fe670: the server's prepare-scenario message (kind 0x1006, and sendPrepareScenario on the server itself) plays
+// sample 0x3a and starts the network mission (Logistics +0x1904), the briefing's start stood in for.
+TEST(logmulti_prepare_scenario_starts_the_network_mission) {
+  World world("logmulti_prepare");
+  const BriefingScreenHooks savedBrief = briefingScreenHooks;
+  const LogGenHooks savedLog = logGenHooks;
+  static int32_t sample = 0;
+  static char* started = nullptr;
+  sample = 0, started = nullptr;
+  logGenHooks.playSample = [](uint32_t bite) { return sample = int32_t(bite); };
+  briefingScreenHooks.startScenario = [](char* name) { started = name; };
+  static char name[] = "mpmission";
+  logFields.networkMission = name;
+  EXPECT(multiPlayerHooks.handlePrepareScenarioMessage == logHandlePrepareScenarioMessage);
+  multiPlayerHooks.handlePrepareScenarioMessage();
+  EXPECT(sample == 0x3a && started == name);
+  briefingScreenHooks = savedBrief;
+  logGenHooks = savedLog;
 }

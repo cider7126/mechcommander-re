@@ -77,9 +77,9 @@ class BriefingScreen : public lObject {
 
 // FIX (A): docs/fixes.md (BriefingHooks)
 struct BriefingHooks {
-  void (*sendAddMech)(LogMech* mech, int32_t row, int32_t column) = nullptr;        // stands for Logistics::SendAddMechMessage 0x006fe1c0
-  void (*sendAddVehicle)(LogVehicle* vehicle, int32_t row, int32_t column) = nullptr;  // stands for Logistics::SendAddVehicleMessage 0x006fe330
-  void (*sendRemoveForce)(int32_t row, int32_t column) = nullptr;                   // stands for Logistics::SendRemoveForceMessage 0x006fe160
+  void (*sendAddMech)(LogMech* mech, int32_t row, int32_t column) = logSendAddMech;  // test seam: 0x006fe1c0 (MC1-285)
+  void (*sendAddVehicle)(LogVehicle* vehicle, int32_t row, int32_t column) = logSendAddVehicle;  // test seam: 0x006fe330 (MC1-285)
+  void (*sendRemoveForce)(int32_t row, int32_t column) = logSendRemoveForce;  // test seam: 0x006fe160 (MC1-285)
 };
 extern BriefingHooks briefingHooks;
 

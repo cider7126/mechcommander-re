@@ -31,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import test_logistics_bridge as tb  # noqa: E402
 import test_logistics_scenario as ts  # noqa: E402
-from original import finish  # noqa: E402
+from original import child, finish  # noqa: E402
 from test_widgets import Fail  # noqa: E402
 
 I32, U32, S = ctypes.c_int32, ctypes.c_uint32, ctypes.c_char_p
@@ -406,7 +406,8 @@ def main():
     total, done_rounds, k = {}, 0, 0
     while done_rounds < rounds:
         n = min(10, rounds - done_rounds)
-        done = subprocess.run([sys.executable, '-I', __file__, 'chunk', str(n), str(seed + k)], capture_output=True, text=True)
+        cmd, env = child(__file__, ['chunk', str(n), str(seed + k)])
+        done = subprocess.run(cmd, capture_output=True, text=True, env=env)
         line = next((ln for ln in reversed(done.stdout.splitlines()) if ln.startswith(('OK', 'FAIL'))), '')
         if done.returncode != 0 or not line.startswith('OK'):
             finish(False, f'chunk {k} (seed {seed + k}): {line or done.stderr.strip()[-600:]}')

@@ -1118,6 +1118,11 @@ TEST(gui_logistics_dialogs_guards) {
   writePicture(dir + "dbox_bottom.tga", 30, 8, 7);
   writePicture(dir + "bh_okay.tga", 20, 10, 5);
   writePicture(dir + "bg_okay.tga", 20, 10, 6);
+  for (int32_t k = 0; k <= 6; ++k) writePicture(dir + "logart/lsc_p" + std::to_string(k) + ".tga", 10, 16, uint8_t(0x40 + k));
+  writePicture(dir + "logart/lsc_ph.tga", 6, 4, 0x50);
+  writePicture(dir + "logart/lsc_pn.tga", 10, 16, 0x51);
+  writePicture(dir + "logart/lsc_pg.tga", 6, 4, 0x52);
+  writePicture(dir + "logart/lsc_pg1.tga", 6, 4, 0x53);
   char savedArt[sizeof artPath];
   std::memcpy(savedArt, artPath, sizeof artPath);
   artPath[0] = 0;
@@ -2149,6 +2154,227 @@ TEST(gui_startup_guards) {
   events.screenWindow = savedScreen;
   useSound = savedUse;
   soundSystem = savedSound;
+}
+
+// MC1-285: a chat to self in logistics, and a lost player. After initializeMultiplayer the chat callback is LogisticsChatCallback 0x006fe650
+// (0x006f0a27), which sendChat calls with no check (0x0060666e): on the briefing screen, not yet planning, it starts the
+// briefing's chat timer once, plays the chat sound and writes the line; planning, only the line; on the purchase or the
+// lab screen, that screen's timer once (7, 8), the sound and the line; elsewhere the sound and the line; with no Logistics
+// (globalLogPtr), nothing (the original reads through 0: FIX (A), docs/fixes.md). 0x006fe570 with no MPlayer, or a player
+// not in the session, reads through 0 (the port names no one), then shows the dialog 0x006fe470.
+TEST(gui_logistics_chat_lost_player_lights) {
+  Gui g;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/gui_logistics_chat_lost_player_lights/";
+  std::filesystem::remove_all(dir);
+  std::filesystem::create_directories(dir + "logart");
+  writeBar(dir, 14);
+  writePicture(dir + "logart/lsbdw04.tga", 40, 10, 0x24);
+  writeBytes(dir + "two.txt", {65, 66, 0x25, 0x63, 66, 0x25});
+  writePicture(dir + "dbox_top.tga", 30, 8, 5);
+  writePicture(dir + "dbox_middle.tga", 30, 4, 6);
+  writePicture(dir + "dbox_bottom.tga", 30, 8, 7);
+  writePicture(dir + "bh_okay.tga", 20, 10, 5);
+  writePicture(dir + "bg_okay.tga", 20, 10, 6);
+  for (int32_t k = 0; k <= 6; ++k) writePicture(dir + "logart/lsc_p" + std::to_string(k) + ".tga", 10, 16, uint8_t(0x40 + k));
+  writePicture(dir + "logart/lsc_ph.tga", 6, 4, 0x50);
+  writePicture(dir + "logart/lsc_pn.tga", 10, 16, 0x51);
+  writePicture(dir + "logart/lsc_pg.tga", 6, 4, 0x52);
+  writePicture(dir + "logart/lsc_pg1.tga", 6, 4, 0x53);
+  char savedArt[sizeof artPath];
+  std::memcpy(savedArt, artPath, sizeof artPath);
+  artPath[0] = 0;
+  const std::filesystem::path savedDir = std::filesystem::current_path();
+  std::filesystem::current_path(dir);
+  std::vector<uint8_t> fontData = dotFont();
+  aFont dots;
+  dots.data = fontData.data();
+  for (int i = 0; i < 256; ++i) dots.colors[i] = uint8_t(i);
+  const auto savedFonts = guiFonts;
+  guiFonts.lgBlackFont = guiFonts.lgGreyFont = guiFonts.lgWhiteFont = guiFonts.blackFont = guiFonts.greenFont = &dots;
+  guiFonts.medBlackFont = guiFonts.medWhiteFont = guiFonts.medRedFont = guiFonts.medBlueFont = &dots;
+  guiFonts.redFont = guiFonts.blueFont = guiFonts.yellowDropFont = &dots;
+  for (auto& row : guiFonts.fonts)
+    for (auto& f : row) f = &dots;
+  application->smuti.init("two.txt", nullptr, 40);
+  static int32_t asserts = 0, sample = 0;
+  asserts = sample = 0;
+  const AssertHooks savedHooks = assertHooks;
+  assertHooks.showDialog = [](const char*, uint32_t) {
+    ++asserts;
+    assertState.errorReturn = ERROR_RETURN_IGNORE;
+  };
+  const LogGenHooks savedLog = logGenHooks;
+  logGenHooks.playSample = [](uint32_t bite) { return sample = int32_t(bite); };
+  const LogisticsFields savedFields = logFields;
+  UserHeap* const savedHeap = logisticsHeap;
+  logisticsHeap = new UserHeap;
+  EXPECT(logisticsHeap->init(0x100000, "LogisticsHeap") == 0);
+  void* const savedGlobalLog = globalLogPtr;
+  Logistics logistics;
+  globalLogPtr = &logistics;
+  void* const savedMPlayer = events.MPlayer;
+
+  auto* chat = new LogChatWindow;
+  chat->init(0, 0, 200, 60, 190 * 20);
+  logFields.chatWindow = chat;
+  auto* briefing = static_cast<BriefingScreen*>(lObject::newBlock(sizeof(BriefingScreen), 0x5c8));
+  ::new (static_cast<void*>(briefing)) BriefingScreen();
+  EXPECT(briefing->lObject::init(0, 0, 0x40, 0x20, nullptr, nullptr) == 0);
+  logFields.briefingScreen = briefing;
+  logFields.currentScreen = briefing;
+
+  SessionManager& m = testSessionClear();
+  testSessionAdd(1, 0, "P1", true);
+  m.localId = 1;
+  MultiPlayer p;
+  uint8_t buffer[0x200] = {};
+  p.sessionManager = &m;
+  p.messageBuffer = buffer;
+  p.sendingToSelf = 1;
+  events.MPlayer = &p;
+  EXPECT(missionHooks.logisticsChat == LogisticsChatCallback);
+  p.chatCallback = missionHooks.logisticsChat;  // as initializeMultiplayer (0x006f0a27)
+
+  const auto pane = [&] {
+    lPort* port = chat->scroll->lport();
+    const uint8_t* bits = port->bitmap()->buffer;
+    return std::vector<uint8_t>(bits, bits + port->width() * port->height());
+  };
+  const std::vector<uint8_t> empty = pane();
+  EXPECT(p.sendChat(0, "hello") == 0);
+  EXPECT(briefing->field4d4 == 1 && briefing->chatTimer == 1 && sample == 0x14);
+  const std::vector<uint8_t> first = pane();
+  EXPECT(first != empty);
+  // Planning: the line only.
+  briefing->state = 1;
+  briefing->chatTimer = 0;
+  sample = 0;
+  EXPECT(p.sendChat(0, "again") == 0);
+  EXPECT(briefing->chatTimer == 0 && sample == 0 && pane() != first);
+  // The purchase and lab screens: their timer once, then the sound only; elsewhere the sound only.
+  auto* purchase = new LogInvScreen;
+  purchase->lObject::init(0, 0, 0x40, 0x20, nullptr, nullptr);
+  auto* lab = new LogInvScreen;
+  lab->lObject::init(0, 0, 0x40, 0x20, nullptr, nullptr);
+  logFields.purchaseScreen = purchase;
+  logFields.labScreen = lab;
+  for (LogInvScreen* screen : {purchase, lab}) {
+    logFields.currentScreen = screen;
+    for (int32_t k = 0; k < 2; ++k) {
+      briefing->chatTimer = 0;
+      sample = 0;
+      EXPECT(p.sendChat(0, "shop") == 0);
+      EXPECT(screen->timerOn == 1 && briefing->chatTimer == 1 && sample == 0x14);
+    }
+  }
+  application->RemoveTimer(purchase, 7);
+  application->RemoveTimer(lab, 8);
+  logFields.currentScreen = chat;
+  briefing->chatTimer = 0;
+  sample = 0;
+  EXPECT(p.sendChat(0, "away") == 0);
+  EXPECT(briefing->chatTimer == 1 && sample == 0x14);
+  logFields.currentScreen = briefing;
+  briefing->chatTimer = 0;
+  sample = 0;
+  // No Logistics: nothing.
+  const std::vector<uint8_t> second = pane();
+  globalLogPtr = nullptr;
+  briefing->state = 0;
+  EXPECT(p.sendChat(0, "lost") == 0);
+  EXPECT(briefing->chatTimer == 0 && sample == 0 && pane() == second);
+  EXPECT(asserts == 0);
+
+  // A lost player: no MPlayer, one not in the session, one in it.
+  globalLogPtr = &logistics;
+  aObject* const savedScreenWindow = events.screenWindow;
+  auto* window = new lObject;
+  window->init(0, 0, 0x380, 0x1e0, nullptr, nullptr);
+  events.screenWindow = window;
+  auto* dialog = new ReusableDialog;
+  EXPECT(dialog->init(0, 0, 0, 0, nullptr) == 0);
+  logFields.reusableDialog = dialog;
+  events.MPlayer = nullptr;
+  logistics.handleLostPlayer(5, 0);
+  EXPECT(holdString[0] == ' ' && dialog->timeout == 5000 && dialog->timeoutResult == 1 && dialog->keepCallback == 1);
+  events.MPlayer = &p;
+  dialog->timeout = 0;
+  logistics.handleLostPlayer(9, 1);
+  EXPECT(holdString[0] == ' ' && dialog->timeout == 5000);
+  testSessionAdd(2, 1, "P2");
+  logistics.handleLostPlayer(2, 1);
+  EXPECT(std::strncmp(holdString, "P2 ", 3) == 0 && asserts == 0);
+  dialog->destroy();
+  delete dialog;
+
+  // The players' lights (made by SessionScreen::activate, M3): the frame on the parent, a light per player, one waiting
+  // (status 1), one ready (2: a timer, the green light dim and bright in turn), a player's name on the ticker.
+  auto* lights = new MPPlayerLights;
+  lights->init();
+  EXPECT(lights->lightWidth == 10 && lights->numPlayers == 0 && lights->timerOn == 0);
+  window->addChild(lights);
+  lights->setNumPlayers(3);
+  EXPECT(lights->width() == 30);
+  lights->setPlayerID(0, 1);
+  lights->setPlayerID(1, 2);
+  lights->setPlayerID(2, 7);
+  const auto at = [](aPort* port, int32_t x, int32_t y) { return port->bitmap()->buffer[y * port->width() + x]; };
+  lights->setPlayerStatus(1, 1);
+  EXPECT(lights->status[0] == 1 && at(window->lport(), 0xd3, 0) == 0x40);
+  EXPECT(at(lights->lport(), 0, 0) == 0x41 && at(lights->lport(), 10, 0) == 0x42 && at(lights->lport(), 20, 0) == 0x43);
+  EXPECT(at(lights->lport(), 0, 2) == 0x50 && at(lights->lport(), 10, 2) == 0x42);
+  lights->setPlayerStatus(2, 2);
+  EXPECT(lights->status[1] == 2 && lights->timerOn == 1 && at(lights->lport(), 10, 2) == 0x42);  // (drawn before the timer)
+  aEvent tickEvent;
+  tickEvent.type = 0x13;
+  tickEvent.x = 0;
+  lights->handleEvent(&tickEvent);
+  EXPECT(lights->blink == 1 && at(lights->lport(), 10, 2) == 0x52);
+  lights->handleEvent(&tickEvent);
+  EXPECT(lights->blink == 0 && at(lights->lport(), 10, 2) == 0x53);
+  auto* ticker = new Ticker;
+  logFields.ticker = ticker;
+  aEvent overEvent;
+  overEvent.type = 1;
+  overEvent.x = 0xd8 + 12;  // (the second light)
+  lights->handleEvent(&overEvent);
+  EXPECT(std::strcmp(ticker->text, "P2") == 0);
+  lights->setPlayerStatus(5, 0);  // (an id not among three: status[3])
+  EXPECT(lights->status[3] == 0 && lights->lightWidth == 10);
+  lights->numPlayers = 6;
+  lights->setPlayerStatus(5, 0);  // (not among six: the seventh, lightWidth, as the original's)
+  EXPECT(lights->lightWidth == 0);
+  lights->handleEvent(&overEvent);
+  EXPECT(asserts == 0);
+  window->removeChild(lights);
+  purchase->lObject::destroy();
+  delete purchase;
+  lab->lObject::destroy();
+  delete lab;
+  lights->destroy();
+  delete lights;
+  logFields.ticker = nullptr;
+  delete ticker;
+  events.screenWindow = savedScreenWindow;
+  window->destroy();
+  delete window;
+
+  events.MPlayer = savedMPlayer;
+  testSessionClear();
+  application->RemoveTimer(briefing, 5);
+  briefing->lObject::destroy();
+  lObject::operator delete(briefing);  // (BriefingScreen::destroy wants the screen's own art, never made here)
+  chat->destroy();
+  delete chat;
+  globalLogPtr = savedGlobalLog;
+  delete logisticsHeap;
+  logisticsHeap = savedHeap;
+  logFields = savedFields;
+  logGenHooks = savedLog;
+  assertHooks = savedHooks;
+  guiFonts = savedFonts;
+  std::filesystem::current_path(savedDir);
+  std::memcpy(artPath, savedArt, sizeof artPath);
 }
 
 // The logistics lists' and drawing's overruns the original has (docs/fixes.md: InventoryList, Logistics::drawMechBodyLoc):

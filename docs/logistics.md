@@ -1205,3 +1205,32 @@ How they work:
 - The control type is 2 on the server, 3 on a client.
 
 Tests: `diff_logistics_multi` (tests/differential/test_logistics_multi.py: two to six players on either side, the session, the name files and a network mission with a key taken out now and then; initializeMultiplayer twice, SetupSlotsForMultiplayer, the slots given the force lists' units (with commanders, player-part flags and pilots, and the local force's conflicts), prepareMultiplayerScenario and destroyMultiplayer twice; the Asserts, every file, the fields, the lists, the slots, MPlayer's flags, the units' commanders and the logistics heap against the original), and `logmulti_bounds_*` (ASan: no MPlayer, eight teammates and enemies, the local player missing, the slots' indexes, an empty home team and the colors past six). `diff_logistics_campaign` now also calls setUpMPPurchasing on both sides, twice a round, on a purchase file with gifts (the purchase lists' stand-ins logging, as for loadCampaign's own set-ups).
+
+## M2b: the force messages, the chat, the lost player and the player lights (MC1-285)
+
+`logistics/logmulti.cpp`: `Logistics::FindMPMechList` (0x006fd5e0), `FindMPVehicleList` (0x006fd870), `AddMechFromNetworkMessage` (0x006fd950), `AddVehicleFromNetworkMessage` (0x006fdac0), `HandleDeployForceMessage` (0x006fdbd0), `HandleRemoveForceMessage` (0x006fde30), `RemoveForceAtDropSlot` (0x006fde70), `HandleChatMessage` (0x006fe070), `SendRemoveForceMessage` (0x006fe160), `SendAddMechMessage` (0x006fe1c0), `SendAddVehicleMessage` (0x006fe330), `LostPlayerHandler` (0x006fe470), `handleLostPlayer` (0x006fe570), `LogisticsChatCallback` (0x006fe650), `handlePrepareScenarioMessage` (0x006fe670), and `MPPlayerLights` (`init` 0x00700070, `destroy` 0x00700220, `setNumPlayers` 0x007002e0, `setPlayerID` 0x00700310, `setPlayerStatus` 0x00700330, `draw` 0x007003b0, `handleEvent` 0x00700620). They retire the stand-ins of MultiPlayerApplicationCallback's deploy and remove kinds (0x00604a76, 0x00604ab5), the prepare-scenario kind and `sendPrepareScenario` (0x0060482f, 0x00606d14), `playerLeftGame`'s lost player (0x00608d3f), the lights' status in `handleAppPlayerCheckIn` and `handleAppReadyForBattle`, the briefing's three senders (`MechBriefBlock::handleEvent`, `loadQuickStart` 0x006f4b84 and 0x006f4cde, `MechRepairBlock::undeployMech` 0x007162ea) and MPlayer's chat callback after `initializeMultiplayer` (0x006f0a27). Not ported here: `SessionScreen::activate` (M3), which makes the lights (0x50c bytes, vtable 0x00783b40) at Logistics +0x04 and sets the chat callback too, and `DoExit` (0x00706290, M1), stood in for by `LogMultiHooks::doExit`.
+
+The messages (in Logistics +0x18f8's 500 bytes):
+
+| Bytes | Deploy (kind 0x1020) | Remove (0x1021) |
+| --- | --- | --- |
+| 0..1 | the kind | the kind |
+| 2..7 | MessageTagger, cleared (a vehicle's: zeros) | zeros |
+| 8 | bit 0 a mech, bit 1 the Clans' team, bits 2-3 the mech's variant, bits 4-5 the row, bits 6-7 the column | the column |
+| 9 | the name's place in `netmechs.rsp` / 3 (a mech: + the variant gives its line), or in `netvhcls.rsp` | the row |
+| 10 | the pilot's line in `netwars.rsp` (0xff for a vehicle) | |
+| 0xb | 0xff | |
+| 0xc, 0xd.. | the count, then a word per copy of each component (its master id; the high byte 0) | |
+
+How they work:
+
+- The senders send to the whole session (group 0): a mech by its name index, variant, pilot and inventory, a vehicle by its name index, a remove by row and column.
+- A deploy from a teammate (the message's side is the local team) goes to that player's list among 0..2 (mechs) or 6..8 (vehicles), an enemy's among 3..5 or 9..11; the unit is added by its name (`addMech` with blocks off, `addVehicle`), given a new pilot from `netwars.rsp` (a mech: the list's first, which is the one just added), its components (one copy each, by master id), its commander (the sender's player number), row and column, and put in the team's drop slot. A teammate's also gets a `MechBriefBlock` on the briefing screen at its slot, a mech its status first, and the tonnages are counted again (`mpCalcTonnages`).
+- Finding no list for the sender Asserts; for mechs it first writes `nomechlist.log`: the team flag, the player's name and id, and the six lists' owners ("Sanity Check!!!").
+- A remove empties the slot and takes the unit out of the sender's list, a mech's pilot out of `mpWarriors` by its id. A teammate's also counts the tonnages again, takes the briefing box shown off the screen, and draws the empty-slot picture (`lsbdf06.tga`) over the slot.
+- A chat: on the briefing screen before planning, the briefing's chat timer (5, 250 ms) once; on the purchase or the lab screen, that screen's timer (7 or 8) once; then (except on the briefing screen while planning) the briefing's chat flag (+0x4cc) and sample 0x14; always the line in the chat window.
+- A lost player: "`<name>` `<text>`" (string 0x35f, or 0x365 in a lobbied game) in a five-second dialog whose OK leaves the game (DoExit); if the dialog is already up as a leave-game dialog, its callback becomes the lost player's instead.
+- The prepare-scenario message plays sample 0x3a and starts the network mission (Logistics +0x1904).
+- The lights: a frame (`lsc_p0.tga`) on the parent at 0xd3, then a light per player (`lsc_p1.tga`..), a waiting player's with `lsc_ph.tga` over it, a ready one's (status 2) the green light, dim and bright in turn on a 500 ms timer that the first ready player starts. Pointing at a light shows its player's name on the ticker.
+
+Tests: `diff_logistics_force` (tests/differential/test_logistics_force.py: the three senders on the world's units, deploys from either team's players (this team's on test_logistics_brief.py's briefing screen), removes, and the finders, against the original), `logmulti_bounds_*` (ASan: an unknown id in the finders, row 3 and missing lists and names in a deploy, a remove's slots and missing lists, the send's 500 bytes, the lights' six, the prepare-scenario message), and `gui_logistics_chat_lost_player_lights` (a chat to self through MPlayer's callback on every screen and with no Logistics, the lost player's dialog, the lights drawn, blinking and naming a player).

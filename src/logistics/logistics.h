@@ -18,6 +18,11 @@ void logDestroyMultiplayer();
 void logInitializeMultiplayer();
 void logSetUpMPPurchasing(const char* file);
 int32_t logPrepareMultiplayerScenario(char* name, const char* bridge);
+// Logistics::SendAddMechMessage 0x006fe1c0, SendAddVehicleMessage 0x006fe330 and SendRemoveForceMessage 0x006fe160 on
+// globalLogPtr (logmulti.cpp)
+void logSendAddMech(struct LogMech* mech, int32_t row, int32_t column);
+void logSendAddVehicle(struct LogVehicle* vehicle, int32_t row, int32_t column);
+void logSendRemoveForce(int32_t row, int32_t column);
 
 // _LogInventoryStat (0x1c bytes in the original): one of a component's copies. FIX (A): docs/fixes.md (LogInventoryStat).
 struct LogInventoryStat {
@@ -188,6 +193,8 @@ struct LogMech {
   int32_t commanderId;        // +0x88
   InventoryList* inventory;   // +0x8c
   void* briefingBox;          // +0x90
+  int32_t dropRow;            // +0x94
+  int32_t dropColumn;         // +0x98
   char* armorText;            // +0x9c
   char* ammoText;             // +0xa0
   char* nameCopy;             // +0xa4
@@ -257,6 +264,8 @@ struct LogVehicle {
   int32_t commanderId;        // +0x88
   InventoryList* inventory;   // +0x8c
   void* briefingBox;          // +0x90
+  int32_t dropRow;            // +0x94
+  int32_t dropColumn;         // +0x98
   union {
     uint8_t part[0x24];       // +0x9c..+0xbf
     struct {
@@ -842,13 +851,63 @@ extern CampaignHooks campaignHooks;
 // FIX (A): docs/fixes.md (LogMultiHooks).
 void logFillDPIDArray(aObject* screen, uint32_t* out, int32_t* count, int32_t team);
 char logSessionTechbase(aObject* screen, int32_t team);
+void logDoExit();
+void logSendToGroup(void* manager, uint32_t group, void* message, uint32_t size);
 struct LogMultiHooks {
   // stands for SessionScreen::fillDPIDArray 0x0070fac0 (M3): a team's players' ids, 1 this machine's team
   void (*fillDPIDArray)(aObject* screen, uint32_t* out, int32_t* count, int32_t team) = logFillDPIDArray;
   // stands for the session screen's +0x504 (team 0) or +0x505 byte: 1 the Inner Sphere's techbase (M3)
   char (*sessionTechbase)(aObject* screen, int32_t team) = logSessionTechbase;
+  void (*doExit)() = logDoExit;  // stands for DoExit 0x00706290 (M1)
+  // test seam: SessionManager::SendMessageToGroupGuaranteed 0x00753470
+  void (*sendToGroup)(void* manager, uint32_t group, void* message, uint32_t size) = logSendToGroup;
 };
 extern LogMultiHooks logMultiHooks;
+
+// MCX.EXE 2.99.7.2601 @ 0x008084fc ?holdString@@3PADA
+extern char holdString[0x100];
+// MCX.EXE 2.99.7.2601 @ 0x006fe470 ?LostPlayerHandler@@YAXJ@Z (LostPlayerHandler)
+void LostPlayerHandler(int32_t result);
+// MCX.EXE 2.99.7.2601 @ 0x006fe650 ?LogisticsChatCallback@@YAXPAVFIDPMessage@@PAX@Z (LogisticsChatCallback)
+void LogisticsChatCallback(class FIDPMessage* message, void* data);
+
+// vtable 0x00783b40 (0x50c bytes), made by SessionScreen::activate 0x0070e374 into Logistics +0x04
+class MPPlayerLights : public lObject {
+ public:
+  static void* operator new(size_t size) noexcept { return newBlock(size, 0x50c); }
+  static void operator delete(void* p) { lObject::operator delete(p); }
+
+  MPPlayerLights() = default;
+  // MCX.EXE 2.99.7.2601 @ 0x0070e670 ??_GMPPlayerLights@@UAEPAXI@Z (MPPlayerLights::`scalar deleting destructor')
+  ~MPPlayerLights() override { MPPlayerLights::destroy(); }
+
+  // MCX.EXE 2.99.7.2601 @ 0x00700070 ?init@MPPlayerLights@@QAEXXZ (MPPlayerLights::init)
+  void init();
+  using lObject::init;
+  // MCX.EXE 2.99.7.2601 @ 0x00700220 ?destroy@MPPlayerLights@@UAEXXZ (MPPlayerLights::destroy)
+  void destroy() override;
+  // MCX.EXE 2.99.7.2601 @ 0x007002e0 ?setNumPlayers@MPPlayerLights@@QAEXJ@Z (MPPlayerLights::setNumPlayers)
+  void setNumPlayers(int32_t count);
+  // MCX.EXE 2.99.7.2601 @ 0x00700310 ?setPlayerID@MPPlayerLights@@QAEXJK@Z (MPPlayerLights::setPlayerID)
+  void setPlayerID(int32_t index, uint32_t id);
+  // MCX.EXE 2.99.7.2601 @ 0x00700330 ?setPlayerStatus@MPPlayerLights@@QAEXKJ@Z (MPPlayerLights::setPlayerStatus)
+  void setPlayerStatus(uint32_t id, int32_t status);
+  // MCX.EXE 2.99.7.2601 @ 0x007003b0 ?draw@MPPlayerLights@@UAEXXZ (MPPlayerLights::draw)
+  void draw() override;
+  // MCX.EXE 2.99.7.2601 @ 0x00700620 ?handleEvent@MPPlayerLights@@UAEXPAVaEvent@@@Z (MPPlayerLights::handleEvent)
+  void handleEvent(aEvent* event) override;
+
+  int32_t numPlayers = 0;      // +0x4bc
+  uint32_t ids[6] = {};        // +0x4c0
+  int32_t status[6] = {};      // +0x4d8
+  int32_t lightWidth = 0;      // +0x4f0
+  aObject* drawnOn = nullptr;  // +0x4f4
+  int32_t timerOn = 0;         // +0x4f8
+  int32_t blink = 0;           // +0x4fc
+  lPort* light = nullptr;      // +0x500 lsc_pn.tga
+  lPort* green = nullptr;      // +0x504 lsc_pg.tga
+  lPort* greenDim = nullptr;   // +0x508 lsc_pg1.tga
+};
 
 class Logistics {
  public:
@@ -890,6 +949,32 @@ class Logistics {
   void setUpMPPurchasing(const char* purchaseFile);
   // MCX.EXE 2.99.7.2601 @ 0x006fe6a0 ?prepareMultiplayerScenario@Logistics@@QAEJPAD0@Z
   int32_t prepareMultiplayerScenario(char* name, const char* bridge);
+  // MCX.EXE 2.99.7.2601 @ 0x006fd5e0 ?FindMPMechList@Logistics@@IAEPAVLogMechList@@KHPAH@Z
+  LogMechList* FindMPMechList(uint32_t id, int32_t teammate, int32_t* index);
+  // MCX.EXE 2.99.7.2601 @ 0x006fd870 ?FindMPVehicleList@Logistics@@IAEPAVLogVehicleList@@KH@Z
+  LogVehicleList* FindMPVehicleList(uint32_t id, int32_t teammate);
+  // MCX.EXE 2.99.7.2601 @ 0x006fd950 ?AddMechFromNetworkMessage@Logistics@@IAEPAVLogPart@@PAVLogMechList@@PAVFIMessageHeader@@@Z
+  LogMech* AddMechFromNetworkMessage(LogMechList* list, const uint8_t* message);
+  // MCX.EXE 2.99.7.2601 @ 0x006fdac0 ?AddVehicleFromNetworkMessage@Logistics@@IAEPAVLogPart@@PAVLogVehicleList@@PAVFIMessageHeader@@@Z
+  LogVehicle* AddVehicleFromNetworkMessage(LogVehicleList* list, const uint8_t* message);
+  // MCX.EXE 2.99.7.2601 @ 0x006fdbd0 ?HandleDeployForceMessage@Logistics@@QAEXKPBX@Z
+  void HandleDeployForceMessage(uint32_t from, const void* message);
+  // MCX.EXE 2.99.7.2601 @ 0x006fde30 ?HandleRemoveForceMessage@Logistics@@QAEXKPBX@Z
+  void HandleRemoveForceMessage(uint32_t from, const void* message);
+  // MCX.EXE 2.99.7.2601 @ 0x006fde70 ?RemoveForceAtDropSlot@Logistics@@IAEHJKH@Z
+  int32_t RemoveForceAtDropSlot(int32_t slot, uint32_t id, int32_t teammate);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe070 ?HandleChatMessage@Logistics@@QAEXKPBX@Z
+  void HandleChatMessage(uint32_t from, const void* message);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe160 ?SendRemoveForceMessage@Logistics@@QAEXHH@Z
+  void SendRemoveForceMessage(int32_t row, int32_t column);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe1c0 ?SendAddMechMessage@Logistics@@QAEXPAVLogMech@@HH@Z
+  void SendAddMechMessage(LogMech* mech, int32_t row, int32_t column);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe330 ?SendAddVehicleMessage@Logistics@@QAEXPAVLogVehicle@@HH@Z
+  void SendAddVehicleMessage(LogVehicle* vehicle, int32_t row, int32_t column);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe570 ?handleLostPlayer@Logistics@@QAEXKH@Z
+  void handleLostPlayer(uint32_t id, int32_t teammate);
+  // MCX.EXE 2.99.7.2601 @ 0x006fe670 ?handlePrepareScenarioMessage@Logistics@@QAEXXZ
+  void handlePrepareScenarioMessage();
   // MCX.EXE 2.99.7.2601 @ 0x006f4de0 ?loadCampaign@Logistics@@QAEJPAD0HH@Z
   int32_t loadCampaign(const char* name, const char* ext, int32_t fromStart, int32_t keepPilots);
   // MCX.EXE 2.99.7.2601 @ 0x006fce70 ?transition@Logistics@@QAEXPAVlPort@@0H@Z

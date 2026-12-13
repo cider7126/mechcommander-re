@@ -102,6 +102,7 @@ TEST(diff_logistics_campaign) { EXPECT(run_script("test_logistics_campaign.py"))
 TEST(diff_logistics_invblock) { EXPECT(run_script("test_logistics_invblock.py")); }
 TEST(diff_logistics_scenario) { EXPECT(run_script("test_logistics_scenario.py")); }
 TEST(diff_logistics_multi) { EXPECT(run_script("test_logistics_multi.py")); }
+TEST(diff_logistics_force) { EXPECT(run_script("test_logistics_force.py")); }
 TEST(diff_logistics_init) { EXPECT(run_script("test_logistics_init.py")); }
 TEST(diff_logistics_destroy) { EXPECT(run_script("test_logistics_destroy.py")); }
 TEST(diff_logistics_invblock2) { EXPECT(run_script("test_logistics_invblock2.py")); }

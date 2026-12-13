@@ -90,8 +90,8 @@ class Inventory(tp.Panes):
         id_count = r.randrange(0, 12)
         id_table = [r.randrange(0, n + 3) for _ in range(id_count)]
         values = [r.randrange(0, 40) for _ in range(0x100)]
-        table = o.alloc(0x84 * n + 16)
-        o.write(table, bytes(0x84 * n + 16))
+        table = o.alloc(0x84 * max(n, 0x100) + 16)  # (zeros to id 255: the bridge's ids reach past n)
+        o.write(table, bytes(0x84 * max(n, 0x100) + 16))
         for i in range(n):
             e = table + 0x84 * i
             o.u32(e, masters[i * 4])

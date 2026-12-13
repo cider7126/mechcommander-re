@@ -373,6 +373,13 @@ void mpRadioMessage(MechWarrior* pilot, int32_t message, int32_t send);
 int32_t mpDoRefit(Mover* mover, float points, float& used, int32_t ammoOnly);
 int32_t mpSendWeaponHitUpdate(MultiPlayer* player, uint32_t to);
 void logInitializeMultiplayer();  // Logistics::initializeMultiplayer 0x006f05a0 on globalLogPtr (logistics/logmulti.cpp)
+// Logistics::HandleDeployForceMessage 0x006fdbd0, HandleRemoveForceMessage 0x006fde30, handlePrepareScenarioMessage
+// 0x006fe670 and handleLostPlayer 0x006fe570 on globalLogPtr, MPPlayerLights::setPlayerStatus 0x00700330 (logistics/logmulti.cpp)
+void logHandleDeployForceMessage(uint32_t from, const void* message);
+void logHandleRemoveForceMessage(uint32_t from, const void* message);
+void logHandlePrepareScenarioMessage();
+void logHandleLostPlayer(uint32_t id, int32_t teammate);
+void logSetPlayerStatus(class aObject* lights, uint32_t id, int32_t status);
 struct MultiPlayerHooks {
   NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
   // test seam: MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-277)
@@ -414,14 +421,14 @@ struct MultiPlayerHooks {
   NetHandler handleAppSwitchScreen = ::handleAppSwitchScreen;  // test seam: 0x00602380 (MC1-276)
   NetHandler handleAppRPUpdate = ::handleAppRPUpdate;  // test seam: 0x006022b0 (MC1-276)
   NetHandler handleAppTechbaseChange = ::handleAppTechbaseChange;  // test seam: 0x00602330 (MC1-276)
-  NetHandler handleDeployForceMessage = nullptr;       // stands for Logistics::HandleDeployForceMessage 0x006fdbd0 (M2b)
-  NetHandler handleRemoveForceMessage = nullptr;       // stands for Logistics::HandleRemoveForceMessage 0x006fde30 (M2b)
-  void (*handlePrepareScenarioMessage)() = nullptr;    // stands for Logistics::handlePrepareScenarioMessage 0x006fe670 (M2b)
-  void (*handleLostPlayer)(uint32_t id, int32_t teammate) = nullptr;  // stands for Logistics::handleLostPlayer 0x006fe570 (M2b)
+  NetHandler handleDeployForceMessage = logHandleDeployForceMessage;  // test seam: 0x006fdbd0 (MC1-285)
+  NetHandler handleRemoveForceMessage = logHandleRemoveForceMessage;  // test seam: 0x006fde30 (MC1-285)
+  void (*handlePrepareScenarioMessage)() = logHandlePrepareScenarioMessage;  // test seam: 0x006fe670 (MC1-285)
+  void (*handleLostPlayer)(uint32_t id, int32_t teammate) = logHandleLostPlayer;  // test seam: 0x006fe570 (MC1-285)
   void (*someoneCheckedIn)() = nullptr;  // stands for SessionScreen::someoneCheckedIn on Logistics +0x4b8 (M2b)
   void (*cancelBool)(int32_t) = nullptr;  // stands for CancelBool 0x006fe430 (M3)
-  // stands for MPPlayerLights::setPlayerStatus 0x00700330 (M2b)
-  void (*setPlayerStatus)(aObject* lights, uint32_t id, int32_t status) = nullptr;
+  // test seam: MPPlayerLights::setPlayerStatus 0x00700330 (MC1-285)
+  void (*setPlayerStatus)(aObject* lights, uint32_t id, int32_t status) = logSetPlayerStatus;
   // stands for SessionScreen::assignPlayer 0x0070e6b0 (M3)
   void (*assignPlayer)(aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t local) = nullptr;
   void (*setTeam1RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam1RP 0x0070ec40 (M3)
