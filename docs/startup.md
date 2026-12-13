@@ -43,8 +43,8 @@ callback (`cycleColors` 0x006b3ee0, every `Scenario::cycleLength` seconds, eight
 (`destroy` is called twice, as the original does), the callback, `MPlayer` and the fast files down.
 
 Left out for now: the whole MultiPlayer block (MC1-171: `MPlayer` stays null, `launchedFromLobby` 0, the state the
-original ends in when the game wasn't started from a lobby) and the debugger window's event routine
-`ABLDebuggerEventRoutine` 0x00759b40 (MC1-219: the window gets none).
+original ends in when the game wasn't started from a lobby). The debugger window's input line gets
+`ABLDebuggerEventRoutine` 0x00759b40 (docs/abl.md, "The window's commands").
 
 ## killTheGame 0x00758d50
 

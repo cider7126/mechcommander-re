@@ -429,6 +429,8 @@ class MechWarrior {
   // Part 3c (MC1-193).
   // MCX.EXE 2.99.7.2601 @ 0x006a81d0 ?debugPrint@MechWarrior@@QAEXPADH@Z
   void debugPrint(char* s, int32_t debugMode);
+  // MCX.EXE 2.99.7.2601 @ 0x006a8200 ?debugOrders@MechWarrior@@QAEXXZ
+  void debugOrders();
   // MCX.EXE 2.99.7.2601 @ 0x006a5000 ?combatDecisionTree@MechWarrior@@QAEJXZ
   int32_t combatDecisionTree();
   // MCX.EXE 2.99.7.2601 @ 0x006a5c70 ?movementDecisionTree@MechWarrior@@QAEHXZ

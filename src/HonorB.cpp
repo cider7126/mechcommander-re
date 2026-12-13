@@ -41,7 +41,10 @@
 #include "mission/scenario.h"
 #include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
+#include "LinkUp/linkup.h"
+#include "LinkUp/session.h"
 #include "LinkUp/sessionmanager.h"
+#include "Object/warrior.h"
 #include "network/multplyr.h"
 
 int32_t ScreenSaverActive = 0;
@@ -337,6 +340,267 @@ void systemInit() {
   checkForCDInDrive(1, false);
 }
 
+int32_t ABLDebuggerPending = 0;  // 0x007a5514
+
+namespace {
+SessionManager* debugGlobalManager() { return SessionManager::GetGlobalPointer(nullptr); }  // 0x007546b0
+MultiPlayer* debugNewPlayer() {
+  auto* player = new MultiPlayer;  // MultiPlayer::operator new 0x00604e40, size 0x2458
+  if (player != nullptr) player->init();  // 0x00604ec0
+  events.MPlayer = player;
+  player->init(0x7d000, 0x100, 100);  // 0x00604f20
+  return player;
+}
+SessionManager* debugNewManager() {
+  const LinkUpGuid application = {0x09608800, 0x4815, 0x11d2, {0x92, 0xd2, 0x00, 0x60, 0x97, 0x3c, 0xfb, 0x2c}};
+  return new SessionManager(application);  // SessionManager::operator new 0x0074dd70, size 0xba0; 0x0074ddb0
+}
+}
+
+AblDebuggerHooks ablDebuggerHooks = {
+    [](int32_t command, char* text, int32_t number, AblAddr module) {
+      ABLi_getDebugger()->processCommand(command, text, number, module);  // 0x00620720
+    },
+    []() { ABLi_getDebugger()->debugMode(); },  // 0x00620c50
+    debugGlobalManager,
+    [](SessionManager* manager) { manager->StartGame(); },  // 0x00752f00
+    [](SessionManager* manager, FIDPSession& session, const char* name) { manager->HostSession(session, name); },  // 0x0074f660
+    [](SessionManager* manager) { return manager->GetSessions(); },  // 0x00751750
+    [](SessionManager* manager, const LinkUpGuid* guid, const char* name) { manager->JoinSession(guid, name); },  // 0x0074f8a0
+    [](SessionManager* manager, const char* address) { manager->ConnectTCP(address); },  // 0x00750490
+    [](SessionManager* manager) { manager->ProcessSystemMessages(); },  // 0x00751d90
+    InitLinkUpHeap,  // 0x0074d810
+    debugNewManager,
+    debugNewPlayer,
+    [](MultiPlayer* player) { return player->connectIPX(); },  // 0x006061d0
+};
+
+namespace {
+// 0x00759f03 to 0x00759f39 (p o), 0x00759f6c to 0x00759f94 (f).
+// FIX (A): docs/fixes.md (ABLDebuggerEventRoutine): out of the table, or no pilot there: none (the original reads through 0).
+MechWarrior* debuggedWarrior() {
+  Debugger* const debugger = ABLi_getDebugger();
+  Scenario* const scenario = events.scenario;
+  if (debugger == nullptr || debugger->debugModule == 0 || scenario == nullptr) return nullptr;
+  const int32_t id = ablPtr<ABLModule>(debugger->debugModule)->id;
+  if (id < 1 || scenario->numWarriors < id || scenario->warriors == nullptr) return nullptr;
+  return scenario->warriors[id];
+}
+
+void debuggerCommand(int32_t command, char* text, int32_t number, AblAddr module) {
+  ablDebuggerHooks.processCommand(command, text, number, module);
+}
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x00759b40 ?ABLDebuggerEventRoutine@@YAXPAVaObject@@PAVaEvent@@@Z (ABLDebuggerEventRoutine)
+void ABLDebuggerEventRoutine(aObject* object, aEvent* event) {
+  if (ABLi_getDebugger() == nullptr) return;
+  AblDebuggerHooks& hooks = ablDebuggerHooks;
+  if (ABLDebuggerPending != 0) {
+    const Scenario* const scenario = events.scenario;
+    // FIX (A): docs/fixes.md (ABLDebuggerEventRoutine): no scenario: no module (the original reads +0x1b4 through 0).
+    debuggerCommand(0, nullptr, 0, scenario != nullptr ? AblAddr(scenario->module) : 0);
+    ABLDebuggerPending = 0;
+  }
+  if (event->type != EVENT_CHAR) return;
+  if (event->key != 0xd) return;
+  aTextObject* const input = static_cast<aTextObject*>(object);
+  char* const text = input->text;  // +0x4b0
+  switch (text[0]) {
+    case '?':
+      if (text[1] == 0) {
+        debuggerCommand(9, nullptr, 0, 0);
+      } else if (text[1] == '?') {
+        debuggerCommand(10, nullptr, 0, 0);
+      }
+      break;
+    case 'b': {
+      const int32_t number = std::atoi(text + 3);
+      if (text[1] == '+') {
+        debuggerCommand(3, nullptr, number, 0);
+      } else if (text[1] == '-') {
+        debuggerCommand(4, nullptr, std::atoi(text + 3), 0);
+      }
+      break;
+    }
+    case 'c':
+      debuggerCommand(8, nullptr, 0, 0);
+      break;
+    case 'f': {
+      MechWarrior* const warrior = debuggedWarrior();
+      const int32_t value = std::atoi(text + 1);
+      // FIX (A): docs/fixes.md (ABLDebuggerEventRoutine): no pilot: no store (0x00759fa7 stores through 0).
+      if (warrior != nullptr) warrior->debugFlag = value;  // +0x1e44
+      break;
+    }
+    case 'm':
+      if (text[1] != 0) {
+        debuggerCommand(0, nullptr, 0, ABLi_getModule(std::atoi(text + 2)));
+      } else {
+        debuggerCommand(0, nullptr, 0, 0);
+      }
+      break;
+    case 'n':
+      switch (text[1]) {
+        case 'd':
+          if (events.MPlayer != nullptr) {
+            deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
+            events.MPlayer = nullptr;
+            input->setText(nullptr);
+            return;
+          }
+          break;
+        case 'g': {
+          SessionManager* const manager = hooks.globalManager();
+          if (manager != nullptr && manager->connectionType != 0 && manager->isServer != 0) {  // +0xb0, +0x130
+            hooks.startGame(manager);
+            input->setText(nullptr);
+            return;
+          }
+          break;
+        }
+        case 'h': {
+          SessionManager* const manager = hooks.globalManager();
+          if (manager != nullptr && manager->connectionType != 0) {
+            FIDPSession session;
+            session.SetName("Trooper");
+            session.desc.dwMaxPlayers = 6;  // +0x2c
+            hooks.hostSession(manager, session, "Host");
+            ABLi_getDebugger()->print("Successfully hosted session.");
+            input->setText(nullptr);
+            return;
+          }
+          break;
+        }
+        case 'i': {
+          if (events.MPlayer == nullptr) {
+            hooks.newPlayer();
+          }
+          const int32_t failed = hooks.connectIPX(static_cast<MultiPlayer*>(events.MPlayer));
+          ABLi_getDebugger()->print(failed != 0 ? "Connection Failed" : "Connection Established");
+          input->setText(nullptr);
+          return;
+        }
+        case 'j': {
+          SessionManager* const manager = hooks.globalManager();
+          if (manager != nullptr && manager->connectionType != 0) {
+            FLinkedList<FIDPSession>* const sessions = hooks.getSessions(manager);
+            if (sessions->count != 0) {
+              sessions->current = sessions->head;
+              FIDPSession* const found = sessions->head != nullptr ? sessions->head->data : nullptr;
+              // FIX (A): docs/fixes.md (ABLDebuggerEventRoutine): a list with no first session joins none (the original reads 0xc).
+              if (found != nullptr) hooks.joinSession(manager, &found->desc.guidInstance, "Client");  // +0xc
+              ABLi_getDebugger()->print("Successfully joined.");
+              input->setText(nullptr);
+              return;
+            }
+          }
+          break;
+        }
+        case 'o': {
+          SessionManager* const manager = hooks.globalManager();
+          if (manager != nullptr) {
+            hooks.connectTCP(manager, "");
+            ABLi_getDebugger()->print("Successfully connected.");
+            input->setText(nullptr);
+            return;
+          }
+          break;
+        }
+        case 'p': {
+          SessionManager* const manager = hooks.globalManager();
+          if (manager != nullptr && manager->connectionType != 0) hooks.processSystemMessages(manager);
+          break;
+        }
+        case 's':
+          if (hooks.globalManager() == nullptr) {
+            hooks.initLinkUpHeap();
+            hooks.newManager();
+            ABLi_getDebugger()->print("Created SessionManager.");
+            input->setText(nullptr);
+            return;
+          }
+          break;
+        case 't':
+          if (events.MPlayer == nullptr) {
+            ABLi_getDebugger()->print("Not Connected");
+          } else {
+            multiPlayerHooks.sendChat(static_cast<MultiPlayer*>(events.MPlayer), 0, text + 3);
+          }
+          input->setText(nullptr);
+          return;
+        default:
+          break;
+      }
+      break;
+    case 'p':
+      if (text[1] != 'o') {
+        debuggerCommand(7, text + 2, 0, 0);
+      } else if (MechWarrior* const warrior = debuggedWarrior()) {
+        warrior->debugOrders();
+      }
+      break;
+    case 's':
+      if (text[1] == '+') {
+        debuggerCommand(2, nullptr, 1, 0);
+      } else if (text[1] == '-') {
+        debuggerCommand(2, nullptr, 0, 0);
+      }
+      break;
+    case 't':
+      if (text[1] == '+') {
+        debuggerCommand(1, nullptr, 1, 0);
+      } else if (text[1] == '-') {
+        debuggerCommand(1, nullptr, 0, 0);
+      }
+      break;
+    case 'w':
+      switch (text[1]) {
+        case '+':
+          if (text[2] != '.') {
+            debuggerCommand(5, text + 3, 10, 0);
+          } else {
+            debuggerCommand(5, text + 4, 0x1a, 0);
+          }
+          break;
+        case '-':
+          if (text[2] != 0) {
+            debuggerCommand(5, text + 3, 5, 0);
+          } else {
+            debuggerCommand(6, nullptr, 0, 0);
+          }
+          break;
+        case 'f':
+          if (text[2] != '+') {
+            if (text[2] == '-') debuggerCommand(5, text + 4, 4, 0);
+          } else if (text[3] == '.') {
+            debuggerCommand(5, text + 5, 0x18, 0);
+          } else {
+            debuggerCommand(5, text + 4, 8, 0);
+          }
+          break;
+        case 's':
+          if (text[2] != '+') {
+            if (text[2] == '-') debuggerCommand(5, text + 4, 1, 0);
+          } else if (text[3] == '.') {
+            debuggerCommand(5, text + 5, 0x12, 0);
+          } else {
+            debuggerCommand(5, text + 4, 2, 0);
+          }
+          break;
+        default:
+          break;
+      }
+      break;
+    case 'z':
+      hooks.debugMode();
+      break;
+    default:
+      break;
+  }
+  input->setText(nullptr);
+}
+
 // MCX.EXE 2.99.7.2601 @ 0x0075a470 _userInit (userInit)
 int32_t userInit() {
   // 0x0075a477 to 0x0075a4cf: the screen saver, low power and power off timeouts (SystemParametersInfoA).
@@ -367,8 +631,7 @@ int32_t userInit() {
     ABLDebuggerWindow->init(int32_t(AblDebuggerX), int32_t(AblDebuggerY), int32_t(AblDebuggerWidth),
                             int32_t(AblDebuggerHeight), "ABL Developer Studio (tm)");
     events.screenWindow->addChild(ABLDebuggerWindow);
-    // FIX (A): docs/fixes.md (userInit): ABLDebuggerEventRoutine 0x00759b40 is MC1-219's.
-    ABLDebuggerIn->setEventRoutine(nullptr);
+    ABLDebuggerIn->setEventRoutine(ABLDebuggerEventRoutine);
   }
   if (soundSystem == nullptr) {
     soundSystem = new SoundSystem;

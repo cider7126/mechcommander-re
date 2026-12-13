@@ -2126,6 +2126,39 @@ void MechWarrior::debugPrint(char* s, int32_t debugMode) {
   if (debugMode != 0) debugger->debugMode();
 }
 
+// MCX.EXE 2.99.7.2601 @ 0x006a8200 ?debugOrders@MechWarrior@@QAEXXZ (MechWarrior::debugOrders)
+void MechWarrior::debugOrders() {
+  char text[256];
+  const char* const fixed[0x14] = {"CURRENT ORDERS: None", "CURRENT ORDERS: Wait", nullptr, nullptr, nullptr, nullptr,
+                                   "CURRENT ORDERS: Traverse Path", "CURRENT ORDERS: Patrol Path", "CURRENT ORDERS: Escort",
+                                   "CURRENT ORDERS: Follow", "CURRENT ORDERS: Guard", "CURRENT ORDERS: Stop",
+                                   "CURRENT ORDERS: Power Up", "CURRENT ORDERS: Power Down", "CURRENT ORDERS: Formation",
+                                   "CURRENT ORDERS: Eject", nullptr, nullptr, "CURRENT ORDERS: Hold Fire", "CURRENT ORDERS: Withdraw"};
+  const int32_t code = curTacOrder.code;  // +0x964, the jump table at 0x006a8494
+  const int32_t targetId = curTacOrder.target != nullptr ? curTacOrder.target->partId : 0;  // +0xa68
+  if (code == 2 || code == 4) {
+    const vector_3d z = curTacOrder.getWayPoint(0);
+    const vector_3d y = curTacOrder.getWayPoint(0);
+    const vector_3d x = curTacOrder.getWayPoint(0);
+    std::snprintf(text, sizeof text, code == 2 ? "CURRENT ORDERS: Move to (%.2f, %.2f, %.2f)" : "CURRENT ORDERS: Jump to (%.2f, %.2f, %.2f)",
+                  double(x.x), double(y.y), double(z.z));
+  } else if (code == 3) {
+    std::snprintf(text, sizeof text, "CURRENT ORDERS: Move To Object %d", targetId);
+  } else if (code == 5) {
+    std::snprintf(text, sizeof text, "CURRENT ORDERS: Jump To Object %d", targetId);
+  } else if (code == 0x10) {
+    std::snprintf(text, sizeof text, "CURRENT ORDERS: Attack Object %d", targetId);
+  } else if (code >= 0 && code < 0x14 && fixed[code] != nullptr) {
+    std::snprintf(text, sizeof text, "%s", fixed[code]);
+  } else {
+    std::snprintf(text, sizeof text, "CURRENT ORDERS: Unknown Tac Order Type");
+  }
+  debugPrint(text, 0);
+  GameObject* const last = getLastTarget();
+  std::snprintf(text, sizeof text, "     CURRENT TARGET: Object %d", last != nullptr ? last->partId : 0);
+  debugPrint(text, 0);
+}
+
 // MCX.EXE 2.99.7.2601 @ 0x006a5000 ?combatDecisionTree@MechWarrior@@QAEJXZ (MechWarrior::combatDecisionTree)
 int32_t MechWarrior::combatDecisionTree() {
   field3d4 = float(double(CombatUpdateFrequency) + double(events.scenarioTime));

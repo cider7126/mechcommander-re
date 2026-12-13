@@ -395,6 +395,52 @@ ported too (`src/abl/abldbug.cpp`), on the ported bases `aTitleWindow` and `aTex
 (`src/gui/debugstart.cpp`) does not make it yet: it makes its own debug screen and a plain window, not the ABL developer
 window.
 
+### The window's commands (MC1-219)
+
+`ABLDebuggerEventRoutine` (`src/HonorB.cpp`, 0x00759b40, `HonorB.cpp:857`) is the input line's event routine, set in
+`userInit`. It does nothing unless the event is a character (type 10) with the Enter key (0xd) and there is a debugger
+(`ABLi_getDebugger`, 0x00620d90). First, `DAT_007a5514` (`ABLDebuggerPending`; the asm has no other reference to it: only
+0x00759b58 and 0x00759b7f) when set runs command 0 on the scenario's module (+0x1b4) and clears. Then the line's first
+letter picks the command and every path ends by clearing the line (`aTextObject::setText(0)`, 0x00616b80). A line of no
+letter the routine knows does only that.
+
+| Line | Does |
+|---|---|
+| `?`, `??` | `processCommand` 9 and 10 (the help) |
+| `b+ n`, `b- n` | commands 3 and 4 on line n (`atoi` of the text from the fourth character) |
+| `c` | command 8 (continue) |
+| `f n` | the debug flag (+0x1e44) of the pilot the debugger's module stands for, set to `atoi` of the rest |
+| `m`, `m n` | command 0 on no module, or on `ABLi_getModule(n)` |
+| `p x` | command 7 (print a value) on the text from the third character |
+| `p o` | `MechWarrior::debugOrders` of that pilot: its current order and its last target, printed |
+| `s+`, `s-`, `t+`, `t-` | commands 2 (step) and 1 (trace), on and off |
+| `w+ x`, `w+. x` | command 5 (add a watch) with 10, or with 0x1a; `w-` alone is command 6 (remove them all); `w- x` command 5 with 5 |
+| `wf+ x`, `wf+. x`, `wf- x`, `ws+ x`, `ws+. x`, `ws- x` | command 5 with 8, 0x18, 4 and 2, 0x12, 1 |
+| `z` | `Debugger::debugMode` |
+| `nd` | `MPlayer` destroyed (its destroy 0x00609400 and delete) and none |
+| `ng` | `StartGame` of the session manager, when it has a connection type (+0xb0) and is the server (+0x130) |
+| `nh` | a session named "Trooper" for 6 players hosted as "Host": "Successfully hosted session." |
+| `ni` | `MPlayer` made when none (`init`, then `init(0x7d000, 0x100, 100)`), `connectIPX`: "Connection Established" or "Connection Failed" |
+| `nj` | the first session of `GetSessions` joined as "Client": "Successfully joined." |
+| `no` | `ConnectTCP("")`: "Successfully connected." |
+| `np` | `ProcessSystemMessages` |
+| `ns` | a session manager made when there is none (`InitLinkUpHeap`, 0xba0 bytes, the game's GUID): "Created SessionManager." |
+| `nt text` | `sendChat` of the text from the fourth character to everyone, or "Not Connected" |
+
+`p o` and `f` take the debugger's module's number (its `id`, the first word of the `ABLModule`) as the pilot's place in the
+scenario's table (`numWarriors` at +0x214, the table at +0x218, from 1). `p o` checks the place is from 1 to
+`numWarriors` and the pilot is there. `f` doesn't: out of the table the original stores through address 0 (0x00759fa7).
+
+`debugOrders` (0x006a8200) prints "CURRENT ORDERS: " and the order's name by its code (the jump table at 0x006a8494: 0 None,
+1 Wait, 2 and 4 "Move to" and "Jump to" with the first way point, 3, 5 and 0x10 "Move To Object", "Jump To Object" and
+"Attack Object" with the target's part id, 6 Traverse Path, 7 Patrol Path, 8 Escort, 9 Follow, 10 Guard, 11 Stop,
+12 Power Up, 13 Power Down, 14 Formation, 15 Eject, 0x12 Hold Fire, 0x13 Withdraw, anything else "Unknown Tac Order Type"),
+then "     CURRENT TARGET: Object n" for the pilot's last target. Its one direct call in `mcx.asm` is `p o`'s (0x00759f39); a pointer to it in the exe's data isn't checked.
+
+Tests: `diff_abl_debug_callback` runs the routine against the original in Unicorn (each command, every order code, 3000
+random worlds), the calls into the debugger and the network logged on both sides; `ablcb_bounds_*` check the guards under
+ASan.
+
 ## The disc's scripts
 
 The test compiles every one: the 108 missions in `MISSION.FST` as the game loads them (their libraries, script and

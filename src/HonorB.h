@@ -2,8 +2,17 @@
 // The original's L:\mcx\HonorB.cpp.
 #include <cstdint>
 
+#include "LinkUp/dplay.h"
+#include "LinkUp/linkedlist.h"
+#include "abl/ablgen.h"
+
 class aCallback;
+class aObject;
+struct aEvent;
 class DebuggerWindow;
+class FIDPSession;
+class MultiPlayer;
+class SessionManager;
 
 extern int32_t ScreenSaverActive;   // 0x0080a838
 extern int32_t LowPowerActive;      // 0x0080a83c
@@ -39,6 +48,26 @@ void killTheGame();
 bool checkForCDInDrive(int32_t which, bool allowExit);
 // MCX.EXE 2.99.7.2601 @ 0x007590d0 _systemInit (systemInit)
 void systemInit();
+// FIX (A): docs/fixes.md (ABLDebuggerEventRoutine): the routine's calls into the debugger and the network.
+struct AblDebuggerHooks {
+  void (*processCommand)(int32_t command, char* text, int32_t number, AblAddr module);  // Debugger::processCommand 0x00620720
+  void (*debugMode)();                                                                  // Debugger::debugMode 0x00620c50
+  SessionManager* (*globalManager)();                       // SessionManager::GetGlobalPointer 0x007546b0
+  void (*startGame)(SessionManager*);                       // 0x00752f00
+  void (*hostSession)(SessionManager*, FIDPSession&, const char* name);  // 0x0074f660
+  FLinkedList<FIDPSession>* (*getSessions)(SessionManager*);              // 0x00751750
+  void (*joinSession)(SessionManager*, const LinkUpGuid*, const char* name);  // 0x0074f8a0
+  void (*connectTCP)(SessionManager*, const char* address);                   // 0x00750490
+  void (*processSystemMessages)(SessionManager*);                             // 0x00751d90
+  void (*initLinkUpHeap)();                                                   // 0x0074d810
+  SessionManager* (*newManager)();                                            // 0x0074dd70, 0x0074ddb0
+  MultiPlayer* (*newPlayer)();                                                // 0x00604e40, 0x00604ec0
+  int32_t (*connectIPX)(MultiPlayer*);                                        // 0x006061d0
+};
+extern AblDebuggerHooks ablDebuggerHooks;
+// MCX.EXE 2.99.7.2601 @ 0x00759b40 ?ABLDebuggerEventRoutine@@YAXPAVaObject@@PAVaEvent@@@Z (ABLDebuggerEventRoutine)
+void ABLDebuggerEventRoutine(aObject* object, aEvent* event);
+extern int32_t ABLDebuggerPending;  // 0x007a5514
 // MCX.EXE 2.99.7.2601 @ 0x0075a470 _userInit (userInit)
 int32_t userInit();
 // MCX.EXE 2.99.7.2601 @ 0x0075a880 _userDestroy (userDestroy)
