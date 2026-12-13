@@ -1282,7 +1282,9 @@ void MissionResultsScreen::drawObjectives() {
   ScenarioObjective* const table = scenario != nullptr ? scenario->objectives : nullptr;
   const int32_t count = scenario != nullptr ? scenario->numObjectives : 0;
   if (table != nullptr && index >= 0 && index <= count) {
-    ScenarioObjective* const objective = &table[index];
+    ScenarioObjective absent = {};
+    // FIX (A): docs/fixes.md (MissionResultsScreen): index 9 is past the 0x3f0 block of 9 objectives (0x72d450 reads it): zeros.
+    ScenarioObjective* const objective = index < SCENARIO_MAX_OBJECTIVES ? &table[index] : &absent;
     if (int32_t(objective->type) == wantType) {  // 0x72d4ec
       drew = true;
       if (wantType == 1 && objectiveHeader == 0) {

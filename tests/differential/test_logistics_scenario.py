@@ -33,7 +33,7 @@ from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, U
 sys.path.insert(0, str(Path(__file__).parent))
 import test_logistics_bridge as tb  # noqa: E402
 import test_widgets as tw  # noqa: E402
-from original import RETURN, STACK_TOP, finish  # noqa: E402
+from original import RETURN, STACK_TOP, child, finish  # noqa: E402
 from terrain import ASSERT  # noqa: E402
 from test_widgets import Fail  # noqa: E402
 
@@ -623,7 +623,8 @@ def main():
     total, done_rounds, k = {}, 0, 0
     while done_rounds < rounds:
         n = min(10, rounds - done_rounds)
-        done = subprocess.run([sys.executable, '-I', __file__, 'chunk', str(n), str(seed + k)], capture_output=True, text=True)
+        cmd, env = child(__file__, ['chunk', str(n), str(seed + k)])
+        done = subprocess.run(cmd, capture_output=True, text=True, env=env)
         line = next((ln for ln in reversed(done.stdout.splitlines()) if ln.startswith(('OK', 'FAIL'))), '')
         if done.returncode != 0 or not line.startswith('OK'):
             finish(False, f'chunk {k} (seed {seed + k}): {line or done.stderr.strip()[-400:]}')

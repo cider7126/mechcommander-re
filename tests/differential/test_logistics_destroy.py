@@ -24,7 +24,7 @@ import test_logistics_briefscreen as tbs  # noqa: E402
 import test_logistics_campaign as tcm  # noqa: E402
 import test_widgets as tw  # noqa: E402
 from heaps import NEW, s32  # noqa: E402
-from original import finish  # noqa: E402
+from original import child, finish  # noqa: E402
 from test_logistics_panes import LOBJ_NEW, LOBJ_VTABLE, LOBJ_INIT  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
 from unicorn.x86_const import UC_X86_REG_EBX  # noqa: E402
@@ -219,7 +219,8 @@ def main():
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 242
     notes = []
     for rnd in range(rounds):
-        done = subprocess.run([sys.executable, '-I', __file__, 'one', str(seed + rnd)], capture_output=True, text=True)
+        cmd, env = child(__file__, ['one', str(seed + rnd)])
+        done = subprocess.run(cmd, capture_output=True, text=True, env=env)
         line = (done.stdout.strip().splitlines() or [''])[-1]
         if done.returncode != 0 or not line.startswith(('OK', 'SKIP')):
             finish(False, f'round {rnd} (seed {seed + rnd}): {line or done.stderr.strip()[-300:]}')

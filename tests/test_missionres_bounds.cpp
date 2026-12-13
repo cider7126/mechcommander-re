@@ -638,3 +638,37 @@ TEST(mission_features_screen) {
   featureMusicPlaying = 0;
   soundSystem = savedSound, useSound = savedUse;
 }
+
+// MC1-280: nine objectives (the 0x3f0 block's size): the screen asks for the one after the last (0x72d450 reads it).
+TEST(missionres_objectives_full_table) {
+  World w;
+  Scenario scenario;
+  ScenarioObjective table[SCENARIO_MAX_OBJECTIVES];
+  std::memset(table, 0, sizeof table);
+  for (int k = 0; k < SCENARIO_MAX_OBJECTIVES; ++k) {
+    table[k].type = uint32_t(k % 3);
+    table[k].status = uint32_t(k % 3);
+    std::strcpy(table[k].name, "objective");
+  }
+  scenario.numObjectives = SCENARIO_MAX_OBJECTIVES;
+  scenario.objectives = table;
+  events.scenario = &scenario;
+  events.MPlayer = nullptr;
+  for (int result = 0; result < 7; ++result) {
+    events.scenarioResult = uint32_t(result);
+    auto* s = newScreen(w);
+    s->donePort = new aPort;
+    s->failedPort = new aPort;
+    s->donePort->init(8, 8);
+    s->failedPort->init(8, 8);
+    for (int stage = 0; stage < 6; ++stage) {
+      s->stage = stage, s->index = 0, s->objectiveHeader = 0, s->cursorY = 0x92;
+      for (int k = 0; k < 12; ++k) s->drawObjectives();
+    }
+    s->donePort->destroy(), s->failedPort->destroy();
+    delete s->donePort, delete s->failedPort;
+    s->donePort = s->failedPort = nullptr;
+    freeScreen(w, s);
+  }
+  events.scenario = nullptr;
+}

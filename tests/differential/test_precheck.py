@@ -12,6 +12,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from original import child  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 PRECHECK = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / 'tools' / 'precheck.py'
 
@@ -89,8 +92,8 @@ def main():
         write(repo, 'docs/x.md', 'This never happens in a mission.\n')
         git(repo, 'add', '-A')
         git(repo, 'commit', '-q', '-m', 'head')
-        out = subprocess.run([sys.executable, '-I', str(PRECHECK), 'main', '--head', 'HEAD'], cwd=repo,
-                             capture_output=True, text=True).stdout
+        cmd, env = child(str(PRECHECK), ['main', '--head', 'HEAD'])
+        out = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, env=env).stdout
     expect = ['src/a.cpp:1: // this explains something with no trace', 'docs/x.md:1: This never happens in a mission.',
               'thingHooks.go', '0x00601000', 'ported on the head: 0x00601000 (the hook should go)',
               'nothing sets it']

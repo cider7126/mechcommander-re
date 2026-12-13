@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import test_scninit_parts as tp  # noqa: E402
 import test_scninit_script as se  # noqa: E402
 import test_scninit_world as sw  # noqa: E402
-from original import RETURN  # noqa: E402
+from original import RETURN, child  # noqa: E402
 from terrain import Fail  # noqa: E402
 
 U32, P, I32 = se.U32, se.P, se.I32
@@ -266,8 +266,8 @@ def main():
     names = runs(every)
 
     def one(k):
-        r = subprocess.run([sys.executable, '-I', __file__, '--run', str(k)] + (['--all'] if every else []),
-                           capture_output=True, text=True, env=os.environ)
+        cmd, env = child(__file__, ['--run', str(k)] + (['--all'] if every else []))
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         return r.returncode, (r.stdout.strip().splitlines() or [r.stderr.strip()[-500:]])[-1]
     failed = []
     with ThreadPoolExecutor(max(1, min(6, (os.cpu_count() or 2) // 2))) as pool:

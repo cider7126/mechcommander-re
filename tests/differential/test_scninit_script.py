@@ -30,7 +30,7 @@ from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP
 sys.path.insert(0, str(Path(__file__).parent))
 import test_scninit as si  # noqa: E402
 import test_scninit_world as sw  # noqa: E402
-from original import RETURN  # noqa: E402
+from original import RETURN, child  # noqa: E402
 from terrain import Fail  # noqa: E402
 
 WARRIOR_PATH, CD_SOUND_PATH = 0x007aa924, 0x007a9e80
@@ -309,8 +309,8 @@ def main():
     names = runs(every)
 
     def one(k):
-        r = subprocess.run([sys.executable, '-I', __file__, '--run', str(k)] + (['--all'] if every else []),
-                           capture_output=True, text=True, env=os.environ)
+        cmd, env = child(__file__, ['--run', str(k)] + (['--all'] if every else []))
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         return r.returncode, (r.stdout.strip().splitlines() or [r.stderr.strip()[-500:]])[-1]
     failed = []
     with ThreadPoolExecutor(max(1, min(6, (os.cpu_count() or 2) // 2))) as pool:
