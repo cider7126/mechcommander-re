@@ -64,4 +64,4 @@ build reports git's describe.
 
 ## Not done here
 
-Publishing. The icon is a plain placeholder (`tools/package/mcg.png`, on Linux only): the game's own artwork is not ours to ship.
+Nothing here publishes. The icon is a plain placeholder (`tools/package/mcg.png`, in the AppImage and the Mac app; the Windows program and Setup have none): the game's own artwork is not ours to ship.

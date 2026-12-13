@@ -1,21 +1,73 @@
 # MechCommander Gold Rebuild
 
-**Website:** [reverse-engineered.com](https://reverse-engineered.com/), with the other BattleTech games (and this one's downloads, once it's playable).
-
 A rebuild of MechCommander Gold (MechCommander, 1998, with the Desperate Measures campaign, 1999) that runs natively on
 modern Windows, macOS and Linux, from your own copy of the game.
 
-**Status: research.** Nothing playable yet: the program starts as the original does, opens its window and can show
-one of the game's pictures with its colors (`mcg --game <your copy> --show-gif 'data\palette\palettex.gif'`), and
-play its sounds and music (`mcg --game <your copy> --sound --play-sample 3 --play-music 21`) and its movies
-(`mcg --game <your copy> --sound --play-movie 'data\movies\opvid1.smk'`).
+**Website:** [reverse-engineered.com](https://reverse-engineered.com/), with the other BattleTech games and their
+launcher, which installs and updates this one too.
 
-The method is the same as the [MechWarrior 3 rebuild](https://github.com/telltaleatheist/mech3-re): the original
-program is decompiled and ported function by function into C++, each function checked against the original running
-in an emulator, with a thin SDL3 layer standing in for DirectX and Windows. The game plays as the original did; fixes
-for modern systems and clear bugs are listed, and anything new is optional and off by default.
+It is not an emulator and not a patched copy of the original. The original program was decompiled and ported function
+by function into C++, with many of its functions checked against the original, running side by side in an emulator,
+and a thin SDL 3 layer standing in for DirectX and Windows. The aim is for the game to play as the original did: its rules, its quirks and
+its missions. What differs is listed in [CHANGES.md](CHANGES.md) (every change is in [docs/fixes.md](docs/fixes.md)), and anything new (upgrades) is optional and off by
+default.
 
-No game files are included or ever will be: the rebuild reads them from your own copy.
+## Your own copy of the game
+
+The rebuild contains none of the original's files and never will. It plays from your own copy of MechCommander Gold
+(the English release; the version this is built and checked against is the disc's `MCX.EXE` 2.99.7.2601). Point it at
+an installed copy's folder, the one holding `MCX.EXE` and `data`, with `--game`, or start it from that folder:
+
+```
+mcg --game "path/to/your/MechCommander Gold"
+```
+
+`mcg --status` tells what it finds there, in one line of JSON: `files` is `ready`, `incomplete` or `missing`.
+
+## Playing
+
+Everything is the original's: the menus, the logistics screens, the missions and the campaigns, with the mouse as
+the original's. The settings and your saved games are in your own folder, which an update or an uninstall leaves
+alone:
+
+| | |
+|---|---|
+| Windows | `%APPDATA%\MechCommander Gold Rebuild` |
+| macOS | `~/Library/Application Support/MechCommander Gold Rebuild` |
+| Linux | `~/.local/share/MechCommander Gold Rebuild` |
+
+(`--write-dir DIR` picks another.) `mcg.cfg` there holds the settings, one `name = value` per line.
+
+### Options
+
+- **Bug fixes.** The rebuild fixes the crashes and hangs I found in the original, and a few bugs that change play (the ones a
+  player would notice are in [CHANGES.md](CHANGES.md); every change is in [docs/fixes.md](docs/fixes.md)). To play exactly as the original did, `bugfixes = 0` in `mcg.cfg`, or
+  `mcg --original`.
+- **Widescreen.** The original draws a 640x480 picture. `mcg --resolution 1920x1080` (or `resolution = 1920x1080`
+  in `mcg.cfg`) shows it at that size, sharply scaled and never stretched, with the mouse mapped to it;
+  `--resolution off` goes back. See [docs/widescreen.md](docs/widescreen.md). It is off by default.
+- **Network games.** `mcg --host` hosts on the default port; the multiplayer connect screen joins an address, or
+  `mcg --join HOST[:PORT]` gives it one. Two rebuilds play each other; the original program can't join a rebuild's
+  game.
+- `mcg --help` lists every option, including the ones for testing.
+
+## Installing
+
+Download the file for your system from the [Releases page](https://github.com/telltaleatheist/mechcommander-re/releases)
+(or let the BattleTech launcher on the website do it, and update it later):
+
+| | |
+|---|---|
+| Windows | `MCG-Rebuild-<version>-setup.exe`, or the folder in `MCG-Rebuild-<version>-win64.zip` |
+| macOS | `MCG-Rebuild-<version>-mac.dmg`: drag the folder to Applications (Intel and Apple silicon) |
+| Linux | `MCG-Rebuild-<version>-x86_64.AppImage`, or `MCG-Rebuild-<version>-linux-x86_64.tar.gz` |
+
+Each has a `.sha256` beside it.
+
+## Reporting a problem
+
+Open an issue on [GitHub](https://github.com/telltaleatheist/mechcommander-re/issues). Say your system, what you did
+and what happened; the log in your own folder helps.
 
 ## Building
 
@@ -25,10 +77,12 @@ See [docs/building.md](docs/building.md). In short, with CMake, a C++20 compiler
 git clone --recurse-submodules https://github.com/telltaleatheist/mechcommander-re.git
 cmake -S mechcommander-re -B build -G Ninja
 cmake --build build
-ctest --test-dir build
 ```
+
+How the packages are made is in [docs/packaging.md](docs/packaging.md); what the code is and how it is checked, in
+[docs/README.md](docs/README.md) and [docs/testing.md](docs/testing.md).
 
 ## License
 
-The code is MIT licensed (see `LICENSE`). MechCommander is a trademark of its owners; this project is not affiliated
-with them.
+The code is MIT licensed (see `LICENSE`); the other libraries' licenses are in a package's `licenses` folder.
+MechCommander is a trademark of its owners; this project is not affiliated with them.
