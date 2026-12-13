@@ -419,6 +419,13 @@ int32_t Mission::init() {
 
 // MCX.EXE 2.99.7.2601 @ 0x0072ac80 ?destroy@Mission@@QAEXXZ (Mission::destroy)
 void Mission::destroy() {
+  // FIX (bug): docs/fixes.md (Mission::destroy): a results screen still up is closed as moveOnButtonHandleEvent (0x0072c540) closes it.
+  if (resultsScreen != nullptr) {
+    aObject* const screen = resultsScreen;
+    screen->destroy();
+    delete screen;
+    resultsScreen = nullptr;
+  }
   if (heap != nullptr) {
     heap->destroy();
     delete heap;

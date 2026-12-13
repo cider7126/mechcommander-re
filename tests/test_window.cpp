@@ -1569,7 +1569,7 @@ TEST(mcg_campaign_plays_into_mission_2) {
   EXPECT(fs::exists(saves / "start1.pkk") && fs::exists(saves / "start2.pkk") && fs::exists(saves / "MIS0101.pkk"));
 }
 
-// MC1-295: the first campaign's missions 1 to 3 played from the main menu to their results, with real orders (each of three
+// MC1-295: the first campaign's missions 1 to 3 played from the main menu to their results, with real orders (Hunter sent to a spot, then each of three
 // mechs sent across the map twice) and a scripted win, headless in a process of its own: no assert, no error file, status
 // 0, and each mission's saves in the write folder. `play` is the steps each mission is played before the win.
 std::string campaignScript(int play) {
@@ -1595,6 +1595,15 @@ std::string campaignScript(int play) {
     t += 400;
     s << t << " shot\n";
     t += 60;
+    // Hunter alone, to a spot inside every mission's drop area: the `state` lines before and after give his places.
+    s << t << " click " << icons[0][0] << ' ' << icons[0][1] << "\n";
+    t += 30;
+    s << t << " state\n";
+    t += 10;
+    s << t << " click 250 160\n";
+    t += 300;
+    s << t << " state\n";
+    t += 10;
     for (int k = 0; k < 3; k++) {
       s << t << " click " << icons[k][0] << ' ' << icons[k][1] << "\n";
       t += 30;
@@ -1649,12 +1658,36 @@ void playThreeMissions(int play, const char* folder) {
     if (shot.back().size() != 18 + 768 + 640 * 480) return;
   }
   const auto whole = [&](int i) { return regionHash(shot[size_t(i)], 0, 0, 640, 480); };
+  // The selected mech's place, before and after the move order, from each mission's two `state` lines.
+  std::vector<std::string> places;
+  for (size_t at = out.find("\n  part "); at != std::string::npos; at = out.find("\n  part ", at + 1))
+    places.push_back(out.substr(at + 1, out.find('\n', at + 1) - at - 1));
+  EXPECT(places.size() == 6);
+  if (places.size() == 6)
+    for (size_t mission = 0; mission < 3; mission++) EXPECT(places[2 * mission] != places[2 * mission + 1]);
   for (int mission = 0; mission < 3; mission++) {
     const int base = 1 + 6 * mission;  // the deployment, the mission's first step, two later ones, the results, the next briefing
     EXPECT(whole(base) != whole(base + 1));
     EXPECT(whole(base + 1) != whole(base + 4) && whole(base + 4) != whole(base + 5));
-    EXPECT(whole(base + 1) != whole(base + 2));  // the mechs moved
+    EXPECT(whole(base + 1) != whole(base + 2));
   }
+}
+
+// MC1-296: the game closed with the mission results screen up (a win, then the program's quit): it ends with status 0 and
+// no error file. The results screen is a child of the screen window until the mission's destroy closes it (docs/fixes.md).
+TEST(mcg_quits_from_the_results_screen) {
+  const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_quit_results";
+  fs::remove_all(write);
+  fs::create_directories(write);
+  { std::ofstream(write / "quit.txt") << "700 click 480 160\n1200 drag 90 375 260 60\n1400 click 585 337\n1800 win 4\n2000 shot\n2100 quit\n"; }
+  int status = 0;
+  const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                         (write / "quit.txt").string() + "'",
+                                     status);
+  EXPECT(status == 0);
+  EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
+  EXPECT(!fs::exists(write / "default.err"));
+  EXPECT(fs::exists(write / "scrn0001.tga"));
 }
 
 TEST(mcg_campaign_plays_missions_1_to_3) { playThreeMissions(600, "mcg_campaign_three"); }
