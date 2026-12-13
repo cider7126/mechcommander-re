@@ -17,8 +17,39 @@ execute_process(COMMAND git rev-list --count HEAD WORKING_DIRECTORY ${CMAKE_SOUR
 if(NOT MCG_VERSION)
   set(MCG_VERSION "unknown")
 endif()
+# A release's tag, mcg-vX.Y.Z, given by tools/build_package.py: the version, stamped in the program for the launcher
+# (src/build_info.cpp), and the same as the VERSION file's. Empty in any other build, which holds no stamp.
+set(MCG_RELEASE_TAG "" CACHE STRING "The release's tag, mcg-vX.Y.Z (release packages set it)")
+if(NOT MCG_RELEASE_TAG STREQUAL "")
+  if(NOT MCG_RELEASE_TAG MATCHES "^mcg-v[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "MCG_RELEASE_TAG is a release's tag, mcg-vX.Y.Z, or empty: ${MCG_RELEASE_TAG}")
+  endif()
+  file(STRINGS "${CMAKE_SOURCE_DIR}/VERSION" MCG_VERSION_FILE LIMIT_COUNT 1)
+  if(NOT MCG_RELEASE_TAG STREQUAL "mcg-v${MCG_VERSION_FILE}")
+    message(FATAL_ERROR "${MCG_RELEASE_TAG} is not mcg-v${MCG_VERSION_FILE}, the VERSION file's")
+  endif()
+  set(MCG_VERSION "${MCG_RELEASE_TAG}")
+endif()
 if(NOT MCG_BUILD_NUMBER)
   set(MCG_BUILD_NUMBER 0)
+endif()
+
+option(MCG_TRIM_PATHS "Name source files relative to the tree in the program (packages)" OFF)
+if(MCG_TRIM_PATHS)
+  set(mcg_path_maps "${CMAKE_SOURCE_DIR}=mechcommander-re")
+  if(MCG_SDL_SOURCE_DIR)
+    list(APPEND mcg_path_maps "${MCG_SDL_SOURCE_DIR}=SDL")
+  endif()
+  list(APPEND mcg_path_maps "${CMAKE_BINARY_DIR}=build")
+  foreach(path_map IN LISTS mcg_path_maps)
+    string(REGEX REPLACE "=.*" "" from "${path_map}")
+    if(MSVC)
+      file(TO_NATIVE_PATH "${from}/" native_from)
+      add_compile_options("/d1trimfile:${native_from}" "/d1trimfile:${from}/")
+    else()
+      add_compile_options("-ffile-prefix-map=${path_map}")
+    endif()
+  endforeach()
 endif()
 
 # SDL3: built here from its source when MCG_SDL_SOURCE_DIR is given (CI, packages: a pinned commit), shared;
@@ -36,12 +67,32 @@ if(NOT TARGET SDL3::SDL3)
   find_package(SDL3 CONFIG QUIET)
 endif()
 
+# The setup kit's archive reader takes libarchive (with zlib and liblzma) when found: static, from the deps scripts
+# (tools/deps/build_archive.sh, tools/windows/build_deps_archive.cmd: deps/archive); a development Mac may use
+# Homebrew's. Without it the kit reads folders, drives, .iso, .cue and .nrg only, and no zip.
+find_path(LIBARCHIVE_INCLUDE archive.h
+          HINTS "${CMAKE_SOURCE_DIR}/deps/archive/include" /opt/homebrew/opt/libarchive/include /usr/local/opt/libarchive/include)
+find_library(LIBARCHIVE_LIB NAMES archive archive_static
+             HINTS "${CMAKE_SOURCE_DIR}/deps/archive/lib" /opt/homebrew/opt/libarchive/lib /usr/local/opt/libarchive/lib)
+if(LIBARCHIVE_INCLUDE AND LIBARCHIVE_LIB)
+  message(STATUS "libarchive: ${LIBARCHIVE_LIB}")
+else()
+  set(LIBARCHIVE_INCLUDE "")
+  set(LIBARCHIVE_LIB "")
+  message(STATUS "libarchive not found: the kit reads folders, drives, .iso, .cue and .nrg only")
+endif()
+set(REKIT_LIBARCHIVE_INCLUDE "${LIBARCHIVE_INCLUDE}" CACHE PATH "" FORCE)
+set(REKIT_LIBARCHIVE_LIB "${LIBARCHIVE_LIB}" CACHE FILEPATH "" FORCE)
+
 # The shared setup kit (extern/re-setup-kit, a submodule; its DESIGN.md): finding the player's copy in a folder or
 # an archive, and the launcher's contract (--status, --setup). Added after SDL so rekit_sdl is built on it.
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/extern/re-setup-kit/CMakeLists.txt")
   message(FATAL_ERROR "extern/re-setup-kit is missing: git submodule update --init")
 endif()
 add_subdirectory(extern/re-setup-kit "${CMAKE_BINARY_DIR}/re-setup-kit")
+if(WIN32 AND LIBARCHIVE_LIB MATCHES "\\.(a|lib)$")
+  target_link_libraries(rekit PUBLIC bcrypt)  # a static libarchive's BCryptGenRandom
+endif()
 
 # Our warnings, for our code only (set after SDL and the kit, which keep their own).
 if(MSVC)
@@ -248,6 +299,9 @@ add_library(mcgcore STATIC
 )
 target_include_directories(mcgcore PUBLIC src)
 target_compile_definitions(mcgcore PRIVATE MCG_VERSION="${MCG_VERSION}" MCG_BUILD_NUMBER=${MCG_BUILD_NUMBER})
+if(NOT MCG_RELEASE_TAG STREQUAL "")
+  target_compile_definitions(mcgcore PRIVATE MCG_RELEASE_TAG="${MCG_RELEASE_TAG}")
+endif()
 set_target_properties(mcgcore PROPERTIES POSITION_INDEPENDENT_CODE ON)  # linked into the shared probe below
 
 # On Windows the DLLs a program links (SDL3.dll) are copied beside it, so it starts from its own folder.
@@ -401,6 +455,15 @@ if(TARGET SDL3::SDL3)
 
   add_executable(mcg src/frontend/sdl/main.cpp)
   target_link_libraries(mcg PRIVATE mcgsdl)
+  if(MSVC)
+    target_sources(mcg PRIVATE tools/package/mcg.manifest)  # UTF-8 is the program's code page on Windows
+  endif()
+  # A package's program opens no console window (tools/build_package.py sets it); it still writes to redirected
+  # stdout and stderr, which is how the launcher reads --status.
+  option(MCG_WINDOWS_GUI "Windows: link mcg as a GUI program (no console)" OFF)
+  if(MSVC AND MCG_WINDOWS_GUI)
+    target_link_options(mcg PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)
+  endif()
   mcg_copy_runtime_dlls(mcg)
 
   # The front end's tests, on SDL's dummy video and audio: no window on screen, no sound.

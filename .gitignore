@@ -36,3 +36,7 @@ __pycache__/
 CLAUDE.md
 docs/worklogs/
 docs/for-owen.md
+
+# Packaging
+/deps/
+/build-deps/

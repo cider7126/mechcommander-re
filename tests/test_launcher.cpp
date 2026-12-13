@@ -70,7 +70,7 @@ TEST(launcher_status_in_each_state) {
   s = L::status("aa04801-dirty", (d / "full").string(), none);
   EXPECT(s.version == "aa04801-dirty" && s.update == 0);
   // The folder is --game, else the current folder: the one lookup.
-  EXPECT(L::gameFolder({"--status", "--game", (d / "full").string()}) == (d / "full").string());
+  EXPECT(L::gameFolder({"--status", "--game", (d / "full").string()}) == (d / "full").lexically_normal().string());
   EXPECT(L::gameFolder({"--status"}) == fs::current_path().lexically_normal().string());
   EXPECT(L::serves({"--status"}) && L::serves({"--game", "x", "--update", "--to", "mcg-v1"}) && !L::serves({"--game", "x"}));
 }

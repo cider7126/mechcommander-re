@@ -28,7 +28,7 @@
 #include "Lib/Heap.h"
 #include "Object/gameobj.h"
 #include "Object/objque.h"
-#include "Object/sortlist.h"
+#include "Object/Sortlist.h"
 #include "Object/wchunk.h"
 #include "Sound/radio.h"
 #include "Sound/soundsys.h"

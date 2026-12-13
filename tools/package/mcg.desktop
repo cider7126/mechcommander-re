@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MechCommander Gold Rebuild
+Comment=MechCommander Gold, rebuilt; needs your own copy of the game
+Exec=mcg
+Icon=mcg
+Categories=Game;StrategyGame;
+Terminal=false

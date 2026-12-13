@@ -9,7 +9,7 @@
 #include "Lib/Cident.h"
 #include "Lib/Inifile.h"
 #include "Lib/aError.h"
-#include "Lib/file.h"
+#include "Lib/File.h"
 #include "Lib/win32file.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
