@@ -435,5 +435,19 @@ void installHonorB() {
   // FIX (A): docs/fixes.md (NewCampaign): the main screen's two campaign buttons (Callback 0 and 0x28).
   genericScreenCallbacks.newCampaign = NewMCXCampaign;
   splashHooks.menu[0x28] = NewCampaign;  // 0x00700aa0
+  // FIX (A): docs/fixes.md (LogMainHooks): the solo menu's buttons and the preference screen's controls.
+  genericScreenCallbacks.showPreferences = ShowPreferences;
+  genericScreenCallbacks.replayCinema = ReplayCinema;
+  genericScreenCallbacks.returnToGame = ReturnToGame;
+  genericScreenCallbacks.gameOverMan = GameOverMan;
+  splashHooks.menu[0x23] = CancelPrefs;
+  splashHooks.menu[0x24] = WritePrefs;
+  splashHooks.easyToggle = EasyToggle;
+  splashHooks.regularToggle = RegularToggle;
+  splashHooks.hardToggle = HardToggle;
+  splashHooks.slideEvent[0] = SlideScreenBrightness;
+  splashHooks.slideEvent[1] = SlideMusicVolume;
+  splashHooks.slideEvent[2] = SlideRadioVolume;
+  splashHooks.slideEvent[3] = SlideFXVolume;
   installGameHooks();
 }

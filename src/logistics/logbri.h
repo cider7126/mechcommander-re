@@ -93,6 +93,7 @@ void briefSetUpMainScreen(int32_t keepPrevious);  // Logistics::setUpMainScreen 
 void briefSetUpBriefingScreen(int32_t slide);     // Logistics::setUpBriefingScreen 0x006f3dc0
 void networkSendChat(uint32_t to, const char* text);
 void networkSendReadyForBattle();
+void CheckExit();  // 0x007062d0 (logmain.cpp)
 struct BriefingScreenHooks {
   void (*drawScreenButtons)() = briefDrawScreenButtons;           // stands for Logistics::drawScreenButtons 0x006f3c30
   void (*setUpPurchaseScreen)(int32_t) = briefSetUpPurchaseScreen;  // stands for Logistics::setUpPurchaseScreen 0x006f3780
@@ -100,7 +101,7 @@ struct BriefingScreenHooks {
   void (*setUpMainScreen)(int32_t) = briefSetUpMainScreen;      // stands for Logistics::setUpMainScreen 0x006f1a80
   void (*setUpBriefingScreen)(int32_t) = briefSetUpBriefingScreen;  // stands for Logistics::setUpBriefingScreen 0x006f3dc0
   void (*processCheatCode)(int16_t) = nullptr;     // stands for Logistics::processCheatCode 0x006ffa50
-  void (*checkExit)() = nullptr;                   // stands for CheckExit 0x007062d0
+  void (*checkExit)() = CheckExit;                 // CheckExit 0x007062d0
   void (*startScenario)(char* name) = briefStartScenario;  // stands for Mission::StartScenario 0x0072b720
   int32_t (*isChannelPlaying)(int32_t channel) = briefIsChannelPlaying;  // stands for SoundSystem::isChannelPlaying 0x0073a6c0
   void (*showSessionScreen)(int32_t show) = nullptr;       // stands for the screen at Logistics +0x50c, vtable +0xfc
