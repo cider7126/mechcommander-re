@@ -119,7 +119,7 @@ PROBE GameObject* probe_wc_object(int32_t objClass, int32_t partId, int32_t alig
   BigGameObject* o;
   if (objClass == 2 || objClass == 3 || objClass == 4 || objClass == 8) {
     auto* m = ::new Mover;
-    m->numOther = uint8_t(firstWeapon);
+    m->numOther = uint8_t(firstWeapon), m->numWeapons = uint8_t(0x40 - firstWeapon);
     m->inventory = new MoverInventoryItem[0x40]();
     for (int32_t i = 0; i < 0x40; ++i) m->inventory[i].masterId = uint8_t(i * 7 + missileSeed);
     m->netRosterIndex = rosterIndex;

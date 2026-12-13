@@ -213,7 +213,7 @@ class Chunks(Terrains):
             o.u32(a + 0xc, part & 0xffffffff)
             o.u32(a + 0x34, align & 0xffffffff)
             o.u32(a + 0xc4, self.cstr(name.decode()))
-            o.write(a + 0x118, bytes([first]))
+            o.write(a + 0x118, bytes([first, 0x40 - first]))  # numOther, numWeapons: the 0x40 items
             inv = o.alloc(0x1c * 0x40)
             o.write(inv, b''.join(bytes([(i * 7 + seed) & 0xff]) + bytes(0x1b) for i in range(0x40)))
             o.u32(a + 0x114, inv)

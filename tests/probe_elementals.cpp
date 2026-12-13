@@ -1,5 +1,7 @@
 // The elementals' probe (tests/differential/test_elementals.py): an Elemental's fields past Mover's in the
 // original's layout, its inventory, its functions by number, and the hooks' log.
+#include <new>
+#include <cstdlib>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -551,7 +553,7 @@ class IdleControl : public Control {
 };
 }  // namespace
 PROBE void probe_em_standin(Elemental* e) {
-  auto* c = ::new IdleControl;
+  auto* c = ::new (static_cast<uint8_t*>(std::calloc(1, 16 + sizeof(IdleControl))) + 16) IdleControl;  // heapObjectNew's 16-byte header: block 0
   c->object = e;
   c->data = e->control != nullptr ? e->control->data : nullptr;
   e->control = c;

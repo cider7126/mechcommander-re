@@ -196,6 +196,26 @@ TEST(mover_ammo_type_past_its_table) {
   deleteMover(m);
 }
 
+// A fire chunk's item past the inventory (WeaponFireChunk::unpack asks for numOther + a 5-bit index): the original reads
+// past the inventory's block. The port's answers not a missile.
+TEST(mover_missile_item_past_the_inventory) {
+  World world;
+  Mover* m = newMover();
+  MasterComponent masters[2] = {};
+  masters[1].form = 9;
+  MasterComponentList = masters, NumMasterComponents = 2;
+  void* block = heapObjectNew(objectCache, 3 * sizeof(MoverInventoryItem), 3 * 0x1c);
+  EXPECT(block != nullptr);
+  m->inventory = new (block) MoverInventoryItem[3];
+  m->inventory[1].masterId = 1;
+  m->numOther = 1, m->numWeapons = 1, m->numAmmos = 1;
+  EXPECT(m->isWeaponMissile(1) == 1 && m->isWeaponMissile(0) == 0);
+  EXPECT(m->isWeaponMissile(3) == 0 && m->isWeaponMissile(33) == 0 && m->isWeaponMissile(-1) == 0);
+  heapObjectDelete(objectCache, block);
+  m->inventory = nullptr, m->numOther = m->numWeapons = m->numAmmos = 0;
+  deleteMover(m);
+}
+
 // What the original reaches through address 0: no team (setTeam, lineOfSight, destroy with an ECM or jammer), no
 // pilot (setPilot, isWithdrawing), no home team (disable), no interface name (getVitalInfo), no type (setPosition
 // off the map), no sensor manager (destroy with a sensor). The port's skip it.
@@ -390,7 +410,7 @@ TEST(mover_fire_range_weapon_outside_its_tables) {
   EXPECT(m->getFireRange(-2) == -1.0f);
   m->longRangeWeapon = 0xff;
   EXPECT(m->getFireRange(-2) == -1.0f);
-  m->inventory = nullptr;
+  m->inventory = nullptr, m->numWeapons = 0;
   delete[] items;
   delete[] MasterComponentList;
   MasterComponentList = nullptr;
@@ -413,12 +433,13 @@ TEST(mover_is_weapon_missile_outside_its_tables) {
   m->inventory = nullptr;
   EXPECT(m->isWeaponMissile(0) == 0);
   m->inventory = items;
+  m->numWeapons = 5;
   EXPECT(m->isWeaponMissile(0) == 1);
   EXPECT(m->isWeaponMissile(1) == 0);
   EXPECT(m->isWeaponMissile(2) == 0);
   EXPECT(m->isWeaponMissile(3) == 0);
   EXPECT(m->isWeaponMissile(4) == 0);
-  m->inventory = nullptr;
+  m->inventory = nullptr, m->numWeapons = 0;
   delete[] items;
   delete[] MasterComponentList;
   MasterComponentList = nullptr;

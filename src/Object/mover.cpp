@@ -1738,9 +1738,11 @@ void Mover::calcWeaponRangeRatings() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0068c1a0 ?isWeaponMissile@Mover@@UAEHJ@Z (Mover::isWeaponMissile)
-// FIX (A): no inventory or master list, or a part past the list: 0 (the original read through 0 or past the list).
+// FIX (A): no inventory or master list, an item past the inventory, or a part past the list: 0 (the original read
+// through 0 or past them).
 int32_t Mover::isWeaponMissile(int32_t itemIndex) {
   if (inventory == nullptr || MasterComponentList == nullptr) return 0;
+  if (itemIndex < 0 || itemIndex >= int32_t(numOther) + int32_t(numWeapons) + int32_t(numAmmos)) return 0;
   const int32_t id = inventory[itemIndex].masterId;
   if (id >= NumMasterComponents) return 0;
   return MasterComponentList[id].form == 9 ? 1 : 0;

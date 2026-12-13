@@ -1,5 +1,6 @@
 // The mechs' probe (tests/differential/test_mechs.py): a BattleMech's fields past Mover's in the original's layout,
 // its body locations and critical spaces, its functions by number and write's file.
+#include <new>
 #include "netplayer.h"
 #include <cstddef>
 #include <cstdint>
@@ -665,7 +666,7 @@ PROBE void probe_bm_update_unhook() {
 }
 // The walker given the idle control (its orders kept) and the revealing vtable; its type's arm pieces the test's.
 PROBE void probe_bm_update_mech(BattleMech* m) {
-  auto* c = ::new BmIdleControl;
+  auto* c = ::new (static_cast<uint8_t*>(std::calloc(1, 16 + sizeof(BmIdleControl))) + 16) BmIdleControl;  // heapObjectNew's 16-byte header: block 0
   c->object = m;
   c->data = m->control != nullptr ? m->control->data : nullptr;
   m->control = c;
