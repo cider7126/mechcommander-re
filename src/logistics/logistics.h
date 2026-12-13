@@ -768,13 +768,14 @@ void logDrawPurchaseBackground(LogInvScreen* screen);  // PurchaseScreen::drawBa
 void logDrawRepairBackground(LogInvScreen* screen);    // RepairScreen::drawBackground 0x007082d0
 void logSelectMech(LogInvScreen* screen, LogMech* mech);  // RepairScreen::selectMech 0x00707650
 void logSelectVehicle(LogInvScreen* screen, LogVehicle* vehicle);  // RepairScreen::selectVehicle 0x00707710
+void logActivateSession(aObject* screen, int32_t joined);
 struct LogScreenHooks {
   void (*activateTgaPalette)(const char* name) = logActivateTgaPalette;  // stands for aSystem::activatePaletteFromTGA 0x00615240
   uint32_t (*counter)() = logCounter;      // stands for QueryPerformanceCounter 0x0077a0ac (import)
   uint32_t (*frequency)() = logFrequency;  // stands for QueryPerformanceFrequency 0x0077a0a0 (import)
   void (*destroyMultiplayer)() = logDestroyMultiplayer;  // test seam: Logistics::destroyMultiplayer 0x006f0b60
   void (*deleteHeap)(UserHeap* heap) = nullptr;  // test seam: null runs UserHeap::~UserHeap 0x00647ed0 and operator delete
-  void (*activateSession)(aObject* screen, int32_t arg) = nullptr;  // stands for SessionScreen::activate 0x0070e120 (M3)
+  void (*activateSession)(aObject* screen, int32_t arg) = logActivateSession;  // SessionScreen::activate 0x0070e120; a test seam
   void (*drawPurchaseBackground)(LogInvScreen* screen) = logDrawPurchaseBackground;  // stands for PurchaseScreen::drawBackground 0x00706a90
   void (*drawRepairBackground)(LogInvScreen* screen) = logDrawRepairBackground;  // stands for RepairScreen::drawBackground 0x007082d0
   // LogInvScreen::setUpMechInv 0x00709b20, setUpPilotInv 0x00709f60, setUpCompInv 0x0070a230 and setUpVhclInv 0x0070a500

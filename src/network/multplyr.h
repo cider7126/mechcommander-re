@@ -380,6 +380,7 @@ void logHandleRemoveForceMessage(uint32_t from, const void* message);
 void logHandlePrepareScenarioMessage();
 void logHandleLostPlayer(uint32_t id, int32_t teammate);
 void logSetPlayerStatus(class aObject* lights, uint32_t id, int32_t status);
+void logSessionScreenDraw(class aObject* screen);  // logsession.cpp: the screen's vtable slot 0x40 (SessionScreen::draw 0x0070dbe0)
 struct MultiPlayerHooks {
   NetHandler handleAppPlayerCheckIn = ::handleAppPlayerCheckIn;  // test seam: 0x00601ea0 (MC1-276)
   // test seam: MultiPlayer::sendPlayerArtillery 0x006076b0 (MC1-277)
@@ -433,7 +434,7 @@ struct MultiPlayerHooks {
   void (*assignPlayer)(aObject* screen, uint32_t id, int32_t team, int32_t slot, int32_t local) = nullptr;
   void (*setTeam1RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam1RP 0x0070ec40 (M3)
   void (*setTeam2RP)(aObject* screen, int32_t points) = nullptr;  // stands for SessionScreen::setTeam2RP 0x0070ec80 (M3)
-  void (*sessionScreenSlot40)(aObject* screen) = nullptr;         // stands for SessionScreen vtable +0x40 (M3)
+  void (*sessionScreenSlot40)(aObject* screen) = logSessionScreenDraw;  // test seam: SessionScreen vtable +0x40 (MC1-286)
   // stands for SessionScreen::setTeamTechBase 0x0070fec0 (M3)
   void (*setTeamTechBase)(aObject* screen, int32_t team, int32_t techBase) = nullptr;
   // stands for SessionScreen::fileReport 0x0070f040 (M3)

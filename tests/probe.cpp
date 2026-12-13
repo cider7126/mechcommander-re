@@ -6473,6 +6473,12 @@ PROBE void probe_br_font() {
   guiFonts.yellowDropFont = &wgFonts[0];
   guiFonts.medWhiteFont = &wgFonts[1];
 }
+// MC1-286's: the fonts the session screen writes in.
+PROBE void probe_lb_font() {
+  guiFonts.lgBlackFont = &wgFonts[0];
+  guiFonts.lgWhiteFont = &wgFonts[1];
+  guiFonts.medWhiteFont = &wgFonts[1];
+}
 PROBE void probe_br_lab(int32_t i) { logFields.labScreen = i < 0 ? nullptr : static_cast<lObject*>(wgMade[size_t(i)]); }
 PROBE void probe_pp_screen(int32_t i) { logFields.purchaseScreen = i < 0 ? nullptr : reinterpret_cast<LogInvScreen*>(static_cast<lObject*>(wgMade[size_t(i)])); }
 

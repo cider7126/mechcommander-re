@@ -611,6 +611,9 @@ class lToolButton : public lButton {
  public:
   static void* operator new(size_t size) noexcept { return newBlock(size, 0x4f4); }
   int32_t toggled = 0;  // +0x4e4 (the difficulty buttons: EasyToggle, RegularToggle, HardToggle, ShowPreferences)
+  int32_t team = 0;     // +0x4e8 (the session screen's techbase buttons: 1 or 2)
+  int32_t isTech = 0;   // +0x4ec (the session screen's techbase buttons: 1 the Inner Sphere's, -1 the Clans')
+  int32_t field4f0 = 0; // +0x4f0
 };
 
 // vtable 0x00783790 (lChatInput: M3b's own functions are not ported: it acts as an lObject)
@@ -703,11 +706,12 @@ extern int32_t numReadyRoomTimerTicks;  // 0x00808644
 
 aObject* newPurchaseScreen();  // logpur.cpp
 aObject* newRepairScreen();    // logrep.cpp
+aObject* newSessionScreen();
 // What Logistics::init (0x006edcc0) builds with code of other stories. FIX (A): docs/fixes.md (Logistics::init).
 struct LogInitHooks {
   aObject* (*newRepairScreen)() = ::newRepairScreen;  // stands for lObject::operator new 0x4d4, RepairScreen::init 0x00707410
   aObject* (*newPurchaseScreen)() = ::newPurchaseScreen;  // lObject::operator new 0x4ec, PurchaseScreen::init 0x007064c0
-  aObject* (*newSessionScreen)() = nullptr;   // lObject::operator new 0x554 and its inline constructor (M3b)
+  aObject* (*newSessionScreen)() = ::newSessionScreen;  // lObject::operator new 0x554 and its inline constructor (SessionScreen, M3)
   void (*lanScreen)(aObject*, aEvent*) = nullptr;           // LanScreenHandleEvent 0x00705d30
   void (*playerList)(aObject*, aEvent*) = nullptr;          // PlayerListHandleEvent 0x00705ae0
   void (*modemScreen)(aObject*, aEvent*) = nullptr;         // ModemScreenHandleEvent 0x00706020
