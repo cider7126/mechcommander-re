@@ -59,6 +59,20 @@ clock and RP boxes in `RepairScreen::display` (0x209, 0x244 right edge, 0x24c, 0
 the weight bar (x 0x16c to 0x1a2) and the vehicle's damage diagram all move E right, and the transition's two ports are
 E wider (the slide runs the port's whole width, not 427 columns). The hit rectangle at 0x006dc727 (the unit panel's) runs to 0x27f + E.
 
+The purchasing and mech bay cards (MC1-347): `MechPurchaseBlock`, `PilotPurchaseBlock`, `CompPurchaseBlock`,
+`VehiclePurchaseBlock`, `MechRepairBlock` and `VehicleRepairBlock` are E wider (410 + E), their art (`lspbim00`, `lspbip00`,
+`lspbic00`, `lspbiv00`, `lsrupm00`, `lsrupv00`, 413x112) widened by bands: the head rows cut at 151 and the stone below at 130
+(148 for the pilot card). In the purchase cards everything right of the cut moves E right: the armor, structure and jump
+column, the component list (x 0x14a), the damage figure, the BR bar, the variant buttons and their hit rectangles; the
+descriptions' ports are E wider, so the text wraps wider. The mech bay card follows the approved mock-up: the mech's
+picture area keeps its width, REFIT ALL, REPAIR ALL and the ARMOR, INTERNAL and ENGINES bars start where they did and are E/2
+longer (`stretchColumns` repeats the button's column 61, the art is cut there; `lsrupm00` has its second cut at 292, E/2 at
+each of the two), the sliders' positions scale over the longer bar (hit tests and drag convert back to the original
+61 columns), and the payload list starts E/2 on and runs to the new right end with its scroll bar. The pane
+(`lsrbk01.tga`, 412x462) is E wider with half the extra at each end (black columns), so its emblem stays in the middle; its
+width, scroll bar and the screens' two hit rectangles at x 0x270 follow. Checked headless at 1920x1080: the pilots tab
+is empty at the start of a campaign (nothing for sale), and the bay holds no vehicles then, so neither shows a card.
+
 The payload list's clip (checked for MC1-345): `MechRepairBlock::setInventory` 0x0071c8b0 makes the list's port
 `scroll->width() - 0xd` wide (`list->init(scroll->width() - 0xd, ...)`) and draws each line into it with `VFX_string_draw`, so
 a line longer than the port is cut at the port's right edge, as a long weapon name is at 640 ("ST SR Missile Pac" at the

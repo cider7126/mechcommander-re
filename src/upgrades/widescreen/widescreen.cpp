@@ -103,6 +103,7 @@ int32_t panelExtraOverride = -1;
 
 struct PanelBand {
   int32_t y0, y1, cut, b0, b1;
+  int32_t cut2 = -1, c0 = 0, c1 = 0;  // a second cut takes the second half of the extra columns (the pane's picture stays centered)
 };
 struct PanelFile {
   const char* name;
@@ -118,6 +119,15 @@ const std::vector<PanelFile>& panelFiles() {
       // the briefing's unit panel (and the vehicle's), cut at the same place as the screen's bottom rows (450 - 211)
       {"lsbbkm00.tga", 427, 111, {{0, 111, 239, 194, 209}}},
       {"lsbbkv00.tga", 427, 111, {{0, 111, 239, 194, 209}}},
+      // the cards of the purchasing and mech bay screens (MC1-347): the head rows cut at 151, the stone below at 130 (148
+      // for the pilot, whose RANK label sits past 140), so the right-hand column and the component list move right
+      {"lspbim00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}},
+      {"lspbip00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 148, 141, 148}}},
+      {"lspbic00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}},
+      {"lspbiv00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}},
+      {"lsrupm00.tga", 413, 112, {{0, 112, 292, 291, 292, 390, 389, 390}}},
+      {"lsrupv00.tga", 413, 112, {{0, 112, 245, 236, 262}}},
+      {"lsrbk01.tga", 412, 462, {{0, 462, 5, 0, 5, 405, 401, 405}}},
       {"ses_bk00.tga", 640, 480, {{0, 16, 440, 445, 475}, {16, 250, 500, 490, 510}, {250, 480, 424, 421, 428}}},
   };
   return files;
@@ -154,14 +164,37 @@ bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32
     for (int32_t y = band.y0; y < band.y1 && y < h; ++y) {
       const uint8_t* row = source + size_t(y) * w;
       uint8_t* to = out.data() + size_t(y) * wide;
+      const auto tile = [&](uint8_t* at, int32_t b0, int32_t b1, int32_t count) {
+        const int32_t width = b1 - b0;
+        for (int32_t i = 0; i < count; ++i) {  // the band, then the band reversed, again and again
+          const int32_t k = i % (2 * width);
+          at[i] = row[b0 + (k < width ? k : 2 * width - 1 - k)];
+        }
+      };
+      const int32_t first = band.cut2 >= 0 ? extra / 2 : extra;
       std::copy(row, row + band.cut, to);
-      const int32_t width = band.b1 - band.b0;
-      for (int32_t i = 0; i < extra; ++i) {  // the band, then the band reversed, again and again
-        const int32_t k = i % (2 * width);
-        to[band.cut + i] = row[band.b0 + (k < width ? k : 2 * width - 1 - k)];
+      tile(to + band.cut, band.b0, band.b1, first);
+      if (band.cut2 < 0) {
+        std::copy(row + band.cut, row + w, to + band.cut + extra);
+      } else {
+        std::copy(row + band.cut, row + band.cut2, to + band.cut + first);
+        tile(to + band.cut2 + first, band.c0, band.c1, extra - first);
+        std::copy(row + band.cut2, row + w, to + band.cut2 + extra);
       }
-      std::copy(row + band.cut, row + w, to + band.cut + extra);
     }
+  }
+  return true;
+}
+
+bool stretchColumns(const uint8_t* source, int32_t w, int32_t h, int32_t cut, int32_t extra, std::vector<uint8_t>& out) {
+  if (extra <= 0 || cut < 1 || cut > w || w <= 0 || h <= 0) return false;
+  out.assign(size_t(w + extra) * size_t(h), 0);
+  for (int32_t y = 0; y < h; ++y) {
+    const uint8_t* row = source + size_t(y) * w;
+    uint8_t* to = out.data() + size_t(y) * (w + extra);
+    std::copy(row, row + cut, to);
+    std::fill(to + cut, to + cut + extra, row[cut - 1]);
+    std::copy(row + cut, row + w, to + cut + extra);
   }
   return true;
 }

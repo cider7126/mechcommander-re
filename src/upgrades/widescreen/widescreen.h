@@ -40,6 +40,9 @@ bool panelScreenUp();
 // is none of the four.
 bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32_t h, int32_t extra, std::vector<uint8_t>& out);
 
+// A picture made `extra` columns wider: column cut - 1 repeated at cut (a button or a bar made longer; MC1-347).
+bool stretchColumns(const uint8_t* source, int32_t w, int32_t h, int32_t cut, int32_t extra, std::vector<uint8_t>& out);
+
 bool beyondOriginal(int32_t x, int32_t y);
 int ownRand();
 

@@ -2507,6 +2507,75 @@ TEST(mcg_widescreen_briefing_fits_the_wide_screen) {
   }
 }
 
+// MC1-347: the purchasing and mech bay screens at 1920x1080 (854x480, panelExtra 214) and 1280x960 (nothing added):
+// every object's right edge is inside the screen, the card list is 214 wider with the cards 214 wider and the payload
+// pane (mech bay) 214 further right, the list's scroll bar stands at the new right edge (lit columns there), the mech
+// bay's buttons stand at their new place with the old place dark, and at 4:3 the objects are where they were.
+TEST(mcg_widescreen_purchasing_and_mech_bay_fit_the_wide_screen) {
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  struct Run {
+    const char* resolution;
+    int32_t extra;
+  };
+  for (const Run& run : {Run{"1920x1080", 214}, Run{"1280x960", 0}}) {
+    const fs::path write = fs::path(MCG_TEST_TMP) / (std::string("mcg_widescreen_cards_") + run.resolution);
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    { std::ofstream(write / "s.txt") << "700 click 480 160\n1300 click 60 61\n1800 shot\n1801 rects\n2300 click 60 79\n2800 shot\n2801 rects\n2900 quit\n"; }
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                           (write / "s.txt").string() + "' --resolution " + run.resolution,
+                                       status);
+    EXPECT(status == 0);
+    const int32_t frameW = 640 + run.extra;
+    int32_t purchaseCards = 0, bayCards = 0, listPanes = 0, payloadPanes = 0, outside = 0, screens = 0;
+    for (size_t at = out.find("rect "); at != std::string::npos; at = out.find("rect ", at + 1)) {
+      std::istringstream line(out.substr(at, out.find('\n', at) - at));
+      std::string tag, name;
+      int32_t x = 0, y = 0, w = 0, h = 0;
+      line >> tag >> name >> x >> y >> w >> h;
+      if (!line) continue;
+      if (x < 0 || x + w > frameW) ++outside;
+      if (name.find("PurchaseScreen") != std::string::npos || name.find("RepairScreen") != std::string::npos) screens += (w == frameW && h == 480);
+      if (name.find("MechPurchaseBlock") != std::string::npos && w == 410 + run.extra) ++purchaseCards;
+      if (name.find("MechRepairBlock") != std::string::npos && w == 410 + run.extra) ++bayCards;
+      if (name.find("ScrollPane") != std::string::npos && x == 211 && w == 426 + run.extra) ++listPanes;
+      if (name.find("ScrollPane") != std::string::npos && x == 211 + 309 + run.extra / 2 && w == 98 + run.extra / 2) ++payloadPanes;
+    }
+    EXPECT(screens == 2 && purchaseCards >= 4 && bayCards >= 3 && listPanes == 2 && payloadPanes >= 3 && outside == 0);
+    if (screens != 2 || purchaseCards < 4 || bayCards < 3 || listPanes != 2 || payloadPanes < 3 || outside != 0)
+      std::printf("  %s: screens %d, purchase cards %d, bay cards %d, lists %d, payload panes %d, outside %d\n", run.resolution, screens,
+                  purchaseCards, bayCards, listPanes, payloadPanes, outside);
+    for (int shot = 1; shot <= 2; ++shot) {
+      char name[32];
+      std::snprintf(name, sizeof name, "scrn%04d.tga", shot);
+      const std::vector<uint8_t> tga = readAll((write / name).string());
+      const int32_t fw = run.extra > 0 ? 854 : 640, fh = 480;
+      EXPECT(tga.size() == 18 + 768 + size_t(fw) * fh);
+      if (tga.size() != 18 + 768 + size_t(fw) * fh) continue;
+      const bool topDown = (tga[17] & 0x20) != 0;
+      const auto lit = [&](int32_t x0, int32_t x1, int32_t y0, int32_t y1) {  // the share of non-black pixels
+        int32_t n = 0, all = 0;
+        for (int32_t y = y0; y < y1; y += 2)
+          for (int32_t x = x0; x < x1; x += 1, ++all) {
+            const uint8_t c = tga[18 + 768 + size_t(topDown ? y : fh - 1 - y) * fw + size_t(x)];
+            n += (tga[18 + size_t(c) * 3] | tga[18 + size_t(c) * 3 + 1] | tga[18 + size_t(c) * 3 + 2]) > 16;
+          }
+        return all > 0 ? n * 100 / all : 0;
+      };
+      EXPECT(lit(fw - 14, fw - 2, 40, 440) > 60);  // the list's scroll bar at the right edge
+      if (shot == 2) {
+        // REFIT ALL's button starts where it did and is half the extra longer (the picture area keeps its width, the
+        // payload list takes the other half): lit over its old columns and over the added ones
+        EXPECT(lit(211 + 234, 211 + 234 + 60, 22, 34) > 40);
+        if (run.extra > 0) EXPECT(lit(211 + 234 + 70, 211 + 234 + 66 + run.extra / 2 - 4, 22, 34) > 90);
+      }
+    }
+  }
+}
+
 // MC1-314: the first campaign's script (MC1-295's, main menu to mission 3) at 1920x1080 with the upgrade on: the
 // menus, the briefing and deployment and the results show the frame's 640x480 centered at the sharp scale with black
 // bars (out NNNN.bmp against the frame's scrnNNNN.tga), the missions the whole 854x480 frame; the orders land and every

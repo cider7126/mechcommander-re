@@ -1,4 +1,5 @@
 #include "logistics/purchase.h"
+#include "upgrades/widescreen/widescreen.h"
 
 #include <cstdio>
 #include <cstring>
@@ -361,7 +362,7 @@ void MechPurchaseBlock::init(PurMechNode* node) {
   picture = nullptr;
   mask = nullptr;
   mech = node;
-  lObject::init(0, 0, 0x19a, 0x70, nullptr, logFields.purchaseScreen->lport());
+  lObject::init(0, 0, 0x19a + upgrades::widescreen::panelExtra(), 0x70, nullptr, logFields.purchaseScreen->lport());  // UPGRADE (widescreen): docs/widescreen-screens.md
   nameIndex = mech->variant[state]->nameIndex;
 }
 
@@ -401,6 +402,7 @@ uint32_t classString(float value, float low, float mid, float high) {
 // MCX.EXE 2.99.7.2601 @ 0x00721810 ?drawBackground@MechPurchaseBlock@@QAEXJ@Z
 void MechPurchaseBlock::drawBackground(int32_t atRow) {
   char text[0x100];
+  const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   LogInvScreen* screen = logFields.purchaseScreen;
   lPort* art = newPort();
   lPort* work = newPort();
@@ -415,7 +417,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
   art->destroy();
   std::snprintf(text, sizeof text, "%slogart\\lscdsm%02d.tga", artPath, v->nameIndex);
   art->init(text);
-  art->copyTo(work->frame(), 0x13a, 6, 1);
+  art->copyTo(work->frame(), 0x13a + wide, 6, 1);
   freePort(art);
   lPort* shape = picture;
   if (shape == nullptr) {
@@ -439,7 +441,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
     static const int32_t bodyTrans[8] = {7, 6, 4, 5, 0, 1, 2, 3};  // 0x00797758
     for (int32_t number : bodyTrans) AG_shape_draw(body->frame(), logFields.mechShapes[v->nameIndex], number, 3, 0);
   }
-  shape->copyTo(work->frame(), 0xed, 6, 1);
+  shape->copyTo(work->frame(), 0xed + wide, 6, 1);
   v = variants[state];
   cLoadString(thisInstance, classString(v->tonnage, 40.0f, 60.0f, 80.0f), text, 0xfe);
   weightClass = heapCopy(text);
@@ -463,8 +465,8 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
   std::snprintf(text, sizeof text, "%.0f %s", double(v->tonnage), tons);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x51, 0x23, reinterpret_cast<uint8_t*>(text), -1);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x51, 0x2c, reinterpret_cast<uint8_t*>(weightClass), -1);
-  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7, 0x23, reinterpret_cast<uint8_t*>(armorClass), -1);
-  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7, 0x2c, reinterpret_cast<uint8_t*>(speedClass), -1);
+  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7 + wide, 0x23, reinterpret_cast<uint8_t*>(armorClass), -1);
+  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7 + wide, 0x2c, reinterpret_cast<uint8_t*>(speedClass), -1);
   std::snprintf(text, sizeof text, "%d m/s", int32_t(v->maxRunSpeed));
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x51, 0x35, reinterpret_cast<uint8_t*>(text), -1);
   setBar();
@@ -492,7 +494,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
   const auto writeItem = [&](const LogInventoryItem* item) {
     std::snprintf(text, sizeof text, "%d %s", item->count, item->name);
     const int32_t y = (guiFonts.greenFont->height() + 1) * line + 4;
-    aFont::writeString(guiFonts.greenFont, work->frame(), 0x14a, y, reinterpret_cast<uint8_t*>(text), -1);
+    aFont::writeString(guiFonts.greenFont, work->frame(), 0x14a + wide, y, reinterpret_cast<uint8_t*>(text), -1);
     ++line;
   };
   for (int32_t i = 0; i < shortCount; ++i) writeItem(v->inventory->getItemInfo(shorts[i]));
@@ -518,22 +520,22 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
     }
   }
   if (ammoText) cLoadString(thisInstance, ammoString, text, 0xfe);
-  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7, 0x35, reinterpret_cast<uint8_t*>(text), -1);
+  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7 + wide, 0x35, reinterpret_cast<uint8_t*>(text), -1);
   // 0x007811c0
   const int32_t h = crt_ftol(double(variants[state]->battleValue) * 5.55247084952804e-05 * 80.0);
   PANE* pane = work->frame();
-  VFX_line_draw(pane, 0xdb, 0x58, 0xdf, 0x58, 0, 0xe5);
+  VFX_line_draw(pane, 0xdb + wide, 0x58, 0xdf + wide, 0x58, 0, 0xe5);
   const int32_t top = 0x57 - h;
-  VFX_line_draw(pane, 0xda, top, 0xe0, top, 0, 0xe3);
+  VFX_line_draw(pane, 0xda + wide, top, 0xe0 + wide, top, 0, 0xe3);
   const int32_t base = 0x58 - h;
-  VFX_line_draw(pane, 0xda, 0x57, 0xda, base, 0, 0xe3);
-  VFX_line_draw(pane, 0xe0, 0x57, 0xe0, base, 0, 0xe5);
-  for (int32_t x = 0xdb; x <= 0xdf; ++x) VFX_line_draw(pane, x, 0x57, x, base, 0, 0xe4);
-  VFX_line_draw(pane, 0xdb, 0x56 - h, 0xdf, 0x56 - h, 0, 0x10);
-  VFX_pixel_write(pane, 0xdf, 0x57, 0xe5);
-  VFX_pixel_write(pane, 0xdb, base, 0xe3);
-  VFX_pixel_write(pane, 0xda, top, 0x10);
-  VFX_pixel_write(pane, 0xe0, top, 0x10);
+  VFX_line_draw(pane, 0xda + wide, 0x57, 0xda + wide, base, 0, 0xe3);
+  VFX_line_draw(pane, 0xe0 + wide, 0x57, 0xe0 + wide, base, 0, 0xe5);
+  for (int32_t x = 0xdb + wide; x <= 0xdf + wide; ++x) VFX_line_draw(pane, x, 0x57, x, base, 0, 0xe4);
+  VFX_line_draw(pane, 0xdb + wide, 0x56 - h, 0xdf + wide, 0x56 - h, 0, 0x10);
+  VFX_pixel_write(pane, 0xdf + wide, 0x57, 0xe5);
+  VFX_pixel_write(pane, 0xdb + wide, base, 0xe3);
+  VFX_pixel_write(pane, 0xda + wide, top, 0x10);
+  VFX_pixel_write(pane, 0xe0 + wide, top, 0x10);
   lPort* display = nullptr;
   screen->pane->getDisplayPort(display);
   VFX_pane_copy(work->frame(), 0, 0, display->frame(), 0, height() * atRow, -1);
@@ -553,7 +555,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
     std::snprintf(text, sizeof text, node->variant[0]->stock == 0 ? "%slogart\\lspbim07.tga" : "%slogart\\lspbim01.tga", artPath);
   }
   temp->init(text);
-  temp->copyTo(display->frame(), 0x9a, rowY + 5, 1);
+  temp->copyTo(display->frame(), 0x9a + wide, rowY + 5, 1);
   if (s == 2) {
     std::snprintf(text, sizeof text, "%slogart\\lspflmj%02d.tga", artPath, v->nameIndex);
     temp->init(text);
@@ -564,7 +566,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
     std::snprintf(text, sizeof text, node->variant[2]->stock == 0 ? "%slogart\\lspbim09.tga" : "%slogart\\lspbim03.tga", artPath);
   }
   temp->init(text);
-  temp->copyTo(display->frame(), 0xbe, rowY + 5, 1);
+  temp->copyTo(display->frame(), 0xbe + wide, rowY + 5, 1);
   if (s == 1) {
     std::snprintf(text, sizeof text, "%slogart\\lspflmw%02d.tga", artPath, v->nameIndex);
     temp->init(text);
@@ -575,7 +577,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
     std::snprintf(text, sizeof text, node->variant[1]->stock == 0 ? "%slogart\\lspbim08.tga" : "%slogart\\lspbim02.tga", artPath);
   }
   temp->init(text);
-  temp->copyTo(display->frame(), 0xac, rowY + 5, 1);
+  temp->copyTo(display->frame(), 0xac + wide, rowY + 5, 1);
   temp->destroy();
   v = node->variant[s];
   if (v->stock != 0) {
@@ -600,9 +602,9 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
     a->destroy();
     a->init(0x4b, 100, 1);
     VFX_pane_wipe(a->frame(), 0x10);
-    VFX_pane_copy(a->frame(), 0, 0, display->frame(), 0xed, rowY + 5, -1);
+    VFX_pane_copy(a->frame(), 0, 0, display->frame(), 0xed + wide, rowY + 5, -1);
     a->destroy();
-    AG_shape_draw(display->frame(), logFields.shapes510[v->nameIndex], 0x13, 0xed, rowY + 6);
+    AG_shape_draw(display->frame(), logFields.shapes510[v->nameIndex], 0x13, 0xed + wide, rowY + 6);
     freePort(b);
     freePort(a);
   }
@@ -620,7 +622,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
   if (v->description == nullptr && v->descIndex >= 0) v->loadDescription(v->descIndex);
   if (node->variant[s]->description != nullptr) {
     temp->destroy();
-    temp->init(0xc6, 0x25, 1);
+    temp->init(0xc6 + wide, 0x25, 1);
     VFX_pane_wipe(temp->frame(), 0xff);
     char* description = node->variant[s]->description;
     description[3] = '9';
@@ -635,6 +637,7 @@ void MechPurchaseBlock::handleEvent(aEvent* event) {
   MechPurchaseDrag& drag = mechPurchaseDrag;
   const int32_t localX = event->x - globalX();
   const int32_t localY = event->y - globalY();
+  const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   if (logFields.currentScreen == logFields.labScreen) return;
   LogInvScreen* screen = logFields.purchaseScreen;
   const auto sample = [](uint32_t id) { logGenHooks.playSample(id); };
@@ -649,10 +652,10 @@ void MechPurchaseBlock::handleEvent(aEvent* event) {
   if (hover && event->key == 0) {
     char text[0x100];
     uint32_t id = 0x30;
-    if (inRect(0x9a, 5, 0xab, 0x15)) id = 0x44;
-    else if (inRect(0xac, 5, 0xbd, 0x15)) id = 0x45;
-    else if (inRect(0xbe, 5, 0xd0, 0x15)) id = 0x46;
-    else if (inRect(0xd9, 5, 0xe1, 0x6a)) id = 0x37;
+    if (inRect(0x9a + wide, 5, 0xab + wide, 0x15)) id = 0x44;
+    else if (inRect(0xac + wide, 5, 0xbd + wide, 0x15)) id = 0x45;
+    else if (inRect(0xbe + wide, 5, 0xd0 + wide, 0x15)) id = 0x46;
+    else if (inRect(0xd9 + wide, 5, 0xe1 + wide, 0x6a)) id = 0x37;
     cLoadString(thisInstance, id, text, 0xfe);
     logFields.ticker->setString(text);
   }
@@ -676,8 +679,8 @@ void MechPurchaseBlock::handleEvent(aEvent* event) {
     case 3: {
       if (drag.dragging != 0) return;
       if ((purchaseBlockHooks.checkMaxUnits != nullptr ? purchaseBlockHooks.checkMaxUnits() : checkMaxUnits()) != 0) return;
-      if (localX > 0x9a && localX < 0xd0 && localY > 5 && localY < 0x16) {
-        state = localX < 0xac ? 0 : localX < 0xbe ? 1 : 2;
+      if (localX > 0x9a + wide && localX < 0xd0 + wide && localY > 5 && localY < 0x16) {
+        state = localX < 0xac + wide ? 0 : localX < 0xbe + wide ? 1 : 2;
         drawBackground(row);
         sample(0xf);
         return;
@@ -1020,7 +1023,7 @@ int32_t PurVehicleList::addVehicle(const char* name, int32_t stock) {
 void VehiclePurchaseBlock::init(PurVehicleNode* node) {
   picture = nullptr;
   vehicle = node;
-  lObject::init(0, 0, 0x19a, 0x70, nullptr, logFields.purchaseScreen->lport());
+  lObject::init(0, 0, 0x19a + upgrades::widescreen::panelExtra(), 0x70, nullptr, logFields.purchaseScreen->lport());  // UPGRADE (widescreen): docs/widescreen-screens.md
   PurVehicleData* d = vehicle->data;
   nameIndex = d->nameIndex;
   char text[0x100];
@@ -1052,6 +1055,7 @@ void VehiclePurchaseBlock::destroy() {
 // MCX.EXE 2.99.7.2601 @ 0x00724270 ?drawBackground@VehiclePurchaseBlock@@QAEXJ@Z
 void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
   char text[0x100];
+  const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   LogInvScreen* screen = logFields.purchaseScreen;
   lPort* temp = newPort();
   lPort* work = newPort();
@@ -1064,7 +1068,7 @@ void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
   std::snprintf(text, sizeof text, "%.0f %s", double(d->tonnage), label);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x52, 0x24, reinterpret_cast<uint8_t*>(text), -1);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x52, 0x2d, reinterpret_cast<uint8_t*>(weightClass), -1);
-  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7, 0x24, reinterpret_cast<uint8_t*>(armorClass), -1);
+  aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7 + wide, 0x24, reinterpret_cast<uint8_t*>(armorClass), -1);
   std::snprintf(text, sizeof text, "%d m/s", int32_t(d->maxMoveSpeed));
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x52, 0x36, reinterpret_cast<uint8_t*>(text), -1);
   // FIX (A): docs/fixes.md (VehiclePurchaseBlock): the original's three index arrays hold 49 entries.
@@ -1088,7 +1092,7 @@ void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
   const auto writeItem = [&](const LogInventoryItem* item) {
     std::snprintf(text, sizeof text, "%d %s", item->count, item->name);
     const int32_t y = (guiFonts.greenFont->height() + 1) * line + 4;
-    aFont::writeString(guiFonts.greenFont, work->frame(), 0x14a, y, reinterpret_cast<uint8_t*>(text), -1);
+    aFont::writeString(guiFonts.greenFont, work->frame(), 0x14a + wide, y, reinterpret_cast<uint8_t*>(text), -1);
     ++line;
   };
   for (int32_t i = 0; i < shortCount; ++i) writeItem(list->getItemInfo(shorts[i]));
@@ -1106,8 +1110,8 @@ void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
     temp->destroy();
     temp->init(0x4b, 100, 1);
     VFX_pane_wipe(temp->frame(), 0x10);
-    temp->copyTo(work->frame(), 0xed, 6, -1);
-    AG_shape_draw(work->frame(), logFields.shapes570[index], 6, 0xed, 6);
+    temp->copyTo(work->frame(), 0xed + wide, 6, -1);
+    AG_shape_draw(work->frame(), logFields.shapes570[index], 6, 0xed + wide, 6);
     aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x25, 0x12, reinterpret_cast<uint8_t*>(const_cast<char*>("0")), -1);
   } else {
     const int32_t index = d->nameIndex;
@@ -1125,7 +1129,7 @@ void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
     VFX_shape_lookaside(logFields.lookasideInternal[0]);
     for (int32_t i = 0; i < 5; ++i)
       VFX_shape_translate_draw(shape->frame(), static_cast<const uint8_t*>(logFields.shapes570[index]), i, 0, 0);
-    shape->copyTo(work->frame(), 0xed, 6, 1);
+    shape->copyTo(work->frame(), 0xed + wide, 6, 1);
     shape->destroy();
     delete shape;
     lPort* body = newPort();
@@ -1148,7 +1152,7 @@ void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x52, 0x12, reinterpret_cast<uint8_t*>(text), -1);
   if (d->description != nullptr) {
     temp->destroy();
-    temp->init(0xc6, 0x26, 1);
+    temp->init(0xc6 + wide, 0x26, 1);
     VFX_pane_wipe(temp->frame(), 0xff);
     d->description[3] = '9';
     application->smuti.process(reinterpret_cast<uint8_t*>(d->description), temp, 0, 0);
@@ -1164,6 +1168,7 @@ void VehiclePurchaseBlock::handleEvent(aEvent* event) {
   VehiclePurchaseDrag& drag = vehiclePurchaseDrag;
   const int32_t localX = event->x - globalX();
   const int32_t localY = event->y - globalY();
+  const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   if (logFields.currentScreen == logFields.labScreen) return;
   LogInvScreen* screen = logFields.purchaseScreen;
   const auto sample = [](uint32_t id) { logGenHooks.playSample(id); };
@@ -1189,7 +1194,7 @@ void VehiclePurchaseBlock::handleEvent(aEvent* event) {
       if ((drag.dragging != 0 && type == 3) ||
           (purchaseBlockHooks.checkMaxUnits != nullptr ? purchaseBlockHooks.checkMaxUnits() : checkMaxUnits()) != 0)
         return;
-      if (((localX < 0x94 || localX > 0xc9) || (localY < 5 || localY > 0x15)) && globalX() <= event->x &&
+      if (((localX < 0x94 + wide || localX > 0xc9 + wide) || (localY < 5 || localY > 0x15)) && globalX() <= event->x &&
           event->x <= globalX() + width() && globalY() <= event->y && event->y <= globalY() + height() &&
           vehicle->data->stock != 0) {
         if (type == 1) drag.dragging = 1;
@@ -1500,7 +1505,7 @@ void VehiclePurchaseCallback(int32_t bought, int32_t count) {
 // MCX.EXE 2.99.7.2601 @ 0x00725cd0 ?init@PilotPurchaseBlock@@QAEXPAVPurPilotData@@@Z
 void PilotPurchaseBlock::init(PurPilotData* data) {
   pilot = data;
-  lObject::init(0, 0, 0x19a, 0x70, nullptr, logFields.purchaseScreen->lport());
+  lObject::init(0, 0, 0x19a + upgrades::widescreen::panelExtra(), 0x70, nullptr, logFields.purchaseScreen->lport());  // UPGRADE (widescreen): docs/widescreen-screens.md
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00725d10 ?destroy@PilotPurchaseBlock@@UAEXXZ
@@ -1828,6 +1833,7 @@ void PilotPurchaseBlock::handleEvent(aEvent* event) {
 // MCX.EXE 2.99.7.2601 @ 0x00726510 ?drawBackground@PilotPurchaseBlock@@QAEXJ@Z
 void PilotPurchaseBlock::drawBackground(int32_t atRow) {
   PurPilotData* data = pilot;
+  const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   if (data->wounds == 0) return;
   auto* port = new lPort;
   lportValue = port;
@@ -1853,7 +1859,7 @@ void PilotPurchaseBlock::drawBackground(int32_t atRow) {
     case 3: cLoadString(thisInstance, 0x73, text, 0xfe); break;
     default: break;
   }
-  aFont::writeString(guiFonts.yellowDropFont, port->frame(), 0x9a, 0x2a, reinterpret_cast<uint8_t*>(text), -1);
+  aFont::writeString(guiFonts.yellowDropFont, port->frame(), 0x9a + wide, 0x2a, reinterpret_cast<uint8_t*>(text), -1);
   Logistics log;
   log.drawPilotSkillBar(int32_t(data->gunnery), 0x54, 0x22, 0, 0x36, 4, port);
   log.drawPilotSkillBar(int32_t(data->piloting), 0x54, 0x2b, 0, 0x36, 4, port);
@@ -1869,7 +1875,7 @@ void PilotPurchaseBlock::drawBackground(int32_t atRow) {
   }
   if (uint8_t* description = reinterpret_cast<uint8_t*>(pilot->description)) {
     art->destroy();
-    art->init(0xc6, 0x25, 1);
+    art->init(0xc6 + wide, 0x25, 1);
     VFX_pane_wipe(art->frame(), 0xff);
     description[3] = 0x39;
     application->smuti.process(description, art, 0, 0);
@@ -1886,7 +1892,7 @@ void PilotPurchaseBlock::drawBackground(int32_t atRow) {
 // MCX.EXE 2.99.7.2601 @ 0x00724bd0 ?init@CompPurchaseBlock@@QAEXPAU_LogInventoryItem@@@Z
 void CompPurchaseBlock::init(LogInventoryItem* data) {
   item = data;
-  lObject::init(0, 0, 0x19a, 0x70, nullptr, logFields.purchaseScreen->lport());
+  lObject::init(0, 0, 0x19a + upgrades::widescreen::panelExtra(), 0x70, nullptr, logFields.purchaseScreen->lport());  // UPGRADE (widescreen): docs/widescreen-screens.md
   const MasterComponent& master = MasterComponentList[item->masterId];
   const int32_t form = master.form;
   char text[256];
@@ -2082,6 +2088,7 @@ void CompPurchaseBlock::handleEvent(aEvent* event) {
 
 // MCX.EXE 2.99.7.2601 @ 0x00725860 ?drawBackground@CompPurchaseBlock@@QAEXJJ@Z
 void CompPurchaseBlock::drawBackground(int32_t atRow, int32_t) {
+  const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   auto* port = new lPort;
   lportValue = port;
   LogInvScreen* purchase = logFields.purchaseScreen;
@@ -2107,7 +2114,7 @@ void CompPurchaseBlock::drawBackground(int32_t atRow, int32_t) {
     art->destroy();
     std::snprintf(text, sizeof text, "%slogart\\lspidc%02d.tga", artPath, item->field30);
     art->init(text);
-    art->copyTo(port->frame(), 0xed, 6, 1);
+    art->copyTo(port->frame(), 0xed + wide, 6, 1);
     last = "%slogart\\lspfdc%02d.tga";
   } else {
     std::snprintf(text, sizeof text, "%slogart\\lscicc%02d.tga", artPath, item->field30);
@@ -2116,7 +2123,7 @@ void CompPurchaseBlock::drawBackground(int32_t atRow, int32_t) {
     art->destroy();
     std::snprintf(text, sizeof text, "%slogart\\lspilc%02d.tga", artPath, item->field30);
     art->init(text);
-    art->copyTo(port->frame(), 0xed, 6, 1);
+    art->copyTo(port->frame(), 0xed + wide, 6, 1);
     last = "%slogart\\lspflc%02d.tga";
   }
   std::snprintf(text, sizeof text, last, artPath, item->field30);
@@ -2128,7 +2135,7 @@ void CompPurchaseBlock::drawBackground(int32_t atRow, int32_t) {
   aFont::writeString(guiFonts.yellowDropFont, lportValue->frame(), 0x52, 0x23, reinterpret_cast<uint8_t*>(texts + 0x66), -1);
   if (uint8_t* description = reinterpret_cast<uint8_t*>(item->description)) {
     art->destroy();
-    art->init(0xc6, 0x25, 1);
+    art->init(0xc6 + wide, 0x25, 1);
     VFX_pane_wipe(art->frame(), 0xff);
     description[3] = 0x39;
     application->smuti.process(description, art, 0, 0);

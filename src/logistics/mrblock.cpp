@@ -163,6 +163,31 @@ int32_t damageCode(int32_t current, int32_t maximum) {
 void line(lPort* port, int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t color) {
   VFX_line_draw(port->frame(), x0, y0, x1, y1, 0, color);
 }
+
+// UPGRADE (widescreen): docs/widescreen-screens.md (MC1-347): the mech bay card's buttons and bars are half the extra longer
+// (the picture area keeps its width, the payload list takes the other half).
+int32_t barExtra() { return upgrades::widescreen::panelExtra() / 2; }
+
+// The slider's place on the longer bar: the logical x (the original's, 0xec to 0x127) scaled over the bar's 61 + extra.
+int32_t sliderX(int32_t logical) { return 0xec + (logical - 0xec) * (61 + barExtra()) / 61; }
+int32_t sliderLogical(int32_t shown) { return 0xec + (shown - 0xec) * 61 / (61 + barExtra()); }
+
+// A button or bar art copied `extra` columns longer (column cut - 1 repeated); at no extra, a plain copy.
+void copyStretched(lPort* art, lPort* to, int32_t x, int32_t y, int32_t cut) {
+  const int32_t extra = barExtra();
+  std::vector<uint8_t> wider;
+  const uint8_t* pixels = art->frame()->window->buffer;
+  if (extra <= 0 || !upgrades::widescreen::stretchColumns(pixels, art->width(), art->height(), cut, extra, wider)) {
+    art->copyTo(to->frame(), x, y, -1);
+    return;
+  }
+  lPort* longer = new lPort;
+  longer->init(art->width() + extra, art->height(), -1);
+  std::memcpy(longer->frame()->window->buffer, wider.data(), wider.size());
+  longer->copyTo(to->frame(), x, y, -1);
+  longer->destroy();
+  delete longer;
+}
 }  // namespace
 
 // MCX.EXE 2.99.7.2601 @ 0x00715f20 ?init@MechRepairBlock@@QAEXPAVLogMech@@@Z
@@ -173,11 +198,11 @@ void MechRepairBlock::init(LogMech* newMech) {
   bodyPort = nullptr;
   lPort* display = nullptr;
   labScreen()->pane->getDisplayPort(display);
-  lObject::init(0, 0, 0x19a, 0x70, nullptr, display);
+  lObject::init(0, 0, 0x19a + upgrades::widescreen::panelExtra(), 0x70, nullptr, display);  // UPGRADE (widescreen): docs/widescreen-screens.md
   nameIndex = mech->nameIndex;
   auto* scroll = new ScrollPane;
   pane = scroll;
-  scroll->init(0x62, 0x58, 0x135, 0x11, static_cast<const char*>(nullptr));
+  scroll->init(0x62 + barExtra(), 0x58, 0x135 + barExtra(), 0x11, static_cast<const char*>(nullptr));
   addChild(scroll);
   char path[0x104];
   field4f8 = -1;
@@ -299,7 +324,7 @@ void MechRepairBlock::drawButtons(lPort* port) {
   }
   lPort* work = newPort();
   lportValue = work;
-  work->init(width() + (standalone != 0 ? upgrades::widescreen::panelExtra() : 0), height(), -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
+  work->init(width(), height(), -1);
   VFX_pane_wipe(work->frame(), 0xff);
   LogMech* m = mech;
   hurt = 0;
@@ -320,9 +345,10 @@ void MechRepairBlock::drawButtons(lPort* port) {
     }
   }
   if (hurt != 0) {
-    logFields.unnamedPorts[P110c]->copyTo(work->frame(), 0xea, 3, -1);
+    copyStretched(logFields.unnamedPorts[P110c], work, 0xea, 3, 62);
   } else {
-    logFields.unnamedPorts[P1118]->copyTo(work->frame(), standalone != 0 ? 0xf8 + upgrades::widescreen::panelExtra() : 0xea, 3, -1);
+    if (standalone != 0) logFields.unnamedPorts[P1118]->copyTo(work->frame(), 0xf8 + upgrades::widescreen::panelExtra(), 3, -1);
+    else copyStretched(logFields.unnamedPorts[P1118], work, 0xea, 3, 62);
   }
   refit = 0;
   if (standalone == 0) {
@@ -346,9 +372,10 @@ void MechRepairBlock::drawButtons(lPort* port) {
     }
   }
   if (refit != 0) {
-    logFields.unnamedPorts[P1114]->copyTo(work->frame(), 0xea, 0x17, -1);
+    copyStretched(logFields.unnamedPorts[P1114], work, 0xea, 0x17, 62);
   } else {
-    logFields.unnamedPorts[P111c]->copyTo(work->frame(), standalone != 0 ? 0xf8 + upgrades::widescreen::panelExtra() : 0xea, 0x17, -1);
+    if (standalone != 0) logFields.unnamedPorts[P111c]->copyTo(work->frame(), 0xf8 + upgrades::widescreen::panelExtra(), 0x17, -1);
+    else copyStretched(logFields.unnamedPorts[P111c], work, 0xea, 0x17, 62);
   }
   lPort* finished = lportValue;
   finished->copyTo(port->frame(), 0, height() * rowIndex, -1);
@@ -490,18 +517,20 @@ void MechRepairBlock::drawSlider(lPort* port, int32_t which) {
   }
   lPort* work = newPort();
   lportValue = work;
-  work->init(width() + (standalone != 0 ? upgrades::widescreen::panelExtra() : 0), height(), -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
+  work->init(width(), height(), -1);
   VFX_pane_wipe(work->frame(), 0xff);
   lPort* art = newPort();
   char path[0x118];
   std::snprintf(path, sizeof path, "%slogart\\lsrupm%d.tga", artPath, which + 0xb);
   art->init(path);
-  art->copyTo(work->frame(), standalone != 0 ? 0xf8 + upgrades::widescreen::panelExtra() : 0xea, y, -1);
+  if (standalone != 0) art->copyTo(work->frame(), 0xf8 + upgrades::widescreen::panelExtra(), y, -1);
+  else copyStretched(art, work, 0xea, y, 62);
   freePort(art);
   const int32_t off = standalone != 0 ? 0xe + upgrades::widescreen::panelExtra() : 0;
+  const auto sx = [&](int32_t logical) { return standalone != 0 ? logical : sliderX(logical); };  // "+ off" below shows it
   if (base > 0xec) {
     int32_t left = off + 0xec;
-    int32_t reach = current + off;
+    int32_t reach = sx(current) + off;
     if (left < reach - 1) {
       line(work, left, y + 1, reach - 1, y + 1, 0xe3);
       for (int32_t k = 2; k <= 6; ++k) line(work, left, y + k, reach - 1, y + k, 0xe4);
@@ -511,7 +540,7 @@ void MechRepairBlock::drawSlider(lPort* port, int32_t which) {
     }
     if (base > current) {
       int32_t start = reach;
-      const int32_t end = off + base - 1;
+      const int32_t end = off + sx(base) - 1;
       if (start < 0xec) start = 0xec;
       line(work, start, y + 1, end, y + 1, 0xec);
       for (int32_t k = 2; k <= 6; ++k) line(work, start, y + k, end, y + k, 0xc);
@@ -520,7 +549,7 @@ void MechRepairBlock::drawSlider(lPort* port, int32_t which) {
       line(work, start, y + 2, start, y + 6, 0xec);
     }
   }
-  VFX_pane_copy(spare->frame(), 0, 0, work->frame(), off + base, y, -1);
+  VFX_pane_copy(spare->frame(), 0, 0, work->frame(), off + sx(base), y, -1);
   lPort* finished = lportValue;
   finished->copyTo(port->frame(), 0, height() * rowIndex, -1);
   freePort(finished);
@@ -536,12 +565,12 @@ void MechRepairBlock::drawInventory(lPort* port) {
   }
   if (mech->assigned != 0) {
     lPort* view = newPort();
-    view->init(0x62, 0x58, -1);
     auto* scroll = static_cast<ScrollPane*>(child(0));
+    view->init(scroll->width(), 0x58, -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
     VFX_pane_copy(scroll->fullPort->frame(), 0, crt_ftol(double(scroll->scrollPos) * double(scroll->scale)), view->frame(), 0, 0,
                   -1);
-    VFX_pane_copy(view->frame(), 0, 0, port->frame(), 0x135, height() * rowIndex + 0x11, -1);
-    VFX_pane_copy(scroll->barPort->frame(), 0, 0, port->frame(), scroll->width() + 0x128, height() * rowIndex + 0x11, -1);
+    VFX_pane_copy(view->frame(), 0, 0, port->frame(), 0x135 + barExtra(), height() * rowIndex + 0x11, -1);
+    VFX_pane_copy(scroll->barPort->frame(), 0, 0, port->frame(), scroll->width() + 0x128 + barExtra(), height() * rowIndex + 0x11, -1);
     freePort(view);
   }
 }
@@ -1017,15 +1046,14 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
     if (index < 0 && m->briefingBox != logFields.briefingScreen->shownBox) return;
   }
   int32_t barX;
-  int32_t wide = 0;  // UPGRADE (widescreen): docs/widescreen-screens.md
   const bool card = scroll == nullptr;
   if (scroll == nullptr) {
     scroll = pane;
-    barX = 0x15e;
+    barX = 0x15e + barExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   } else {
     barX = 0x169 + upgrades::widescreen::panelExtra();
-    wide = upgrades::widescreen::panelExtra();
   }
+  const int32_t barLen = 0x35 + (card ? barExtra() : 0);
   lPort* list = newPort();
   int32_t lines = 0;
   for (LogInventoryItem* item = mech->inventory->head; item != nullptr; item = item->next) {
@@ -1090,14 +1118,14 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
   scroll->setDisplayPort(list, -1, 0);
   lPort* view = newPort();
   lportValue = view;
-  view->init(width() + wide, height(), -1);
+  view->init(width(), height(), -1);
   VFX_pane_wipe(view->frame(), 0xff);
-  const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * 53.0);
-  line(view, barX + 1, 9, barX + 0x35, 9, 0xed);
-  line(view, barX, 10, barX + 0x35, 10, 0xce);
-  line(view, barX, 11, barX + 0x35, 11, 0xce);
-  line(view, barX + 1, 12, barX + 0x35, 12, 0xae);
-  line(view, barX + 0x36, 10, barX + 0x36, 11, 0xae);
+  const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * double(barLen - 2));
+  line(view, barX + 1, 9, barX + barLen, 9, 0xed);
+  line(view, barX, 10, barX + barLen, 10, 0xce);
+  line(view, barX, 11, barX + barLen, 11, 0xce);
+  line(view, barX + 1, 12, barX + barLen, 12, 0xae);
+  line(view, barX + barLen + 1, 10, barX + barLen + 1, 11, 0xae);
   if (bar != 0) {
     const int32_t end = bar + barX;
     line(view, barX + 1, 9, end, 9, 0xe3);
@@ -1236,7 +1264,7 @@ void VehicleRepairBlock::init(LogVehicle* newVehicle) {
   vehicle = newVehicle;
   lPort* display = nullptr;
   labScreen()->pane->getDisplayPort(display);
-  lObject::init(0, 0, 0x19a, 0x70, nullptr, display);
+  lObject::init(0, 0, 0x19a + upgrades::widescreen::panelExtra(), 0x70, nullptr, display);  // UPGRADE (widescreen): docs/widescreen-screens.md
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0071d520 ?destroy@VehicleRepairBlock@@UAEXXZ (VehicleRepairBlock::destroy)
@@ -1272,7 +1300,7 @@ void VehicleRepairBlock::drawBackground(int32_t atRow, lPort* port) {
   std::snprintf(text, sizeof text, "%slogart\\vmask%02d.tga", artPath, vehicle->nameIndex);
   mask->init(text);
   drawDamageDiagram(mask);
-  const int32_t atX = atRow < 0 ? 0x124 + upgrades::widescreen::panelExtra() : 0x11d;  // UPGRADE (widescreen): docs/widescreen-screens.md
+  const int32_t atX = (atRow < 0 ? 0x124 : 0x11d) + upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   mask->copyTo(work->frame(), atX, 8, -1);
   freePort(mask);
   setBar(work, atX);
@@ -1569,6 +1597,7 @@ void MechRepairBlock::handleEvent(aEvent* event) {
   const int32_t ey = event->y;
   int32_t x = ex - globalX();
   int32_t y = ey - globalY();
+  const int32_t bar = barExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
   if (logFields.currentScreen == logFields.purchaseScreen) return;
   bool hover = false;
   if (parent == nullptr) {
@@ -1587,13 +1616,13 @@ void MechRepairBlock::handleEvent(aEvent* event) {
     if (inRect(1, 0x1c, 0x6a, 0x6c)) id = mech->pilot < 0 ? 0x35 : 0x36;
     else if (inRect(0x72, 5, 0x7a, 0x6a)) id = 0x37;
     else if (inRect(0x88, 2, 0xd2, 5)) id = 0x38;
-    else if (inRect(0xea, 3, 299, 0x12)) id = 0x39;
-    else if (inRect(0xea, 0x17, 299, 0x26)) id = 0x3a;
-    else if (inRect(0xea, 0x37, 299, 0x3f)) id = 0x3b;
-    else if (inRect(0xea, 0x4c, 299, 0x54)) id = 0x3c;
-    else if (inRect(0xea, 0x61, 299, 0x69)) id = 0x3d;
-    else if (inRect(0x134, 6, 0x195, 0xf)) id = 0x3e;
-    else if (inRect(0x134, 0x11, 0x195, 0x69)) id = 0x3f;
+    else if (inRect(0xea, 3, 299 + bar, 0x12)) id = 0x39;
+    else if (inRect(0xea, 0x17, 299 + bar, 0x26)) id = 0x3a;
+    else if (inRect(0xea, 0x37, 299 + bar, 0x3f)) id = 0x3b;
+    else if (inRect(0xea, 0x4c, 299 + bar, 0x54)) id = 0x3c;
+    else if (inRect(0xea, 0x61, 299 + bar, 0x69)) id = 0x3d;
+    else if (inRect(0x134 + bar, 6, 0x195 + upgrades::widescreen::panelExtra(), 0xf)) id = 0x3e;
+    else if (inRect(0x134 + bar, 0x11, 0x195 + upgrades::widescreen::panelExtra(), 0x69)) id = 0x3f;
     else if (inRect(0x81, 6, 0xe6, 0x6c)) id = 0x40;
     if (id != 0) cLoadString(thisInstance, id, text, 0xfe);
     logFields.ticker->setString(id != 0 ? text : nullptr);
@@ -1867,6 +1896,7 @@ void MechRepairBlock::handleEvent(aEvent* event) {
         deleteLPort(bodyPort);
         bodyPort = nullptr;
       }
+      x = x < 0xec ? x : sliderLogical(x);  // UPGRADE (widescreen): docs/widescreen-screens.md
       if (x > 0x127) x = 0x127;
       LogMech* m7 = mech;
       if (objectDrag.lastY == 0) {
@@ -2090,12 +2120,12 @@ void MechRepairBlock::handleEvent(aEvent* event) {
   }
   if (events.MPlayer != nullptr) return;
   int32_t slider = field508;
-  if (x < slider - 2 || slider + 6 < x || y < 0x36 || 0x3d < y) {
+  if (x < sliderX(slider) - 2 || sliderX(slider) + 6 < x || y < 0x36 || 0x3d < y) {
     slider = field540;
-    if (x < slider - 2 || slider + 6 < x || y < 0x4b || 0x52 < y) {
+    if (x < sliderX(slider) - 2 || sliderX(slider) + 6 < x || y < 0x4b || 0x52 < y) {
       slider = field578;
-      if (x < slider - 2 || slider + 6 < x || y < 0x60 || 0x67 < y) {
-        if (x < 0xea || 299 < x) return;
+      if (x < sliderX(slider) - 2 || sliderX(slider) + 6 < x || y < 0x60 || 0x67 < y) {
+        if (x < 0xea || 299 + bar < x) return;
         if (lab()->selectedMech != mech) return;
         d.refitDown = -1;
         bool unaffordable = false;

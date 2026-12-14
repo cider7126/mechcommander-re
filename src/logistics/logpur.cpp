@@ -83,7 +83,7 @@ void PurchaseScreen::init() {
   pane = vehicles;
   Assert(vehicles != nullptr, 0, " Not enough memory for vehicleScroll ", nullptr);
   std::snprintf(path, sizeof path, "%slogart\\lsrbk01.tga", artPath);
-  vehicles->init(0x1aa, 0x1cc, 0xd3, 0x11, path);
+  vehicles->init(0x1aa + upgrades::widescreen::panelExtra(), 0x1cc, 0xd3, 0x11, path);  // UPGRADE (widescreen): docs/widescreen-screens.md
   vehicles->setDisplayPort(nullptr, -1, -1);
   addChild(inventory);
   addChild(pane);
@@ -169,7 +169,7 @@ void PurchaseScreen::handleEvent(aEvent* event) {
     } else if (inside(2, 0x46, 0xd0, 0x57)) {
       say(0x42);
       stamp(logFields.repairHover, 2, 0x46);
-    } else if (inside(0x20c, 2, 0x24d, 0xd)) {
+    } else if (inside(0x20c + upgrades::widescreen::panelExtra(), 2, 0x24d + upgrades::widescreen::panelExtra(), 0xd)) {
       say(0x1f);
     } else if (inside(0xc6, 0x66, 0xcf, 0x95)) {
       say(0x29);
@@ -188,9 +188,9 @@ void PurchaseScreen::handleEvent(aEvent* event) {
       } else {
         logFields.ticker->setString(text);
       }
-    } else if (inside(0x270, 0x10, 0x27d, 0x1dd)) {
+    } else if (inside(0x270 + upgrades::widescreen::panelExtra(), 0x10, 0x27d + upgrades::widescreen::panelExtra(), 0x1dd)) {
       say(0x2f);
-    } else if (inside(0xd3, 0x10, 0x270, 0x1dd)) {
+    } else if (inside(0xd3, 0x10, 0x270 + upgrades::widescreen::panelExtra(), 0x1dd)) {
       say(0x30);
     } else {
       logFields.ticker->setString(nullptr);

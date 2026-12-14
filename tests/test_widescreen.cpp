@@ -271,9 +271,67 @@ TEST(widescreen_panel_background_is_widened_by_its_bands) {
       }
     EXPECT(wrong == 0);
   }
+  // The cards (413x112) and the list pane's picture (412x462, split in two: half the extra at each end).
+  struct Run {
+    int32_t y0, y1, cut, b0, b1;
+  };
+  struct Card {
+    const char* file;
+    int32_t w, h;
+    std::vector<Run> runs;
+    int32_t cut2, c0, c1;
+  };
+  const std::vector<Card> cards = {
+      {"lspbim00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}, -1, 0, 0},
+      {"LSPBIP00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 148, 141, 148}}, -1, 0, 0},
+      {"lspbic00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}, -1, 0, 0},
+      {"lspbiv00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}, -1, 0, 0},
+      {"lsrupm00.tga", 413, 112, {{0, 112, 292, 291, 292}}, 390, 389, 390},
+      {"lsrupv00.tga", 413, 112, {{0, 112, 245, 236, 262}}, -1, 0, 0},
+      {"lsrbk01.tga", 412, 462, {{0, 462, 5, 0, 5}}, 405, 401, 405},
+  };
+  for (const Card& card : cards) {
+    std::vector<uint8_t> picture(size_t(card.w) * card.h);
+    for (size_t i = 0; i < picture.size(); ++i) picture[i] = uint8_t(i * 29 + i / card.w * 3);
+    for (const int32_t extra : {214, 128}) {
+      std::vector<uint8_t> got;
+      EXPECT(ws::widenPanel(std::string("logart\\") + card.file, picture.data(), card.w, card.h, extra, got) &&
+             got.size() == size_t(card.w + extra) * card.h);
+      int32_t wrong = 0;
+      for (int32_t y = 0; y < card.h && got.size() == size_t(card.w + extra) * card.h; ++y)
+        for (const Run& r : card.runs) {
+          if (y < r.y0 || y >= r.y1) continue;
+          for (int32_t x = 0; x < card.w + extra; ++x) {
+            const auto mirror = [](int32_t i, int32_t b0, int32_t b1) { const int32_t n = b1 - b0, k = i % (2 * n); return b0 + (k < n ? k : 2 * n - 1 - k); };
+            int32_t from;
+            if (card.cut2 < 0) {
+              from = x < r.cut ? x : x < r.cut + extra ? mirror(x - r.cut, r.b0, r.b1) : x - extra;
+            } else {
+              const int32_t first = extra / 2;
+              from = x < r.cut ? x : x < r.cut + first ? mirror(x - r.cut, r.b0, r.b1)
+                     : x < card.cut2 + first ? x - first
+                     : x < card.cut2 + extra ? mirror(x - card.cut2 - first, card.c0, card.c1) : x - extra;
+            }
+            wrong += got[size_t(y) * (card.w + extra) + x] != picture[size_t(y) * card.w + from];
+          }
+        }
+      EXPECT(wrong == 0);
+    }
+  }
   std::vector<uint8_t> out;
   EXPECT(!ws::widenPanel("lsbbkm00.tga", small.data(), 640, 480, 214, out));
   EXPECT(!ws::widenPanel("mm_bkgd.tga", source.data(), 640, 480, 214, out));
   EXPECT(!ws::widenPanel("lsbbk00.tga", source.data(), 640, 480, 0, out));
   EXPECT(!ws::widenPanel("lsbbk00.tga", source.data(), 412, 462, 214, out));
+}
+
+// MC1-347: a button or bar made longer: column cut - 1 repeated `extra` times, the columns from cut on moved right.
+TEST(widescreen_stretch_columns_repeats_the_column_before_the_cut) {
+  namespace ws = upgrades::widescreen;
+  const std::vector<uint8_t> in = {1, 2, 3, 4, 5, 6, 7, 8};  // 4 columns, 2 rows
+  std::vector<uint8_t> out;
+  EXPECT(ws::stretchColumns(in.data(), 4, 2, 3, 2, out));
+  EXPECT((out == std::vector<uint8_t>{1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8}));
+  EXPECT(!ws::stretchColumns(in.data(), 4, 2, 3, 0, out));
+  EXPECT(!ws::stretchColumns(in.data(), 4, 2, 0, 2, out));
 }
