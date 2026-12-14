@@ -3,7 +3,8 @@
 The original draws a 640x480 frame of 256 colors. Widescreen is an upgrade of ours (`src/upgrades/widescreen/`,
 on by default since MC1-321) in four pieces: this one (MC1-311) shows the frame at any resolution and screen shape, sharply
 scaled, with the mouse mapped to it; MC1-312 widens the battlefield, MC1-313 the mission interface and MC1-314 the
-logistics screens. With the upgrade off, the game is exactly as before.
+logistics screens. With the upgrade off, the game is exactly as before. The next step, the menu, briefing and logistics screens widened to 16:9, is planned in
+`docs/widescreen-screens.md` (MC1-334).
 
 ## The setting
 
