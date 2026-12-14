@@ -84,7 +84,7 @@ Not widened by a filler:
 |---|---|
 | Mission results | `mrm_bkgd.tga` / `X_MRMBKGD.tga` 560x444 (the 40,15 panel), shown over the finished mission, whose frame is already the whole wide one; it stays centered (MC1-314). |
 | The opening (640x348), closing (640x172) and logos (640x480) movies | Video, played alone on the screen. They keep their own shape, centered in the wide frame with black either side, as a film does. Movies of the briefing (176x128, 640x352) and the pilots' faces (48x36) sit inside screens 11 and in the mission. |
-| The startup window | Drawn about the center of the 640x480 (`aStartupWindow::display`, about 60 positions); it rides with the screen. |
+| The startup window | `aStartupWindow` 0x0061b940 is never created: nothing in MCX.EXE calls or jumps to its constructor or `setup` 0x0061d4a0 (no `e8`/`e9` into either, no 4-byte reference to either address; only the vtable's `display` 0x0061bc10 appears as data). Drawn at 640 around 320,240, it would sit in the middle with A1. |
 
 ## The recipes
 
