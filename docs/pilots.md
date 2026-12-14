@@ -797,7 +797,10 @@ Each is a row in `docs/fixes.md` and guarded in `tests/test_warrior_bounds.cpp` 
     object record, a wrong class) are the bounds tests'.
   - `test_refit_direct.py` (`diff_refit_direct`): `DoRefit` called directly on a mover with its parts and the points,
     `used` and `ammoOnly` at random (so a mech's legs and torso mend: `calcLegStatus`, `calcTorsoStatus`), and
-    `AddSalvage` with the list empty, short, holding the object, and full.
+    `AddSalvage` with the list empty, short, holding the object, and full. Its mechs have 8 locations, as `Mech::init`
+    makes them, and most get a sensor slot in their inventory; about a third of the mechs added are added without
+    one, and those must print no sensor line (MC1-327, `probe_rf_tmap_lines`). Both are reached every run, and the
+    run is clean under the address sanitizer.
   - `test_multiplayer_hits.py` (`diff_multiplayer_hits`): both `MultiPlayer::addWeaponHitChunk` forms on queues of
     0 to 0x3ff words (a full queue is the bounds test's: the original goes on writing past it).
 - Part 2f (MC1-116): `test_refit.py` also gives each of the five orders on both sides (`orders_step`): a unit of any

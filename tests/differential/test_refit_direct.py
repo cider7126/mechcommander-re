@@ -29,6 +29,29 @@ CALC_LEG, CALC_TORSO = 0x006785b0, 0x00678630
 
 
 class RefitDirect(Refit):
+    def body_count(self, rng):
+        # (Mech::init always makes 8 locations: a mech gets 8, the draw kept)
+        n = super().body_count(rng)
+        return 8 if getattr(self, 'giving', None) == MECH else n
+
+    def give_parts(self, rng, m, what):
+        self.giving = self.kinds[m]
+        super().give_parts(rng, m, what)
+        self.giving = None
+        sensor = random.Random(m)  # (its own draws: the world's stream stays as it was)
+        if self.kinds[m] == MECH and self.o.r32(m + 0x114) and sensor.random() < 0.9:
+            # (a mech's sensor slot, +0x137, as Mech::init sets it from its loadout; 0xff for one without a sensor)
+            n = sum(self.o.read(m + 0x118, 3))
+            if n:
+                self.mover_set(m, fields=[(0x137, bytes([sensor.randrange(n)]))])
+
+    sensor_rng = random.Random(327)  # (its own draws: the world's stream stays as it was)
+
+    def tmap_lines(self, color):
+        f = self.probe.probe_rf_tmap_lines
+        f.argtypes, f.restype = [ctypes.c_int32], ctypes.c_int32
+        return f(color)
+
     def salvage_round(self, rng, what):
         """TacticalMap::AddSalvage on an object: the list empty, short, with the object, or full (99 and 100)."""
         o, p = self.o, self.probe
@@ -41,6 +64,8 @@ class RefitDirect(Refit):
         if entries and rng.random() < 0.4:
             entries[rng.randrange(len(entries))] = a
         self.salvage_set(count, entries)
+        if self.kinds[a] == MECH and o.r32(a + 0x114) and self.sensor_rng.random() < 0.3:
+            self.mover_set(a, fields=[(0x137, b'\xff')])  # (no sensor: as a mech whose sensor the lab took out)
         w = f'{what}: AddSalvage of {a:#x} (kind {self.kinds[a]}), list of {count}'
         self.set_status(a, o.read(a + 0x30, 1)[0])
         self.count(f'AddSalvage list {"full" if count >= 99 else "open"}')
@@ -52,6 +77,14 @@ class RefitDirect(Refit):
         port = p.probe_rf_tmap_add(self.ports[a])
         if answer != port:
             raise Fail(f'{w}: answer: original {answer}, port {port}')
+        if self.kinds[a] == MECH and self.tmap_lines(0xb):  # (its lines printed: the header, 0xb)
+            if o.read(a + 0x137, 1)[0] == 0xff:
+                # (no sensor: no sensor line, where the original reads inventory[0xff], MC1-327)
+                if self.tmap_lines(0x1f):
+                    raise Fail(f'{w}: a mech with no sensor printed {self.tmap_lines(0x1f)} sensor lines')
+                self.count('AddSalvage mech with no sensor')
+            elif self.tmap_lines(0x1f):
+                self.count('AddSalvage mech sensor line')
         self.count(f'AddSalvage answer {answer}')
         self.compare_salvage(w)
         self.compare_everything(w)
@@ -245,6 +278,7 @@ def main():
     fns = ', '.join(f'{k}: {v}' for k, v in sorted(t.counts.items()))
     cover = ', '.join(f'{k} {v}' for k, v in sorted(t.covered.items()) if k in NEEDED)
     missed = [n for n in NEEDED if n not in t.covered]
+    missed += [k for k in ('AddSalvage mech with no sensor', 'AddSalvage mech sensor line') if k not in t.counts]
     finish(not missed, f'{"ok" if not missed else "NOT REACHED " + str(missed)}: {worlds} worlds ({fns}); reached {cover}: '
                        f'as the original')
 

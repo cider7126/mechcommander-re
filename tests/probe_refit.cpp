@@ -255,6 +255,12 @@ PROBE int32_t probe_rf_tmap_remove(GameObject* object, int32_t refresh) {
   return ownMap()->RemoveSalvage(object, refresh);
 }
 PROBE int32_t probe_rf_tmap_refreshes() { return textCounts.clears; }
+// The salvage window's lines since probe_rf_tmap_set in that color, with text (a part's line, not the closing one).
+PROBE int32_t probe_rf_tmap_lines(int32_t color) {
+  int32_t n = 0;
+  for (const auto& line : textCounts.prints) n += line.first == color && !line.second.empty();
+  return n;
+}
 
 // BattleMech::calcLegStatus and calcTorsoStatus (which: 0 legs, 1 torso) on a mech made by probe_rf_new.
 PROBE int32_t probe_rf_status(BattleMech* m, int32_t which) { return which == 0 ? m->calcLegStatus() : m->calcTorsoStatus(); }

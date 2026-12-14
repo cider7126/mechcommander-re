@@ -690,11 +690,13 @@ void TacticalMap::AddSalvageString(GameObject* object) {
     std::snprintf(line, sizeof line, "%s", mover->getIfaceName());  // vtable +0x368, 0x78ab94
     text->Print(line, 0xb);
     printItems(mover->inventory + mover->numOther, mover->numWeapons);
-    const MoverInventoryItem& sensor = mover->inventory[mover->field134[3]];  // +0x137
-    const MasterComponent& master = MasterComponentList[sensor.masterId];
-    if (int32_t(sensor.health) == int32_t(master.health)) {
-      std::snprintf(line, sizeof line, "    %s", master.abbreviation);
-      text->Print(line, 0x1f);
+    if (mover->field134[3] != 0xff) {  // FIX (A): docs/fixes.md (TacticalMap::AddSalvageString), 0x00745909
+      const MoverInventoryItem& sensor = mover->inventory[mover->field134[3]];  // +0x137
+      const MasterComponent& master = MasterComponentList[sensor.masterId];
+      if (int32_t(sensor.health) == int32_t(master.health)) {
+        std::snprintf(line, sizeof line, "    %s", master.abbreviation);
+        text->Print(line, 0x1f);
+      }
     }
     text->Print(nullptr, 0x1f);
   } else if (kind == 3) {

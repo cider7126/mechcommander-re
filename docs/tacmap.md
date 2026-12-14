@@ -64,6 +64,13 @@ The salvage list is the map's scroll text window (`text`, +0x740): a header line
 abbreviation, class 3: its master component's, buildings 0x10 and 0x1b: the name), the item lines under it. A refresh
 clears the window, prints every salvage again and puts the scroll tab back.
 
+A mech's lines are its weapons in full health and its sensor in full health. The sensor is the inventory item at
+`+0x137`, 0xff when the mech has none. Every mech on the disc has one placed (the 89 `MechProfile`s in
+`data\missions\profiles`), but the mech lab lets a player take it out (dragged off, or a damaged one refitted
+away), so a network game can salvage a mech without one. The original then reads `inventory[0xff]` (`0x00745909`),
+about 7 KB past the inventory, still inside its object heap; the port's inventory is an allocation of its own, so it
+skips the line instead (FIX (A), MC1-327), as the mover list's reader at `0x007470f0` skips 0xff itself.
+
 `VideoWindow` shows the pilot (`star`, +0x4ac, was `movie` in part 1): its callsign, a line from the pilot's mech on
 the map, the pilot's icon blinking on the interface every half second of scenario time.
 
