@@ -2433,3 +2433,49 @@ TEST(mcg_a_stalled_frame_and_a_zero_length_frame) {
   EXPECT(none.sleeps >= 20);
   EXPECT(none.badStep == 0);
 }
+
+// MC1-320: the system pointer hidden over the game whenever the game hides it: through focus lost and regained, the
+// mouse leaving and coming back, and a screen change; shown outside (focus elsewhere, mouse out) and once the game
+// shows it (docs/fixes.md, display: the pointer and the present queue).
+TEST(sdl_pointer_stays_hidden_over_the_game) {
+  headless();
+  sdlfe::useSdlDisplay();
+  EXPECT(display.open("pointer", 640, 480, false));
+  int n = 0;
+  SDL_Window** all = SDL_GetWindows(&n);
+  const SDL_WindowID id = all && n > 0 ? SDL_GetWindowID(all[0]) : 0;
+  SDL_free(all);
+  const auto send = [id](SDL_EventType type) {
+    SDL_Event e{};
+    e.type = type;
+    e.window.windowID = id;
+    SDL_PushEvent(&e);
+    DisplayMessage m;
+    while (display.peekMessage(&m)) {
+    }
+  };
+  display.setCursorVisible(false);
+  send(SDL_EVENT_WINDOW_FOCUS_GAINED);
+  send(SDL_EVENT_WINDOW_MOUSE_ENTER);
+  EXPECT(sdlfe::pointerHiddenOverGame() && !SDL_CursorVisible());
+  send(SDL_EVENT_WINDOW_FOCUS_LOST);
+  EXPECT(!sdlfe::pointerHiddenOverGame());
+  send(SDL_EVENT_WINDOW_FOCUS_GAINED);
+  EXPECT(sdlfe::pointerHiddenOverGame() && !SDL_CursorVisible());
+  send(SDL_EVENT_WINDOW_MOUSE_LEAVE);
+  EXPECT(!sdlfe::pointerHiddenOverGame());
+  send(SDL_EVENT_WINDOW_MOUSE_ENTER);
+  EXPECT(sdlfe::pointerHiddenOverGame() && !SDL_CursorVisible());
+  display.setFullScreen(true);
+  send(SDL_EVENT_WINDOW_ENTER_FULLSCREEN);
+  EXPECT(sdlfe::pointerHiddenOverGame() && !SDL_CursorVisible());
+  display.setFullScreen(false);
+  send(SDL_EVENT_WINDOW_LEAVE_FULLSCREEN);
+  EXPECT(sdlfe::pointerHiddenOverGame() && !SDL_CursorVisible());
+  display.setCursorVisible(true);
+  EXPECT(!sdlfe::pointerHiddenOverGame() && SDL_CursorVisible());
+  display.close();
+  EXPECT(!sdlfe::pointerHiddenOverGame());
+  display = headlessDisplay();
+  SDL_Quit();
+}

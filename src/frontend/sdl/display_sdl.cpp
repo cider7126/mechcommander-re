@@ -9,6 +9,11 @@
 
 #include <mutex>
 
+#if defined(__APPLE__)
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+
 #include "gui/asystem.h"
 #include "gui/display.h"
 #include "gui/winput.h"
@@ -29,6 +34,37 @@ bool wide = false;
 SDL_Texture* upscaled = nullptr;
 int32_t upscaledFactor = 0, upscaledW = 0, upscaledH = 0;
 std::string outputShot;
+
+// FIX (A): docs/fixes.md (display: the pointer and the present queue).
+bool gameHidesPointer = false, keyFocus = false, mouseIn = false, pointerHidden = false;
+
+void systemPointer(bool hide) {
+#if defined(__APPLE__)
+  reinterpret_cast<void (*)(id, SEL)>(objc_msgSend)(reinterpret_cast<id>(objc_getClass("NSCursor")),
+                                                    sel_registerName(hide ? "hide" : "unhide"));
+#else
+  (void)hide;
+#endif
+}
+
+void applyPointer() {
+  if (gameHidesPointer) {
+    SDL_HideCursor();
+    SDL_SetCursor(nullptr);
+  } else {
+    SDL_ShowCursor();
+  }
+  const bool hide = gameHidesPointer && keyFocus && mouseIn;
+  if (hide != pointerHidden) systemPointer(hide);
+  pointerHidden = hide;
+}
+
+void fewerDrawables() {
+#if defined(__APPLE__)
+  if (void* layer = SDL_GetRenderMetalLayer(renderer))
+    reinterpret_cast<void (*)(void*, SEL, unsigned long)>(objc_msgSend)(layer, sel_registerName("setMaximumDrawableCount:"), 2);
+#endif
+}
 
 int32_t shownW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, 640); }
 int32_t shownH() { return ws::wholeFrameShown() ? texHeight : std::min(texHeight, 480); }
@@ -88,6 +124,7 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
     return false;
   }
   SDL_SetRenderVSync(renderer, 1);
+  fewerDrawables();  // FIX (A): docs/fixes.md (display: the pointer and the present queue).
   if (!wide) SDL_SetRenderLogicalPresentation(renderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX);
   texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
   if (!texture) {
@@ -107,6 +144,9 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   }
   if (fullScreen) SDL_SetWindowFullscreen(window, true);
   winput::reset();
+  const SDL_WindowFlags flags = SDL_GetWindowFlags(window);
+  keyFocus = (flags & SDL_WINDOW_INPUT_FOCUS) != 0;
+  mouseIn = (flags & SDL_WINDOW_MOUSE_FOCUS) != 0;
   SDL_StartTextInput(window);
   return true;
 }
@@ -116,6 +156,8 @@ void setFullScreen(bool on) {
 }
 
 void close() {
+  if (pointerHidden) systemPointer(false);
+  pointerHidden = keyFocus = mouseIn = false;
   if (upscaled) SDL_DestroyTexture(upscaled);  // UPGRADE (widescreen): docs/widescreen.md
   upscaled = nullptr;
   upscaledFactor = 0;
@@ -170,11 +212,27 @@ bool translate(const SDL_Event& e, DisplayMessage* m) {
       *m = DisplayMessage{WM_CLOSE, 0, 0};
       return true;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
+      keyFocus = true;  // FIX (A): docs/fixes.md (display: the pointer and the present queue).
+      applyPointer();
       *m = DisplayMessage{WM_ACTIVATEAPP, 1, 0};
       return true;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+      keyFocus = false;
+      applyPointer();
       *m = DisplayMessage{WM_ACTIVATEAPP, 0, 0};
       return true;
+    case SDL_EVENT_WINDOW_MOUSE_ENTER:
+    case SDL_EVENT_WINDOW_MOUSE_LEAVE:
+      mouseIn = e.type == SDL_EVENT_WINDOW_MOUSE_ENTER;
+      applyPointer();
+      return false;
+    case SDL_EVENT_WINDOW_SHOWN:
+    case SDL_EVENT_WINDOW_RESTORED:
+    case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+    case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+    case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+      applyPointer();
+      return false;
     case SDL_EVENT_WINDOW_EXPOSED:
       *m = DisplayMessage{WM_PAINT, 0, 0};
       return true;
@@ -254,10 +312,8 @@ void sleep(uint32_t ms) { SDL_Delay(ms); }
 void beep() {}
 
 void setCursorVisible(bool visible) {
-  if (visible)
-    SDL_ShowCursor();
-  else
-    SDL_HideCursor();
+  gameHidesPointer = !visible;
+  applyPointer();
 }
 
 void captureMouse(bool on) { SDL_CaptureMouse(on); }
@@ -371,6 +427,8 @@ int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y) {
 }
 
 int16_t asyncKeyState(int32_t vk) { return pumpedKeyState(vk); }
+
+bool pointerHiddenOverGame() { return pointerHidden; }
 
 void useSdlDisplay() {
   display = Display{open, setFullScreen, close, present, peekMessage, waitMessage, postQuit, defWindowProc,
