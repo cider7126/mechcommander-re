@@ -2000,6 +2000,11 @@ When a mission ends the game writes the next mission's starting force from what 
   and steps aside. A vehicle that drives into a building turns 45 degrees (135 for a big one), steps aside and takes
   a hundredth of the building's tonnage plus half a point; a light vehicle in trees is turned aside, more the lighter
   it is. Until the rebuild ported this (MC1-352), vehicles drove through buildings, trees and each other untouched.
+- A turret finds its targets through the collision system: its "extent" is its attack radius, so every unit that
+  comes within range counts as bumping into it, and the turret takes the nearest live enemy mech, vehicle or
+  elemental (or a building of class 0x1c) as its target, keeping its current one when that is nearer. Units of sides
+  only one apart are left alone. Until the rebuild ported this (MC1-353), turrets never chose a target, so they never
+  turned or fired.
 - A mech's end is its type's work. When its center torso is destroyed on the hit that first reaches its structure,
   or within 5 seconds of losing its engine, the type marks it destroyed (not only shut down), destroys every body
   location, radios its pilot and cues the music and voice for a friendly or enemy loss. A mech ordered to withdraw

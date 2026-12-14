@@ -5,6 +5,7 @@
 #include <cstring>
 #include <vector>
 
+#include "netplayer.h"
 #include "Appear/apprtype.h"
 #include "Camera/camera.h"
 #include "Lib/Heap.h"
@@ -132,6 +133,9 @@ PROBE void probe_tu_set_target(GameObject* o, GameObject* unit) {
 // 10 lightOnFire, 11 getAppearance, 14 isRevealed, 15 enemyRevealed, 19 setAlignment, 26 init(), 29 isBuilding,
 // 30 getPositionFromHS. Arguments: words (pointers as the port's); the answer in out. Returns 0 when it isn't a
 // turret or the number isn't known.
+// A network game on the port's side (on, a server or a client).
+PROBE void probe_tu_network(int32_t on, int32_t server) { setTestNetwork(on, server); }
+
 PROBE int32_t probe_tu_call(GameObject* o, int32_t fn, const uint64_t* a, uint64_t* out) {
   for (int k = 0; k < 9; k++) out[k] = 0;
   auto* t = dynamic_cast<Turret*>(o);
@@ -173,6 +177,13 @@ PROBE int32_t probe_tu_call(GameObject* o, int32_t fn, const uint64_t* a, uint64
     case 30: {
       const vector_3d v = t->getPositionFromHS(uint32_t(a[0]));
       out[0] = bits(v.x), out[1] = bits(v.y), out[2] = bits(v.z);
+      return 1;
+    }
+    case 31: {  // (the type's own: the hook set aside)
+      auto* saved = objectTypeHooks.handleCollision;
+      objectTypeHooks.handleCollision = nullptr;
+      out[0] = uint32_t(t->getObjectType()->handleCollision(t, G(0)));
+      objectTypeHooks.handleCollision = saved;
       return 1;
     }
     default: return 0;

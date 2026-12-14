@@ -13,7 +13,9 @@ Then `rounds` random rounds: new turrets; the turrets' fields drawn at random (s
 they have seen, where they stand, the target: a light standing as a unit, in range or out); update (the target let go
 when out of reach, the turn toward it, the appearance's combat mode, the weapon's gate), render, isVisible, kill,
 handleEvent, getBlockAndVertexNumber, handleWeaponHit, killFireObject, setTerrainPosition, lightOnFire,
-getAppearance, isRevealed, enemyRevealed, setAlignment, init(), isBuilding, getPositionFromHS; the type's DmgLevel,
+getAppearance, isRevealed, enemyRevealed, setAlignment, init(), isBuilding, getPositionFromHS, the type's
+handleCollision (MC1-353: a light standing as each class, its side, status and place drawn, the turret's side, +0x118
+and target drawn, now and then a network server or client; every block reached); the type's DmgLevel,
 BlownEffectId (none, a fire, a light), explosion and the fire and center offsets drawn; render passes (the draw list
 compared). After each: the answer, every turret's and fire's bytes, the hooks' log (isWeaponReady, fireWeapon and the
 weapon fire chunks: part 2's, stood in for on both sides), what was put on objectList's first list, the random seed; the
@@ -32,7 +34,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from unicorn import UcError  # noqa: E402
+from unicorn import UC_HOOK_CODE, UcError  # noqa: E402
 from unicorn.x86_const import UC_X86_REG_EIP  # noqa: E402
 
 import netchunks  # noqa: E402
@@ -53,8 +55,14 @@ fx.DELETING_DTOR.update({TURRET: 0x0069db20})
 PACKET_KIND = {TURRET: 0x15, FIRE: 5}
 FUNCTIONS = {0: 0x0069e080, 1: 0x006a0cd0, 2: 0x0069e010, 3: 0x0069dae0, 5: 0x006a09c0, 6: 0x0069db00,
              7: 0x006a15c0, 8: 0x0069da70, 9: 0x0069da80, 10: 0x006a0a20, 11: 0x0069dad0, 14: 0x006a0b10,
-             15: 0x006a0bf0, 19: 0x006a09a0, 26: 0x0069da60, 29: 0x0069daf0, 30: 0x0069edc0}
-ANSWERS = (0, 2, 3, 5, 7, 14, 15, 29)
+             15: 0x006a0bf0, 19: 0x006a09a0, 26: 0x0069da60, 29: 0x0069daf0, 30: 0x0069edc0,
+             31: 0x0069de70}
+ANSWERS = (0, 2, 3, 5, 7, 14, 15, 29, 31)
+MPLAYER = 0x007a9e2c
+# TurretType::handleCollision's basic blocks (each start, jump target and the instruction after a conditional jump).
+COLLISION_BLOCKS = (0x69de70, 0x69de7f, 0x69de89, 0x69de94, 0x69deab, 0x69dedc, 0x69df06, 0x69df0a, 0x69df13,
+                    0x69df1f, 0x69df24, 0x69df2d, 0x69df3f, 0x69df79, 0x69df8d, 0x69df9b, 0x69dfa9, 0x69dfe3,
+                    0x69dfe9)
 # The image's pointers past BigGameObject's (probe_tu_get's order): its fire, its target, its smoke.
 CLASS_POINTERS = {0xcc: 7, 0x104: 8, 0x114: 9}
 BLOCKS = (0x88, 0xf4)  # the appearance's, the name's (compared as words, left unset)
@@ -68,7 +76,7 @@ U64P = ctypes.POINTER(U64)
 SIGNATURES = {
     'probe_tu_kind': ([P], I32), 'probe_tu_get': ([P, ctypes.c_char_p, U64P], None),
     'probe_tu_set': ([P, ctypes.c_char_p], None), 'probe_tu_set_target': ([P, P], None),
-    'probe_tu_call': ([P, I32, U64P, U64P], I32), 'probe_tu_type_field': ([P, I32, U32], I32),
+    'probe_tu_call': ([P, I32, U64P, U64P], I32), 'probe_tu_network': ([I32, I32], None), 'probe_tu_type_field': ([P, I32, U32], I32),
     'probe_tu_appearance': ([P], P), 'probe_tu_haze': ([P], I32), 'probe_tu_name': ([P], ctypes.c_char_p),
     'probe_gt_clear_elements': ([], None),
     'probe_ar_block_put': ([P, I32, I32], None),
@@ -84,6 +92,9 @@ class Turrets(TerrObjs):
         o = self.o
         self.turrets = []
         self.samples = {}
+        self.reached = set()
+        for address in COLLISION_BLOCKS:
+            o.uc.hook_add(UC_HOOK_CODE, lambda uc, a, s, _: self.reached.add(a), None, begin=address, end=address)
 
         # The sounds: counted by sample (the port has no sound system; the original's answers -1, as with sound off).
         def play_sample(o):
@@ -313,6 +324,34 @@ class Turrets(TerrObjs):
         self.set_target(addr, unit)
         return unit
 
+    def draw_collision(self, addr, units):
+        """TurretType::handleCollision(addr, collider)'s world: the collider a light standing as a unit, a building
+        (0x1c) or another class, its side, status and place drawn; the turret's side, +0x118 and target (or none) drawn;
+        now and then a network game, a server or a client."""
+        r, o = self.rng, self.o
+        if r.random() < 0.7:
+            self.random_target(addr, units)
+        else:
+            self.set_target(addr, 0)
+        img = bytearray(o.read(addr, 0x168))
+        struct.pack_into('<i', img, 0x34, r.choice((-1, 0, 1, 2)))
+        struct.pack_into('<i', img, 0x118, r.choice((0, 0, 1)))
+        self.set_object(addr, bytes(img))
+        unit = r.choice([u for u in units if u != o.r32(addr + 0x104)] or units)
+        img = bytearray(o.read(unit, fx.SIZES[LIGHT]))
+        cls = r.choice((2, 3, 4, 0x1c, 0x1c, 1, 5, 0x1d))
+        struct.pack_into('<i', img, 4, cls)
+        struct.pack_into('<i', img, 0x30, r.choice((0, 0, 0, 1, 2)))  # status
+        struct.pack_into('<i', img, 0x34, r.choice((-1, 0, 1, 2, 3)))  # alignment
+        x, y, z = struct.unpack('<3f', o.read(addr + 0x18, 12))
+        reach = r.choice((15.0, 30.0, 60.0, 150.0, 400.0, 2000.0, 5000.0))
+        cx = f32(x + r.uniform(-reach, reach)) if r.random() < 0.9 else float('nan')  # (NaN: nearer, C0 on unordered)
+        struct.pack_into('<3f', img, 0x18, cx, f32(y + r.uniform(-reach, reach)), z)
+        self.set_object(unit, bytes(img))
+        self.network = r.choice((None, None, None, None, 0, 1))
+        self.counts[f'collision class {cls:#x}'] = self.counts.get(f'collision class {cls:#x}', 0) + 1
+        return unit
+
     def new_turret(self, what, ident=None, listed=0.7):
         """A turret made, settled, placed and mostly updated, on its block's list at `listed`."""
         r, p = self.rng, self.probe
@@ -384,15 +423,32 @@ class Turrets(TerrObjs):
         elif fn == 30:
             out = o.alloc(0x10)
             words[0], orig_args = args[0] & 0xffffffff, (out, args[0] & 0xffffffff)
+        elif fn == 31:
+            words[0], orig_args = self.o2p[args[0]], (addr, args[0])
         res = (U64 * 9)()
         fatal = False
         before = self.in_use(o.r32(OBJECT_CACHE)) if fn in (7, 10) else None
+        net = getattr(self, 'network', None) if fn == 31 else None
+        saved_mp = o.r32(MPLAYER)
+        if net is not None:
+            mp = o.alloc(0x300)
+            o.write(mp, bytes(0x300))
+            o.u32(mp + 0x2e8, net)  # (a server: not 0)
+            o.u32(MPLAYER, mp)
+            p.probe_tu_network(1, net)
         try:
-            a = self.call(FUNCTIONS[fn], ecx=addr, args=orig_args)
+            a = self.call(FUNCTIONS[fn], ecx=o.r32(addr + 0x14) if fn == 31 else addr, args=orig_args)
         except GameEnded:
             fatal, a = True, None
-        if not p.probe_tu_call(self.o2p[addr], fn, (U64 * 11)(*words), res):
-            raise Fail(f'{what}: fn {fn}: not a turret\'s in the probe (test bug)')
+        finally:
+            if net is not None:
+                o.u32(MPLAYER, saved_mp)
+        try:
+            if not p.probe_tu_call(self.o2p[addr], fn, (U64 * 11)(*words), res):
+                raise Fail(f'{what}: fn {fn}: not a turret\'s in the probe (test bug)')
+        finally:
+            if net is not None:
+                p.probe_tu_network(0, 0)
         name = f'{what}: turret {addr:#x} fn {fn}'
         if fatal:
             self.fatal_settle(addr, name)
@@ -534,7 +590,7 @@ def main():
                 t.reveal_about(addr)
             if rng.random() < 0.3:
                 t.place_vertex(addr)
-            fn = rng.choice(list(FUNCTIONS) + [0, 0, 1, 1, 2, 7, 7, 7, 7, 10, 10, 14, 15, 19, 30, 30])
+            fn = rng.choice(list(FUNCTIONS) + [0, 0, 1, 1, 2, 7, 7, 7, 7, 10, 10, 14, 15, 19, 30, 30, 31, 31, 31])
             args = ()
             if fn == 5:
                 args = (rng.choice((0, 0, 0, 2)), rng.choice((0x1c, 0x1d, 0x1e, 0x1f, 0, 0x20)))
@@ -556,6 +612,8 @@ def main():
                 args = (rng.choice((-1, 0, 1, 2)),)
             elif fn == 30:
                 args = (rng.choice((-1, 0, 1, 5, 0xffffffff)),)
+            elif fn == 31:
+                args = (t.draw_collision(addr, colliders),)
             if fn == 1:
                 t.reset_list()
             t.call_fn(addr, fn, what, *args)
@@ -589,6 +647,9 @@ def main():
     except UcError as e:
         eip = o.uc.reg_read(UC_X86_REG_EIP)
         finish(False, f'FAIL: the original stopped at {eip:#x} ({e}), after {counts}')
+    missed = [hex(a) for a in COLLISION_BLOCKS if a not in t.reached]
+    if missed:
+        finish(False, f'FAIL: handleCollision blocks not reached: {missed} (after {counts})')
     counts.update(t.samples)
     fns = ', '.join(f'{k}: {v}' for k, v in sorted(counts.items(), key=str))
     finish(True, f'PASS: {rounds} rounds ({fns}); {t.sounds} sounds; {time.time() - start:.0f}s')

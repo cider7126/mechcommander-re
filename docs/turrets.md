@@ -56,6 +56,24 @@ the turret is destroyed: its appearance goes to the destroyed state (a ground ve
 (if not already on fire) the blown effect is made (a fire becomes its own, anything else goes on `objectList`'s first
 list) and the explosion. The damage is not clamped to DmgLevel, and an already destroyed turret takes the hit again.
 
+## Targets: the type's handleCollision (MC1-353)
+
+`TurretType::handleCollision` (`0x0069de70`) is how a turret picks its target. `init` makes the type's
+AttackRadius the turret's extent, so `CollisionSystem::checkExtents` reports each object within that radius as a
+collision with the turret. A network client answers 1 at once. Otherwise:
+
+- The best distance starts at 10,000,000 (`0x4b189680`), or the current target's (+0x104) squared distance in x and y,
+  rounded to a float.
+- The sides: |collider's `getAlignment` - turret's|. Nothing unless that is more than 1, or more than 0 with +0x118
+  set (in the turret's own code +0x118 is written only by `init`, 0 at `0x006a1595`; writers elsewhere not checked).
+- Class 2 to 4 (mech, vehicle, elemental) not disabled and not destroyed, or class 0x1c not destroyed, becomes the
+  target when its squared x, y distance is below the best (x87's sense: a NaN distance counts as nearer).
+- Any other class: nothing. It always answers 1.
+
+It is the only place a turret's target is set: the other writes to +0x104 in the exe clear it (`createInstance`
+`0x0069da1a`, `update` `0x0069e3cc` with EBX 0 from `0x0069e08a`, `init` `0x006a159b`). Until the port, the hook
+answered 0, so turrets never took a target and never fired.
+
 ## The network roster
 
 A new turret in a network game is put on `MultiPlayer`'s roster (`addToTurretRoster`, `0x00605aa0`): 64 at most (a 65th

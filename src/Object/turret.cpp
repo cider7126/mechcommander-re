@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
 
 #include "Appear/apprtype.h"
 #include "Camera/camera.h"
@@ -55,7 +56,30 @@ GameObject* TurretType::createInstance() {
 
 // MCX.EXE 2.99.7.2601 @ 0x0069de70 ?handleCollision@TurretType@@UAEHPAVGameObject@@0@Z (TurretType::handleCollision)
 int32_t TurretType::handleCollision(GameObject* collidee, GameObject* collider) {
-  return hookCollision(this, collidee, collider);
+  if (objectTypeHooks.handleCollision != nullptr) return hookCollision(this, collidee, collider);
+  if (inNetworkGame() && !isNetworkServer()) return 1;  // MPlayer +0x2e8
+  Turret* turret = static_cast<Turret*>(collidee);
+  auto distance = [turret](GameObject* other) {  // 0x0069dec1
+    const vector_3d them = other->getPosition();
+    const vector_3d me = turret->getPosition();
+    const double dx = double(me.x) - double(them.x), dy = double(me.y) - double(them.y);
+    return dx * dx + dy * dy;
+  };
+  float best = 10000000.0f;  // 0x4b189680
+  if (turret->target != nullptr) best = float(distance(turret->target));  // +0x104
+  const int32_t mine = turret->getAlignment();
+  const int32_t sides = std::abs(collider->getAlignment() - mine);
+  if (!((turret->field118 != 0 && sides > 0) || sides > 1)) return 1;  // +0x118
+  const int32_t cls = collider->objectClass;
+  if (cls >= 2 && cls <= 4) {  // 0x0069df8d
+    if (collider->isDisabled() != 0 || collider->isDestroyed() != 0) return 1;
+  } else if (cls == 0x1c) {  // 0x0069df2d
+    if (collider->isDestroyed() != 0) return 1;
+  } else {
+    return 1;
+  }
+  if (!(distance(collider) >= double(best))) turret->target = collider;  // (C0: less or NaN, 0x0069df72)
+  return 1;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0069db80 ?init@TurretType@@UAEJPAVFile@@K@Z (TurretType::init)
