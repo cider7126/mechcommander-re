@@ -336,7 +336,9 @@ int run_app(const AppOptions& options) {
   setWriteFolder(writeDir);
   win32::setWriteRedirect(writeDir);  // FIX (B): docs/fixes.md (win32 file layer)
   upgrades::widescreen::settings() = {};  // UPGRADE (widescreen): docs/widescreen.md
-  upgrades::cursor::hardware() = upgrades::cursor::kDefaultHardware;  // UPGRADE (hardware cursor): docs/hardware-cursor.md
+  // UPGRADE (hardware cursor): docs/hardware-cursor.md
+  upgrades::cursor::hardware() = upgrades::cursor::defaultFor(
+      !options.videoDriver.empty() ? options.videoDriver.c_str() : SDL_GetHint(SDL_HINT_VIDEO_DRIVER));
   if (!writeDir.empty() && !mcfix::readSettings((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be read");
   if (options.original) mcfix::options().bugFixes = false;

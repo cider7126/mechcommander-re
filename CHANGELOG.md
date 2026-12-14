@@ -15,6 +15,8 @@ campaign) running natively on Windows, macOS and Linux, from your own copy.
   the original's scale and the screen's shape, with the mission interface laid out at the edges; the other screens
   stay 640x480 with black bars. Sharply scaled at any size, never stretched, with the mouse mapped to it; play is
   unchanged.
+- The game's own cursor, moving with no lag: handed to the system as its pointer (`hardware_cursor = 0` in `mcg.cfg`
+  for the original's cursor drawn into the picture).
 - A first-start setup: point it at your disc, its image (`.nrg`, `.iso`, or a `.zip` holding one) or your installed
   copy, and it sets the game up, the movies that stayed on the CD included.
 - Network games between rebuilds (`--host`, `--join`, or the connect screen).

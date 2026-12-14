@@ -163,7 +163,7 @@ rekit::sdl::MenuHooks hooks(SDL_Window* window) {
     if (!cfg.empty()) fs::remove(cfg, ec);
     if (ec) return false;
     mcfix::options() = mcfix::Options{};
-    upgrades::cursor::hardware() = upgrades::cursor::kDefaultHardware;
+    upgrades::cursor::hardware() = upgrades::cursor::defaultFor(SDL_GetCurrentVideoDriver());
     shapeChoice = 0;
     return true;
   };

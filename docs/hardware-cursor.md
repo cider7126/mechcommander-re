@@ -1,7 +1,16 @@
 # The hardware cursor (an upgrade, MC1-319)
 
-`hardware_cursor = 1` in `mcg.cfg` (in the player's folder) turns it on; `0`, or no line, leaves the original's
-cursor. The default is `kDefaultHardware` in `src/upgrades/cursor/cursor.h`.
+It is on by default (MC1-324, Owen's decision of 2026-12-14). `hardware_cursor = 0` in `mcg.cfg` (in the player's
+folder) goes back to the original's cursor drawn into the picture; `1` turns it on.
+
+## The default
+
+`defaultFor` in `src/upgrades/cursor/cursor.h`, applied by `run_app` before `mcg.cfg` is read: on (`kDefaultHardware`),
+except on SDL's `dummy` and `offscreen` video, which have no system pointer to show, so there the cursor stays drawn.
+`run_app` asks the video driver hint (`SDL_VIDEO_DRIVER`), or `AppOptions::videoDriver` in a test. Every test runs on
+the dummy video, so every frame a test compares keeps the original's drawn cursor, as before. A run that doesn't go
+through `run_app` (the unit and differential tests, the debug starts) keeps the drawn cursor too (`hardware()` starts
+off). RESET SETTINGS in the setup menu (docs/setup-menu.md) puts back the default for the running video.
 
 ## Why
 
@@ -46,6 +55,10 @@ The original's cursor is the off path: every other test runs with the upgrade of
 2. Turned on, the frame has no cursor and the system's cursor is the game's.
 3. Every pixel the original drew is the hardware image's pixel at the same place from the hot spot, in the same color.
 4. Off again, the original's cursor is back and the system's is hidden.
+
+`mcg_plain_start_has_the_hardware_cursor` checks the default: a plain start acting as a real video driver
+(`AppOptions::videoDriver`) has it, `hardware_cursor = 0` turns it off, and the dummy and offscreen video keep the
+drawn cursor.
 
 `sdl_cursor_shows_in_the_next_present` checks the original's cursor shows in the first present after an SDL motion
 event (the game's own part of the lag: none).

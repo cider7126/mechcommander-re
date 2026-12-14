@@ -1,12 +1,20 @@
 #pragma once
 // UPGRADE (hardware cursor): docs/hardware-cursor.md
 #include <cstdint>
+#include <cstring>
 #include <string>
 #include <vector>
 
 namespace upgrades::cursor {
 
-constexpr bool kDefaultHardware = false;
+constexpr bool kDefaultHardware = true;
+
+// docs/hardware-cursor.md "The default": SDL's dummy and offscreen video have no system pointer, so there the cursor
+// stays drawn.
+inline bool defaultFor(const char* videoDriver) {
+  const bool none = videoDriver != nullptr && (std::strcmp(videoDriver, "dummy") == 0 || std::strcmp(videoDriver, "offscreen") == 0);
+  return kDefaultHardware && !none;
+}
 
 bool& hardware();
 bool readLine(const std::string& name, const std::string& value);

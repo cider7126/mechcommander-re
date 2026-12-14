@@ -11,7 +11,7 @@
 namespace upgrades::cursor {
 
 bool& hardware() {
-  static bool on = kDefaultHardware;
+  static bool on = false;
   return on;
 }
 

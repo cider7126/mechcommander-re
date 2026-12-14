@@ -2692,7 +2692,7 @@ TEST(sdl_hardware_cursor_is_the_games_cursor) {
   EXPECT(mx == 200 && my == 150 && shape >= 0);
   display = headlessDisplay();
   gameHooks = GameHooks{};
-  upgrades::cursor::hardware() = upgrades::cursor::kDefaultHardware;
+  upgrades::cursor::hardware() = false;
   setWriteFolder("");
   fs::current_path(before);
   SDL_Quit();
@@ -2801,6 +2801,32 @@ TEST(sdl_cursor_shows_in_the_next_present) {
 // MC1-321: a plain start (no --resolution, no resolution line) is widescreen at the desktop's shape: a 16:9 desktop
 // gets the 854x480 frame, --resolution off on it the original 640x480, and SDL's own dummy desktop (1024x768, 4:3)
 // 640x480 (docs/widescreen.md, The setting).
+// MC1-324: a plain start has the hardware cursor (docs/hardware-cursor.md "The default"), unless mcg.cfg says
+// hardware_cursor = 0; on SDL's dummy video, which every test runs on, the cursor stays drawn.
+TEST(mcg_plain_start_has_the_hardware_cursor) {
+  headless();
+  const auto start = [](const char* driver, const char* cfg, const char* name) {
+    sdlfe::AppOptions o;
+    o.gameDir = install();
+    o.writeDir = std::string(MCG_TEST_TMP) + "/" + name;
+    fs::remove_all(o.writeDir);
+    fs::create_directories(o.writeDir);
+    if (cfg) std::ofstream(o.writeDir + "/mcg.cfg") << cfg;
+    o.videoDriver = driver;
+    o.frames = 3;
+    EXPECT(sdlfe::run_app(o) == 0);
+    const bool on = upgrades::cursor::hardware();
+    upgrades::cursor::hardware() = false;
+    return on;
+  };
+  const bool real = start("cocoa", nullptr, "hw_real");
+  const bool turnedOff = start("cocoa", "hardware_cursor = 0\n", "hw_off");
+  const bool dummy = start("", nullptr, "hw_dummy");
+  const bool offscreen = start("offscreen", nullptr, "hw_offscreen");
+  EXPECT(real && !turnedOff && !dummy && !offscreen);
+  std::printf("  a real driver %d, hardware_cursor = 0 %d, dummy %d, offscreen %d\n", real, turnedOff, dummy, offscreen);
+}
+
 TEST(mcg_plain_start_is_widescreen_at_the_desktops_shape) {
   headless();
   const auto start = [](const std::string& desktop, const std::string& resolution, const char* name) {
