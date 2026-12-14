@@ -13,17 +13,19 @@ corrupt a list when two moved nodes sit side by side: docs/discoveries.md) is le
 child process first.
 """
 import ctypes
+import json
 import os
 import random
 import signal
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import test_logistics_panes as tp  # noqa: E402
 from heaps import s32  # noqa: E402
-from original import finish  # noqa: E402
+from original import child, finish  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
 from unicorn.x86_const import UC_X86_REG_ECX  # noqa: E402
 
@@ -264,7 +266,16 @@ class Lab(tp.Panes):
             self.fail(f'{what}: the lists differ at number {k}: original {want[max(0, k - 8):k + 8]}, port {got[max(0, k - 8):k + 8]}')
 
     def survives(self, w, history, op, a, b):
-        """Whether the port gets through the call (a child process runs it: a list the original corrupts can loop)."""
+        """Whether the port gets through the call (a child process runs it: a list the original corrupts can loop).
+        Without fork (Windows), the child is this script started afresh with the world and the calls (MC1-323)."""
+        if not hasattr(os, 'fork'):
+            cmd, env = child(__file__, ['survive'])
+            try:
+                done = subprocess.run(cmd, input=json.dumps(dict(w=w, ops=history + [(op, a, b)])), text=True, env=env,
+                                      capture_output=True, timeout=6)
+            except subprocess.TimeoutExpired:
+                return False
+            return done.returncode == 0
         pid = os.fork()
         if pid == 0:
             signal.alarm(6)
@@ -424,7 +435,19 @@ class Lab(tp.Panes):
             self.compare_heap(self.lheap, 'logisticsHeap', what)
 
 
+def survive():
+    """The child of survives() without fork: the world and the calls from stdin, run on the port alone."""
+    job = json.loads(sys.stdin.read())
+    t = Lab()
+    t.build_port(job['w'])
+    for h in job['ops']:
+        t.probe.probe_lab_op(h[0], h[1], h[2], 0)
+    os._exit(0)
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'survive':
+        return survive()
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 234)
     t = Lab()

@@ -1626,9 +1626,13 @@ class Iface(Gui):
 
     # --- a round
     def write_fit(self, r):
-        path = os.path.join(self.folder, 'iface.fit')
-        if os.path.exists(path):
-            os.remove(path)
+        # Each round in a folder of its own, made the working folder: an init that stops at seekBlock leaves its
+        # FitIniFile open on both sides (the original's leak, kept), and Windows won't remove an open file (MC1-323).
+        self.fits = getattr(self, 'fits', 0) + 1
+        here = os.path.join(self.folder, f'round{self.fits}')
+        os.makedirs(here)
+        os.chdir(here)
+        path = os.path.join(here, 'iface.fit')
         kind = r.random()
         if kind < 0.06:
             self.seen['fit_missing'] += 1
@@ -1795,7 +1799,7 @@ class Iface(Gui):
 def main():
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 60
     r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 190)
-    with tempfile.TemporaryDirectory(prefix='mcg-iface-', dir=os.environ.get('MCG_TEST_TMP')) as folder:
+    with tempfile.TemporaryDirectory(prefix='mcg-iface-', dir=os.environ.get('MCG_TEST_TMP'), ignore_cleanup_errors=True) as folder:
         t = Iface(folder)
         os.chdir(folder)
         room = t.o.heap_next  # (the original's allocations never free: each round's go back, zeroed, after it)

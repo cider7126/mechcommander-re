@@ -102,7 +102,7 @@ class Panes(Widgets):
         o.u32(logistics + 0x23c, self.lheap[0])
         o.u32(GLOBAL_LOG, logistics)
         # The pictures, where artPath names: the bar's under logart\, the made-up ones beside.
-        self.art_dir = tempfile.TemporaryDirectory(prefix='mcg-panes-')
+        self.art_dir = tempfile.TemporaryDirectory(prefix='mcg-panes-', ignore_cleanup_errors=True)  # (a file left open: Windows won't remove it, MC1-323)
         art = self.art_dir.name + '/'
         if len(art) > 79:
             raise SystemExit(f'FAIL: the temporary folder\'s name is too long for artPath: {art}')

@@ -147,7 +147,10 @@ class Scenario(tb.Bridge):
         for side in ('orig', 'port'):
             (self.dir / side / 'mission').mkdir(parents=True, exist_ok=True)
             for f in (self.dir / side / 'mission').glob('*'):
-                f.unlink()
+                try:
+                    f.unlink()
+                except PermissionError:  # (a file the original left open: mpscen.fit, written again each round; MC1-323)
+                    pass
 
     # --- the files ---
     def fword(self, r, longest):

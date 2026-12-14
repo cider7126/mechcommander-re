@@ -1996,18 +1996,16 @@ void guiProbeHeap() {
 }
 
 // A window and pane on caller memory (VFX's 32-bit layouts are the emulator's; these are the port's).
+// pane.window points at window: made in place, never copied (a copy keeps the pointer only under copy elision, which
+// MSVC doesn't do here: MC1-323, docs/testing.md).
 struct ProbePane {
   WINDOW window;
   PANE pane;
+  ProbePane(uint8_t* buffer, int32_t w, int32_t h, const int32_t* p)
+      : window{buffer, w - 1, h - 1, nullptr, nullptr}, pane{&window, p[0], p[1], p[2], p[3]} {}
+  ProbePane(const ProbePane&) = delete;
+  ProbePane& operator=(const ProbePane&) = delete;
 };
-ProbePane probePane(uint8_t* buffer, int32_t w, int32_t h, const int32_t* pane) {
-  ProbePane p{};
-  p.window.buffer = buffer;
-  p.window.x_max = w - 1;
-  p.window.y_max = h - 1;
-  p.pane = PANE{&p.window, pane[0], pane[1], pane[2], pane[3]};
-  return p;
-}
 
 aFont probeFont;
 }  // namespace
@@ -2037,7 +2035,7 @@ PROBE int32_t probe_afont_measure(int32_t which, uint8_t* text, int32_t a, int32
 // a w by h window over `buffer`, on the pane (x0, y0, x1, y1).
 PROBE int32_t probe_afont_write(int32_t which, int32_t noFont, uint8_t* buffer, int32_t w, int32_t h,
                                 const int32_t* pane, int32_t x, int32_t y, uint8_t* text, int32_t maxWidth) {
-  ProbePane p = probePane(buffer, w, h, pane);
+  ProbePane p(buffer, w, h, pane);
   aFont* f = noFont ? nullptr : &probeFont;
   switch (which) {
     case 0: return aFont::writeChar(f, &p.pane, x, y, text[0]);
@@ -2050,7 +2048,7 @@ PROBE int32_t probe_afont_write(int32_t which, int32_t noFont, uint8_t* buffer, 
 // depth's bits, active, x and y's bits, whether it has a font and a text.
 PROBE void probe_font_element(int32_t noFont, int32_t noText, uint8_t* buffer, int32_t w, int32_t h,
                               const int32_t* pane, float x, float y, char* text, int32_t depth, uint32_t* out) {
-  ProbePane p = probePane(buffer, w, h, pane);
+  ProbePane p(buffer, w, h, pane);
   FontElement e(noFont ? nullptr : &probeFont, vector_2d{x, y}, noText ? nullptr : text, depth);
   std::memcpy(&out[0], &e.depth, 4);
   out[1] = uint32_t(e.active);
@@ -6803,7 +6801,7 @@ PROBE void probe_ls_write_master(const char* path, int32_t n, const int32_t* ope
 PROBE void probe_ls_write_save(const char* path, int32_t setting, int32_t mission, int32_t points, int32_t withPlanet) {
   std::string temp = std::string(path) + ".tmp";
   FitIniFile fit;
-  fit.create(temp.c_str());
+  if (fit.create(temp.c_str()) != 0) return;  // a name the system refuses ("<empty>" on Windows): no save (MC1-323)
   if (withPlanet) {
     fit.writeBlock("Planet");
     fit.writeIdLong("Setting", setting);

@@ -53,7 +53,7 @@ int32_t where(aObject* screen) {
 int32_t sum(const char* s) {
   if (s == nullptr) return -1;
   int32_t h = 0;
-  for (int32_t k = 0; s[k] != 0; ++k) h = (h * 31 + uint8_t(s[k])) & 0x7fffffff;
+  for (int32_t k = 0; s[k] != 0; ++k) h = int32_t((int64_t(h) * 31 + uint8_t(s[k])) & 0x7fffffff);
   return h;
 }
 void drain() {
@@ -314,7 +314,7 @@ PROBE int32_t probe_mn_dump(int32_t* out) {
       continue;
     }
     int32_t names = 0;
-    for (int32_t k = 0; k < list->count; ++k) names = (names * 31 + sum(list->names[k])) & 0x7fffffff;
+    for (int32_t k = 0; k < list->count; ++k) names = int32_t((int64_t(names) * 31 + sum(list->names[k])) & 0x7fffffff);
     v.insert(v.end(), {list->selected, list->count, names, list->nameEdit != nullptr,
                        list->nameEdit != nullptr ? sum(list->nameEdit->buffer) : -1, generic->actionButton->disabled,
                        generic->deleteButton->disabled});

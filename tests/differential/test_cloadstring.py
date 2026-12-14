@@ -24,8 +24,16 @@ CLOADSTRING, LANGUAGE_OFFSET, LOADSTRINGA = 0x0075aa30, 0x0080a86c, 0x0077a2c0
 UNESCAPE = {'n': '\n', 'r': '\r', 't': '\t', '\\': '\\'}
 
 
+def seven_zip():
+    """7-Zip: 7zz (the Mac's), else the Windows install's 7z.exe (a recent one names the resources this way), else 7z."""
+    for name in ('7zz', str(Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / '7-Zip' / '7z.exe'), '7z'):
+        if shutil.which(name):
+            return name
+    finish(False, 'FAIL: 7-Zip (7zz or 7z) is needed to read the exe\'s string table')
+
+
 def table(folder):
-    subprocess.run(['7zz', 'x', f'-o{folder}', str(exe_path()), '.rsrc/string*', '-y'], check=True,
+    subprocess.run([seven_zip(), 'x', f'-o{folder}', str(exe_path()), '.rsrc/string*', '-y'], check=True,
                    stdout=subprocess.DEVNULL)
     text = (folder / '.rsrc' / 'string.txt').read_bytes().decode('utf-16-le').lstrip('﻿')
     strings = {}

@@ -152,6 +152,30 @@ python3 -I tools/test_ledger.py run build/mcgdifftests --tests diff_cvmath_dot
   - `diff_sprites` (every 16th shape table, with every tile) and `diff_sprites_all` (every table, about 30 minutes).
     The full sweep needs `--secs` above the ledger's default 1800, and a reason.
 
+### On Windows (MC1-323)
+
+The difftests run on Windows too (MSVC, the venv's `python.exe`). What a test or the probe must not assume there:
+
+- **No `os.fork`.** A child that may loop (`test_logistics_lab.py`'s `survives`) is the script started again with
+  `child()` and its job on stdin.
+- **7-Zip is `7z.exe`**, in `%ProgramFiles%\7-Zip` (a recent one: an old 7z names the resources otherwise).
+  `test_cloadstring.py`'s `seven_zip()` finds it; every test reading the string table goes through `table()`.
+- **An open file can't be removed.** Where the original leaves a file open (iface's `FitIniFile` when `seekBlock`
+  fails), each round writes its file in a folder of its own.
+- **No copy elision to lean on.** A struct holding a pointer to its own member is built in place and can't be copied
+  (`ProbePane` in `probe.cpp`).
+- **Identical functions are folded.** MSVC's Release link puts functions of identical code at one address
+  (`/OPT:ICF`); the probe tells its empty stand-ins apart by address, so it links with `/OPT:NOICF`.
+- **File names Windows refuses** (`<empty>`, the game's own name for a blank save slot): a test's stand-in writer
+  makes no file for them (`probe_ls_write_save`), on both sides alike.
+- **The movies** come from `game/disc/DATA/MOVIES` (`diff_smacker`), so `game/disc` has to be there.
+- **A seeded input stays inside what the game makes**: past it the original writes into its own 800x600 and the port
+  past the test's frame (`test_input.py`'s mouse box, clipped to the frame as `SaveMouseBackBuffer` clips it).
+
+The `_all` sweeps aren't run on Windows: their quick twins run the same code.
+
+On every platform, a probe's string hash multiplies in 64 bits: `h * 31` overflows `int32_t`, which is undefined, and clang dropped the `& 0x7fffffff` after it (`probe_menu.cpp`'s `sum`, a negative hash against the test's; MC1-323).
+
 ## The FPU
 
 **The game runs the x87 at 53-bit precision, rounding to nearest, all the time.** So the harness starts every run

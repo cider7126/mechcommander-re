@@ -550,6 +550,9 @@ def main():
         o.u32(0x0078aaf4, y)
         ag = [r.randrange(w), r.randrange(h), 0, 0, r.randrange(len(shapes)), r.randrange(1, 40), r.randrange(0, 40),
               r.choice([0, 1])]
+        # The box a SaveMouseBackBuffer before it left: inside the frame (it clips to gWidth, gHeight). A box past the frame
+        # the game never makes; there the original writes on into its 800x600 and the port past its frame (MC1-323).
+        ag[5], ag[6] = min(ag[5], w - ag[0]), min(ag[6], h - ag[1])
         buf = bytes(r.randrange(256) for _ in range(room))
         for a, v in zip(AG, ag):
             o.u32(a, v)
