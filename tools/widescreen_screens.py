@@ -78,9 +78,10 @@ def now(frame):
 # ---- the recipes: each builds 107 columns for each side from the background's own pixels --------------------------
 
 def vignette(a, left):
-    """Darken toward the outer edge (a quarter of the way to black at the seam's far end)."""
+    """Darken the mirrored side clearly (45% brightness at the seam, 30% at the window's edge), so the original 640 stands
+    apart (MC1-334)."""
     w = a.shape[1]
-    ramp = np.linspace(0.45, 1.0, w) if left else np.linspace(1.0, 0.45, w)
+    ramp = np.linspace(0.30, 0.45, w) if left else np.linspace(0.45, 0.30, w)
     return (a * ramp[None, :, None]).astype(np.uint8)
 
 
@@ -92,7 +93,7 @@ def recipe_mirror(bg, title_rows=96, copyright_row=444):
     a = np.array(bg.convert("RGB"))
     side = a[:, 0:SIDE][:, ::-1].copy()  # its last column is the frame's first
     side[:title_rows] = a[:title_rows, 0:1]
-    side[:title_rows] = (side[:title_rows].astype(np.float32) * np.linspace(0.5, 1.0, SIDE)[None, :, None]).astype(np.uint8)
+    side[:title_rows] = (side[:title_rows].astype(np.float32) * np.linspace(0.30, 0.45, SIDE)[None, :, None]).astype(np.uint8)
     side[title_rows:] = vignette(side[title_rows:], True)
     side[copyright_row:] = 0
     left = side
@@ -239,7 +240,7 @@ def page(out, names, extra=""):
             "figure{margin:0}img{width:854px;max-width:100%;height:auto;border:1px solid #444;display:block}"
             "figcaption{color:#9a9;font-size:13px;margin-top:3px}p{max-width:900px}</style>"
             "<h1>Every menu, briefing and logistics screen at 854x480 (MC1-334)</h1>"
-            "<p>For Owen: left, what the game shows now at 16:9 (the original 640x480 screen, black either side). Right, the "
+            "<p>Left: what the game shows now at 16:9 (the original 640x480 screen, black either side). Right, the "
             "same screen with 107 pixels added each side, made by a script from the screen's own artwork (mirrored, tiled, "
             "darkened); nothing is redrawn. These pictures hold the game's artwork: they stay on this machine.</p>"
             + "".join(rows) + extra_html)

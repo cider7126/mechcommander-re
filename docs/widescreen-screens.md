@@ -11,7 +11,7 @@ original picture in the middle and 107 pixels a side made from the screen's own 
 
 The briefing, purchasing, mech bay and lobby screens (10 to 13) are the ones that have a main pane of lists, cards and a
 map. The menu family (1 to 9) is one painting with a small panel on it, so it has one answer (the painting recipe, below).
-For the four, there are two variants, both shown on the page for the owner:
+For the four, there are two variants, both shown on the page for a choice:
 
 - **A, filler beside the screen.** Every screen outside a mission is a 640x480 object at the frame's top left, its art and
   its controls placed inside it in screen coordinates (`docs/widescreen.md`, "The logistics screens"). Nothing moves: the
@@ -94,7 +94,7 @@ frame wider than 854 shows no more than the 16:9 part (black beyond).
 
 | Recipe | Used by | What it does | Verdict |
 |---|---|---|---|
-| **painting** | 1 to 9 | The left 107 columns of the painting mirrored on each side (the right ones are under the menu's panel, magenta in the art), darkened toward the window's edge; the logo rows (0 to 95: the title runs edge to edge) take the edge column's color stretched; the copyright rows black. | Reads well; the mirrored mech and the repeat on the right side are visible. Wants a painted extension (below). |
+| **painting** | 1 to 9 | The left 107 columns of the painting mirrored on each side (the right ones are under the menu's panel, magenta in the art), darkened clearly (45% brightness at the seam, 30% at the window's edge) so the original 640 stands apart from the mirrored sides; the logo rows (0 to 95: the title runs edge to edge) take the edge column's color stretched; the copyright rows black. | Reads well; the mirrored mech and the repeat on the right side are visible. Wants a painted extension (below). |
 | **panel** | 11 to 13 | The title bar's metal texture (a clean 140-pixel stretch of the bar, mirrored and tiled, 15 rows) and the bottom edge, with a black body between: the same black field the screens already have. | Good; nothing to draw. The left and right edges of the original's frame show as a thin line inside the wide frame. |
 | **texture** | 10 | The stone texture of the lobby (a clean 218x36 patch, mirrored both ways, tiled), the same bar on top. | Good. |
 
@@ -104,7 +104,7 @@ Only the painting (1 to 9, one file) needs more than its own pieces. The ask: 10
 menu's picture, a dusty orange battlefield at dusk under a smoky sky with BattleMechs in haze.
 
 Two ways, both queued on Crucible's image model on the Mac (qwen-image-2.1; the jobs go into its queue and never run in
-the owner's stream hours):
+the streaming hours):
 
 1. **Outpainting the original** (`image` job with `mask`): the 640x480 painting, with the menu's panel laid over the
    magenta, on an 864x480 canvas with 112 columns a side masked (mirrored columns as a start, `image_strength` 0.15,
@@ -118,7 +118,7 @@ the owner's stream hours):
    original pixel, so they could be kept as pieces beside the recipe. If the first way's results are good, the second is
    what the implementation story does with a prompt tuned from them.
 
-The mock-ups' results are on the page for the owner (below). The pick decides story C.
+The mock-ups' results are on the page (below). The pick decides story C.
 
 ## The cut
 
