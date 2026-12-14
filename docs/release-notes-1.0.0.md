@@ -8,8 +8,12 @@ I rebuilt MechCommander Gold (1998, with the Desperate Measures campaign) so it 
 Linux, from your own copy of the game. It is not an emulator: I ported the original program function by function and
 checked many of the functions against the original, running side by side in an emulator.
 
-What is new in the rebuild, all optional: a widescreen upgrade (`--resolution 1920x1080`, off by default) and network
-games between rebuilds. The crashes and hangs I found in the original are fixed, and a few bugs that change play: `mcg --original`
+The first time it starts, it asks for your copy: the disc, its image (`.nrg`, `.iso`, or a `.zip` holding one) or
+the folder where you installed it, and sets the game up from it, the movies that stayed on the CD included.
+
+What is new in the rebuild, all optional: a widescreen upgrade (`--resolution 1920x1080`, off by default) that shows
+more of the battlefield at the original's scale, with the rest of the game sharply scaled, and network games between
+rebuilds. The crashes and hangs I found in the original are fixed, and a few bugs that change play: `mcg --original`
 plays without those. The ones a player would notice are in CHANGES.md, and every change is in docs/fixes.md.
 
 Downloads: `MCG-Rebuild-v1.0.0-setup.exe` and `-win64.zip` (Windows), `-mac.dmg` (macOS, Intel and Apple silicon,

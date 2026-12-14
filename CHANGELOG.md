@@ -10,8 +10,12 @@ campaign) running natively on Windows, macOS and Linux, from your own copy.
   in place of DirectX and Windows.
 - The crashes and hangs I found in the original are fixed, and a few bugs that change play; the ones a player would
   notice are in [CHANGES.md](CHANGES.md), and every change is in [docs/fixes.md](docs/fixes.md). `mcg --original` (or `bugfixes = 0` in `mcg.cfg`) plays without the ones that change play.
-- A widescreen upgrade, off by default: `mcg --resolution 1920x1080` shows the 640x480 picture sharply scaled at any
-  size, with the mouse mapped to it.
+- A widescreen upgrade, off by default: `mcg --resolution 1920x1080` shows more of the battlefield in a mission, at
+  the original's scale and the screen's shape, with the mission interface laid out at the edges; the other screens
+  stay 640x480 with black bars. Sharply scaled at any size, never stretched, with the mouse mapped to it; play is
+  unchanged.
+- A first-start setup: point it at your disc, its image (`.nrg`, `.iso`, or a `.zip` holding one) or your installed
+  copy, and it sets the game up, the movies that stayed on the CD included.
 - Network games between rebuilds (`--host`, `--join`, or the connect screen).
 - Packages: a Setup and a zip for Windows, a signed and notarized disk image for macOS (Intel and Apple silicon), an
   AppImage and a tarball for Linux. The game answers the launcher's `--status` and `--update`, and a package carries a
