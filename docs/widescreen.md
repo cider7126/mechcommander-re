@@ -23,6 +23,10 @@ gives a test another desktop. A bad value is reported
 on stderr and not taken. The code: `upgrades::widescreen::settings()`, `parse`, `readLine` (called from
 `mcfix::readSettings`), `save` (called from `run_app`).
 
+The setup menu's DISPLAY page (MC1-322, docs/setup-menu.md) sets it too: SCREEN SHAPE's FIT MY SCREEN removes the
+line, ORIGINAL 4:3 writes `resolution = off`, through `save(path, settings)`, which leaves the running settings as they
+are. The frame's size is fixed at the start, so the choice takes effect at the next one.
+
 ## The picture
 
 The window opens at W x H (resizable); in full screen the display mode nearest W x H is asked for, else the desktop.

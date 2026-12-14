@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <string>
 
 namespace sdlfe {
@@ -16,6 +17,7 @@ struct AppOptions {
   std::string script;       // FIX (A): docs/fixes.md (AppOptions::script).
   std::string resolution;   // UPGRADE (widescreen): docs/widescreen.md
   std::string desktop;      // UPGRADE (widescreen): docs/widescreen.md (the desktop's size, for the tests)
+  std::function<void(int)> eachFrame;  // MC1-322: docs/setup-menu.md (for the tests)
   bool logEvents = false;
   bool showWindow = false;
   bool sound = false;

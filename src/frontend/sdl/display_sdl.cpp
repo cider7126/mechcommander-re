@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -15,8 +16,14 @@
 #include <objc/runtime.h>
 #endif
 
+#include "GameOS/soundrenderer.h"
+#include "Smacker/smacker.h"
 #include "gui/asystem.h"
+#include "logistics/logistics.h"
+#include "mission/scenario.h"
 #include "gui/display.h"
+#include "frontend/sdl/audio_sdl.h"
+#include "frontend/sdl/kit_menu.h"
 #include "gui/winput.h"
 #include "gui/mouse.h"
 #include "upgrades/cursor/cursor.h"
@@ -46,6 +53,37 @@ bool hwShown = false;
 int32_t hwShape = -1, hwFrame = -1;
 float hwScale = 0.0f;
 uint8_t hwColors[256 * 4] = {};
+// MC1-322: docs/setup-menu.md
+std::atomic<uint64_t> heldCounter{0}, heldNs{0}, frozenCounter{0}, frozenNs{0};
+std::atomic<bool> frozen{false};
+uint64_t nowNs() { return frozen ? frozenNs.load() : SDL_GetTicksNS() - heldNs; }
+uint32_t heldMs() { return uint32_t(nowNs() / 1000000u); }
+uint32_t heldNsLow() { return uint32_t(nowNs()); }
+uint32_t nsFrequency() { return 1000000000u; }
+uint32_t (*savedSoundTime)() = nullptr;
+uint32_t (*savedLogCounter)() = nullptr;
+uint32_t (*savedLogFrequency)() = nullptr;
+bool scenarioClockOurs = false, smackerClockOurs = false;
+
+void holdGameClocks() {
+  savedSoundTime = soundTime, soundTime = heldMs;
+  savedLogCounter = logScreenHooks.counter, logScreenHooks.counter = heldNsLow;
+  savedLogFrequency = logScreenHooks.frequency, logScreenHooks.frequency = nsFrequency;
+  scenarioClockOurs = scenarioHooks.timeGetTime == nullptr;
+  if (scenarioClockOurs) scenarioHooks.timeGetTime = heldMs;
+  smackerClockOurs = smk::clock == nullptr;
+  if (smackerClockOurs) smk::clock = heldMs;
+}
+
+void releaseGameClocks() {
+  if (soundTime == heldMs) soundTime = savedSoundTime;
+  if (logScreenHooks.counter == heldNsLow) logScreenHooks.counter = savedLogCounter;
+  if (logScreenHooks.frequency == nsFrequency) logScreenHooks.frequency = savedLogFrequency;
+  if (scenarioClockOurs && scenarioHooks.timeGetTime == heldMs) scenarioHooks.timeGetTime = nullptr;
+  if (smackerClockOurs && smk::clock == heldMs) smk::clock = nullptr;
+  scenarioClockOurs = smackerClockOurs = false;
+}
+bool menuShown = false;
 
 void systemPointer(bool hide) {
 #if defined(__APPLE__)
@@ -57,6 +95,12 @@ void systemPointer(bool hide) {
 }
 
 void applyPointer() {
+  if (kitmenu::isOpen()) {  // MC1-322: docs/setup-menu.md
+    SDL_ShowCursor();
+    if (pointerHidden) systemPointer(false);
+    pointerHidden = false;
+    return;
+  }
   if (gameHidesPointer && !hwShown) {
     SDL_HideCursor();
     SDL_SetCursor(nullptr);
@@ -92,7 +136,8 @@ void syncHardwareCursor(const uint8_t* colors) {
   namespace hc = upgrades::cursor;
   const int32_t shape = hc::hardware() && application && !application->smackerMovie && !application->smackerWindow
                             ? application->cursor : -1;
-  const bool want = shape >= 0 && shape <= 0x7f && mouse.cursorShapes[shape] != nullptr && colors != nullptr;
+  const bool want = shape >= 0 && shape <= 0x7f && mouse.cursorShapes[shape] != nullptr && colors != nullptr &&
+                    !kitmenu::isOpen();
   if (!want) {
     if (hwShown) {
       hwShown = false;
@@ -219,6 +264,8 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   keyFocus = (flags & SDL_WINDOW_INPUT_FOCUS) != 0;
   mouseIn = (flags & SDL_WINDOW_MOUSE_FOCUS) != 0;
   SDL_StartTextInput(window);
+  kitmenu::start(window);  // MC1-322: docs/setup-menu.md
+  holdGameClocks();
   return true;
 }
 
@@ -227,6 +274,9 @@ void setFullScreen(bool on) {
 }
 
 void close() {
+  kitmenu::stop();  // MC1-322: docs/setup-menu.md
+  releaseGameClocks();
+  menuShown = false;
   hwShown = false;  // UPGRADE (hardware cursor): docs/hardware-cursor.md
   dropHardwareCursor();
   if (pointerHidden) systemPointer(false);
@@ -245,6 +295,31 @@ void close() {
   videoStarted = false;
 }
 
+// MC1-322: docs/setup-menu.md
+void menuPointer() {
+  const bool open = kitmenu::isOpen();
+  if (open == menuShown) return;
+  menuShown = open;
+  if (open && hwShown) {
+    hwShown = false;
+    dropHardwareCursor();
+  }
+  applyPointer();
+}
+
+void showFrame() {
+  if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
+    presentWide();
+  } else {
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+    SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+  }
+  kitmenu::drawOver(renderer);  // MC1-322: docs/setup-menu.md
+  menuPointer();
+  SDL_RenderPresent(renderer);
+}
+
 void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t* colors) {
   if (!renderer || !texture || !pixels || width != texWidth || height != texHeight) return;
   uint32_t lut[256];
@@ -256,15 +331,8 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   for (size_t i = 0; i < n; ++i) argb[i] = lut[pixels[i]];
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
   syncHardwareCursor(colors);  // UPGRADE (hardware cursor): docs/hardware-cursor.md
-  if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
-    presentWide();
-    SDL_RenderPresent(renderer);
-    return;
-  }
-  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-  SDL_RenderClear(renderer);
-  SDL_RenderTexture(renderer, texture, nullptr, nullptr);
-  SDL_RenderPresent(renderer);
+  showFrame();
+  kitmenu::applyPending();  // MC1-322: docs/setup-menu.md
 }
 
 // UPGRADE (hardware cursor): docs/hardware-cursor.md
@@ -359,23 +427,49 @@ bool translate(const SDL_Event& e, DisplayMessage* m) {
   }
 }
 
-bool peekMessage(DisplayMessage* m) {
-  SDL_Event e;
-  while (SDL_PollEvent(&e)) {
-    DisplayMessage now;
-    if (translate(e, &now)) winput::post(now.message, now.wParam, now.lParam);
+void gameEvent(const SDL_Event& e) {
+  DisplayMessage now;
+  if (translate(e, &now)) winput::post(now.message, now.wParam, now.lParam);
+}
+
+// MC1-322: docs/setup-menu.md
+void holdForMenu() {
+  if (!kitmenu::holds() || !renderer || !texture) return;
+  frozenCounter = SDL_GetPerformanceCounter() - heldCounter, frozenNs = SDL_GetTicksNS() - heldNs;
+  frozen = true;
+  holdAudio(true);
+  while (kitmenu::holds()) {
+    SDL_Event e;
+    if (SDL_WaitEventTimeout(&e, 10)) {
+      kitmenu::event(e, gameEvent);
+      while (SDL_PollEvent(&e)) kitmenu::event(e, gameEvent);
+    }
+    if (kitmenu::whileHeld()) kitmenu::whileHeld()();
+    showFrame();
   }
+  holdAudio(false);
+  heldCounter = SDL_GetPerformanceCounter() - frozenCounter;
+  heldNs = SDL_GetTicksNS() - frozenNs;
+  frozen = false;
+  showFrame();
+  kitmenu::applyPending();
+}
+
+void pump() {
+  SDL_Event e;
+  while (SDL_PollEvent(&e)) kitmenu::event(e, gameEvent);
+  holdForMenu();
+}
+
+bool peekMessage(DisplayMessage* m) {
+  pump();
   return winput::peek(m);
 }
 
 // FIX (A): docs/fixes.md (StartMultiplayerGame): GetAsyncKeyState 0x0077a21c reads the keyboard with no message loop;
 // the waits that read it never reach peekMessage, so the pending events are taken here first.
 int16_t pumpedKeyState(int32_t vk) {
-  SDL_Event e;
-  while (SDL_PollEvent(&e)) {
-    DisplayMessage now;
-    if (translate(e, &now)) winput::post(now.message, now.wParam, now.lParam);
-  }
+  pump();
   return winput::asyncKeyState(vk);
 }
 
@@ -390,9 +484,9 @@ intptr_t defWindowProc(uint32_t message, uintptr_t, intptr_t) {
   return 0;
 }
 
-uint64_t counter() { return SDL_GetPerformanceCounter(); }
+uint64_t counter() { return frozen ? frozenCounter.load() : SDL_GetPerformanceCounter() - heldCounter; }
 uint64_t frequency() { return SDL_GetPerformanceFrequency(); }
-uint32_t tickCount() { return uint32_t(SDL_GetTicks()); }
+uint32_t tickCount() { return heldMs(); }
 void sleep(uint32_t ms) { SDL_Delay(ms); }
 void beep() {}
 

@@ -60,7 +60,9 @@ bool readLine(const std::string& name, const std::string& value) {
   return true;
 }
 
-bool save(const std::string& path) {
+bool save(const std::string& path) { return save(path, settings()); }
+
+bool save(const std::string& path, const Settings& s) {
   std::vector<std::string> lines;
   {
     std::ifstream in(path);
@@ -73,7 +75,7 @@ bool save(const std::string& path) {
       if (!ours) lines.push_back(line);
     }
   }
-  if (enabled() || settings().off) lines.push_back("resolution = " + text(settings()));
+  if ((s.width > 0 && s.height > 0) || s.off) lines.push_back("resolution = " + text(s));
   std::ofstream out(path, std::ios::trunc);
   for (const std::string& line : lines) out << line << '\n';
   return bool(out);

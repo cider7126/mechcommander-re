@@ -488,13 +488,13 @@ rekit::sdl::Game kitGame() {
   return g;
 }
 
-namespace {
-
 rekit::sdl::Theme theme() {
   rekit::sdl::Theme t;
   t.header = "MECHCOMMANDER GOLD";
   return t;
 }
+
+namespace {
 
 rekit::sdl::SetupOptions options(const std::string& user, bool hidden) {
   rekit::sdl::SetupOptions o;

@@ -35,6 +35,7 @@
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
+#include "frontend/sdl/kit_menu.h"
 #include "network/multplyr.h"
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/widescreen/widescreen.h"
@@ -56,6 +57,7 @@
 #include "abl/abldbug.h"
 #include "main.h"
 #include "mission/mission.h"
+#include "logistics/logistics.h"
 #include "mission/scenario.h"
 #include "crt/rand.h"
 #include "Sound/soundsys.h"
@@ -1006,6 +1008,9 @@ struct MovieRun {
   bool escaped = false;
 };
 MovieRun movieRun;
+aSmackerWindow* movieWindow() {
+  return movieRun.inWindow ? static_cast<aSmackerWindow*>(smackWindowPointer) : application->smackerWindow;
+}
 uint32_t fastClock = 0;
 
 // The debug start playing `name` (the screen's movie, or in a window over the picture), the screen and the sound
@@ -1037,7 +1042,8 @@ void playMovie(const char* name, bool inWindow, bool fast, std::vector<int16_t>*
   static void (*sdlPresent)(const uint8_t*, int32_t, int32_t, const uint8_t*) = nullptr;
   sdlPresent = display.present;
   display.present = [](const uint8_t* pixels, int32_t w, int32_t h, const uint8_t* c) {
-    const bool playing = smackWindowPointer && static_cast<aSmackerWindow*>(smackWindowPointer)->smack;
+    const aSmackerWindow* movie = movieWindow();
+    const bool playing = movie && movie->smack;
     if (playing && w == 640 && h == 480) {
       const MovieRun& m = movieRun;
       std::vector<uint8_t> part(size_t(m.w) * size_t(m.h));
@@ -1081,7 +1087,7 @@ void playMovie(const char* name, bool inWindow, bool fast, std::vector<int16_t>*
   d.eachFrame = [](int32_t frame) {
     if (frame == 1) std::memcpy(movieRun.startPalette, application->palette, 768);
     if (frame == 1) movieRun.childrenBefore = events.screenWindow->numberOfChildren();
-    auto* w = static_cast<aSmackerWindow*>(smackWindowPointer);
+    aSmackerWindow* w = movieWindow();
     if (!movieRun.inWindow && frame == 2 && !application->smackerWindow) {  // the first frame after it
       movieRun.framesAfter = frame;
       movieRun.childrenAfter = events.screenWindow->numberOfChildren();
@@ -1359,6 +1365,135 @@ TEST(mcg_shows_units_of_each_kind_on_a_map) {
     EXPECT(legFrames.size() >= 3);
     std::printf("  mech %zu: %zu gestures, %zu leg frames\n", k, gestures.size(), legFrames.size());
   }
+}
+
+// MC1-322: the setup kit's menu over the game (docs/setup-menu.md). Its keys open it; while it is open no game frame
+// runs and the game's clock stands still (no catch-up after); DISPLAY saves the screen shape in mcg.cfg and switches the
+// window to full screen as the menu closes, saved as prefs.cfg's DirectDraw.
+namespace {
+#if defined(__APPLE__)
+constexpr SDL_Keycode kKitMod = SDLK_LGUI;
+constexpr SDL_Scancode kKitModSc = SDL_SCANCODE_LGUI;
+constexpr SDL_Keymod kKitModBit = SDL_KMOD_LGUI;
+#else
+constexpr SDL_Keycode kKitMod = SDLK_LALT;
+constexpr SDL_Scancode kKitModSc = SDL_SCANCODE_LALT;
+constexpr SDL_Keymod kKitModBit = SDL_KMOD_LALT;
+#endif
+void pushKey(bool down, SDL_Keycode k, SDL_Scancode sc, SDL_Keymod mod) {
+  SDL_Event e{};
+  e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+  e.key.type = static_cast<SDL_EventType>(e.type);
+  e.key.key = k, e.key.scancode = sc, e.key.mod = mod, e.key.down = down;
+  int n = 0;
+  SDL_Window** all = SDL_GetWindows(&n);
+  e.key.windowID = all && n > 0 ? SDL_GetWindowID(all[0]) : 0;
+  SDL_free(all);
+  SDL_PushEvent(&e);
+}
+struct MenuRun {
+  int32_t frame = -1, heldAt = -1, held = 0, openAt = -1;
+  bool frameMovedWhileHeld = false;
+  uint32_t ticksBefore = 0, ticksAfter = 0;
+  uint64_t wallBefore = 0, wallAfter = 0;
+  int32_t fullBefore = -1, fullAfter = -1;
+  bool windowFullAfter = false;
+  size_t keys = 0;
+  float runningBefore = 0.0f, runningAfter = 0.0f;
+  uint32_t heldFirst[3] = {}, heldLast[3] = {};
+};
+void readGameClocks(uint32_t* out) {
+  out[0] = soundTime();
+  out[1] = logScreenHooks.counter();
+  out[2] = smk::clock ? smk::clock() : uint32_t(SDL_GetTicks());
+}
+MenuRun menuRun;
+const std::pair<SDL_Keycode, SDL_Scancode> kMenuKeys[] = {
+    {SDLK_DOWN, SDL_SCANCODE_DOWN},   {SDLK_RIGHT, SDL_SCANCODE_RIGHT}, {SDLK_RETURN, SDL_SCANCODE_RETURN},  // FIT MY SCREEN
+    {SDLK_DOWN, SDL_SCANCODE_DOWN},   {SDLK_RETURN, SDL_SCANCODE_RETURN},                                   // ORIGINAL 4:3
+    {SDLK_DOWN, SDL_SCANCODE_DOWN},   {SDLK_DOWN, SDL_SCANCODE_DOWN},   {SDLK_RETURN, SDL_SCANCODE_RETURN},  // FULLSCREEN
+    {SDLK_ESCAPE, SDL_SCANCODE_ESCAPE}};
+}  // namespace
+
+TEST(mcg_setup_menu_holds_the_game_and_sets_the_display) {
+  headless();
+  const char* kitTest = SDL_getenv("RE_KIT_TEST");
+  const std::string savedKitTest = kitTest ? kitTest : "";
+  SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");
+  const std::string dir = std::string(MCG_TEST_TMP) + "/mcg_setup_menu";
+  fs::remove_all(dir);
+  const int32_t fullScreenBefore = shell.gFullScreen, segmentBefore = shell.globalGameSegment;
+  menuRun = MenuRun{};
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = dir;
+  o.mission = "mis0101";
+  o.frames = 2000;
+  o.eachFrame = [](int frame) {
+    menuRun.frame = frame;
+    if (menuRun.openAt < 0 && MissionStartTime != 0 && runningTime > 0.2f && frame >= 5) {
+      menuRun.openAt = frame;
+      menuRun.fullBefore = shell.gFullScreen;
+      menuRun.ticksBefore = ::display.tickCount();
+      menuRun.runningBefore = runningTime;
+      menuRun.wallBefore = SDL_GetTicks();
+      pushKey(true, SDLK_LSHIFT, SDL_SCANCODE_LSHIFT, SDL_KMOD_LSHIFT);
+      pushKey(true, kKitMod, kKitModSc, SDL_Keymod(SDL_KMOD_LSHIFT | kKitModBit));
+      pushKey(true, SDLK_F1, SDL_SCANCODE_F1, SDL_Keymod(SDL_KMOD_LSHIFT | kKitModBit));
+      pushKey(false, SDLK_F1, SDL_SCANCODE_F1, SDL_Keymod(SDL_KMOD_LSHIFT | kKitModBit));
+      pushKey(false, kKitMod, kKitModSc, SDL_KMOD_LSHIFT);
+      pushKey(false, SDLK_LSHIFT, SDL_SCANCODE_LSHIFT, SDL_KMOD_NONE);
+    }
+    if (menuRun.openAt >= 0 && frame == menuRun.openAt + 2) {
+      menuRun.ticksAfter = ::display.tickCount(), menuRun.wallAfter = SDL_GetTicks();
+      menuRun.runningAfter = runningTime;
+    }
+    if (menuRun.openAt >= 0 && frame == menuRun.openAt + 20) {
+      menuRun.fullAfter = shell.gFullScreen;
+      int n = 0;
+      SDL_Window** all = SDL_GetWindows(&n);
+      menuRun.windowFullAfter = all && n > 0 && (SDL_GetWindowFlags(all[0]) & SDL_WINDOW_FULLSCREEN) != 0;
+      SDL_free(all);
+      ::display.postQuit();
+    }
+  };
+  sdlfe::kitmenu::whileHeld() = [] {
+    if (menuRun.held++ == 0) menuRun.heldAt = menuRun.frame, readGameClocks(menuRun.heldFirst);
+    readGameClocks(menuRun.heldLast);
+    if (menuRun.frame != menuRun.heldAt) menuRun.frameMovedWhileHeld = true;
+    if (menuRun.held % 3 == 0 && menuRun.keys < std::size(kMenuKeys)) {
+      const auto [k, sc] = kMenuKeys[menuRun.keys++];
+      pushKey(true, k, sc, SDL_KMOD_NONE);
+      pushKey(false, k, sc, SDL_KMOD_NONE);
+    }
+    SDL_Delay(5);
+  };
+  EXPECT(sdlfe::run_app(o) == 0);
+  sdlfe::kitmenu::whileHeld() = nullptr;
+  shell.gFullScreen = fullScreenBefore, shell.globalGameSegment = segmentBefore;
+  if (!savedKitTest.empty()) SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST", savedKitTest.c_str(), true);
+  // Held: every key went through, over many held frames, and no game frame ran meanwhile.
+  EXPECT(menuRun.keys == std::size(kMenuKeys) && menuRun.held > 3 * int32_t(std::size(kMenuKeys)));
+  EXPECT(menuRun.openAt >= 5 && menuRun.heldAt >= menuRun.openAt && menuRun.heldAt <= menuRun.openAt + 1);
+  EXPECT(!menuRun.frameMovedWhileHeld);
+  // The clock stood still: the wall clock went on for the held time, the game's moved by about a frame.
+  EXPECT(menuRun.wallAfter - menuRun.wallBefore >= 5u * uint64_t(menuRun.held));
+  EXPECT(menuRun.ticksAfter - menuRun.ticksBefore < 100);
+  // The mission's clock (Scenario::update's timeGetTime) too, and the sound's, logistics' and the movies' clocks.
+  EXPECT(menuRun.runningBefore > 0.0f && menuRun.runningAfter - menuRun.runningBefore < 0.1f);
+  EXPECT(menuRun.heldLast[0] - menuRun.heldFirst[0] < 20u && menuRun.heldLast[2] - menuRun.heldFirst[2] < 20u);
+  EXPECT(menuRun.heldLast[1] - menuRun.heldFirst[1] < logScreenHooks.frequency() / 50u);
+  // DISPLAY: the shape saved for the next start, the window full screen once the menu closed, saved for the original.
+  std::ifstream cfg(dir + "/mcg.cfg");
+  const std::string cfgText((std::istreambuf_iterator<char>(cfg)), std::istreambuf_iterator<char>());
+  EXPECT(cfgText == "resolution = off\n");
+  std::ifstream prefs(dir + "/prefs.cfg", std::ios::binary);
+  const std::string prefsText((std::istreambuf_iterator<char>(prefs)), std::istreambuf_iterator<char>());
+  EXPECT(prefsText.find("b DirectDraw=TRUE") != std::string::npos);
+  EXPECT(menuRun.fullBefore == 0 && menuRun.fullAfter == 1 && menuRun.windowFullAfter);
+  std::printf("  held %d frames, wall %llu ms, game clock %u ms, mission clock %.3f s (from %.3f)\n", menuRun.held,
+              static_cast<unsigned long long>(menuRun.wallAfter - menuRun.wallBefore), menuRun.ticksAfter - menuRun.ticksBefore,
+              double(menuRun.runningAfter - menuRun.runningBefore), double(menuRun.runningBefore));
 }
 
 namespace {

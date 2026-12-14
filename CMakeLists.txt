@@ -451,6 +451,7 @@ if(TARGET SDL3::SDL3)
     src/frontend/sdl/app.cpp
     src/frontend/sdl/audio_sdl.cpp
     src/frontend/sdl/display_sdl.cpp
+    src/frontend/sdl/kit_menu.cpp
     src/frontend/sdl/launcher.cpp
     src/frontend/sdl/net_enet.cpp
     src/frontend/sdl/setup.cpp

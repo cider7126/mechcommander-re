@@ -56,6 +56,10 @@ alone:
   stretched, with the mouse mapped to it. Play is the original's: what the units do doesn't depend on how much you
   see. `--resolution off` (or `resolution = off` in `mcg.cfg`) goes back to the original picture, and stays. See
   [docs/widescreen.md](docs/widescreen.md).
+- **The setup menu.** Shift+Alt+F1 (Cmd+Shift+F1 on the Mac) opens the setup menu over the game, which waits while
+  it is open (a network game runs on). Its DISPLAY page picks the screen shape (fit my screen, or the original 4:3,
+  from the next start) and a window or full screen; it also changes the game files in use, checks for updates and
+  your files, and resets the settings. Esc goes back to the game. See [docs/setup-menu.md](docs/setup-menu.md).
 - **Network games.** `mcg --host` hosts on the default port; the multiplayer connect screen joins an address, or
   `mcg --join HOST[:PORT]` gives it one. Two rebuilds play each other; the original program can't join a rebuild's
   game.

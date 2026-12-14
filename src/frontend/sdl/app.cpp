@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <functional>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -16,6 +17,7 @@
 #include "build_info.h"
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
+#include "frontend/sdl/kit_menu.h"
 #include "frontend/sdl/net_enet.h"
 #include "LinkUp/dpobject.h"
 #include "LinkUp/sessionmanager.h"
@@ -54,6 +56,7 @@ namespace sdlfe {
 namespace {
 // FIX (A): docs/fixes.md (AppOptions::frames): the real start's end after --frames frames, for the tests.
 int32_t framesToRun = 0;
+std::function<void(int)> frameHook;  // MC1-322: docs/setup-menu.md
 int32_t framesRun = 0;
 int32_t shotFrame = 0, shotEvery = 0;  // FIX (A): docs/fixes.md (AppOptions::mission): screenshots of a real start
 std::string startMission;
@@ -214,6 +217,7 @@ void runScript(int32_t frame) {
 void countFrame() {
   ++framesRun;
   if (!script.empty()) runScript(framesRun);
+  if (frameHook) frameHook(framesRun);
   if ((shotFrame != 0 && framesRun == shotFrame) || (shotEvery != 0 && framesRun % shotEvery == 0))
     shell.takeScreenShot = 1;
   if (framesToRun > 0 && framesRun >= framesToRun) ::display.postQuit();
@@ -394,6 +398,7 @@ int run_app(const AppOptions& options) {
       upgrades::widescreen::wholeFrameView() = wideMissionView;
     }
     framesToRun = options.frames;
+    frameHook = options.eachFrame;
     startMission = options.mission;
     startWindowed = !startMission.empty();  // FIX (A): docs/fixes.md (AppOptions::mission): a mission run opens in a window
     useViewWindows();  // FIX (A): docs/fixes.md (AppOptions::mission): the camera's windows are the real ones, for a campaign as for a mission
@@ -424,9 +429,12 @@ int run_app(const AppOptions& options) {
       gameHooks.userDestroy = userDestroyLimited;
     }
   }
+  kitmenu::prepare({writeDir, std::filesystem::current_path(ec).string()});  // MC1-322: docs/setup-menu.md
   std::vector<char> line(options.commandLine.begin(), options.commandLine.end());
   line.push_back('\0');
   const int code = WinMain(line.data());
+  kitmenu::clear();
+  frameHook = nullptr;
   display = headlessDisplay();
   gameHooks = GameHooks{};
   upgrades::widescreen::wholeFrameView() = nullptr;

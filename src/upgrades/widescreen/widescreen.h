@@ -21,6 +21,7 @@ std::string text(const Settings& s);
 
 bool readLine(const std::string& name, const std::string& value);
 bool save(const std::string& path);
+bool save(const std::string& path, const Settings& s);
 
 void frameSize(const Settings& s, int32_t* w, int32_t* h);
 bool (*&wholeFrameView())();

@@ -14,6 +14,8 @@ constexpr const char* kFolderName = "MechCommander Gold Rebuild";
 
 bool serves(const std::vector<std::string>& args);
 
+std::string program_version(const std::string& version);
+
 std::string gameFolder(const std::vector<std::string>& args);
 
 std::string releaseFile(rekit::InstallKind kind);

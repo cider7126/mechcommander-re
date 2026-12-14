@@ -55,6 +55,15 @@ void close() {
 }
 }
 
+// MC1-322: docs/setup-menu.md
+void holdAudio(bool hold) {
+  if (!stream) return;
+  if (hold)
+    SDL_PauseAudioStreamDevice(stream);
+  else
+    SDL_ResumeAudioStreamDevice(stream);
+}
+
 void useSdlAudio() {
   dsound::audioOut.open = open;
   dsound::audioOut.close = close;

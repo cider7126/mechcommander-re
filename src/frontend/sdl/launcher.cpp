@@ -37,10 +37,10 @@ std::string option(const std::vector<std::string>& args, const char* name) {
 
 bool released(const std::string& version) { return version.compare(0, std::strlen(kTagPrefix), kTagPrefix) == 0; }
 
-std::string program_version(const std::string& version) {
-  return released(version) ? version.substr(std::strlen(kTagPrefix)) : version;
 }
 
+std::string program_version(const std::string& version) {
+  return released(version) ? version.substr(std::strlen(kTagPrefix)) : version;
 }
 
 bool serves(const std::vector<std::string>& args) {

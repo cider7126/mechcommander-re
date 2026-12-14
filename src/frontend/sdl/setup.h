@@ -38,6 +38,7 @@ std::string remembered(const std::string& user);
 bool remember(const std::string& user, const std::string& dir);
 
 rekit::sdl::Game kitGame();
+rekit::sdl::Theme theme();
 
 bool serves(const std::vector<std::string>& args);
 int answer(const std::vector<std::string>& args);
