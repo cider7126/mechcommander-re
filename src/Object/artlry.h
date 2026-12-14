@@ -18,12 +18,15 @@ void addToGameObjectMap(GameObject* object);
 void updateGameObjectMap(GameObject* object, int32_t arg);
 void terrainMarkRadiusSeen(vector_3d& position, vector_3d& facing, float arc, float range, uint8_t who);
 
+void interfaceRefreshStrikeButtons();
+float scenarioDroneSightRange();
+
 void networkAddArtilleryChunk(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t seconds);
 void networkAddMineChunk(int32_t mineRow, int32_t mineCol, int32_t team, int32_t state, int32_t kind);
 
 struct ArtilleryHooks {
   // theInterface's four artillery buttons (its +0x9c, then +0x74c on): each one's vtable +0x40.
-  void (*refreshStrikeButtons)() = nullptr;  // inline in 0x0064dda0: theInterface 0x007ab1dc +0x9c, each button's vtable +0x40
+  void (*refreshStrikeButtons)() = interfaceRefreshStrikeButtons;  // stands for 0x0064df00-0x0064df22: theInterface 0x007ab1dc +0x9c, each button's vtable +0x40
   // test seams: MPlayer's (0x007a9e2c) addArtilleryChunk (0x00605c80) and addMineChunk (0x00605d10) (MC1-278)
   void (*addArtilleryChunk)(int32_t commanderId, int32_t strikeType, vector_3d position, int32_t time) =
       networkAddArtilleryChunk;
@@ -33,8 +36,8 @@ struct ArtilleryHooks {
   // GameObjectMap's (0x00807fe0) addObject and updateObject.
   void (*addToObjectMap)(GameObject* object) = addToGameObjectMap;  // stands for ObjectMap::addObject 0x006bb4d0
   void (*updateObjectMap)(GameObject* object, int32_t arg) = updateGameObjectMap;  // stands for ObjectMap::updateObject 0x006bb5f0
-  // scenario's (0x00809404) +0x278: the drone's sight range, before it is halved. Unset: 0.
-  float (*scenarioSightRange)() = nullptr;
+  // scenario's (0x00809404) +0x278: the sight range (the drone halves it).
+  float (*scenarioSightRange)() = scenarioDroneSightRange;  // stands for scenario +0x278 at 0x0066e23f
   // The drone's land revealed (Terrain::markRadiusSeen, 0x0073c600): unset, land's own.
   void (*markRadiusSeen)(vector_3d& position, vector_3d& facing, float arc, float range, uint8_t who) = terrainMarkRadiusSeen;  // stands for Terrain::markRadiusSeen 0x0073c600
 };

@@ -3553,3 +3553,11 @@ void Test3() {
     unit->calcWeaponRangeRatings();  // +0x2b0
   });
 }
+
+// MCX.EXE 2.99.7.2601 @ 0x0064df00 (CallArtillery: theInterface 0x007ab1dc +0x9c, its +0x74c buttons' vtable +0x40)
+void interfaceRefreshStrikeButtons() {
+  // FIX (A): docs/fixes.md (interfaceRefreshStrikeButtons)
+  if (events.theInterface == nullptr || events.theInterface->tacMap == nullptr) return;
+  for (ArtilleryButton* button : events.theInterface->tacMap->artilleryButtons)
+    if (button != nullptr) button->draw();
+}

@@ -377,13 +377,17 @@ class GlobalMap {
 // FIX (A): docs/fixes.md (GlobalMap).
 int32_t areaAt(int32_t row, int32_t col);
 
+int32_t moverOverlayWeightClass(GameObject* mover);
+int32_t groundVehicleSkipsMines(GameObject* vehicle);
+int32_t groundVehicleSeeksMiddles(GameObject* vehicle);
+
 struct MoveHooks {
   const char* (*moverName)(GameObject* mover) = nullptr;  // FIX (A): the debug dump (docs/fixes.md)
-  int32_t (*overlayWeightClass)(GameObject* mover) = nullptr;  // inline in 0x006bb1d0 (ScenarioMap::getOverlayWeight)
+  int32_t (*overlayWeightClass)(GameObject* mover) = moverOverlayWeightClass;  // stands for Mover vtable +0x204 in 0x006bb1d0
   void (*writeDebugFile)(const char* name, const char* text) = nullptr;  // FIX (A): the debug dump (docs/fixes.md)
   int32_t (*globalPathCost)(int32_t fromArea, int32_t toArea) = nullptr;  // inline in 0x006c1c00 (MoveMap::markEscapeGoalCells)
-  int32_t (*vehicleSkipsMines)(GameObject* vehicle) = nullptr;  // inline in 0x006c15a0 (MoveMap::setUp)
-  int32_t (*vehicleSeeksMiddles)(GameObject* vehicle) = nullptr;  // inline in 0x006c15a0 (MoveMap::setUp)
+  int32_t (*vehicleSkipsMines)(GameObject* vehicle) = groundVehicleSkipsMines;  // stands for +0x8d0 at 0x006c1738
+  int32_t (*vehicleSeeksMiddles)(GameObject* vehicle) = groundVehicleSeeksMiddles;  // stands for 0x006c1b20-0x006c1b37
 };
 extern MoveHooks moveHooks;
 

@@ -38,6 +38,7 @@
 #include "gui/afont.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
+#include "mission/scenario.h"
 #include "network/multplyr.h"
 #include "sprite/gvactor.h"
 #include "sprite/sprtmgr.h"
@@ -826,4 +827,10 @@ int32_t CameraDroneType::init(File* objFile, uint32_t fileSize) {
   result = ObjectType::init(&fit);
   extentRadius = -1.0f;
   return result;
+}
+
+// MCX.EXE 2.99.7.2601 @ 0x0066e23f (GroundVehicle::update, Artillery::update: scenario 0x00809404 +0x278)
+float scenarioDroneSightRange() {
+  if (events.scenario == nullptr) return 0.0f;  // FIX (A): docs/fixes.md (scenarioDroneSightRange)
+  return events.scenario->sightRange;
 }

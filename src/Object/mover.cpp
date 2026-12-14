@@ -2677,3 +2677,6 @@ void* moverField(BaseObject* object, int32_t offset) {
   }
   return nullptr;
 }
+
+// MCX.EXE 2.99.7.2601 @ 0x006bb1f8 (ScenarioMap::getOverlayWeight's call through the mover's vtable +0x204)
+int32_t moverOverlayWeightClass(GameObject* mover) { return static_cast<Mover*>(mover)->getOverlayWeightClass(); }

@@ -517,3 +517,6 @@ int32_t moverInList(int32_t block) {
 
 // MCX.EXE 2.99.7.2601 @ 0x0068ea80 ?findObjectFromPos@@YAPAVBaseObject@@MM@Z (findObjectFromPos)
 BaseObject* findObjectFromPos(float, float) { return nullptr; }
+
+// MCX.EXE 2.99.7.2601 @ 0x0068ed00 (ObjectQueueNode::findObjectFromEvent: the event window's vtable +0x100)
+Camera* eventWindowCamera(aObject* window) { return window->GetCamera(); }

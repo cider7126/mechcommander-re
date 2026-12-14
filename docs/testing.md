@@ -189,6 +189,13 @@ longer exists, fails too. Lines whose reason starts `GAP` are empty hooks where 
 prints them, and each waits on a story of its own. A new hook either defaults to its ported function or goes on the
 list with its reason.
 
+MC1-342 wired six of the first gaps to what the original does: the mover's overlay weight class
+(`moverOverlayWeightClass`, 0x006bb1f8), a mine-sweeping vehicle skipping mine costs and a mine-laying one seeking
+cell middles in `MoveMap::setUp` (`groundVehicleSkipsMines` 0x006c1738, `groundVehicleSeeksMiddles` 0x006c1b20), the
+scenario's sight range (`scenarioDroneSightRange`, +0x278 at 0x0066e23f), the strike buttons redrawn after a call
+(`interfaceRefreshStrikeButtons`, 0x0064df00) and the event window's camera (`eventWindowCamera`, 0x0068ed00).
+`tests/test_hook_wiring.cpp` checks each default reads what the original reads.
+
 ## The FPU
 
 **The game runs the x87 at 53-bit precision, rounding to nearest, all the time.** So the harness starts every run

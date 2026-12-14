@@ -2698,3 +2698,14 @@ int32_t loadGroundVehicleGameSystem(FitIniFile* gameSystemFile) {
   if ((result = f->readIdFloat("WalkSpeed", gvWalkSpeed)) != 0) return result;
   return f->readIdFloat("HillSpeedFactor", gvHillSpeedFactor);
 }
+
+// MCX.EXE 2.99.7.2601 @ 0x006c1738 (MoveMap::setUp: the moving vehicle's +0x8d0)
+int32_t groundVehicleSkipsMines(GameObject* vehicle) { return static_cast<GroundVehicle*>(vehicle)->mineSweeper; }
+
+// MCX.EXE 2.99.7.2601 @ 0x006c1b20 (MoveMap::setUp: the moving vehicle's +0x8d8, its pilot's +0xa3c)
+int32_t groundVehicleSeeksMiddles(GameObject* vehicle) {
+  auto* v = static_cast<GroundVehicle*>(vehicle);
+  if (v->layingMines == 0) return 0;
+  if (v->pilot == nullptr) return 0;  // FIX (A): docs/fixes.md (groundVehicleSeeksMiddles)
+  return v->pilot->curTacOrder.fieldf0 == 1;
+}

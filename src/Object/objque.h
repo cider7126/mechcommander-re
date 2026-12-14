@@ -9,9 +9,11 @@
 class BaseObject;
 struct ObjectEvent;
 
+class Camera* eventWindowCamera(class aObject* window);
+
 struct ObjectQueueHooks {
   // The event window's camera (its vtable +0x100, the game's camera window's): its +0xe0 is the camera's scale.
-  class Camera* (*eventCamera)(class aObject* window) = nullptr;  // inline in 0x0068ed00: aObject vtable +0x100
+  class Camera* (*eventCamera)(class aObject* window) = eventWindowCamera;  // stands for aObject vtable +0x100 in 0x0068ed00
   // A field of a class the port hasn't yet (a bridge's box at +0x94, a class 0x18 object's vertex +0x3c, block
   // +0x40 and kind +0x4c, a terrain object's ints at +0x8c): its 4 bytes. None: 0.
   int32_t (*classField)(BaseObject* object, int32_t offset) = nullptr;  // inline in 0x0068ed00 (ObjectQueueNode::findObjectFromEvent)

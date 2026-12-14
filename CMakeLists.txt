@@ -334,6 +334,7 @@ add_executable(mcgtests
   tests/test_pqueue_bounds.cpp
   tests/test_calendar_bounds.cpp
   tests/test_move_bounds.cpp
+  tests/test_hook_wiring.cpp
   tests/test_linkup_bounds.cpp
   tests/test_multiplayer_bounds.cpp
   tests/test_collision_bounds.cpp
