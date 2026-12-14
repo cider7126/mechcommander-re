@@ -56,7 +56,7 @@ check build is; with it, the kit's `tools/macos/sign_notarize.sh` signs (`app`),
 is made, so every image carries a stapled app) and signs, notarizes and staples the image (`dmg`); who signs comes from
 the environment alone. The smoke runs on an unlaunched `ditto` copy (a notarized bundle that was started can't be
 stapled), with SDL's dummy video, so nothing comes to the front, and reads the version from the bundle's plist. The
-image holds a `MechCommander Gold Rebuild/` folder with only the app, an Applications link and the read-me.
+image holds the app at its root, to drag straight into Applications, beside an Applications link and the read-me.
 `tools/deps/build_archive.sh mac` builds the universal libarchive.
 
 ## Version

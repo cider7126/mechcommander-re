@@ -68,7 +68,7 @@ Download the file for your system from the [Releases page](https://github.com/te
 | | |
 |---|---|
 | Windows | `MCG-Rebuild-<version>-setup.exe`, or the folder in `MCG-Rebuild-<version>-win64.zip` |
-| macOS | `MCG-Rebuild-<version>-mac.dmg`: drag the folder to Applications (Intel and Apple silicon) |
+| macOS | `MCG-Rebuild-<version>-mac.dmg`: drag the app to Applications (Intel and Apple silicon) |
 | Linux | `MCG-Rebuild-<version>-x86_64.AppImage`, or `MCG-Rebuild-<version>-linux-x86_64.tar.gz` |
 
 Each has a `.sha256` beside it.

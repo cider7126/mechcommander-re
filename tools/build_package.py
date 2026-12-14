@@ -677,8 +677,8 @@ def package_mac(root, build, sdl, output, label, game):
     stage = output / "dmg"
     if stage.exists():
         shutil.rmtree(stage)
-    (stage / APP_NAME).mkdir(parents=True)
-    run("ditto", str(app), str(stage / APP_NAME / app.name))
+    stage.mkdir(parents=True)
+    run("ditto", str(app), str(stage / app.name))
     (stage / "Applications").symlink_to("/Applications")
     shutil.copy2(resources / "README.txt", stage / "Read me.txt")
     check_paths(root, stage, root, sdl)
