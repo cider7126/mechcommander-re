@@ -1,4 +1,5 @@
 #include "logistics/logsession.h"
+#include "upgrades/widescreen/widescreen.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -105,7 +106,7 @@ int32_t SessionScreen::init(int32_t atX, int32_t atY, int32_t w, int32_t h, cons
 
   beginButton = new lButton;
   if (beginButton != nullptr) {
-    error = uint32_t(beginButton->init(0x1de, 0x1b4, 0x5e, 0x13, nullptr));
+    error = uint32_t(beginButton->init(0x1de + upgrades::widescreen::panelExtra(), 0x1b4, 0x5e, 0x13, nullptr));  // UPGRADE (widescreen): docs/widescreen-screens.md
     Assert(error == 0, error, " Error initing load button on session screen ", nullptr);
     error = uint32_t(beginButton->setUpPicture("ses_bh_begin.tga"));
     Assert(error == 0, error, " Error initing load button art on session screen ", nullptr);
@@ -124,7 +125,7 @@ int32_t SessionScreen::init(int32_t atX, int32_t atY, int32_t w, int32_t h, cons
 
   description = new lScrollTextObject;
   if (description != nullptr) {
-    error = uint32_t(description->init(0x17f, 0x35, 0xdc, 0x82, nullptr));
+    error = uint32_t(description->init(0x17f, 0x35, 0xdc + upgrades::widescreen::panelExtra(), 0x82, nullptr));  // UPGRADE (widescreen): docs/widescreen-screens.md
     Assert(error == 0, error, " Error initing mission description on session screen ", nullptr);
     description->tab->ShowGUIWindow(0);
     description->scrolling = 0;
@@ -148,7 +149,7 @@ int32_t SessionScreen::init(int32_t atX, int32_t atY, int32_t w, int32_t h, cons
 
   team2Points = new lTextObject;
   if (team2Points != nullptr) {
-    team2Points->lObject::init(0x1d1, 0x184, 0x42, 0xe, nullptr, nullptr);
+    team2Points->lObject::init(0x1d1 + upgrades::widescreen::panelExtra(), 0x184, 0x42, 0xe, nullptr, nullptr);  // UPGRADE (widescreen): docs/widescreen-screens.md
     team2Points->backColorValue = 0x1f;
     team2Points->cursor = 0;
     team2Points->cursorX = 0;
@@ -171,8 +172,8 @@ int32_t SessionScreen::init(int32_t atX, int32_t atY, int32_t w, int32_t h, cons
   const SpinnerSpec spinners[4] = {
       {&team1Up, 0x102, 0x183, "Ses_bh_rpup.tga", "Ses_bg_rpup.tga", "Ses_bn_rpup.tga"},
       {&team1Down, 0x102, 0x18b, "Ses_bh_rpdn.tga", "Ses_bg_rpdn.tga", "Ses_bn_rpdn.tga"},
-      {&team2Up, 0x1c4, 0x183, "Ses_bh_rpup.tga", "Ses_bg_rpup.tga", "Ses_bn_rpup.tga"},
-      {&team2Down, 0x1c4, 0x18b, "Ses_bh_rpdn.tga", "Ses_bg_rpdn.tga", "Ses_bn_rpdn.tga"},
+      {&team2Up, 0x1c4 + upgrades::widescreen::panelExtra(), 0x183, "Ses_bh_rpup.tga", "Ses_bg_rpup.tga", "Ses_bn_rpup.tga"},  // UPGRADE (widescreen): docs/widescreen-screens.md
+      {&team2Down, 0x1c4 + upgrades::widescreen::panelExtra(), 0x18b, "Ses_bh_rpdn.tga", "Ses_bg_rpdn.tga", "Ses_bn_rpdn.tga"},  // UPGRADE (widescreen): docs/widescreen-screens.md
   };
   for (const SpinnerSpec& spec : spinners) {
     lSpinnerButton* spinner = new lSpinnerButton;
@@ -208,15 +209,19 @@ int32_t SessionScreen::init(int32_t atX, int32_t atY, int32_t w, int32_t h, cons
   techButtonInit(techButton[0], 0x153, "ses_bh_is.tga", "ses_bg_is.tga", 1, 1, true);
   techButtonInit(techButton[1], 0x179, "ses_bh_clan.tga", "ses_bg_clan.tga", 1, -1, false);
   techbase2 = -1;
-  techButtonInit(techButton[2], 0x215, "ses_bh_is.tga", "ses_bg_is.tga", 2, 1, false);
-  techButtonInit(techButton[3], 0x23b, "ses_bh_clan.tga", "ses_bg_clan.tga", 2, -1, true);
+  techButtonInit(techButton[2], 0x215 + upgrades::widescreen::panelExtra(), "ses_bh_is.tga", "ses_bg_is.tga", 2, 1, false);  // UPGRADE (widescreen): docs/widescreen-screens.md
+  techButtonInit(techButton[3], 0x23b + upgrades::widescreen::panelExtra(), "ses_bh_clan.tga", "ses_bg_clan.tga", 2, -1, true);  // UPGRADE (widescreen): docs/widescreen-screens.md
 
   dropTargetCount = 6;
   dropTargets = static_cast<GuiRect*>(::operator new(0x60, std::nothrow));
   if (dropTargets != nullptr) {
     static const int32_t rects[6][4] = {{0xf7, 0x132, 0x199, 0x144}, {0xf7, 0x148, 0x199, 0x15a}, {0xf7, 0x15d, 0x199, 0x16f},
                                         {0x1b9, 0x132, 0x25b, 0x144}, {0x1b9, 0x148, 0x25b, 0x15a}, {0x1b9, 0x15d, 0x25a, 0x16f}};
-    for (int32_t i = 0; i < 6; ++i) dropTargets[i] = GuiRect{rects[i][0], rects[i][1], rects[i][2], rects[i][3]};
+    const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md (MC1-348)
+    for (int32_t i = 0; i < 6; ++i) {
+      const int32_t shift = i >= 3 ? wide : 0;
+      dropTargets[i] = GuiRect{rects[i][0] + shift, rects[i][1], rects[i][2] + shift, rects[i][3]};
+    }
   }
 
   int32_t y = 0x162;
@@ -297,7 +302,7 @@ void SessionScreen::draw() {
   aFont::writeString(guiFonts.medWhiteFont, port->frame(), 0x180, 0xe3, reinterpret_cast<uint8_t*>(playersText), -1);
   char title[256];
   cLoadString(nullptr, 0x37f, title, 0xfe);
-  aFont::writeString(guiFonts.medWhiteFont, port->frame(), 0x20e, 199,
+  aFont::writeString(guiFonts.medWhiteFont, port->frame(), 0x20e + upgrades::widescreen::panelExtra(), 199,  // UPGRADE (widescreen): docs/widescreen-screens.md
                      reinterpret_cast<uint8_t*>(mapName[0] != 0 ? mapName : title), -1);
   if (mp->clanGroup != 0) {
     int32_t divisor = 1;
@@ -313,7 +318,7 @@ void SessionScreen::draw() {
     divisor = group != nullptr ? group->players.count : 1;  // FIX (A): no group: the divisor is 1
     if (divisor == 0) divisor = 1;
     std::snprintf(text, sizeof text, "%d", pointsOf(team2Points) / divisor);
-    aFont::writeString(guiFonts.lgWhiteFont, lportValue->frame(), 0x219, 0x185, reinterpret_cast<uint8_t*>(text), -1);
+    aFont::writeString(guiFonts.lgWhiteFont, lportValue->frame(), 0x219 + upgrades::widescreen::panelExtra(), 0x185, reinterpret_cast<uint8_t*>(text), -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
   }
 }
 
@@ -1076,7 +1081,7 @@ void SessionScreen::assignPlayer(uint32_t id, char team, char slot, int32_t flag
       mp->teamTarget = int32_t(group);
       mp->enemyGroup = team == 1 ? mp->clanGroup : mp->innerSphereGroup;
     }
-    moveObject(team == 1 ? 0xf8 : 0x1ba, slot * 0x16 + 0x133);
+    moveObject(team == 1 ? 0xf8 : 0x1ba + upgrades::widescreen::panelExtra(), slot * 0x16 + 0x133);  // UPGRADE (widescreen): docs/widescreen-screens.md
     light(1);
   }
   if (flag == 0 && mp->isHost != 0) {

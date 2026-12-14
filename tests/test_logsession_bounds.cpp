@@ -23,6 +23,7 @@
 #include "logistics/logistics.h"
 #include "logistics/logsession.h"
 #include "main.h"
+#include "upgrades/widescreen/widescreen.h"
 #include "netplayer.h"
 #include "netsession.h"
 #include "network/multplyr.h"
@@ -138,9 +139,9 @@ struct World {
   }
 };
 
-SessionScreen* makeScreen() {
+SessionScreen* makeScreen(int32_t extra = 0) {
   auto* screen = new SessionScreen;
-  screen->init(0, 0, 0x280, 0x1e0, nullptr);
+  screen->init(0, 0, 0x280 + extra, 0x1e0, nullptr);
   logFields.sessionScreen = screen;
   return screen;
 }
@@ -494,4 +495,39 @@ TEST(logsession_bounds_chat_input_send_and_overtype) {
   EXPECT(input->length == 0);
   type(0xd, 1);
   delete chat;
+}
+
+// MC1-348: at 16:9 (extra 214) team 2's box, the ready button, the time-limit text and the description widen with the
+// panel: every control right of the art's cuts is 214 further right, the description is 214 wider, team 1 and the left
+// pane do not move, and the drop targets and the dropped names follow team 2; at 4:3 (extra 0) all are the original's.
+TEST(logsession_widescreen_places) {
+  namespace ws = upgrades::widescreen;
+  for (const int32_t e : {214, 128, 0}) {
+    World world("logsession_wide");
+    ws::setPanelExtra(e);
+    SessionScreen* screen = makeScreen(e);
+    EXPECT(screen->width() == 0x280 + e);
+    EXPECT(screen->team1Points->globalX() == 0x10f && screen->team2Points->globalX() == 0x1d1 + e);
+    EXPECT(screen->beginButton->globalX() == 0x1de + e && screen->loadButton->globalX() == 0x107);
+    EXPECT(screen->description->globalX() == 0x17f && screen->description->width() == 0xdc + e);
+    EXPECT(screen->team1Up->globalX() == 0x102 && screen->team2Up->globalX() == 0x1c4 + e);
+    EXPECT(screen->team1Down->globalX() == 0x102 && screen->team2Down->globalX() == 0x1c4 + e);
+    EXPECT(screen->techButton[0]->globalX() == 0x153 && screen->techButton[1]->globalX() == 0x179);
+    EXPECT(screen->techButton[2]->globalX() == 0x215 + e && screen->techButton[3]->globalX() == 0x23b + e);
+    EXPECT(screen->dropTargets[0].left == 0xf7 && screen->dropTargets[2].right == 0x199);
+    EXPECT(screen->dropTargets[3].left == 0x1b9 + e && screen->dropTargets[3].right == 0x25b + e);
+    EXPECT(screen->dropTargets[5].left == 0x1b9 + e && screen->dropTargets[5].right == 0x25a + e);
+    session(3, 1);
+    screen->activate(0);
+    screen->assignPlayer(0x10, 2, 0, 0);
+    screen->assignPlayer(0x11, 1, 0, 0);
+    int32_t team2 = 0, team1 = 0;
+    for (PlayerNameObject* object : screen->playerNames) {
+      if (object->globalX() == 0x1ba + e && object->globalY() == 0x133) ++team2;
+      if (object->globalX() == 0xf8 && object->globalY() == 0x133) ++team1;
+    }
+    EXPECT(team2 == 1 && team1 == 1);
+    leave(screen);
+    ws::setPanelExtra(-1);
+  }
 }

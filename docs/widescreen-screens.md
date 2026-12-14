@@ -73,6 +73,14 @@ each of the two), the sliders' positions scale over the longer bar (hit tests an
 width, scroll bar and the screens' two hit rectangles at x 0x270 follow. Checked headless at 1920x1080: the pilots tab
 is empty at the start of a campaign (nothing for sale), and the bay holds no vehicles then, so neither shows a card.
 
+The lobby (MC1-348): `SessionScreen` is 640 + E wide and its art is widened at the cuts of the table above (the description's
+field at x 500, the gap between the teams at x 424, the bar at 440). Team 1 and the left pane (the chat, the player list) stay.
+What is right of the cuts moves E right: team 2's points box (0x1d1) and its spinners (0x1c4), the two tech-base buttons of
+team 2 (0x215, 0x23b), the begin button (0x1de), the time-limit text (0x20e) and team 2's RP text (0x219), the team 2 drop targets
+(0x1b9 to 0x25b) and the place a name dropped in team 2 snaps to (0x1ba). The description box is E wider (0xdc + E), so its text
+wraps wider. The map thumbnail (0xf4 to 0x177) and the mission and map names (0x180) stay. `logsession_widescreen_places`
+checks every place at E 214, 128 and 0.
+
 The payload list's clip (checked for MC1-345): `MechRepairBlock::setInventory` 0x0071c8b0 makes the list's port
 `scroll->width() - 0xd` wide (`list->init(scroll->width() - 0xd, ...)`) and draws each line into it with `VFX_string_draw`, so
 a line longer than the port is cut at the port's right edge, as a long weapon name is at 640 ("ST SR Missile Pac" at the
