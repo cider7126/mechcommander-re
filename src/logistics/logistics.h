@@ -92,6 +92,7 @@ struct InventoryHooks {
 extern InventoryHooks inventoryHooks;
 
 extern char objectDesc[];  // 0x00797804 (logistics.obj): "desc.fit"
+extern const uint8_t* logisticDialogFadeTable;  // 0x00794740 (g_logistic_dlgfade): 0x00800ad0, AlphaTable + 0x10100; nothing in the exe writes it
 extern const uint8_t* logisticFadeTable;  // 0x00794738 (g_logistic_fadetable): starts as 0x008009d0; nothing in the exe writes it
 extern char objectPakName[0x20];  // 0x007a54fc
 
@@ -501,10 +502,11 @@ struct LogisticsHooks {
 extern LogisticsHooks logisticsHooks;
 
 // FIX (A): docs/fixes.md (LogMechHooks)
+void logMechDestroyBlock(void* block);  // the block's scalar deleting destructor (vtable slot 0, 1)
 struct LogMechHooks {
   void* (*newRepairBlock)(LogMech* mech) = nullptr;                    // test seam: unset runs lObject::operator new(0x584) and MechRepairBlock::init 0x00715f20
   LogInvBlock* (*newInventoryBlock)(LogMech* mech) = nullptr;          // lObject::operator new(0x4cc), MechInventoryBlock::init 0x006d4720
-  void (*destroyBlock)(void* block) = nullptr;                         // the block's destructor (vtable slot 0, 1)
+  void (*destroyBlock)(void* block) = logMechDestroyBlock;             // the block's destructor (vtable slot 0, 1)
   void (*removeFromInventoryPane)(void* repairBlock) = nullptr;        // 0x006ed5b0: slot 0x2c of the pane at globalLogPtr +0x4e8 +0x4c8
 };
 extern LogMechHooks logMechHooks;

@@ -18,17 +18,13 @@ BriefingBoxHooks.mechDrawBackground unset runs the ported function (the call sit
 BriefingBoxHooks.setInventory unset runs the ported function (the call site's else)
 BriefingBoxHooks.vehicleDrawBackground unset runs the ported function (the call site's else)
 CameraHooks.inverseProject test seam (docs/fixes.md); unset, the real code below it
-CameraHooks.session GAP (debug overlay): viewWindow::display 0x006ad680 SessionManager stats when displayProfileData is 2; unset, never shown
 CampaignHooks.addPilot unset runs the ported function (the call site's else)
 CampaignHooks.destroyPilotList unset runs the ported function (the call site's else)
 CampaignHooks.getPilotInfo unset runs the ported function (the call site's else)
 CampaignHooks.initAgain unset runs the ported function (the call site's else)
 CampaignHooks.saveCampaign unset runs the ported function (the call site's else)
 CampaignHooks.setPilotStatus unset runs the ported function (the call site's else)
-ChatHooks.scenarioChat GAP: ScenarioChatCallback 0x00617d80; unset, a chat message in a mission is dropped (multiplayer)
-ChatHooks.smutiProcess GAP: SMUTI::process 0x00728ed0; unset, aChatWindow draws no chat text (multiplayer)
 EventHooks.isTacticalMapObject a debug dump or debug check: unset, none
-GameHooks.logisticsUp GAP: UpdateDisplay reads globalLogPtr 0x00808634; unset, the screen pane is never wiped before logistics draws
 HeapVMHooks.allocationGranularity Windows only (registry, process or memory imports): unset, the port does without
 HeapVMHooks.moduleFileName Windows only (registry, process or memory imports): unset, the port does without
 HeapVMHooks.processHeap Windows only (registry, process or memory imports): unset, the port does without
@@ -46,7 +42,6 @@ InventoryHooks.initInventoryBlock unset runs the ported function (the call site'
 InventoryHooks.initPurchaseBlock unset runs the ported function (the call site's else)
 LogBridgeHooks.pilotCount unset runs the ported function (the call site's else)
 LogBridgeHooks.pilotInfo unset runs the ported function (the call site's else)
-LogDlgHooks.darken GAP: Logistics::darken 0x006fd090; unset, a logistics dialog does not darken what is behind it
 LogGenHooks.caretBlinkTime Windows only (registry, process or memory imports): unset, the port does without
 LogInitHooks.makeHeap unset runs the ported function (the call site's else)
 LogInitHooks.registryPlayerName Windows only (registry, process or memory imports): unset, the port does without
@@ -61,7 +56,6 @@ LogInvScreenHooks.pilotPurchaseDraw unset runs the ported function (the call sit
 LogInvScreenHooks.vehicleInventoryDraw unset runs the ported function (the call site's else)
 LogInvScreenHooks.vehiclePurchaseDraw unset runs the ported function (the call site's else)
 LogInvScreenHooks.vehicleRepairDraw unset runs the ported function (the call site's else)
-LogMechHooks.destroyBlock GAP: the block destructors (vtable slot 0, 1); unset, a deleted LogMech leaks its repair and inventory blocks
 LogMechHooks.newInventoryBlock unset runs the ported function (the call site's else)
 LogMechHooks.newRepairBlock unset runs the ported function (the call site's else)
 LogMechHooks.removeFromInventoryPane unset runs the ported function (the call site's else)
@@ -91,7 +85,6 @@ MechRepairHooks.setEngineSlider unset runs the ported function (the call site's 
 MechRepairHooks.setInternalSlider unset runs the ported function (the call site's else)
 MissionHooks.checkForCDInDrive no CD check: the copy is on disk (MC1-191)
 MissionHooks.driveType Windows only (registry, process or memory imports): unset, the port does without
-MissionHooks.killTheGame GAP: killTheGame 0x00758d50 when a multiplayer mission ends; unset, nothing
 MissionHooks.systemTime Windows only (registry, process or memory imports): unset, the port does without
 MoveHooks.globalPathCost unset runs the ported function (the call site's else)
 MoveHooks.moverName a debug dump or debug check: unset, none

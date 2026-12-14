@@ -1,6 +1,7 @@
 #include "Camera/camera.h"
 #include "LinkUp/dpplayer.h"
 #include "LinkUp/sessionmanager.h"
+#include "network/multplyr.h"
 
 #include <cmath>
 #include <cstdio>
@@ -712,6 +713,8 @@ void viewWindow::resize(int32_t w, int32_t h) {
   cam->halfWidth = float(double(cam->width) * 0.5);
   cam->halfHeight = float(double(cam->height) * 0.5);
 }
+
+void* cameraSession() { return static_cast<MultiPlayer*>(events.MPlayer)->sessionManager; }
 
 // MCX.EXE 2.99.7.2601 @ 0x006ad5f0 ?display@viewWindow@@UAEXXZ (viewWindow::display)
 void viewWindow::display() {

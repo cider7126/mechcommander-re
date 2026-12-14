@@ -24,6 +24,7 @@
 InventoryHooks inventoryHooks;
 LogisticsHooks logisticsHooks;
 char objectDesc[0x20] = "desc.fit";  // 0x00797804
+const uint8_t* logisticDialogFadeTable = AlphaTable + 0x10100;  // 0x00794740 holds 0x00800ad0 (0x007f09d0 + 0x10100)
 const uint8_t* logisticFadeTable = AlphaTable + 0x10000;  // 0x00794738 starts as 0x008009d0, AlphaTable's row 256 (0x007f09d0)
 
 namespace {

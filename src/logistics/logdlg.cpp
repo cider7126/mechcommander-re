@@ -12,8 +12,11 @@
 #include "main.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
+#include "logistics/logistics.h"
 
 LogDlgHooks logDlgHooks;
+
+void logDialogDarken(lPort* port) { static_cast<Logistics*>(globalLogPtr)->darken(0, logisticDialogFadeTable, port); }
 int32_t purchaseUp = 0;
 
 namespace {

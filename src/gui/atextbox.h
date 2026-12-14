@@ -150,10 +150,12 @@ class aChatWindow : public aObject {
 void ScenarioChatCallback(FIDPMessage* message, void* data);
 
 void networkSendChat(uint32_t to, const char* text);
+int32_t chatSmutiProcess(uint8_t* text, aPort* port, int32_t x, int32_t y);  // application->smuti.process 0x00728ed0
+void chatScenarioChat(FIDPMessage* message);  // the body of 0x00617d80: Terrain::terrainTacticalMap->handleChatMessage
 struct ChatHooks {
   void (*sendChat)(uint32_t to, const char* text) = networkSendChat;  // MultiPlayer::sendChat 0x00606690; a test seam
-  int32_t (*smutiProcess)(uint8_t* text, aPort* port, int32_t x, int32_t y) = nullptr;  // stands for SMUTI::process 0x00728ed0
-  void (*scenarioChat)(FIDPMessage* message) = nullptr;  // stands for ScenarioChatCallback 0x00617d80
+  int32_t (*smutiProcess)(uint8_t* text, aPort* port, int32_t x, int32_t y) = chatSmutiProcess;  // stands for SMUTI::process 0x00728ed0
+  void (*scenarioChat)(FIDPMessage* message) = chatScenarioChat;  // stands for ScenarioChatCallback 0x00617d80
 };
 extern ChatHooks chatHooks;
 

@@ -6,8 +6,11 @@
 #include "logistics/lport.h"
 
 // Stand-ins for functions of other stories; docs/logistics.md, L3. FIX (A): docs/fixes.md (LogDlgHooks).
+// Logistics::darken 0x006fd090 on globalLogPtr with row 0 and g_logistic_dlgfade 0x00794740.
+void logDialogDarken(lPort* port);
+
 struct LogDlgHooks {
-  void (*darken)(lPort* port) = nullptr;  // stands for Logistics::darken 0x006fd090 (globalLogPtr, 0, g_logistic_dlgfade, port)
+  void (*darken)(lPort* port) = logDialogDarken;  // stands for Logistics::darken 0x006fd090 (globalLogPtr, 0, g_logistic_dlgfade, port)
 };
 extern LogDlgHooks logDlgHooks;
 

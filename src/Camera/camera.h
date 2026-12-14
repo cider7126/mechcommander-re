@@ -122,6 +122,8 @@ void cameraScenarioRender(aObject* window);              // Scenario::render 0x0
 vector_3d cameraObjectPosition(void* object);          // Camera::changeTarget 0x006afb30's jump
 int32_t cameraFollowTarget(Camera* camera, vector_3d& pos);  // Camera::update 0x006aebc3 to 0x006af339
 
+void* cameraSession();                                   // MultiPlayer +0x4, the SessionManager (inline in 0x006ad680)
+
 struct CameraHooks {
   vector_3d (*objectPosition)(void* object) = cameraObjectPosition;  // inline in 0x006afb30 (Camera::changeTarget)
   void* (*findObject)(int32_t part, int32_t objectId) = cameraFindObject;  // stands for ObjectQueue::findObjectFromPart 0x0068e720, findObjectId 0x0068e6c0
@@ -137,7 +139,7 @@ struct CameraHooks {
   void (*destroyWindow)(Camera* camera) = nullptr;  // inline in 0x006b0cc0 (CameraList::removeAll)
   void (*destroyMainHolder)() = nullptr;  // inline in 0x006b0330 (CameraList::destroy)
   void (*scenarioRender)(aObject* window) = cameraScenarioRender;  // stands for Scenario::render 0x0072fc30
-  void* (*session)() = nullptr;  // inline in 0x006ad680 (viewWindow::display)
+  void* (*session)() = cameraSession;  // inline in 0x006ad680 (viewWindow::display)
   uint32_t (*inverseProject)(Camera* camera, vector_2d& screen, vector_3d& world) = nullptr;  // stands for Camera::inverseProject 0x006ae7d0 (the callers' tests)
 };
 extern CameraHooks cameraHooks;

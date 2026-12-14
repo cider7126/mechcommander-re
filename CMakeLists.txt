@@ -391,6 +391,7 @@ add_executable(mcgtests
   tests/test_widescreen.cpp
   tests/test_input.cpp
   tests/test_gui.cpp
+  tests/test_hook_defaults.cpp
   tests/test_sound.cpp
   tests/test_abl_getsalvage.cpp
   tests/test_abl_debugger.cpp

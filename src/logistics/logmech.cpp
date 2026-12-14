@@ -26,6 +26,8 @@
 #include "mission/scenario.h"
 
 LogMechHooks logMechHooks;
+
+void logMechDestroyBlock(void* block) { delete static_cast<aObject*>(block); }
 char objectPakName[0x20] = "object2.pak";  // 0x007a54fc
 
 namespace {

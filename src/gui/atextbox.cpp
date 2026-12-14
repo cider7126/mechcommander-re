@@ -20,8 +20,17 @@
 #include "gui/events.h"
 #include "gui/winput.h"
 #include "iface/iface.h"
+#include "Terrain/terrain.h"
+#include "Terrain/terrmap.h"
+#include "LinkUp/dpmessage.h"
 
 ChatHooks chatHooks;
+
+int32_t chatSmutiProcess(uint8_t* text, aPort* port, int32_t x, int32_t y) { return application->smuti.process(text, port, x, y); }
+
+void chatScenarioChat(FIDPMessage* message) {
+  if (Terrain::terrainTacticalMap != nullptr) Terrain::terrainTacticalMap->handleChatMessage(message->fromId, message->buffer);
+}
 const int32_t playerColor[6] = {1, 3, 4, 2, 6, 5};
 const int16_t rOffset = 3;
 

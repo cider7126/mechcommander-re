@@ -3662,6 +3662,8 @@ TEST(gui_multiplayer_dialogs) {
   const int32_t savedPrepared = scenarioPrepared;
   static int logistics = 0;
   globalLogPtr = &logistics;
+  const auto savedLogisticsUp = gameHooks.logisticsUp;
+  gameHooks.logisticsUp = [] { return false; };  // this test's screen window has no frame to wipe
   logisticsHeap = new UserHeap;
   EXPECT(logisticsHeap->init(0x100000, "LogisticsHeap") == 0);
   events.mission = nullptr;
@@ -3720,6 +3722,7 @@ TEST(gui_multiplayer_dialogs) {
   delete main;
   delete window;
   events.screenWindow = savedWindow;
+  gameHooks.logisticsUp = savedLogisticsUp;
   logisticsHeap->walkHeap();
   EXPECT(logisticsHeap->heapState == 0);
   logisticsHeap->destroy();

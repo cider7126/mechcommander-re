@@ -20,6 +20,7 @@
 #include "gui/aport.h"
 #include "GameOS/soundrenderer.h"
 #include "gui/events.h"
+#include "mission/mission.h"
 #include "gui/mouse.h"
 #include "gui/winput.h"
 #include "upgrades/cursor/cursor.h"
@@ -129,6 +130,8 @@ void StepNoise(int32_t noise, int32_t noiseOdds) {
     }
   }
 }
+
+bool logisticsIsUp() { return globalLogPtr != nullptr; }
 
 int32_t UpdateDisplayKeptNoise(int32_t screenShot, int32_t noise, int32_t noiseOdds) {
   keptNoise.drawing = true;
