@@ -79,6 +79,9 @@ int32_t terrainObjectBlocksInit(const char* name) {
 void terrainObjectBlocksDestroy() {
   static_cast<ObjectBlockManager*>(Terrain::terrainObjectManager)->destroy();  // 0x0068d120
 }
+void terrainObjectBlocksUpdateAll() {
+  static_cast<ObjectBlockManager*>(Terrain::terrainObjectManager)->updateAllObjects();  // 0x0068dc90
+}
 
 namespace {
 constexpr int32_t NO_RAM_FOR_TERRAIN = -0x4555fff0;  // 0xbaaa0010

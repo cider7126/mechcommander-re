@@ -176,6 +176,19 @@ The `_all` sweeps aren't run on Windows: their quick twins run the same code.
 
 On every platform, a probe's string hash multiplies in 64 bits: `h * 31` overflows `int32_t`, which is undefined, and clang dropped the `& 0x7fffffff` after it (`probe_menu.cpp`'s `sum`, a negative hash against the test's; MC1-323).
 
+### Hook defaults (MC1-332)
+
+A hooks struct's member left empty where the original calls a ported function drops that call without a sound: MC1-326's
+`LogMultiHooks::doExit` (an empty stand-in for `DoExit`) and MC1-332's `TerrainHooks::objectBlocksUpdateAll` (no
+default, so no building, tree or bridge got its first update and every objective placed on one sat at 0,0).
+`diff_hook_defaults` (`tests/differential/test_hook_defaults.py`, a source scan, no game) reads every `struct ...Hooks`
+in `src/` and fails on a member that is set nowhere (no default, nothing in its instance's initializer, no assignment
+in `src/`) unless `tests/differential/hook_seams.txt` lists it with why it may stay empty: the call site runs the
+ported function when it is unset, a test-only seam, Windows only, a debug dump. A listed member that is now set, or no
+longer exists, fails too. Lines whose reason starts `GAP` are empty hooks where the original does something; the test
+prints them, and each waits on a story of its own. A new hook either defaults to its ported function or goes on the
+list with its reason.
+
 ## The FPU
 
 **The game runs the x87 at 53-bit precision, rounding to nearest, all the time.** So the harness starts every run
@@ -248,3 +261,10 @@ them, so `mapTileCellToWorldPos` answers (0, 0) in a world with no map and (21.3
 move chunk step (`WarpFactor` 0) then warped the mech 30 m and `mechupdate_with_no_pilot_...` (MC1-179) failed after any other test.
 `CellTablesGuard` (`tests/celltables.h`) saves the four, zeroes them for a test that claims no map, and puts them back; the bridges
 tests, which fill them, restore them the same way.
+
+The game starts once per process: the original loads some tables only while their pointer is null and leaves
+pointers into heaps that `aSystem::stop` frees (`MasterComponentList`, now cleared there; the sound system's static
+noise packet). A test that starts a second mission in one process reads the first one's freed memory, which showed as
+"Heap check failed" in the objectives sweep (MC1-332, the address sanitizer named both). The sweep
+(`mcg_campaign_objectives_at_their_targets`, `_all`) runs each mission in a process of its own: the test binary again,
+`MCG_SWEEP_ONE` naming the mission (in-process on Windows, where only the quick one runs).

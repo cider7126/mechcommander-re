@@ -147,14 +147,15 @@ extern int32_t usedBlockList[0x144];   // 0x00809498
 extern int32_t moverBlockList[0x144];  // 0x008099cc
 extern int32_t visualRangeTable[256];  // 0x008087c0
 
-// The object blocks' init and destroy on Terrain::terrainObjectManager (0x00809ee4), the hooks' defaults.
+// The object blocks' init, destroy and update on Terrain::terrainObjectManager (0x00809ee4), the hooks' defaults.
 int32_t terrainObjectBlocksInit(const char* name);
 void terrainObjectBlocksDestroy();
+void terrainObjectBlocksUpdateAll();
 
 struct TerrainHooks {
   int32_t (*objectBlocksInit)(const char* name) = terrainObjectBlocksInit;  // stands for ObjectBlockManager::init 0x0068d180
   void (*objectBlocksDestroy)() = terrainObjectBlocksDestroy;  // stands for ObjectBlockManager::destroy 0x0068d120
-  void (*objectBlocksUpdateAll)() = nullptr;  // inline in 0x0073c3c0 (Terrain::updateAllObjects)
+  void (*objectBlocksUpdateAll)() = terrainObjectBlocksUpdateAll;  // stands for ObjectBlockManager::updateAllObjects 0x0068dc90
   int32_t (*tacticalMapInit)(TacticalMap* map) = nullptr;  // FIX (A): docs/fixes.md (TerrainHooks::tacticalMapInit): the callers' tests only
 };
 extern TerrainHooks terrainHooks;

@@ -8,6 +8,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <regex>
 #include <sstream>
 #include <iterator>
 #include <map>
@@ -59,6 +60,9 @@
 #include "mission/mission.h"
 #include "logistics/logistics.h"
 #include "mission/scenario.h"
+#include "Object/gameobj.h"
+#include "Object/objque.h"
+#include "Object/team.h"
 #include "crt/rand.h"
 #include "Sound/soundsys.h"
 
@@ -2905,4 +2909,229 @@ TEST(mcg_plain_start_is_widescreen_at_the_desktops_shape) {
   EXPECT(dummy.first == 640 && dummy.second == 480);
   std::printf("  16:9 desktop %dx%d, off %dx%d, the dummy desktop %dx%d\n", wide.first, wide.second, off.first, off.second,
               dummy.first, dummy.second);
+}
+
+namespace {
+// MC1-332: mis0101's objectives at its start (MIS0101.FIT: three, all primary and incomplete; 1_1INIT.ABI places
+// each on a building, by terrain part: 0 the gas tower 15,183, 1 the garrisons 22,102, 22,80, 21,98 (the last
+// kept), 2 Camp Beta's HQ 9,337).
+struct ObjectiveRun {
+  bool read = false;
+  int32_t count = 0, first = -1, teamCount = 0;
+  ScenarioObjective goals[3] = {};
+  bool found[3] = {};
+  float at[3][2] = {};
+};
+ObjectiveRun objectiveRun;
+
+void readObjectives(int frame) {
+  ObjectiveRun& r = objectiveRun;
+  if (r.read || events.scenario == nullptr || events.turn < 3 || homeTeam == nullptr) return;
+  r.read = true;
+  r.count = events.scenario->numObjectives;
+  r.first = homeTeam->field14, r.teamCount = homeTeam->field18;
+  const int32_t parts[3][2] = {{15, 183}, {21, 98}, {9, 337}};
+  for (int32_t i = 0; i < 3 && i < r.count; ++i) {
+    r.goals[i] = events.scenario->objectives[i];
+    BaseObject* const b = objectList->findObjectFromPart((parts[i][0] * 400 + parts[i][1]) * 8 + 0x1000);
+    GameObject* const o = b != nullptr ? static_cast<GameObject*>(b) : nullptr;
+    r.found[i] = o != nullptr;
+    if (o) r.at[i][0] = o->getPosition().x, r.at[i][1] = o->getPosition().y;
+  }
+  display.postQuit();
+}
+}  // namespace
+
+// MC1-332: mis0101 at its start shows its three objectives, each at its building (placed by Terrain::updateAllObjects
+// at load, before the mission's init script reads them), widescreen on and off.
+TEST(mcg_mission_1_objectives_at_their_buildings) {
+  headless();
+  for (const char* resolution : {"1920x1080", "off"}) {
+    objectiveRun = ObjectiveRun{};
+    sdlfe::AppOptions o;
+    o.gameDir = install();
+    o.writeDir = std::string(MCG_TEST_TMP) + "/mis0101_objectives_" + (resolution[0] == 'o' ? "off" : "wide");
+    fs::remove_all(o.writeDir);
+    o.mission = "mis0101";
+    o.resolution = resolution;
+    o.frames = 3000;
+    o.eachFrame = readObjectives;
+    EXPECT(sdlfe::run_app(o) == 0);
+    const ObjectiveRun& r = objectiveRun;
+    std::printf("  %s: %d objectives, the home team's %d from %d\n", resolution, r.count, r.teamCount, r.first);
+    EXPECT(r.read && r.count == 3 && r.first == 0 && r.teamCount == 3);
+    for (int32_t i = 0; i < 3; ++i) {
+      const ScenarioObjective& g = r.goals[i];
+      std::printf("    %d \"%s\" type %u status %u at %.1f,%.1f,%.1f; its building %s at %.1f,%.1f\n", i + 1, g.name, g.type,
+                  g.status, double(g.x), double(g.y), double(g.z), r.found[i] ? "found" : "missing", double(r.at[i][0]),
+                  double(r.at[i][1]));
+      EXPECT(g.type == 0 && g.status == 0 && r.found[i] && g.x == r.at[i][0] && g.y == r.at[i][1]);
+      EXPECT(r.at[i][0] != 0.0f || r.at[i][1] != 0.0f);
+    }
+    EXPECT(r.at[0][0] != r.at[1][0] && r.at[1][0] != r.at[2][0] && r.at[0][0] != r.at[2][0]);
+  }
+  objectiveRun = ObjectiveRun{};
+}
+
+namespace {
+// MC1-332: a campaign mission's objectives at its start (turn 3, after the init scripts), each with the object nearest
+// to it on the map, and the positions its scripts give it in numbers (setObjectivePos(i, x, y, z) in the mission's
+// script and the files it includes).
+struct SweepObjective {
+  ScenarioObjective goal{};
+  float nearest = -1.0f;
+  int32_t nearestClass = -1;
+  std::vector<std::pair<float, float>> written;
+};
+struct SweepRun {
+  bool read = false;
+  std::string script;
+  std::vector<SweepObjective> goals;
+};
+SweepRun sweepRun;
+
+// The mission scripts, unpacked from MISSION.FST by the build's mcgpak, by lowercase name.
+const std::map<std::string, fs::path>& missionScripts() {
+  static std::map<std::string, fs::path> found;
+  if (!found.empty()) return found;
+  const fs::path dir = fs::path(MCG_TEST_TMP) / "mission_fst";
+  if (!fs::exists(dir / "data")) {
+    fs::remove_all(dir);
+    const std::string cmd = std::string("\"") + MCG_PAK_PROGRAM + "\" unpack \"" + install() + "/MISSION.FST\" \"" +
+                            dir.string() + "\"";
+    EXPECT(std::system(cmd.c_str()) == 0);
+  }
+  std::error_code ec;
+  for (const auto& e : fs::recursive_directory_iterator(dir, ec)) {
+    std::string name = e.path().filename().string();
+    for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
+    if (e.is_regular_file()) found[name] = e.path();
+  }
+  return found;
+}
+
+std::string scriptText(const std::string& name, int depth = 0) {
+  std::string key = name;
+  for (char& c : key) c = char(std::tolower(static_cast<unsigned char>(c)));
+  const auto at = missionScripts().find(key);
+  if (depth > 4 || at == missionScripts().end()) return {};
+  std::ifstream in(at->second, std::ios::binary);
+  std::string out;
+  static const std::regex include(R"re(^\s*#include_\s*"([^"]+)")re", std::regex::icase);
+  for (std::string line; std::getline(in, line);) {
+    line = line.substr(0, line.find("//"));
+    std::smatch m;
+    if (std::regex_search(line, m, include)) out += scriptText(m[1].str(), depth + 1);
+    else out += line + "\n";
+  }
+  return out;
+}
+
+void readSweep(int) {
+  SweepRun& r = sweepRun;
+  if (r.read || events.scenario == nullptr || events.turn < 3 || objectList == nullptr) return;
+  r.read = true;
+  r.script = events.scenario->scenarioScript;
+  for (int32_t i = 0; i < events.scenario->numObjectives; ++i) {
+    SweepObjective s;
+    s.goal = events.scenario->objectives[i];
+    BaseObject* at = nullptr;
+    while (objectList->traverse(at) != nullptr) {
+      auto* o = static_cast<GameObject*>(at);
+      const float dx = o->getPosition().x - s.goal.x, dy = o->getPosition().y - s.goal.y;
+      const float d = std::sqrt(dx * dx + dy * dy);
+      if (s.nearest < 0.0f || d < s.nearest) s.nearest = d, s.nearestClass = o->objectClass;
+    }
+    r.goals.push_back(s);
+  }
+  display.postQuit();
+}
+
+// Every objective starts incomplete. One shown on the map (not at the unplaced -99) is where its scripts put it:
+// at numbers they write for it, or on an object present at the start (the building, mech or turret whose position
+// the script read with getObjectPosition), never at 0,0.
+void sweepOne(const std::string& mission) {
+  headless();
+  sweepRun = SweepRun{};
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = std::string(MCG_TEST_TMP) + "/objectives_" + mission;
+  fs::remove_all(o.writeDir);
+  o.mission = mission;
+  o.resolution = "off";
+  o.frames = 3000;
+  o.eachFrame = readSweep;
+  EXPECT(sdlfe::run_app(o) == 0);
+  EXPECT(sweepRun.read && !sweepRun.goals.empty());
+  const std::string text = scriptText(sweepRun.script + ".abl");
+  EXPECT(!text.empty());
+  static const std::regex pos(R"re(setobjectivepos\s*\(\s*(\d+)\s*,\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+))re",
+                              std::regex::icase);
+  for (auto m = std::sregex_iterator(text.begin(), text.end(), pos); m != std::sregex_iterator(); ++m) {
+    const size_t i = size_t(std::stoi((*m)[1].str()));
+    if (i < sweepRun.goals.size()) sweepRun.goals[i].written.push_back({std::stof((*m)[2].str()), std::stof((*m)[3].str())});
+  }
+  std::printf("  %s (%s.abl): %zu objectives\n", mission.c_str(), sweepRun.script.c_str(), sweepRun.goals.size());
+  for (size_t i = 0; i < sweepRun.goals.size(); ++i) {
+    const SweepObjective& s = sweepRun.goals[i];
+    const ScenarioObjective& g = s.goal;
+    const bool unplaced = g.x == -99.0f && g.y == -99.0f;
+    bool written = false;
+    for (const auto& w : s.written) written = written || (g.x == w.first && g.y == w.second);
+    const bool onObject = s.nearest >= 0.0f && s.nearest < 1.0f;
+    std::printf("    %zu \"%s\" type %u status %u at %.1f,%.1f: %s; nearest object class %d at %.1f m\n", i + 1, g.name,
+                g.type, g.status, double(g.x), double(g.y),
+                unplaced ? "not shown" : written ? "the script's numbers" : onObject ? "on an object" : "NOWHERE",
+                s.nearestClass, double(s.nearest));
+    EXPECT(g.status == 0);
+    if (unplaced) continue;
+    EXPECT(g.x != 0.0f || g.y != 0.0f);
+    EXPECT(written || onObject);
+  }
+  sweepRun = SweepRun{};
+}
+
+// Each mission in a process of its own (the test binary again, MCG_SWEEP_ONE naming the mission): a second game in one
+// process reads what the first one's heaps held (docs/testing.md).
+void sweepObjectives(const char* test, const std::vector<std::string>& missions) {
+  if (const char* one = std::getenv("MCG_SWEEP_ONE")) return sweepOne(one);
+  fs::remove_all(fs::path(MCG_TEST_TMP) / "mission_fst");
+  EXPECT(!missionScripts().empty());
+  for (const std::string& mission : missions) {
+#ifdef _WIN32
+    sweepOne(mission);
+#else
+    const std::string cmd = std::string("MCG_TEST=") + test + " MCG_SWEEP_ONE=" + mission + " '" + MCG_SDLTESTS_PROGRAM +
+                            "' 2>&1";
+    std::string out;
+    int status = -1;
+    if (FILE* pipe = popen(cmd.c_str(), "r")) {
+      char buf[512];
+      while (size_t n = fread(buf, 1, sizeof buf, pipe)) out.append(buf, n);
+      status = pclose(pipe);
+    }
+    std::istringstream lines(out);
+    for (std::string line; std::getline(lines, line);)
+      if (line.rfind("  ", 0) == 0) std::printf("%s\n", line.c_str());
+    EXPECT(status == 0 && out.find("1 tests, 0 failed checks") != std::string::npos);
+#endif
+  }
+}
+
+const std::vector<std::string> kSweepQuick = {"mcx0101", "mis0101", "mis0304", "mis0507", "mcx0304"};
+}  // namespace
+
+// MC1-332: the objectives of a few campaign missions at their start (the _all twin takes all 42).
+TEST(mcg_campaign_objectives_at_their_targets) { sweepObjectives("mcg_campaign_objectives_at_their_targets", kSweepQuick); }
+
+// MC1-332: every mission of both campaigns (MechCmdr1's 42: mis0101-0507 but mis0506, mcx0101-0304; MISSION.FST's
+// mis0506 and mis0801 are in neither).
+TEST(mcg_campaign_objectives_at_their_targets_all) {
+  std::vector<std::string> all;
+  for (int c = 1; c <= 5; ++c)
+    for (int m = 1; m <= (c == 5 ? 7 : 6); ++m)
+      if (c != 5 || m != 6) all.push_back("mis0" + std::to_string(c) + "0" + std::to_string(m));
+  for (int c = 1; c <= 3; ++c)
+    for (int m = 1; m <= 4; ++m) all.push_back("mcx0" + std::to_string(c) + "0" + std::to_string(m));
+  sweepObjectives("mcg_campaign_objectives_at_their_targets_all", all);
 }

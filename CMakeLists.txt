@@ -495,8 +495,8 @@ if(TARGET SDL3::SDL3)
   target_include_directories(mcgsdltests PRIVATE tests extern/re-setup-kit/tests extern/re-setup-kit/third_party)
   target_link_libraries(mcgsdltests PRIVATE mcgsdl rekit_test_build)
   target_compile_definitions(mcgsdltests PRIVATE MCG_GAME_DIR="${MCG_GAME_DIR}" MCG_TEST_TMP_ROOT="${CMAKE_BINARY_DIR}"
-    MCG_PROGRAM="$<TARGET_FILE:mcg>")
-  add_dependencies(mcgsdltests mcg)
+    MCG_PROGRAM="$<TARGET_FILE:mcg>" MCG_PAK_PROGRAM="$<TARGET_FILE:mcgpak>" MCG_SDLTESTS_PROGRAM="$<TARGET_FILE:mcgsdltests>")
+  add_dependencies(mcgsdltests mcg mcgpak)
   mcg_copy_runtime_dlls(mcgsdltests)
   add_test(NAME mcgsdltests COMMAND mcgsdltests)
 

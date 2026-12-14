@@ -260,3 +260,4 @@ TEST(diff_missionact) { EXPECT(run_script("test_missionres.py", "--activate")); 
 TEST(diff_mission) { EXPECT(run_script("test_mission.py")); }
 TEST(diff_mission_run) { EXPECT(run_script("test_mission_run.py")); }
 TEST(diff_mission_flow) { EXPECT(run_script("test_mission_flow.py")); }
+TEST(diff_hook_defaults) { EXPECT(run_script("test_hook_defaults.py")); }

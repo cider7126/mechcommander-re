@@ -1,6 +1,7 @@
 #include "Smacker/smacker.h"
 #include "gui/asystem.h"
 
+#include "Object/cmponent.h"
 #include "iface/iface.h"
 #include "gui/awindow.h"
 
@@ -564,6 +565,8 @@ void aSystem::stop() {
     delete systemHeap;
     systemHeap = nullptr;
   }
+  MasterComponentList = nullptr;  // FIX (A): docs/fixes.md (aSystem::stop).
+  NumMasterComponents = 0;
   ::display.close();
   windowMade = false;
   releaseSingleInstance();  // FIX (A): docs/fixes.md (aSystem::stop).

@@ -1,0 +1,121 @@
+# MC1-332: hooks members that may stay empty in the game, each with why (tests/differential/test_hook_defaults.py).
+# "GAP" marks an empty hook where the original does something: listed for a story, printed by the test.
+AblGameHooks.addTimer unset runs the ported function (the call site's else)
+AblGameHooks.classField a test stand-in for unported classes fields; unset, the real fields
+AblGameHooks.markRadiusSeen unset runs the ported function (the call site's else)
+AblGameHooks.playABLDigitalMusic unset runs the ported function (the call site's else)
+AblGameHooks.playABLSFX unset runs the ported function (the call site's else)
+AblGameHooks.playABLVideo unset runs the ported function (the call site's else)
+AblGameHooks.playBettySample unset runs the ported function (the call site's else)
+AblGameHooks.removeTimer unset runs the ported function (the call site's else)
+AblGameHooks.stopABLMusic unset runs the ported function (the call site's else)
+AblGameHooks.terrainElevation unset runs the ported function (the call site's else)
+ArtilleryHooks.refreshStrikeButtons GAP: inline in CallArtillery 0x0064dda0 (theInterface +0x9c, each strike button vtable +0x40); unset, the strike buttons are not refreshed after a call
+ArtilleryHooks.scenarioSightRange GAP: the scenario sight range GroundVehicle::update and Artillery::update read; unset, 0
+BattleMechHooks.createJet unset runs the ported function (the call site's else)
+BattleMechHooks.updateJet unset runs the ported function (the call site's else)
+BriefingBoxHooks.mechDrawBackground unset runs the ported function (the call site's else)
+BriefingBoxHooks.setInventory unset runs the ported function (the call site's else)
+BriefingBoxHooks.vehicleDrawBackground unset runs the ported function (the call site's else)
+CameraHooks.inverseProject test seam (docs/fixes.md); unset, the real code below it
+CameraHooks.session GAP (debug overlay): viewWindow::display 0x006ad680 SessionManager stats when displayProfileData is 2; unset, never shown
+CampaignHooks.addPilot unset runs the ported function (the call site's else)
+CampaignHooks.destroyPilotList unset runs the ported function (the call site's else)
+CampaignHooks.getPilotInfo unset runs the ported function (the call site's else)
+CampaignHooks.initAgain unset runs the ported function (the call site's else)
+CampaignHooks.saveCampaign unset runs the ported function (the call site's else)
+CampaignHooks.setPilotStatus unset runs the ported function (the call site's else)
+ChatHooks.scenarioChat GAP: ScenarioChatCallback 0x00617d80; unset, a chat message in a mission is dropped (multiplayer)
+ChatHooks.smutiProcess GAP: SMUTI::process 0x00728ed0; unset, aChatWindow draws no chat text (multiplayer)
+EventHooks.isTacticalMapObject a debug dump or debug check: unset, none
+GameHooks.logisticsUp GAP: UpdateDisplay reads globalLogPtr 0x00808634; unset, the screen pane is never wiped before logistics draws
+HeapVMHooks.allocationGranularity Windows only (registry, process or memory imports): unset, the port does without
+HeapVMHooks.moduleFileName Windows only (registry, process or memory imports): unset, the port does without
+HeapVMHooks.processHeap Windows only (registry, process or memory imports): unset, the port does without
+HeapVMHooks.virtualQuery Windows only (registry, process or memory imports): unset, the port does without
+InterfaceHooks.called a test recorder: unset, the real code runs
+InterfaceHooks.handleEvent a test recorder: unset, the real code runs
+InterfaceHooks.strikeCalled a test recorder: unset, the real code runs
+InvBlockHooks.dialog a test recorder: unset, the real code runs
+InvBlockHooks.drawBR unset runs the ported function (the call site's else)
+InvBlockHooks.playPilotSpeech unset runs the ported function (the call site's else)
+InvBlockHooks.setInventory unset runs the ported function (the call site's else)
+InvBlockHooks.setPilotStatus unset runs the ported function (the call site's else)
+InvBlockHooks.undeployMech unset runs the ported function (the call site's else)
+InventoryHooks.initInventoryBlock unset runs the ported function (the call site's else)
+InventoryHooks.initPurchaseBlock unset runs the ported function (the call site's else)
+LogBridgeHooks.pilotCount unset runs the ported function (the call site's else)
+LogBridgeHooks.pilotInfo unset runs the ported function (the call site's else)
+LogDlgHooks.darken GAP: Logistics::darken 0x006fd090; unset, a logistics dialog does not darken what is behind it
+LogGenHooks.caretBlinkTime Windows only (registry, process or memory imports): unset, the port does without
+LogInitHooks.makeHeap unset runs the ported function (the call site's else)
+LogInitHooks.registryPlayerName Windows only (registry, process or memory imports): unset, the port does without
+LogInitHooks.systemUserName Windows only (registry, process or memory imports): unset, the port does without
+LogInvScreenHooks.componentInventoryDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.componentPurchaseDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.mechInventoryDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.mechPurchaseDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.mechRepairDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.pilotInventoryDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.pilotPurchaseDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.vehicleInventoryDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.vehiclePurchaseDraw unset runs the ported function (the call site's else)
+LogInvScreenHooks.vehicleRepairDraw unset runs the ported function (the call site's else)
+LogMechHooks.destroyBlock GAP: the block destructors (vtable slot 0, 1); unset, a deleted LogMech leaks its repair and inventory blocks
+LogMechHooks.newInventoryBlock unset runs the ported function (the call site's else)
+LogMechHooks.newRepairBlock unset runs the ported function (the call site's else)
+LogMechHooks.removeFromInventoryPane unset runs the ported function (the call site's else)
+LogNetHooks.createProcess Windows only (registry, process or memory imports): unset, the port does without
+LogNetHooks.initWindowMode unset runs the ported function (the call site's else)
+LogNetHooks.launchMPlayNow Windows only (registry, process or memory imports): unset, the port does without
+LogNetHooks.registryEnumValue Windows only (registry, process or memory imports): unset, the port does without
+LogNetHooks.registryKeyExists Windows only (registry, process or memory imports): unset, the port does without
+LogNetHooks.savePlayerName Windows only (registry, process or memory imports): unset, the port does without
+LogRegistryHooks.closeKey Windows only (registry, process or memory imports): unset, the port does without
+LogRegistryHooks.openKey Windows only (registry, process or memory imports): unset, the port does without
+LogRegistryHooks.queryValue Windows only (registry, process or memory imports): unset, the port does without
+LogRegistryHooks.setValue Windows only (registry, process or memory imports): unset, the port does without
+LogScreenHooks.deleteHeap unset runs the ported function (the call site's else)
+LogVehicleHooks.destroyBlock unset runs the ported function (the call site's else)
+LogVehicleHooks.newInventoryBlock unset runs the ported function (the call site's else)
+LogVehicleHooks.newRepairBlock unset runs the ported function (the call site's else)
+LogWarriorHooks.destroyBlock unset runs the ported function (the call site's else)
+LogWarriorHooks.newPilotBlock unset runs the ported function (the call site's else)
+LogisticsHooks.clearPilot unset runs the ported function (the call site's else)
+LogisticsHooks.setPilotHealth unset runs the ported function (the call site's else)
+LogisticsHooks.setPilotStats unset runs the ported function (the call site's else)
+MechRepairHooks.dialog a test recorder: unset, the real code runs
+MechRepairHooks.removeMechFromList unset runs the ported function (the call site's else)
+MechRepairHooks.setArmorSlider unset runs the ported function (the call site's else)
+MechRepairHooks.setEngineSlider unset runs the ported function (the call site's else)
+MechRepairHooks.setInternalSlider unset runs the ported function (the call site's else)
+MissionHooks.checkForCDInDrive no CD check: the copy is on disk (MC1-191)
+MissionHooks.driveType Windows only (registry, process or memory imports): unset, the port does without
+MissionHooks.killTheGame GAP: killTheGame 0x00758d50 when a multiplayer mission ends; unset, nothing
+MissionHooks.systemTime Windows only (registry, process or memory imports): unset, the port does without
+MoveHooks.globalPathCost unset runs the ported function (the call site's else)
+MoveHooks.moverName a debug dump or debug check: unset, none
+MoveHooks.overlayWeightClass GAP: inline in ScenarioMap::getOverlayWeight 0x006bb1d0 (Mover +0x888); unset, every mover counts as weight class 0
+MoveHooks.vehicleSeeksMiddles GAP: inline in MoveMap::setUp 0x006c15a0; unset, no vehicle is drawn to cell middles
+MoveHooks.vehicleSkipsMines GAP: inline in MoveMap::setUp 0x006c15a0; unset, no vehicle avoids mines this way
+MoveHooks.writeDebugFile a debug dump or debug check: unset, none
+MultiPlayerHooks.deleteMultiPlayer unset runs the ported function (the call site's else)
+ObjectBlockHooks.classSetup a test stand-in: setupObjectQueue 0x0068d720 casts every class on the disc (Building, TreeBuilding, Gate) first; unset, nothing for anything else
+ObjectBlockHooks.setClassField a test stand-in: setupObjectQueue 0x0068d720 writes MiscTerrainObject fields first; unset, nothing for anything else
+ObjectQueueHooks.classField a test stand-in for unported classes fields; unset, the real fields
+ObjectQueueHooks.eventCamera GAP: inline in ObjectQueueNode::findObjectFromEvent 0x0068ed00 (the window vtable +0x100); unset, recalcBounds gets no camera
+ObjectTypeHooks.createInstance GAP (minor): ObjectType::createInstance 0x0068f4b0 makes a BaseObject for a type without its own; unset, none (MC1-56)
+ObjectTypeHooks.handleCollision GAP: ElementalType::handleCollision 0x0065ac00 (0x790 bytes) is not ported; unset, 0
+ObjectTypeHooks.handleDestruction GAP: ElementalType::handleDestruction 0x0065b3b0 is not ported; unset, 0
+PurchaseBlockHooks.calls a test recorder: unset, the real code runs
+PurchaseBlockHooks.checkMaxUnits unset runs the ported function (the call site's else)
+PurchaseBlockHooks.dialog a test recorder: unset, the real code runs
+PurchaseBlockHooks.mechPurchaseCallback unset runs the ported function (the call site's else)
+PurchaseBlockHooks.vehiclePurchaseCallback unset runs the ported function (the call site's else)
+RepairScreenHooks.strtime unset runs the ported function (the call site's else)
+SessionManagerHooks.createLobby unset runs the ported function (the call site's else)
+SessionManagerHooks.receiveThread SessionManagerReceiveThread is never called; preserved
+SessionScreenHooks.sendPing unset runs the ported function (the call site's else)
+TacticalMapHooks.setDisplayType test seam only (docs/fixes.md); unset, the real code
+TerrainHooks.tacticalMapInit test seam only (docs/fixes.md); unset, TacticalMap::init
+WeaponChunkHooks.writeDebugFile a debug dump or debug check: unset, none

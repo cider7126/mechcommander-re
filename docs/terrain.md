@@ -233,9 +233,35 @@ whatever the FPU held). The port uses 0 (FIX (A)).
 ## Hooks (step 5)
 
 `terrainHooks` (`src/Terrain/terrain.h`): `ObjectBlockManager::init`, `destroy` and `updateAllObjects`, and the
-tactical map's making (constructor, `init(0, 0)`, the interface and the screen) and destroying. Unset, each does
-nothing and succeeds. `Terrain` is a `BaseObject` in the original; until that is ported its first fields are kept as
-plain fields at their offsets.
+tactical map's making (constructor, `init(0, 0)`, the interface and the screen) and destroying. The three object
+block hooks default to the real calls on `Terrain::terrainObjectManager` (`updateAllObjects` since MC1-332; the tests
+stand in for them). Unset, each does nothing and succeeds.
+
+`Terrain::updateAllObjects` (0x0073c3c0, a jump to `ObjectBlockManager::updateAllObjects` 0x0068dc90) runs at load
+(`Scenario::init` at 0x007335be, before the mission's script). It gives every object on the block lists ("TBlk" and
+"RBlk": buildings 0x10, tree buildings 0x1b, terrain objects 0x15/0x16, trees, bridges and other `MiscTerrainObject`s)
+its first `update`, and that is the only one they ever get: `ObjectQueue::update` walks a block list only when
+`updateTerrainObjects` (0x00809418) is set, and nothing in the exe sets it (one read, 0x0068ec39). Turrets (0x1e) and
+gates (0x1f) go on the plain list instead (`ObjectBlockManager::setupObjectQueue` 0x0068d720), updated every frame,
+so the missing load-time update didn't reach them.
+
+That first update (`justCreated`) is where such an object takes its place: `placeOnVertex` from its block and vertex
+(`position`, 0,0,0 until then), `mapVertex` (its tile row, column and elevation), for a type whose extent radius is
+"automatic" (negative) its collision bounds and the type's radius, the collision flag at +0x24 for a building with
+an extent and for a tree, a tree building's appearance reset when it can be refitted, a bridge's overlay set and
+collision flag. Drawing works from the block and vertex, so the map looked right without it.
+
+Before MC1-332 the hook had no default, so none of this ran in any build: every block object kept position 0,0,0,
+no tile, no collision flag and, for automatic types, no bounds. A mission's init script that reads a building's
+place (`getObjectPosition` on `getTerrainObjectPartId`) got 0,0,0: mis0101's `1_1INIT.ABI` puts its three objectives
+on their buildings that way, so all three markers sat at the map's 0,0 with their numbers on top of each other, "3"
+drawn last, and nothing at the place objective 3 names. Anything else reading these objects' place or collision
+(distance checks, targeting a building, a mech walking into one) read the unplaced values; not checked in play.
+`tests/differential/test_scninit_world.py` counts the call on both sides, so it showed the call made but not what
+the default did; `mcg_mission_1_objectives_at_their_buildings` runs mis0101 with the real hooks, and
+`mcg_campaign_objectives_at_their_targets` (`_all` for all 42 campaign missions) checks every objective against its
+scripts: at the numbers a script writes for it, or on an object present at the start, never 0,0. `Terrain` is a
+`BaseObject` in the original; until that is ported its first fields are kept as plain fields at their offsets.
 
 ## The port
 
