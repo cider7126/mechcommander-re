@@ -273,6 +273,9 @@ rekit::SearchHints hints() {
   h.app_paths = {"mcx.exe"};
   h.installer_folders = {"MicroProse/MCX"};
   h.other_folders = {"Games/MechCommander Gold", "Games/MechCommander", "MCX", "MechCommander Gold"};
+  // The reference zip and the disc image in it (docs/game-files.md): the search of Downloads, the Desktop and
+  // Documents takes a file by this name or size alone.
+  h.known_files = {{"Mech-Commander-Gold_Win_EN_ISO-Version.zip", 620806761}, {"Mechcom_gold.nrg", 664758428}};
   return h;
 }
 

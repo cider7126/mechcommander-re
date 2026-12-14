@@ -2,6 +2,7 @@
 // copies here are synthetic; the program tests read the real ones in game/ and the reference zip where they are.
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -15,6 +16,7 @@
 #include "check.h"
 #include "frontend/sdl/setup.h"
 #include "rekit/files.h"
+#include "rekit/search.h"
 #include "rekit/sources.h"
 #if !defined(_WIN32)
 #include <sys/wait.h>
@@ -199,6 +201,23 @@ TEST(setup_installs_from_a_zip_an_image_and_an_image_in_a_zip) {
   }
   // The image unpacked for its reading is gone afterwards.
   EXPECT(!fs::exists(fs::path(rekit::temp_folder()) / ("rekit-mcg-disc-" + std::to_string(SDL_GetCurrentThreadID()))));
+}
+
+TEST(setup_search_names_the_reference_zip_and_image_in_downloads) {
+  const fs::path home = scratch("setup_downloads");
+  Files inFolder;
+  for (const std::string& f : discFiles()) inFolder["Mech Commander Gold/" + f] = content(f);
+  put(home / "Downloads" / "Mech-Commander-Gold_Win_EN_ISO-Version.zip", writeArchive("zip", inFolder));
+  put(home / "Downloads" / "holiday-photos.zip", "not this game");
+  put(home / "Desktop" / "Mechcom_gold.nrg", "an image the search only names");
+  put(home / "Documents" / "Other" / "unrelated.nrg", "x");
+  const std::vector<std::string> c = rekit::download_candidates(S::hints(), home.string());
+  EXPECT(c.size() == 2);
+  const std::string zip = (home / "Downloads" / "Mech-Commander-Gold_Win_EN_ISO-Version.zip").string();
+  EXPECT(std::find(c.begin(), c.end(), zip) != c.end());
+  EXPECT(std::find(c.begin(), c.end(), (home / "Desktop" / "Mechcom_gold.nrg").string()) != c.end());
+  const rekit::Found f = rekit::find_source(zip, S::rules());
+  EXPECT(f.game == "mcg" && f.kind != rekit::Found::kNothing);
 }
 #endif
 

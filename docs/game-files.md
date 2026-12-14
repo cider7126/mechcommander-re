@@ -90,7 +90,10 @@ recipe"), in `src/frontend/sdl/setup.cpp`. Nothing of it is the original's.
 - **Finding the copy:** `MCX.EXE` is the clue for an installed copy and for the disc alike, judged a Windows program
   and, when its SHA-256 is the disc's, version 2.99.7.2601 (any other `MCX.EXE` is asked about first). The search
   looks at the installer's registry key (`Software\FASA Interactive\MechCommander Expansion`, `Path`), its default
-  folder (`MicroProse\MCX` under Program Files), a few common folders, and Wine and Proton prefixes.
+  folder (`MicroProse\MCX` under Program Files), a few common folders, and Wine and Proton prefixes. With no installed copy it also looks at the disc drives and, in the
+  home folder's Downloads, Desktop and Documents (the top level and one folder down), at a file named
+  `Mech-Commander-Gold_Win_EN_ISO-Version.zip` (620,806,761 bytes) or `Mechcom_gold.nrg` (664,758,428 bytes), or of
+  either size: named from the directory entry alone, so no other file there is opened. The Mac's search leaves those folders and the disc volumes alone (macOS asks the player for each one), and its Choose picker opens in Downloads instead.
 - **Disc or installed copy:** a disc's folder has `MCX.EXE` and `SYSTEM.CFG` at its top as an install does, so the kit
   takes either as an install. The disc alone has `REZ.BIN`, `AUTORUN.INF` and `HIDDEN.TXT`: a folder with any of them is
   installed from; one without them is an installed copy, played where it is and never written to.
