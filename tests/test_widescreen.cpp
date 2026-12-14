@@ -335,3 +335,55 @@ TEST(widescreen_stretch_columns_repeats_the_column_before_the_cut) {
   EXPECT(!ws::stretchColumns(in.data(), 4, 2, 3, 0, out));
   EXPECT(!ws::stretchColumns(in.data(), 4, 2, 0, 2, out));
 }
+
+// MC1-339: the menu painting's side (tools/widescreen_screens.py recipe_mirror): the last column sits beside the frame's
+// first column at 45% brightness, the first at 30%; the title rows (0 to 95) are the frame's first column; below it the
+// picture is mirrored (a plain column pair, a flat field stays flat); the copyright rows (444 on) are black.
+TEST(widescreen_menu_side_is_the_mirrored_painting_darkened) {
+  namespace ws = upgrades::widescreen;
+  const int32_t stride = 640;
+  std::vector<uint32_t> frame(size_t(stride) * 480, 0x00c8c8c8);  // a flat field
+  for (int32_t y = 0; y < 96; ++y) frame[size_t(y) * stride] = 0x00644632;  // the title rows' edge column
+  std::vector<uint32_t> out;
+  ws::menuSide(frame.data(), stride, out);
+  EXPECT(out.size() == size_t(ws::kMenuSide) * 480);
+  if (out.size() != size_t(ws::kMenuSide) * 480) return;
+  const auto at = [&](int32_t x, int32_t y) { return out[size_t(y) * ws::kMenuSide + x]; };
+  const int32_t last = ws::kMenuSide - 1;
+  EXPECT(at(last, 200) == (uint32_t(200 * 0.45f) << 16 | uint32_t(200 * 0.45f) << 8 | uint32_t(200 * 0.45f)));  // 90 each
+  EXPECT(at(0, 200) == (uint32_t(200 * 0.30f) << 16 | uint32_t(200 * 0.30f) << 8 | uint32_t(200 * 0.30f)));    // 60 each
+  EXPECT(at(last, 10) == (uint32_t(100 * 0.45f) << 16 | uint32_t(70 * 0.45f) << 8 | uint32_t(50 * 0.45f)));    // the edge column
+  EXPECT(at(0, 95) == (uint32_t(100 * 0.30f) << 16 | uint32_t(70 * 0.30f) << 8 | uint32_t(50 * 0.30f)));
+  EXPECT(at(50, 443) != 0 && at(50, 444) == 0 && at(0, 479) == 0);
+  // mirrored: a picture that varies along x ends, at the seam, with the frame's first column
+  for (int32_t y = 96; y < 480; ++y)
+    for (int32_t x = 0; x < ws::kMenuSide; ++x) frame[size_t(y) * stride + x] = x < 40 ? 0x00ffffff : 0;
+  ws::menuSide(frame.data(), stride, out);
+  EXPECT(at(last, 200) > at(0, 200) && (at(last, 200) & 255) > 60);  // the lit columns are beside the seam, blurred
+  EXPECT((at(0, 200) & 255) < (at(last, 200) & 255) / 2);
+}
+
+// MC1-339: the menu's side is made from the background art when it is loaded, not from the frame (which holds the pointer):
+// only mm_bkgd.tga at 640x480 with the upgrade on; its colors are the colormap's (blue, green, red order, 6 bits a channel).
+TEST(widescreen_menu_painting_is_made_from_the_background_art) {
+  namespace ws = upgrades::widescreen;
+  const ws::Settings saved = ws::settings();
+  ws::settings() = {1920, 1080};
+  std::vector<uint8_t> pixels(640 * 480, 1), colormap(768, 0);
+  colormap[3] = 0x40, colormap[4] = 0x20, colormap[5] = 0x80;  // index 1: blue 0x40, green 0x20, red 0x80
+  const uint32_t before = ws::menuPaintingGeneration();
+  EXPECT(!ws::menuPaintingFrom("art\\other.tga", pixels.data(), colormap.data(), 640, 480));
+  EXPECT(!ws::menuPaintingFrom("mm_bkgd.tga", pixels.data(), colormap.data(), 640, 400));
+  EXPECT(ws::menuPaintingGeneration() == before);
+  EXPECT(ws::menuPaintingFrom("art\\MM_BKGD.TGA", pixels.data(), colormap.data(), 640, 480));
+  EXPECT(ws::menuPaintingGeneration() == before + 1 && ws::menuPainting().size() == size_t(ws::kMenuSide) * 480);
+  if (ws::menuPainting().size() == size_t(ws::kMenuSide) * 480) {
+    // title row 10 at the seam: the picture's color (red 0x80, green 0x20, blue 0x40) at 45%
+    const uint32_t px = ws::menuPainting()[size_t(10) * ws::kMenuSide + ws::kMenuSide - 1];
+    EXPECT(px == (uint32_t(0x80 * 0.45f) << 16 | uint32_t(0x20 * 0.45f) << 8 | uint32_t(0x40 * 0.45f)));
+  }
+  ws::settings() = {};
+  ws::settings().off = true;
+  EXPECT(!ws::menuPaintingFrom("mm_bkgd.tga", pixels.data(), colormap.data(), 640, 480));
+  ws::settings() = saved;
+}

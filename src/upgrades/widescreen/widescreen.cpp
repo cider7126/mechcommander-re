@@ -151,6 +151,81 @@ bool (*&panelScreenView())() {
 
 bool panelScreenUp() { return panelExtra() > 0 && panelScreenView() != nullptr && panelScreenView()(); }
 
+bool (*&menuScreenView())() {
+  static bool (*view)() = nullptr;
+  return view;
+}
+
+bool menuScreenUp() { return enabled() && menuScreenView() != nullptr && menuScreenView()(); }
+
+// tools/widescreen_screens.py recipe_mirror: the title rows (0 to 95, the logo runs edge to edge) take the edge column's color,
+// the rows below are blurred (sigma 5), both darkened from 30% at the window's edge to 45% at the seam, the copyright rows (444 on) black.
+void menuSide(const uint32_t* frame, int32_t stride, std::vector<uint32_t>& out) {
+  constexpr int32_t kSide = kMenuSide, kHeight = 480, kTitle = 96, kCopyright = 444, kRadius = 15;
+  std::vector<float> rgb(size_t(kSide) * kHeight * 3);
+  auto at = [&](int32_t y, int32_t x, int32_t c) -> float& { return rgb[(size_t(y) * kSide + x) * 3 + c]; };
+  for (int32_t y = 0; y < kHeight; ++y)
+    for (int32_t x = 0; x < kSide; ++x) {
+      const uint32_t p = frame[size_t(y) * stride + (y < kTitle ? 0 : kSide - 1 - x)];
+      at(y, x, 0) = float((p >> 16) & 255), at(y, x, 1) = float((p >> 8) & 255), at(y, x, 2) = float(p & 255);
+    }
+  float kernel[2 * kRadius + 1], sum = 0;
+  for (int32_t i = -kRadius; i <= kRadius; ++i) sum += kernel[i + kRadius] = std::exp(-float(i * i) / (2.0f * 25.0f));
+  for (float& k : kernel) k /= sum;
+  std::vector<float> pass(rgb.size());
+  for (int32_t y = kTitle; y < kHeight; ++y)
+    for (int32_t x = 0; x < kSide; ++x)
+      for (int32_t c = 0; c < 3; ++c) {
+        float v = 0;
+        for (int32_t i = -kRadius; i <= kRadius; ++i) v += kernel[i + kRadius] * at(y, std::clamp(x + i, 0, kSide - 1), c);
+        pass[(size_t(y) * kSide + x) * 3 + c] = v;
+      }
+  out.assign(size_t(kSide) * kHeight, 0);
+  for (int32_t y = 0; y < kHeight; ++y)
+    for (int32_t x = 0; x < kSide; ++x) {
+      uint32_t px = 0;
+      if (y < kCopyright) {
+        float c3[3];
+        for (int32_t c = 0; c < 3; ++c) {
+          float v = 0;
+          if (y < kTitle) {
+            v = at(y, x, c);
+          } else {
+            for (int32_t i = -kRadius; i <= kRadius; ++i) v += kernel[i + kRadius] * pass[(size_t(std::clamp(y + i, kTitle, kHeight - 1)) * kSide + x) * 3 + c];
+          }
+          c3[c] = v;
+        }
+        const float ramp = 0.30f + 0.15f * float(x) / float(kSide - 1);
+        px = uint32_t(c3[0] * ramp) << 16 | uint32_t(c3[1] * ramp) << 8 | uint32_t(c3[2] * ramp);
+      }
+      out[size_t(y) * kSide + x] = px;
+    }
+}
+
+std::vector<uint32_t>& menuPainting() {
+  static std::vector<uint32_t> side;
+  return side;
+}
+
+uint32_t& menuPaintingGeneration() {
+  static uint32_t generation = 0;
+  return generation;
+}
+
+bool menuPaintingFrom(const std::string& file, const uint8_t* pixels, const uint8_t* colormap, int32_t w, int32_t h) {
+  std::string name = file.substr(file.find_last_of("\\/") + 1);
+  for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
+  if (name != "mm_bkgd.tga" || w != 640 || h != 480 || !enabled()) return false;
+  uint32_t lut[256];
+  for (int32_t i = 0; i < 256; ++i)
+    lut[i] = uint32_t(colormap[3 * i + 2] & 0xfc) << 16 | uint32_t(colormap[3 * i + 1] & 0xfc) << 8 | uint32_t(colormap[3 * i] & 0xfc);
+  std::vector<uint32_t> frame(size_t(w) * h);
+  for (size_t i = 0; i < frame.size(); ++i) frame[i] = lut[pixels[i]];
+  menuSide(frame.data(), w, menuPainting());
+  ++menuPaintingGeneration();
+  return true;
+}
+
 bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32_t h, int32_t extra, std::vector<uint8_t>& out) {
   std::string name = file.substr(file.find_last_of("\\/") + 1);
   for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));

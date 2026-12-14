@@ -81,6 +81,17 @@ team 2 (0x215, 0x23b), the begin button (0x1de), the time-limit text (0x20e) and
 wraps wider. The map thumbnail (0xf4 to 0x177) and the mission and map names (0x180) stay. `logsession_widescreen_places`
 checks every place at E 214, 128 and 0.
 
+The menu painting (MC1-339): the nine menu screens (the main menu, preferences, load, save, the multiplayer access, network, modem
+and serial menus and the ready room: `logFields.mainScreen`, `splashA`, `splashB`, `fileScreenA` to `C`, `screen4bc`, `screen4c4`,
+`screen4d0`, with no movie over them) stay the original's 640x480 in the middle of the shown 854 columns, and the display paints
+the 107 columns either side (64 at 16:10, none at 4:3) from the background's own left 107 columns (`upgrades::widescreen::menuSide`,
+`tools/widescreen_screens.py` recipe_mirror): mirrored with the last column beside the frame's first, the title rows (0 to 95,
+where the logo runs edge to edge) the edge column's color, the rows below blurred (sigma 5), everything darkened from 30%
+at the window's edge to 45% at the seam so the original stands apart, the copyright rows (444 on) black. The right side is the
+left one flipped (the painting's right half is under the menu's panel). It is made once, when `lPort::init` loads
+`mm_bkgd.tga` (from the file's pixels and its colormap, `menuPaintingFrom`), not from the frame, which also holds the pointer,
+so nothing is generated and no art is added.
+
 The payload list's clip (checked for MC1-345): `MechRepairBlock::setInventory` 0x0071c8b0 makes the list's port
 `scroll->width() - 0xd` wide (`list->init(scroll->width() - 0xd, ...)`) and draws each line into it with `VFX_string_draw`, so
 a line longer than the port is cut at the port's right edge, as a long weapon name is at 640 ("ST SR Missile Pac" at the

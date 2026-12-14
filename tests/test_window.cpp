@@ -2270,11 +2270,17 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     };
     const int32_t shownW = std::min(fw, ws::kScreenColumns), margin = (shownW - 640) / 2;
     const ws::Fit f = ws::fit(w, h, shownW, 480);  // the main menu: the frame's 640x480 in the middle of up to 854 columns (MC1-337)
-    EXPECT(at(0, 0) == 0 && at(w - 1, h - 1) == 0);
-    // the margin beside the 640 screen (or the window's own bar) is black
+    // the margin beside the 640 screen is the menu's painting (MC1-339: its sides, darkened to 45% at most), the window's own bar black
     const int32_t edge = f.x + int32_t(margin * f.w / double(shownW));
     EXPECT(edge > 0 || margin == 0);
-    for (int32_t x = 0; x < edge - 1; x += 7) EXPECT(at(x, h / 2) == 0);
+    const auto dim = [](uint32_t c) { return ((c >> 16) & 255) <= 120 && ((c >> 8) & 255) <= 120 && (c & 255) <= 120; };
+    EXPECT(dim(at(0, 0)) && at(w - 1, h - 1) == 0);  // the corners: the painting's title rows darkened, the copyright rows black
+    int32_t painted = 0;
+    for (int32_t x = 0; x < edge - 1; x += 7) {
+      EXPECT(dim(at(x, h / 2)));
+      painted += at(x, h / 2) != 0;
+    }
+    EXPECT(margin == 0 || painted > 0);
     int32_t same = 0, tried = 0;
     for (int32_t fy = 4; fy < 480; fy += 16)
       for (int32_t fx = 4; fx < 640; fx += 16) {
@@ -2653,7 +2659,8 @@ TEST(mcg_widescreen_campaign) {
         ws::toFrame(f, sw, sh, float(x), float(y), &cx, &cy);
         if (!whole && (cx < offset || cx >= offset + 640)) {
           ++bars;
-          if (at(x, y) == 0) ++dark;
+          const uint32_t c = at(x, y);  // black, or the menu's painting darkened (MC1-339)
+          if (((c >> 16) & 255) <= 120 && ((c >> 8) & 255) <= 120 && (c & 255) <= 120) ++dark;
         }
       }
     EXPECT(same * 10 >= tried * 8);

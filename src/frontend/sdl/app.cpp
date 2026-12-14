@@ -258,6 +258,17 @@ bool widePanelScreen() {
                                screen == static_cast<const aObject*>(logFields.labScreen) || screen == logFields.sessionScreen);
 }
 
+// UPGRADE (widescreen): docs/widescreen-screens.md (MC1-339): the nine menu screens (main menu, preferences, load, save, the
+// multiplayer and network menus, the ready room), no movie over them.
+bool menuPaintingScreen() {
+  const aObject* screen = logFields.currentScreen;
+  if (screen == nullptr || application == nullptr || application->smackerMovie != nullptr || application->smackerWindow != nullptr) return false;
+  for (const aObject* menu : {logFields.mainScreen, logFields.splashA, logFields.splashB, logFields.fileScreenA, logFields.fileScreenB,
+                              logFields.fileScreenC, logFields.screen4bc, logFields.screen4c4, logFields.screen4d0})
+    if (screen == menu) return true;
+  return false;
+}
+
 // UPGRADE (widescreen): docs/widescreen.md
 bool wideMissionView() { return events.mission == nullptr || (events.mission->state == 7 && events.scenario != nullptr); }
 
@@ -420,6 +431,7 @@ int run_app(const AppOptions& options) {
       gameHooks.systemInit = wideSystemInit;
       upgrades::widescreen::wholeFrameView() = wideMissionView;
       upgrades::widescreen::panelScreenView() = widePanelScreen;
+      upgrades::widescreen::menuScreenView() = menuPaintingScreen;
     }
     framesToRun = options.frames;
     frameHook = options.eachFrame;
@@ -463,6 +475,7 @@ int run_app(const AppOptions& options) {
   gameHooks = GameHooks{};
   upgrades::widescreen::wholeFrameView() = nullptr;
   upgrades::widescreen::panelScreenView() = nullptr;
+  upgrades::widescreen::menuScreenView() = nullptr;
   scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;

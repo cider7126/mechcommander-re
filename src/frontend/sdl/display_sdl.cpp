@@ -199,6 +199,33 @@ ws::Fit wideFit() {
   return ws::fit(w, h, shownW(), shownH());
 }
 
+// UPGRADE (widescreen): docs/widescreen-screens.md (MC1-339): the menu painting beside the 640 screen.
+SDL_Texture* sideTexture = nullptr;
+uint32_t sideGeneration = 0;
+
+void drawMenuSides(const ws::Fit& f, double perColumn) {
+  const int32_t margin = std::min(shownOffset(), ws::kMenuSide);
+  if (margin <= 0 || sourceW() != 640 || !ws::menuScreenUp() || texWidth < 640) return;
+  if (ws::menuPainting().size() != size_t(ws::kMenuSide) * 480) return;
+  const uint32_t generation = ws::menuPaintingGeneration();
+  if (!sideTexture) {
+    sideTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, ws::kMenuSide, 480);
+    if (!sideTexture) return;
+    SDL_SetTextureScaleMode(sideTexture, SDL_SCALEMODE_NEAREST);
+    sideGeneration = 0;
+  }
+  if (generation != sideGeneration) {
+    SDL_UpdateTexture(sideTexture, nullptr, ws::menuPainting().data(), ws::kMenuSide * 4);
+    sideGeneration = generation;
+  }
+  const SDL_FRect from{float(ws::kMenuSide - margin), 0.0f, float(margin), 480.0f};
+  const float width = SDL_floorf(float(margin * perColumn) + 0.5f);
+  const SDL_FRect left{float(f.x), float(f.y), width, float(f.h)};
+  const SDL_FRect right{SDL_floorf(float(f.x + (shownOffset() + 640) * perColumn) + 0.5f), float(f.y), width, float(f.h)};
+  SDL_RenderTexture(renderer, sideTexture, &from, &left);
+  SDL_RenderTextureRotated(renderer, sideTexture, &from, &right, 0.0, nullptr, SDL_FLIP_HORIZONTAL);
+}
+
 void presentWide() {
   const ws::Fit f = wideFit();
   const int32_t sw = sourceW(), sh = shownH();
@@ -227,6 +254,7 @@ void presentWide() {
       SDL_RenderTexture(renderer, texture, &from, &to);
     }
   }
+  drawMenuSides(f, perColumn);
 }
 
 bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
@@ -288,6 +316,9 @@ void close() {
   if (pointerHidden) systemPointer(false);
   pointerHidden = keyFocus = mouseIn = false;
   if (upscaled) SDL_DestroyTexture(upscaled);  // UPGRADE (widescreen): docs/widescreen.md
+  if (sideTexture) SDL_DestroyTexture(sideTexture);
+  sideTexture = nullptr;
+  sideGeneration = 0;
   upscaled = nullptr;
   upscaledFactor = 0;
   wide = false;

@@ -96,6 +96,8 @@ int32_t lPort::init(const char* fileName) {
     w = int16_t(w + upgrades::widescreen::panelExtra());
     pixels = widened.data();
   }
+  if (size >= 0x312 + uint32_t(int32_t(h) * int32_t(w)))  // UPGRADE (widescreen): docs/widescreen-screens.md (MC1-339)
+    upgrades::widescreen::menuPaintingFrom(fileName, data + 0x312, data + 0x12, w, h);
   if (const int32_t error = init(int32_t(w), int32_t(h), -1)) return error;
   uint32_t count = uint32_t(int32_t(h) * int32_t(w));
   const uint32_t has = widened.empty() ? (size > 0x312 ? size - 0x312 : 0) : count;
