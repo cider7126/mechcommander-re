@@ -2594,3 +2594,68 @@ TEST(sdl_hardware_cursor_is_the_games_cursor) {
   std::printf("  hardware cursor: shape %d, %dx%d hot %d,%d, %d opaque, %d frame pixels the original drew\n", shape, img.w,
               img.h, img.hotX, img.hotY, opaque, differ);
 }
+
+// MC1-319: the original's cursor reaches the screen in the first present after the game takes in the mouse's move:
+// the frames from an SDL motion event read to the one that shows the cursor there (docs/hardware-cursor.md, Why).
+TEST(sdl_cursor_shows_in_the_next_present) {
+  headless();
+  static std::vector<std::pair<int32_t, int32_t>> drawn;
+  static size_t pushedAt = 0, takenAt = 0;
+  drawn.clear();
+  pushedAt = takenAt = 0;
+  const fs::path before = fs::current_path();
+  fs::current_path(install());
+  const std::string dir = std::string(MCG_TEST_TMP) + "/cursor_latency";
+  fs::remove_all(dir);
+  fs::create_directories(dir);
+  setWriteFolder(dir);
+  EXPECT(loadStringResources("MCX.EXE"));
+  upgrades::cursor::hardware() = false;
+  sdlfe::useSdlDisplay();
+  static void (*sdlPresent)(const uint8_t*, int32_t, int32_t, const uint8_t*) = nullptr;
+  sdlPresent = display.present;
+  display.present = [](const uint8_t* pixels, int32_t w, int32_t h, const uint8_t* c) {
+    drawn.emplace_back(mouse.AG_MouseBuffer != 0 ? int32_t(mouse.AG_mouseX) : -1, int32_t(mouse.AG_mouseY));
+    sdlPresent(pixels, w, h, c);
+  };
+  static bool (*sdlPeek)(DisplayMessage*) = nullptr;
+  sdlPeek = display.peekMessage;
+  display.peekMessage = [](DisplayMessage* m) {
+    const bool got = sdlPeek(m);
+    int32_t x, y;
+    winput::cursorPos(&x, &y);
+    if (pushedAt > 0 && takenAt == 0 && x == 321 && y == 123) takenAt = drawn.size();
+    return got;
+  };
+  DebugStart d;
+  d.gif = kGif;
+  d.frames = 8;
+  d.eachFrame = [](int32_t frame) {
+    if (frame != 4) return;
+    int n = 0;
+    SDL_Window** all = SDL_GetWindows(&n);
+    SDL_Event e{};
+    e.type = SDL_EVENT_MOUSE_MOTION;
+    e.motion.windowID = all && n > 0 ? SDL_GetWindowID(all[0]) : 0;
+    e.motion.x = 321.5f;
+    e.motion.y = 123.5f;
+    SDL_free(all);
+    SDL_PushEvent(&e);
+    pushedAt = drawn.size();
+  };
+  installDebugStart(d);
+  char line[] = "";
+  EXPECT(WinMain(line) == 0);
+  display = headlessDisplay();
+  gameHooks = GameHooks{};
+  setWriteFolder("");
+  fs::current_path(before);
+  SDL_Quit();
+  size_t shown = 0;
+  for (size_t i = pushedAt; i < drawn.size() && shown == 0; ++i)
+    if (drawn[i] == std::make_pair(321, 123)) shown = i + 1;
+  EXPECT(pushedAt > 0 && takenAt >= pushedAt && shown > takenAt);
+  EXPECT(shown - takenAt == 1);
+  std::printf("  the motion event pushed after present %d, taken in after present %d, the cursor there in present %d\n",
+              int(pushedAt), int(takenAt), int(shown));
+}

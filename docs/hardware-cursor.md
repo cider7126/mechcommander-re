@@ -47,4 +47,7 @@ The original's cursor is the off path: every other test runs with the upgrade of
 3. Every pixel the original drew is the hardware image's pixel at the same place from the hot spot, in the same color.
 4. Off again, the original's cursor is back and the system's is hidden.
 
+`sdl_cursor_shows_in_the_next_present` checks the original's cursor shows in the first present after an SDL motion
+event (the game's own part of the lag: none).
+
 Not checked headless: how a real system shows the cursor (Owen tries it).
