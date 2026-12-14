@@ -387,3 +387,39 @@ TEST(widescreen_menu_painting_is_made_from_the_background_art) {
   EXPECT(!ws::menuPaintingFrom("mm_bkgd.tga", pixels.data(), colormap.data(), 640, 480));
   ws::settings() = saved;
 }
+
+// MC1-356: the pane's round crest (lsrbk01.tga, 390 columns by 390 rows at 11,34 in the original, on the background color 16)
+// stays round and centered in the wider pane: the new columns go in left and right of it (half each), never through it. The
+// picture is made here with the crest as a disc; its box in the widened picture is the original's, shifted half the extra.
+TEST(widescreen_crest_stays_round_in_the_widened_pane) {
+  namespace ws = upgrades::widescreen;
+  const int32_t w = 412, h = 462;
+  std::vector<uint8_t> picture(size_t(w) * h, 16);
+  for (int32_t y = 0; y < h; ++y)
+    for (int32_t x = 0; x < w; ++x) {
+      const double dx = x - 205.5, dy = y - 228.5;
+      if (dx * dx + dy * dy <= 195.0 * 195.0) picture[size_t(y) * w + x] = uint8_t(100 + (x + y) % 50);
+    }
+  const auto box = [&](const std::vector<uint8_t>& pixels, int32_t width, int32_t* x0, int32_t* y0, int32_t* x1, int32_t* y1) {
+    *x0 = width, *y0 = h, *x1 = *y1 = -1;
+    for (int32_t y = 0; y < h; ++y)
+      for (int32_t x = 0; x < width; ++x)
+        if (pixels[size_t(y) * width + x] != 16) *x0 = std::min(*x0, x), *x1 = std::max(*x1, x), *y0 = std::min(*y0, y), *y1 = std::max(*y1, y);
+  };
+  int32_t ox0, oy0, ox1, oy1;
+  box(picture, w, &ox0, &oy0, &ox1, &oy1);
+  EXPECT(ox1 - ox0 + 1 == oy1 - oy0 + 1 && ox1 - ox0 + 1 >= 389);
+  for (const int32_t extra : {214, 128, 64}) {
+    std::vector<uint8_t> wide;
+    EXPECT(ws::widenPanel("logart\\lsrbk01.tga", picture.data(), w, h, extra, wide) && wide.size() == size_t(w + extra) * h);
+    if (wide.size() != size_t(w + extra) * h) continue;
+    int32_t x0, y0, x1, y1;
+    box(wide, w + extra, &x0, &y0, &x1, &y1);
+    EXPECT(x1 - x0 == ox1 - ox0 && y1 - y0 == oy1 - oy0);          // as wide and as tall as the original: still round
+    EXPECT(x0 == ox0 + extra / 2 && y0 == oy0);                     // centered in the wider pane
+    int32_t wrong = 0;                                              // and the same picture, every row
+    for (int32_t y = 0; y < h; ++y)
+      for (int32_t x = ox0; x <= ox1; ++x) wrong += wide[size_t(y) * (w + extra) + x + extra / 2] != picture[size_t(y) * w + x];
+    EXPECT(wrong == 0);
+  }
+}

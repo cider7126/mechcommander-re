@@ -2582,6 +2582,83 @@ TEST(mcg_widescreen_purchasing_and_mech_bay_fit_the_wide_screen) {
   }
 }
 
+// MC1-356: the round crest in the pane of the purchasing and mech bay screens stays round and centered at 16:9 (1920x1080,
+// 214 more columns), 16:10 (1920x1200, 128) and 4:3 (1280x960): on the purchasing screen's empty pilots tab the crest's box
+// is the 4:3 one's size (width and height) and as far right as half the extra; on the mech bay, below its cards, the crest's
+// width at two rows is the 4:3 one's.
+TEST(mcg_widescreen_crest_is_round_on_the_logistics_screens) {
+  namespace ws = upgrades::widescreen;
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  struct Run {
+    const char* resolution;
+    int32_t w, h;
+  };
+  struct Crest {
+    int32_t extra = 0, x0 = 0, y0 = 0, x1 = 0, y1 = 0, chord[2] = {0, 0}, left[2] = {0, 0};
+  };
+  std::vector<Crest> crests;
+  for (const Run& run : {Run{"1280x960", 1280, 960}, Run{"1920x1080", 1920, 1080}, Run{"1920x1200", 1920, 1200}}) {
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::Settings{run.w, run.h}, &fw, &fh);
+    const fs::path write = fs::path(MCG_TEST_TMP) / (std::string("mcg_widescreen_crest_") + run.resolution);
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()), std::streamsize(prefs.size()));
+    std::ofstream(write / "s.txt") << "700 click 480 160\n1300 click 60 61\n1800 click 203 190\n2300 shot\n2400 click 60 79\n2900 shot\n3000 quit\n";
+    int status = 0;
+    runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" + (write / "s.txt").string() + "' --resolution " + run.resolution, status);
+    EXPECT(status == 0);
+    Crest crest;
+    crest.extra = (std::min(fw, ws::kScreenColumns) - 640) & ~1;
+    const int32_t frameW = 640 + crest.extra;
+    bool ok = true;
+    for (int32_t shot = 1; shot <= 2; ++shot) {
+      char name[32];
+      std::snprintf(name, sizeof name, "scrn%04d.tga", shot);
+      const std::vector<uint8_t> tga = readAll((write / name).string());
+      if (tga.size() != 18 + 768 + size_t(fw) * fh) {
+        ok = false;
+        EXPECT(tga.size() == 18 + 768 + size_t(fw) * fh);
+        break;
+      }
+      const bool topDown = (tga[17] & 0x20) != 0;
+      const auto lit = [&](int32_t x, int32_t y) {
+        const uint8_t c = tga[18 + 768 + size_t(topDown ? y : fh - 1 - y) * fw + size_t(x)];
+        return (tga[18 + size_t(c) * 3] | tga[18 + size_t(c) * 3 + 1] | tga[18 + size_t(c) * 3 + 2]) > 24;
+      };
+      if (shot == 1) {  // the pilots tab: only the crest in the pane
+        crest.x0 = frameW, crest.y0 = 480, crest.x1 = crest.y1 = -1;
+        for (int32_t y = 40; y < 470; ++y)
+          for (int32_t x = 218; x < frameW - 18; ++x)
+            if (lit(x, y)) crest.x0 = std::min(crest.x0, x), crest.x1 = std::max(crest.x1, x), crest.y0 = std::min(crest.y0, y), crest.y1 = std::max(crest.y1, y);
+      } else {  // the mech bay below its three cards
+        int32_t k = 0;
+        for (const int32_t y : {400, 430}) {
+          int32_t a = frameW, b = -1;
+          for (int32_t x = 218; x < frameW - 18; ++x)
+            if (lit(x, y)) a = std::min(a, x), b = std::max(b, x);
+          crest.chord[k] = b - a + 1, crest.left[k++] = a;
+        }
+      }
+    }
+    if (!ok) continue;
+    crests.push_back(crest);
+  }
+  EXPECT(crests.size() == 3);
+  if (crests.size() != 3) return;
+  const Crest& base = crests[0];
+  EXPECT(base.x1 - base.x0 + 1 >= 380 && base.x1 - base.x0 == base.y1 - base.y0);  // the 4:3 crest is round
+  for (size_t i = 1; i < crests.size(); ++i) {
+    const Crest& c = crests[i];
+    EXPECT(c.x1 - c.x0 == base.x1 - base.x0 && c.y1 - c.y0 == base.y1 - base.y0);
+    EXPECT(c.x0 == base.x0 + c.extra / 2 && c.y0 == base.y0);
+    for (int32_t k = 0; k < 2; ++k) EXPECT(c.chord[k] == base.chord[k] && c.left[k] == base.left[k] + c.extra / 2);
+    if (c.x1 - c.x0 != base.x1 - base.x0 || c.chord[0] != base.chord[0])
+      std::printf("  extra %d: crest %dx%d at %d,%d (4:3: %dx%d at %d,%d), chords %d %d (%d %d)\n", c.extra, c.x1 - c.x0 + 1, c.y1 - c.y0 + 1, c.x0, c.y0,
+                  base.x1 - base.x0 + 1, base.y1 - base.y0 + 1, base.x0, base.y0, c.chord[0], c.chord[1], base.chord[0], base.chord[1]);
+  }
+}
+
 // MC1-314: the first campaign's script (MC1-295's, main menu to mission 3) at 1920x1080 with the upgrade on: the
 // menus, the briefing and deployment and the results show the frame's 640x480 centered at the sharp scale with black
 // bars (out NNNN.bmp against the frame's scrnNNNN.tga), the missions the whole 854x480 frame; the orders land and every

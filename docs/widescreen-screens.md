@@ -73,6 +73,13 @@ each of the two), the sliders' positions scale over the longer bar (hit tests an
 width, scroll bar and the screens' two hit rectangles at x 0x270 follow. Checked headless at 1920x1080: the pilots tab
 is empty at the start of a campaign (nothing for sale), and the bay holds no vehicles then, so neither shows a card.
 
+The round crest in that pane (390 by 390 columns and rows at 11,34 of `lsrbk01.tga`; both the purchasing and mech bay screens
+draw this one picture) stays round and centered: its two cuts are at columns 5 and 405, in the plain black either side of it,
+half the extra at each (107 and 107 at 16:9, 64 and 64 at 16:10), so no row of it is repeated. `tools/widescreen_screens.py`'s
+purchasing and mech bay recipes do the same for the rows below the cards (cuts at 216 and 616 around the crest's 222 to 611).
+`widescreen_crest_stays_round_in_the_widened_pane` and `mcg_widescreen_crest_is_round_on_the_logistics_screens` measure the
+crest's width and height at 4:3, 16:9 and 16:10 against the original's (MC1-356).
+
 The lobby (MC1-348): `SessionScreen` is 640 + E wide and its art is widened at the cuts of the table above (the description's
 field at x 500, the gap between the teams at x 424, the bar at 440). Team 1 and the left pane (the chat, the player list) stay.
 What is right of the cuts moves E right: team 2's points box (0x1d1) and its spinners (0x1c4), the two tech-base buttons of

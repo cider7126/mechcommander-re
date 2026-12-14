@@ -147,15 +147,31 @@ EXTRA = W1 - W0
 
 
 def band_insert(a, bands):
+    """Each band is (y0, y1, cut, (b0, b1)) or, with a second cut, (y0, y1, cut, (b0, b1), cut2, (c0, c1)): EXTRA columns
+    inserted at `cut` from the mirrored band b0..b1, or half of them at `cut` and the rest at `cut2` from c0..c1 (the
+    crest's rows: the new columns go left and right of the round crest, never through it, MC1-356)."""
     out = np.zeros((H, W1, 3), np.uint8)
-    for y0, y1, cut, (b0, b1) in bands:
-        band = a[y0:y1, b0:b1]
-        tile = np.concatenate([band, band[:, ::-1]], axis=1)
-        reps = -(-EXTRA // tile.shape[1])
-        mid = np.tile(tile, (1, reps, 1))[:, :EXTRA]
-        out[y0:y1, :cut] = a[y0:y1, :cut]
-        out[y0:y1, cut:cut + EXTRA] = mid
-        out[y0:y1, cut + EXTRA:] = a[y0:y1, cut:]
+
+    def tile(rows, c0, c1, n):
+        band = rows[:, c0:c1]
+        t = np.concatenate([band, band[:, ::-1]], axis=1)
+        return np.tile(t, (1, -(-n // t.shape[1]), 1))[:, :n]
+
+    for band in bands:
+        y0, y1, cut, (b0, b1) = band[:4]
+        rows = a[y0:y1]
+        if len(band) == 4:
+            out[y0:y1, :cut] = rows[:, :cut]
+            out[y0:y1, cut:cut + EXTRA] = tile(rows, b0, b1, EXTRA)
+            out[y0:y1, cut + EXTRA:] = rows[:, cut:]
+        else:
+            cut2, (c0, c1) = band[4], band[5]
+            first = EXTRA // 2
+            out[y0:y1, :cut] = rows[:, :cut]
+            out[y0:y1, cut:cut + first] = tile(rows, b0, b1, first)
+            out[y0:y1, cut + first:cut2 + first] = rows[:, cut:cut2]
+            out[y0:y1, cut2 + first:cut2 + EXTRA] = tile(rows, c0, c1, EXTRA - first)
+            out[y0:y1, cut2 + EXTRA:] = rows[:, cut2:]
     return out
 
 
@@ -163,8 +179,10 @@ VARIANT_B = {
     # name: (bands, map rectangle to keep centered or None)
     "briefing": ([(0, 16, 420, (380, 410)), (16, 312, 506, (480, 500)), (312, 365, 506, (508, 524)), (365, 480, 450, (405, 420))],
                  (345, 24, 631, 312)),
-    "purchase": ([(0, 16, 420, (380, 410)), (16, 480, 480, (466, 486))], None),
-    "mech_bay": ([(0, 16, 420, (380, 410)), (16, 480, 438, (398, 410))], None),
+    # Below the cards (rows 352 on) the pane shows the round crest (x 222 to 611): half the new columns go in the plain
+    # columns left of it (216) and half right of it (616), so it stays round and centered (MC1-356).
+    "purchase": ([(0, 16, 420, (380, 410)), (16, 352, 480, (466, 486)), (352, 480, 216, (212, 216), 616, (612, 616))], None),
+    "mech_bay": ([(0, 16, 420, (380, 410)), (16, 352, 438, (398, 410)), (352, 480, 216, (212, 216), 616, (612, 616))], None),
     "session": ([(0, 16, 440, (445, 475)), (16, 250, 500, (490, 510)), (250, 480, 424, (421, 428))], None),
 }
 
