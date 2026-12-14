@@ -10,7 +10,11 @@
 #include "Object/mover.h"
 #include "Object/objque.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 uint64_t bitsOf(float f) {

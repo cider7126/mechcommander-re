@@ -35,7 +35,11 @@
 #include "sprite/puactor.h"
 #include "sprite/sprtmgr.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 extern "C" void probe_ar_setup(int32_t poolSize, int32_t maxElements, int32_t maxGroups);
 extern "C" int32_t probe_dl_element(int32_t kind, const void* e, uint32_t* out);

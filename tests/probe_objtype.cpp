@@ -40,7 +40,11 @@
 #ifdef _WIN32
 #define PROBE extern "C" __declspec(dllexport)
 #else
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 #endif
 
 namespace {

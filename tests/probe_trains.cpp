@@ -27,7 +27,11 @@
 #include "sprite/sprtmgr.h"
 #include "mission/scenario.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 // probe_gameobj.cpp's: BigGameObject's 0x84 bytes and its pointers (7 words).
 extern "C" void probe_go_get(GameObject* o, uint8_t* img, uint64_t* ptrs);

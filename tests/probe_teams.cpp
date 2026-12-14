@@ -23,7 +23,11 @@
 #include "Terrain/terrmap.h"
 #include "gui/events.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 uint32_t objectBlock(const void* p) { return p != nullptr ? heapObjectAddress(objectCache, p) : 0; }

@@ -12,7 +12,11 @@
 #include "Object/mover.h"
 #include "sprite/gvactor.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 GroundVehicle* vehicle(Mover* m) { return static_cast<GroundVehicle*>(m); }

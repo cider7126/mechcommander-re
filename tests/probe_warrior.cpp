@@ -21,7 +21,11 @@
 #include "iface/iface.h"
 #include "ai/move.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 extern "C" void probe_go_log_entry(const uint64_t* words, int32_t n);
 

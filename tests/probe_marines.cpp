@@ -11,7 +11,11 @@
 #include "gui/asystem.h"
 #include "mission/scenario.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 std::vector<MechWarrior*> warriors;  // the mission's pilots, from 1 (0 unused)

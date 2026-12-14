@@ -16,7 +16,11 @@
 #include "Object/wchunk.h"
 #include "ai/move.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 std::vector<uint64_t> gnLog;

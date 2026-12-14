@@ -28,7 +28,11 @@
 #include "network/multplyr.h"
 #include "iface/iface.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 MissionResultsScreen* mrScreen = nullptr;

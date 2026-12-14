@@ -20,7 +20,11 @@
 #include "Object/elemntl.h"
 #include "Object/objwtch.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 GameObject* gfMade = nullptr;

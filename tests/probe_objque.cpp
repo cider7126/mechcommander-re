@@ -27,7 +27,11 @@
 #include "gui/events.h"
 #include "sprite/sprtmgr.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 std::vector<std::array<int64_t, 5>> qlog;

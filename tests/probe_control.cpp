@@ -33,7 +33,11 @@
 #include "sprite/mactor.h"
 #include "sprite/spritree.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 std::vector<std::array<int64_t, 5>> clog;

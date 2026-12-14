@@ -27,7 +27,11 @@
 #include "tacmap_text.h"
 #include "iface/iface.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 constexpr int32_t MOVER_BLOCK = 0x950;  // the original's block for every mover of the test

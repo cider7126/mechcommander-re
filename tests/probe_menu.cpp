@@ -23,7 +23,11 @@
 #include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 extern "C" aObject* probe_wg_made_object(int32_t k);
 extern "C" void probe_ls_write_save(const char* path, int32_t a, int32_t b, int32_t c, int32_t d);

@@ -14,7 +14,11 @@
 #include "gui/events.h"
 #include "sprite/puactor.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 extern "C" void probe_go_get(GameObject* o, uint8_t* img, uint64_t* ptrs);
 extern "C" void probe_go_set(GameObject* o, const uint8_t* img, const uint64_t* ptrs);

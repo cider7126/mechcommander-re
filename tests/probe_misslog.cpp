@@ -21,7 +21,11 @@
 #include "mission/mission.h"
 #include "mission/scenario.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 std::vector<void*> mlKeep;

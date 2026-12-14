@@ -23,7 +23,11 @@
 #include "ai/move.h"
 #include "gui/events.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 extern const char* ExceptionGameMsg;  // abl\ablxstd
 

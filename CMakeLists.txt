@@ -415,6 +415,9 @@ set(MCG_PYTHON "${MCG_PYTHON_DEFAULT}" CACHE FILEPATH "The Python with Unicorn t
 add_executable(mcgdifftests tests/main.cpp tests/test_differential.cpp)
 target_include_directories(mcgdifftests PRIVATE tests src)
 target_link_libraries(mcgdifftests PRIVATE mcgprobe)  # a real input of the binary, so the ledger fingerprints the probe
+if(WIN32)
+  target_link_libraries(mcgdifftests PRIVATE mcgcore)  # a DLL exports only what it names: tests/main.cpp's setWriteFolder comes from this copy
+endif()
 target_compile_definitions(mcgdifftests PRIVATE MCG_TEST_TMP_ROOT="${CMAKE_BINARY_DIR}"
   MCG_SOURCE_DIR="${CMAKE_SOURCE_DIR}" MCG_PYTHON="${MCG_PYTHON}" MCG_PROBE_PATH="$<TARGET_FILE:mcgprobe>")
 # Under the address sanitizer on macOS the scripts run on the interpreter with ASan's runtime put in first

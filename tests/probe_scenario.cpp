@@ -17,7 +17,11 @@
 #include "mission/scenario.h"
 #include "sprite/sprtmgr.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 constexpr int32_t OBJECTIVES = 10, AREAS = 4;

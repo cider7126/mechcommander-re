@@ -42,7 +42,11 @@
 #include "sprite/bactor.h"
 #include "iface/iface.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 // probe_warrior.cpp's, in the same library: a pilot's plain data and pointers in the original's layout.
 extern "C" void probe_mw_get(MechWarrior* p, uint8_t* img, uint64_t* ptrs);

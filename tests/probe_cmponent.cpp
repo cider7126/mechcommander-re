@@ -6,7 +6,11 @@
 #include "Lib/Heap.h"
 #include "Object/cmponent.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 PROBE int32_t probe_mc_init_list(const char* name, int32_t count, float rangeFactor, float sensorFactor) {
   return initMasterComponentListEXCEL(name, count, rangeFactor, sensorFactor);

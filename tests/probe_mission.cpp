@@ -32,7 +32,11 @@
 #include "iface/iface.h"
 #include "logistics/loggen.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 bool mrTextWindow = false;

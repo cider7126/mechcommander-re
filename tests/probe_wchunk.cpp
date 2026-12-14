@@ -21,7 +21,13 @@
 #include "abl/ablgen.h"
 #include "main.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
+
+extern const char* ExceptionGameMsg;  // abl\ablxstd
 
 namespace {
 
@@ -334,7 +340,6 @@ PROBE int32_t probe_wc_take(char* assertsOut, char* nameOut, char* textOut, int3
   *numCalls = int32_t(calls.size());
   for (size_t k = 0; k < calls.size() && k < 64; ++k) callsOut[k] = calls[k];
   asserts.clear(), dumpName.clear(), dumpText.clear(), calls.clear();
-  extern const char* ExceptionGameMsg;
   return ExceptionGameMsg == ChunkDebugMsg;
 }
 

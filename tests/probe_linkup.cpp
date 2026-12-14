@@ -14,7 +14,11 @@
 #include "LinkUp/session.h"
 #include "main.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 std::string luAsserts;

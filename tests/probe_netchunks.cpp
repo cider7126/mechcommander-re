@@ -12,7 +12,11 @@
 #include "netplayer.h"
 #include "network/multplyr.h"
 
+#if defined(_WIN32)
+#define PROBE extern "C" __declspec(dllexport)
+#else
 #define PROBE extern "C" __attribute__((visibility("default")))
+#endif
 
 #define ncPlayer testMultiPlayer()
 

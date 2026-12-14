@@ -17,7 +17,9 @@
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
+#define WinMain WinMainOfWindowsH  // asystem.h declares the port's WinMain(char*)
 #include <windows.h>
+#undef WinMain
 #else
 #include <fcntl.h>
 #include <sys/file.h>
