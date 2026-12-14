@@ -19,6 +19,8 @@ bool readLine(const std::string& name, const std::string& value);
 bool save(const std::string& path);
 
 void frameSize(const Settings& s, int32_t* w, int32_t* h);
+bool (*&wholeFrameView())();
+bool wholeFrameShown();
 
 bool beyondOriginal(int32_t x, int32_t y);
 int ownRand();

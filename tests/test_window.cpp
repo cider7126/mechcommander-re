@@ -1912,6 +1912,18 @@ TEST(sdl_widescreen_mouse_through_the_window) {
     at(fw - 1, fh - 1, fw - 1, fh - 1);
     at(fw / 2, fh / 2, fw / 2, fh / 2);
     at(fw - 54, 300, fw - 54, 300);
+    // MC1-314: off the mission view, the frame's 640x480 centered: its corners and middle, the bars clamped to it
+    ws::wholeFrameView() = [] { return false; };
+    const ws::Fit g = ws::fit(out.first, out.second, 640, 480);
+    const auto in = [&](float ox, float oy, int32_t wantX, int32_t wantY) {
+      int32_t mx = -1, my = -1;
+      EXPECT(sdlfe::mouseFromWindow(ox, oy, &mx, &my) && mx == wantX && my == wantY);
+    };
+    in(float(g.x) + 0.25f, float(g.y) + 0.25f, 0, 0);
+    in(float(g.x + g.w) - 0.25f, float(g.y + g.h) - 0.25f, 639, 479);
+    in(float(g.x) + g.w / 2.0f, float(g.y) + g.h / 2.0f, 320, 240);
+    in(float(out.first - 1), float(out.second / 2), 639, (out.second / 2 - g.y) * 480 / g.h);
+    ws::wholeFrameView() = nullptr;
     display.close();
   }
   ws::settings() = savedSetting;
@@ -1919,9 +1931,9 @@ TEST(sdl_widescreen_mouse_through_the_window) {
 }
 
 // MC1-311: the game at 1280x720, 1920x1080 and 3840x2160, headless in a window (prefs.cfg's DirectDraw off): the
-// script's shot writes the output (out0001.bmp) beside the frame (scrn0001.tga). The output is that size, the frame
-// (the output's shape, MC1-312) fills it and its pixels are where the fit puts them; the setting is written to mcg.cfg
-// and the next start keeps it; off, no output shot and the line goes.
+// script's shot writes the output (out0001.bmp) beside the frame (scrn0001.tga, the output's shape since MC1-312). The
+// output is that size, the main menu's 640x480 shown with black bars (MC1-314) and its pixels where the fit puts them;
+// the setting is written to mcg.cfg and the next start keeps it; off, no output shot and the line goes.
 std::vector<uint8_t> windowedPrefs() {
   std::ifstream in(install() + "/prefs.cfg", std::ios::binary);
   std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -1979,13 +1991,13 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
       const uint8_t* c = &tga[18 + size_t(i) * 3];
       return uint32_t(c[2]) << 16 | uint32_t(c[1]) << 8 | c[0];
     };
-    const ws::Fit f = ws::fit(w, h, fw, fh);
-    EXPECT(f.w >= w - 2 || f.h >= h - 2);  // the frame has the output's shape: no bars to speak of
+    const ws::Fit f = ws::fit(w, h, 640, 480);  // the main menu: the frame's 640x480 shown (MC1-314)
+    EXPECT(f.x > 0 && at(0, 0) == 0 && at(f.x - 1, h / 2) == 0 && at(w - 1, h - 1) == 0);
     int32_t same = 0, tried = 0;
-    for (int32_t fy = 4; fy < fh; fy += 16)
-      for (int32_t fx = 4; fx < fw; fx += 16) {
+    for (int32_t fy = 4; fy < 480; fy += 16)
+      for (int32_t fx = 4; fx < 640; fx += 16) {
         float ox = 0, oy = 0;
-        ws::toOutput(f, fw, fh, fx, fy, &ox, &oy);
+        ws::toOutput(f, 640, 480, fx, fy, &ox, &oy);
         ++tried;
         if (at(int32_t(ox), int32_t(oy)) == frame(fx, fy)) ++same;
       }
@@ -2139,6 +2151,88 @@ TEST(mcg_widescreen_mission_interface) {
     EXPECT(right - left > 150 && std::abs((left + right) / 2 - fw / 2) <= 4);
     if (right - left <= 150 || std::abs((left + right) / 2 - fw / 2) > 4)
       std::printf("  %s: pause title from %d to %d\n", name.c_str(), left, right);
+  }
+}
+
+// MC1-314: the first campaign's script (MC1-295's, main menu to mission 3) at 1920x1080 with the upgrade on: the
+// menus, the briefing and deployment and the results show the frame's 640x480 centered at the sharp scale with black
+// bars (out NNNN.bmp against the frame's scrnNNNN.tga), the missions the whole 854x480 frame; the orders land and every
+// mission's saves are written.
+TEST(mcg_widescreen_campaign) {
+  namespace ws = upgrades::widescreen;
+  const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_widescreen_campaign";
+  fs::remove_all(write);
+  fs::create_directories(write);
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                             std::streamsize(prefs.size()));
+  { std::ofstream(write / "campaign.txt") << campaignScript(600); }
+  int status = 0;
+  const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                         (write / "campaign.txt").string() + "' --resolution 1920x1080",
+                                     status);
+  EXPECT(status == 0);
+  EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
+  EXPECT(!fs::exists(write / "default.err"));
+  for (const char* name : {"MIS0101.pkk", "MIS0102.pkk", "MIS0103.pkk", "start1.pkk", "start2.pkk", "start3.pkk"})
+    EXPECT(fs::exists(write / "data" / "savegame" / name));
+  std::vector<std::string> places;
+  for (size_t at = out.find("\n  part "); at != std::string::npos; at = out.find("\n  part ", at + 1))
+    places.push_back(out.substr(at + 1, out.find('\n', at + 1) - at - 1));
+  EXPECT(places.size() == 6);
+  if (places.size() == 6)
+    for (size_t mission = 0; mission < 3; mission++) EXPECT(places[2 * mission] != places[2 * mission + 1]);
+  const int32_t fw = 854, fh = 480, ow = 1920, oh = 1080;
+  for (int i = 1; i <= 19; i++) {
+    // the main menu, then each mission's deployment, three steps of it, its results and the next briefing
+    const int k = (i - 2) % 6;
+    const bool mission = i >= 2 && k >= 1 && k <= 3;
+    char name[32];
+    std::snprintf(name, sizeof name, "out%04d.bmp", i);
+    SDL_Surface* loaded = SDL_LoadBMP((write / name).string().c_str());
+    EXPECT(loaded != nullptr);
+    if (loaded == nullptr) continue;
+    SDL_Surface* shot = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_XRGB8888);
+    SDL_DestroySurface(loaded);
+    std::snprintf(name, sizeof name, "scrn%04d.tga", i);
+    const std::vector<uint8_t> tga = readAll((write / name).string());
+    EXPECT(shot != nullptr && shot->w == ow && shot->h == oh && tga.size() == 18 + 768 + size_t(fw) * fh);
+    if (shot == nullptr || shot->w != ow || shot->h != oh || tga.size() != 18 + 768 + size_t(fw) * fh) {
+      if (shot) SDL_DestroySurface(shot);
+      continue;
+    }
+    const auto at = [&](int32_t x, int32_t y) {
+      return reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(shot->pixels) + size_t(y) * shot->pitch)[x] &
+             0xffffffu;
+    };
+    const bool topDown = (tga[17] & 0x20) != 0;
+    const auto frame = [&](int32_t x, int32_t y) {
+      const uint8_t c = tga[18 + 768 + size_t(topDown ? y : fh - 1 - y) * fw + size_t(x)];
+      const uint8_t* rgb = &tga[18 + size_t(c) * 3];
+      return uint32_t(rgb[2]) << 16 | uint32_t(rgb[1]) << 8 | rgb[0];
+    };
+    const int32_t sw = mission ? fw : 640, sh = 480;
+    const ws::Fit f = ws::fit(ow, oh, sw, sh);
+    int32_t same = 0, tried = 0, dark = 0, bars = 0;
+    for (int32_t fy = 4; fy < sh; fy += 16)
+      for (int32_t fx = 4; fx < sw; fx += 16) {
+        float ox = 0, oy = 0;
+        ws::toOutput(f, sw, sh, fx, fy, &ox, &oy);
+        ++tried;
+        if (at(int32_t(ox), int32_t(oy)) == frame(fx, fy)) ++same;
+      }
+    for (int32_t y = 0; y < oh; y += 37)
+      for (int32_t x = 0; x < ow; x += 23)
+        if (x < f.x || x >= f.x + f.w) {
+          ++bars;
+          if (at(x, y) == 0) ++dark;
+        }
+    EXPECT(same * 10 >= tried * 8);
+    EXPECT(mission ? bars == 0 : bars > 100 && dark == bars);
+    if (same * 10 < tried * 8 || dark != bars)
+      std::printf("  shot %d (%s): %d of %d frame pixels in place, %d of %d bar pixels black\n", i,
+                  mission ? "mission" : "screen", same, tried, dark, bars);
+    SDL_DestroySurface(shot);
   }
 }
 

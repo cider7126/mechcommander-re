@@ -131,8 +131,8 @@ What 312 does (the frame, kept 480 high, takes the output's shape):
   `onScreen` set only their appearance's visibility; `Artillery`'s and `Debris`' random numbers are drawn in their
   updates whatever the view; the animations' timing ignores visibility (`SpriteTree::getGesture`,
   `ElementalTree::getGesture`); the buildings' sounds by visibility follow sound's real time already.
-- **Not yet:** the logistics screens and the front end stay 640x480 at 0,0 inside the wider frame, black to the right
-  (MC1-314), and the mission panels keep their corners (MC1-313).
+- The logistics screens and the front end stay 640x480 at 0,0 inside the wider frame, and the window shows only that
+  part (MC1-314); the mission panels keep their corners (MC1-313).
 
 ### The mission interface (MC1-313)
 
@@ -189,9 +189,15 @@ the slide between screens, a 427x462 pane copied to 211,16 (`Logistics::transiti
 screens); and the mission results screen (`MissionResultsScreen::init` 0x0072c5b0, its children placed from 40,15,
 about 120 positions; its haze follows the application's size, `display` 0x0072cf00).
 
-The simplest plan for 314: keep each logistics screen a 640x480 frame and show it pillarboxed at any output (this
-piece's `fit`, switched per screen), since nothing in them follows a size; moving them as a block needs an offset in
-the screen object, the hit tests and the mouse.
+What 314 does: the frame stays the wide one throughout (the game is never resized), and the window shows only the
+part that's drawn. Off the mission view, it shows the frame's top-left 640x480, where every one of these screens
+draws, centered at the sharp scale with black bars, like MC1-311's picture; in the mission view, the whole frame.
+The mission view is the flow's state 7 with a scenario running (`Mission::run` 0x0072af00: 3 logistics and the menus,
+6 the results, 8, 10 and 13 the movies, 20 the features; `wideMissionView` in `src/frontend/sdl/app.cpp`, through
+`upgrades::widescreen::wholeFrameView`). The mouse maps through the shown part (`toFrame` with its size), so the
+screens' clicks land and the cursor can't leave them. Each present clears the window first and the scaled texture
+is remade at a new size, so a switch leaves no stale border; the start noise covers the whole frame as a mission
+begins. The mission results screen shows centered over the mission behind it, as the original's at 640x480.
 
 ### What the scan's hits are
 
@@ -226,8 +232,13 @@ screen are smaller numbers the scan can't tell from others; they were counted fr
   frame's right side lands there (the `state` line's mouse) and the mech walks toward it, a click in the tactical map
   moves the camera, Pause stops the turns and its picture is centered (the shot). `sdl_widescreen_mouse_through_the_window`
   maps the wider and taller frames' corners, middle and right side through the real window.
+- `mcg_widescreen_campaign` (mcgsdltests, MC1-314): MC1-295's campaign script (main menu to mission 3) at 1920x1080:
+  the menu, deployments, results and briefings in the output (`outNNNN.bmp`) are the frame's 640x480 at the fit with
+  black bars, the missions the whole frame; the orders land and the saves are written.
+  `sdl_widescreen_mouse_through_the_window` maps the 640x480 view inside the wide frame too.
 - The breaks: a bound, the upscale, the mapping's offset and the save's replace (the unit tests); the window's
   mapping and the stretch (the SDL tests); the frame's rounding, the original view's halves and the own numbers on
   the game's `crt_rand` (the 312 unit tests); the start noise on the game's numbers (the play test); the bar at a
   fixed 480, the pause picture at 320 (the interface test) and the window's mapping at 640x480 (the SDL test), for
-  313.
+  313; the whole frame shown on every screen and the window cleared no more (the campaign test), and the mouse mapped
+  through the whole frame off the mission view (the SDL test), for 314.

@@ -75,6 +75,13 @@ void frameSize(const Settings& s, int32_t* w, int32_t* h) {
     *h = int32_t((int64_t(s.height) * 640 + s.width) / (2 * s.width)) * 2;
 }
 
+bool (*&wholeFrameView())() {
+  static bool (*view)() = nullptr;
+  return view;
+}
+
+bool wholeFrameShown() { return wholeFrameView() == nullptr || wholeFrameView()(); }
+
 bool beyondOriginal(int32_t x, int32_t y) { return enabled() && (x >= 640 || y >= 480); }
 
 int ownRand() {

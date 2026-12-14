@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -26,37 +27,43 @@ bool videoStarted = false;
 namespace ws = upgrades::widescreen;
 bool wide = false;
 SDL_Texture* upscaled = nullptr;
-int32_t upscaledFactor = 0;
+int32_t upscaledFactor = 0, upscaledW = 0, upscaledH = 0;
 std::string outputShot;
+
+int32_t shownW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, 640); }
+int32_t shownH() { return ws::wholeFrameShown() ? texHeight : std::min(texHeight, 480); }
 
 ws::Fit wideFit() {
   int w = 0, h = 0;
   if (renderer) SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
-  return ws::fit(w, h, texWidth, texHeight);
+  return ws::fit(w, h, shownW(), shownH());
 }
 
 void presentWide() {
   const ws::Fit f = wideFit();
+  const int32_t sw = shownW(), sh = shownH();
+  const SDL_FRect from{0.0f, 0.0f, float(sw), float(sh)};
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
   const SDL_FRect to{float(f.x), float(f.y), float(f.w), float(f.h)};
   if (f.integer || f.upscale <= 1) {
-    SDL_RenderTexture(renderer, texture, nullptr, &to);
+    SDL_RenderTexture(renderer, texture, &from, &to);
   } else {
-    if (upscaledFactor != f.upscale) {
+    if (upscaledFactor != f.upscale || upscaledW != sw || upscaledH != sh) {
       if (upscaled) SDL_DestroyTexture(upscaled);
-      upscaled = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, texWidth * f.upscale,
-                                   texHeight * f.upscale);
+      upscaled = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, sw * f.upscale,
+                                   sh * f.upscale);
       upscaledFactor = upscaled ? f.upscale : 0;
+      upscaledW = sw, upscaledH = sh;
       if (upscaled) SDL_SetTextureScaleMode(upscaled, SDL_SCALEMODE_LINEAR);
     }
     if (upscaled) {
       SDL_SetRenderTarget(renderer, upscaled);
-      SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+      SDL_RenderTexture(renderer, texture, &from, nullptr);
       SDL_SetRenderTarget(renderer, nullptr);
       SDL_RenderTexture(renderer, upscaled, nullptr, &to);
     } else {
-      SDL_RenderTexture(renderer, texture, nullptr, &to);
+      SDL_RenderTexture(renderer, texture, &from, &to);
     }
   }
   if (!outputShot.empty()) {
@@ -149,7 +156,7 @@ void toScreen(float wx, float wy, int32_t* x, int32_t* y) {
   float lx = wx, ly = wy;
   if (renderer) SDL_RenderCoordinatesFromWindow(renderer, wx, wy, &lx, &ly);
   if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
-    ws::toFrame(wideFit(), texWidth, texHeight, lx, ly, x, y);
+    ws::toFrame(wideFit(), shownW(), shownH(), lx, ly, x, y);
     return;
   }
   *x = int32_t(SDL_floorf(lx));
@@ -259,7 +266,7 @@ void warpCursor(int32_t x, int32_t y) {
   if (!window) return;
   float wx = float(x), wy = float(y);
   float rx = float(x) + 0.5f, ry = float(y) + 0.5f;
-  if (wide) ws::toOutput(wideFit(), texWidth, texHeight, x, y, &rx, &ry);  // UPGRADE (widescreen): docs/widescreen.md
+  if (wide) ws::toOutput(wideFit(), shownW(), shownH(), x, y, &rx, &ry);  // UPGRADE (widescreen): docs/widescreen.md
   if (renderer) SDL_RenderCoordinatesToWindow(renderer, rx, ry, &wx, &wy);
   SDL_WarpMouseInWindow(window, wx, wy);
 }

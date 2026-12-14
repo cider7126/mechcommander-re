@@ -218,6 +218,9 @@ void countFrame() {
 }
 
 // UPGRADE (widescreen): docs/widescreen.md
+bool wideMissionView() { return events.mission == nullptr || (events.mission->state == 7 && events.scenario != nullptr); }
+
+// UPGRADE (widescreen): docs/widescreen.md
 void wideSystemInit() {
   systemInit();
   upgrades::widescreen::frameSize(upgrades::widescreen::settings(), &shell.displayWidth, &shell.displayHeight);
@@ -359,7 +362,10 @@ int run_app(const AppOptions& options) {
   } else {
     // FIX (A): docs/fixes.md (installHonorB).
     installHonorB();
-    if (upgrades::widescreen::enabled()) gameHooks.systemInit = wideSystemInit;  // UPGRADE (widescreen): docs/widescreen.md
+    if (upgrades::widescreen::enabled()) {  // UPGRADE (widescreen): docs/widescreen.md
+      gameHooks.systemInit = wideSystemInit;
+      upgrades::widescreen::wholeFrameView() = wideMissionView;
+    }
     framesToRun = options.frames;
     startMission = options.mission;
     startWindowed = !startMission.empty();  // FIX (A): docs/fixes.md (AppOptions::mission): a mission run opens in a window
@@ -392,6 +398,7 @@ int run_app(const AppOptions& options) {
   const int code = WinMain(line.data());
   display = headlessDisplay();
   gameHooks = GameHooks{};
+  upgrades::widescreen::wholeFrameView() = nullptr;
   scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;
