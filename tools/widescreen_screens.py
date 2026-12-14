@@ -15,7 +15,7 @@ import re
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 W0, W1, H = 640, 854, 480
 SIDE = (W1 - W0) // 2  # 107
@@ -94,7 +94,8 @@ def recipe_mirror(bg, title_rows=96, copyright_row=444):
     side = a[:, 0:SIDE][:, ::-1].copy()  # its last column is the frame's first
     side[:title_rows] = a[:title_rows, 0:1]
     side[:title_rows] = (side[:title_rows].astype(np.float32) * np.linspace(0.30, 0.45, SIDE)[None, :, None]).astype(np.uint8)
-    side[title_rows:] = vignette(side[title_rows:], True)
+    blurred = np.array(Image.fromarray(side[title_rows:]).filter(ImageFilter.GaussianBlur(5)))
+    side[title_rows:] = vignette(blurred, True)
     side[copyright_row:] = 0
     left = side
     right = side[:, ::-1].copy()
