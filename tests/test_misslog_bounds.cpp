@@ -152,6 +152,20 @@ TEST(misslog_bounds_profile_writers_stay_inside_their_blocks) {
 
 TEST(misslog_bounds_starting_fit_walks_its_lists_inside_them) {
   Folders folders("misslog_start");
+  // The globals set below put back after (a later test reads events.CurPlanet, and the list is this test's own).
+  struct Restore {
+    Team* home = homeTeam;
+    Scenario* scenario = events.scenario;
+    Mission* mission = events.mission;
+    int32_t planet = events.CurPlanet, result = events.scenarioResult;
+    TacticalMap* map = Terrain::terrainTacticalMap;
+    ObjectQueueNode* list = innerSphereMechList;
+    ~Restore() {
+      homeTeam = home, events.scenario = scenario, events.mission = mission;
+      events.CurPlanet = planet, events.scenarioResult = result;
+      Terrain::terrainTacticalMap = map, innerSphereMechList = list;
+    }
+  } restore;
   static Scenario scenario;
   static ScenarioObjective objectives[9];
   static MechWarrior* table[8];

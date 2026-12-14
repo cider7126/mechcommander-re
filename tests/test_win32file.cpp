@@ -61,6 +61,9 @@ std::string readAll(win32::HANDLE h) {
 // Decision 29, FIX (A): the game's names ("data\missions\mission01.fit") are found on a disk that tells case
 // apart, whatever case the files have there, as Windows finds them; '\' is a folder's end.
 TEST(win32file_any_case) {
+#if defined(_WIN32)
+  return;  // Windows' own disk finds any case (no case-telling folder to check against)
+#endif
   CaseFolder dir;
   EXPECT(dir.mounted);
   if (!dir.mounted) return;

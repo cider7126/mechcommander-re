@@ -536,6 +536,8 @@ TEST(scninit_mission_full) {
 // and commanders made all the same; a heap size of 0 fails the pool, and no elements and no groups the list.
 TEST(scninit_mission_missing) {
   Saved saved;
+  const int32_t savedPlanet = events.CurPlanet;
+  events.CurPlanet = 0;  // no Planet block leaves it as it was
   run(missionDir("mission_missing", ""), "mis");
   EXPECT(reports.find(" could not open scenario file ") != std::string::npos);
   EXPECT(reports.find(" could not find MaxGroups in ElementSystem block in Scenario File ") != std::string::npos);
@@ -561,6 +563,7 @@ TEST(scninit_mission_missing) {
                        std::strcmp(key, "SingleStep") == 0 || std::strcmp(key, "VisualRangeTable") == 0;
     EXPECT(quiet == quietMission());
   }
+  events.CurPlanet = savedPlanet;
 }
 
 // A network game: six commanders, the home team by the player's side, the home commander by the player's number; a

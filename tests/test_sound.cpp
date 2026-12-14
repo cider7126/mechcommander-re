@@ -38,8 +38,13 @@ std::string install() { return std::string(MCG_GAME_DIR) + "/install"; }
 struct Game {
   fs::path before = fs::current_path();
   Scenario scenario;
+  // An earlier test's fast files (test_iface_bounds' ART.FST) set aside: openFastFiles starts from none, as at start.
+  FastFile** savedFast = fastFiles;
+  int32_t savedNum = numFastFiles, savedMax = maxFastFiles;
   Game() {
     fs::current_path(install());
+    fastFiles = nullptr;
+    numFastFiles = maxFastFiles = 0;
     openFastFiles();
     std::strcpy(soundPath, "data\\sound\\");
     std::strcpy(CDsoundPath, "data\\sound\\");
@@ -66,7 +71,9 @@ struct Game {
     SoundRendererUninstall();
     events.scenario = nullptr;
     FastFileFini();
-    numFastFiles = maxFastFiles = 0;
+    fastFiles = savedFast;
+    numFastFiles = savedNum;
+    maxFastFiles = savedMax;
     fs::current_path(before);
   }
 };

@@ -484,7 +484,15 @@ struct OneTileMap {
   ScenarioMap* saved = GameMap;
   alignas(ScenarioMap) unsigned char store[sizeof(ScenarioMap)];
   MapTile tile{0xffffffffu, 0xffffffffu};
+  // The map's geometry as before any ScenarioMap::init (an earlier test's init leaves its own): every place on the tile.
+  float savedGeometry[3] = {MetersPerCell, VerticesMapSideDivTwo, MetersMapSideDivTwo};
+  float savedRows[MAX_MAP_TILES], savedCols[MAX_MAP_TILES];
   OneTileMap() {
+    std::memcpy(savedRows, tileRowToWorldCoord, sizeof savedRows);
+    std::memcpy(savedCols, tileColToWorldCoord, sizeof savedCols);
+    MetersPerCell = VerticesMapSideDivTwo = MetersMapSideDivTwo = 0.0f;
+    std::memset(tileRowToWorldCoord, 0, sizeof tileRowToWorldCoord);
+    std::memset(tileColToWorldCoord, 0, sizeof tileColToWorldCoord);
     auto* map = ::new (store) ScenarioMap;
     map->map = &tile;
     map->height = map->width = 1;
@@ -494,6 +502,9 @@ struct OneTileMap {
     reinterpret_cast<ScenarioMap*>(store)->map = nullptr;
     reinterpret_cast<ScenarioMap*>(store)->~ScenarioMap();
     GameMap = saved;
+    MetersPerCell = savedGeometry[0], VerticesMapSideDivTwo = savedGeometry[1], MetersMapSideDivTwo = savedGeometry[2];
+    std::memcpy(tileRowToWorldCoord, savedRows, sizeof savedRows);
+    std::memcpy(tileColToWorldCoord, savedCols, sizeof savedCols);
   }
 };
 }  // namespace

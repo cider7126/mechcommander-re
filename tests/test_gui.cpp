@@ -3940,8 +3940,12 @@ TEST(gui_logistics_l27_guards) {
   log.prepareScenarioTeams(prep);
   prep.in->close();
   prep.out->close();
-  std::ifstream written(dir / "temp" / "bridge.fit");
-  const std::string text((std::istreambuf_iterator<char>(written)), std::istreambuf_iterator<char>());
+  prep.master.close();  // prepareScenarioEnd's close, not run here: Windows keeps an open file from being deleted
+  std::string text;
+  {
+    std::ifstream written(dir / "temp" / "bridge.fit");
+    text.assign(std::istreambuf_iterator<char>(written), std::istreambuf_iterator<char>());
+  }
   EXPECT(text.find("-1,-1,-5,255,-1,0,0,0,0,0,0,0,") != std::string::npos);
   EXPECT(text.find("[Part300]") != std::string::npos);
   delete prep.in;
@@ -4011,8 +4015,11 @@ TEST(gui_logistics_l28_guards) {
   p.out->close();
   delete p.out;
   p.out = nullptr;
-  std::ifstream written(dir / "out.fit");
-  const std::string text((std::istreambuf_iterator<char>(written)), std::istreambuf_iterator<char>());
+  std::string text;
+  {
+    std::ifstream written(dir / "out.fit");
+    text.assign(std::istreambuf_iterator<char>(written), std::istreambuf_iterator<char>());
+  }
   EXPECT(text.find("[Part1]") != std::string::npos && text.find("[Commander0Group:0]") != std::string::npos);
   for (LogMech* node : nodes) delete node;
   std::filesystem::remove_all(dir);

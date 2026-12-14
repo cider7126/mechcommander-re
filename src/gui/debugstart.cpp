@@ -216,7 +216,7 @@ class DebugUnit : public ObjectStandIn {
 };
 struct MapUnit {
   DebugUnit object;
-  MovePath path;
+  MovePath path{};
   AppearanceType* type = nullptr;
   Appearance* appearance = nullptr;
   int32_t step = 0;

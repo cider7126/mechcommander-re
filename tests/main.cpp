@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <filesystem>
 #include <string>
 
@@ -76,6 +77,10 @@ void on_crash(int sig) {
 }  // namespace
 #endif
 
+namespace {
+const char* running = "";  // the test running, named by a crash or an uncaught exception
+}
+
 int main(int argc, char** argv) {
   // Tests are chosen through MCG_TEST, never by arguments: a name given as one would be ignored and the whole
   // program run in its place.
@@ -92,6 +97,10 @@ int main(int argc, char** argv) {
   _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
   // Windows' CRT has no line buffering (and takes size 0 as an invalid argument): unbuffered there.
   std::setvbuf(stdout, nullptr, _IONBF, 0);
+  std::signal(SIGABRT, [](int) {
+    std::fprintf(stderr, "tests: %s aborted\n", running);
+    std::_Exit(3);
+  });
 #else
   // On the Mac every test program stays a background process, never taking the keyboard (SDL reads this).
   setenv("SDL_MAC_BACKGROUND_APP", "1", 1);
@@ -117,10 +126,23 @@ int main(int argc, char** argv) {
     if (skip && test_name_listed(skip, name)) return false;
     return !only || test_name_listed(only, name);
   };
+  // An exception no test caught names itself and the test (else only an abort's exit code is left).
+  std::set_terminate([] {
+    try {
+      if (std::exception_ptr e = std::current_exception()) std::rethrow_exception(e);
+      std::fprintf(stderr, "tests: %s ended (std::terminate)\n", running);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "tests: %s threw %s\n", running, e.what());
+    } catch (...) {
+      std::fprintf(stderr, "tests: %s threw something not a std::exception\n", running);
+    }
+    std::_Exit(3);
+  });
   size_t ran = 0;
   for (const check::Test& t : check::registry()) {
     if (!wanted(t.name)) continue;
     ++ran;
+    running = t.name;
     if (std::getenv("MCG_TEST_TRACE")) std::fprintf(stderr, "start %s\n", t.name);
     const int before = check::failures;
     // A Fatal's report (default.1st, default.err) goes to the build's scratch folder, not the working folder.
