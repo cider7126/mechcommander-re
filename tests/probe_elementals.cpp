@@ -19,6 +19,7 @@
 #include "Object/dyn.h"
 #include "Object/elemctrl.h"
 #include "Object/elemntl.h"
+#include "Object/mech.h"
 #include "Object/mover.h"
 #include "Object/objtype.h"
 #include "Object/wchunk.h"
@@ -149,18 +150,15 @@ PROBE void probe_el_hooks() {
   interfaceHooks.called = [](uint32_t address, int32_t partId, int32_t, int32_t, int32_t) {
     if (address == 0x6d05f0) log({43, uint32_t(partId)});
   };
-  // ElementalType::handleDestruction (45: the type, the collidee, the collider; 1), unported; other types' as unset.
-  objectTypeHooks.handleDestruction = [](ObjectType* type, GameObject* collidee, GameObject* collider) -> int32_t {
-    if (dynamic_cast<ElementalType*>(type) == nullptr) return 0;
-    log({45, w(type), w(collidee), w(collider)});
-    return 1;
-  };
+}
+// ElementalType::handleCollision's globals: objectCollisionThreshold, tonnageCollisionThreshold, treeDeflection.
+PROBE void probe_el_collision_world(float object, float tonnage, float deflection) {
+  objectCollisionThreshold = object, tonnageCollisionThreshold = tonnage, treeDeflection = deflection;
 }
 PROBE void probe_el_zero_allocs(int32_t on) { heapZeroAllocations = on != 0; }
 
 PROBE void probe_el_unhook() {
   interfaceHooks.called = nullptr;
-  objectTypeHooks.handleDestruction = nullptr;
 }
 PROBE int32_t probe_el_log(uint64_t* out, int32_t max) {
   const int32_t n = int32_t(elLog.size()) < max ? int32_t(elLog.size()) : max;
@@ -192,6 +190,8 @@ PROBE int32_t probe_el_call(Elemental* e, int32_t fn, const uint64_t* a, uint64_
       return e->handleWeaponHit(&shot, 0);
     }
     case 6: return e->getVitalInfo(P(0));
+    case 60: return e->getObjectType()->handleCollision(e, static_cast<GameObject*>(P(0)));
+    case 61: return e->getObjectType()->handleDestruction(e, static_cast<GameObject*>(P(0)));
     case 7: {
       int32_t rangeClass = -7;
       vector_3d point{fl(a[7]), fl(a[8]), fl(a[9])};

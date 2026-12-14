@@ -20,6 +20,7 @@
 #include "Object/aictrl.h"
 #include "Object/bullet.h"
 #include "Object/laser.h"
+#include "Object/mech.h"
 #include "Object/objque.h"
 #include "Object/object.h"
 #include "Object/prjlase.h"
@@ -72,12 +73,118 @@ GameObject* ElementalType::createInstance() {
 
 // MCX.EXE 2.99.7.2601 @ 0x0065ac00 ?handleCollision@ElementalType@@UAEHPAVGameObject@@0@Z (ElementalType::handleCollision)
 int32_t ElementalType::handleCollision(GameObject* collidee, GameObject* collider) {
-  return hookCollision(this, collidee, collider);
+  GameObject* const self = collidee;
+  // 0x0065ac26: the frame turned by angle in its i,j plane.
+  auto turn = [self](float s, float c) {
+    frame_of_ref f = self->getFrame();
+    const vector_3d oldI = f.i;
+    f.i = f.i * c + f.j * s;
+    f.j = f.j * c - oldI * s;
+    self->setFrame(f);
+  };
+  auto stillFree = [self, collider]() {
+    return self->getCollisionFreeFrom() == collider &&
+           !(double(self->getCollisionFreeTime()) < double(events.scenarioTime));
+  };
+  auto freeFrom = [self, collider]() {
+    self->setCollisionFreeFrom(collider);
+    self->setCollisionFreeTime(float(double(events.scenarioTime) + 2.0));
+  };
+  const double halfPi = 1.5707963267910001;  // 0x0077cb50
+  switch (collider->objectClass) {
+    case 2:
+    case 3: {  // 0x0065ad82
+      MechWarrior* mine = self->getPilot();
+      MechWarrior* theirs = collider->getPilot();
+      bool rammed = false;
+      // FIX (A): docs/fixes.md (ElementalType::handleCollision): no pilot, no ram (the original reads address 0x68).
+      if (mine != nullptr && theirs != nullptr && mine->alignment != theirs->alignment) {
+        GameObject* myRam = mine->curTacOrder.getRamTarget();
+        GameObject* theirRam = theirs->curTacOrder.getRamTarget();
+        if ((myRam == collider || theirRam == self) &&
+            (self->getCollisionFreeFrom() != collider ||
+             double(self->getCollisionFreeTime()) < double(events.scenarioTime)))
+          rammed = true;
+      }
+      if (!rammed && static_cast<Elemental*>(self)->typeCanJump != 0) return 0;  // +0x8cc
+      freeFrom();
+      turn(float(std::sin(halfPi)), float(std::cos(halfPi)));
+      self->getVelocity();
+      const float angle = self->relFacingTo(collider->getPosition(), -1);
+      _WeaponShotInfo shot;
+      shot.init(collider, -1, 5.0f, 0, angle);
+      self->handleWeaponHit(&shot, 0);
+      return 0;
+    }
+    case 0x10:
+    case 0x1b: {  // 0x0065af8a
+      if (stillFree()) return 0;
+      freeFrom();
+      const double degrees = collider->getObjectType()->extentRadius > objectCollisionThreshold ? 135.0 : 45.0;
+      const double a = degrees * 0.0174532925199;  // 0x0077c2a0
+      turn(float(std::sin(a)), float(std::cos(a)));
+      self->getVelocity();
+      const int32_t hitLocation = self->calcHitLocation(collider, -1, 1, 0);
+      const float angle = self->relFacingTo(collider->getPosition(), -1);
+      const int32_t damage = crt_ftol(double(collider->getTonnage()) * 0.1 + 0.5);  // 0x0077d1f0, 0x0077aa30
+      _WeaponShotInfo shot;
+      shot.init(collider, -1, float(damage), hitLocation, angle);
+      self->handleWeaponHit(&shot, 0);
+      break;
+    }
+    case 0x15: {  // 0x0065b182
+      if (stillFree()) return 0;
+      freeFrom();
+      collider->getObjectType();
+      float deflection = 0.0f;
+      if (!(double(self->getTonnage()) >= double(tonnageCollisionThreshold)))
+        deflection = float(double(tonnageCollisionThreshold) / double(self->getTonnage()) * double(treeDeflection));
+      if (double(deflection) > 0.0) {
+        const double a = double(deflection) * 0.0174532925199;
+        turn(float(std::sin(a)), float(std::cos(a)));
+      }
+      break;
+    }
+    case 0x1d:  // 0x0065ac2d
+      if (stillFree()) return 0;
+      freeFrom();
+      turn(float(std::sin(halfPi)), float(std::cos(halfPi)));
+      self->getVelocity();
+      return 0;
+    default:
+      return 0;
+  }
+  // FIX (A): docs/fixes.md (ElementalType::handleCollision): no sound system, no sound.
+  if (soundSystem != nullptr) soundSystem->playDigitalSample(4, 1, self, 0, 0);  // 0x0065b35a
+  return 0;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0065b3b0 ?handleDestruction@ElementalType@@UAEHPAVGameObject@@0@Z (ElementalType::handleDestruction)
 int32_t ElementalType::handleDestruction(GameObject* collidee, GameObject* collider) {
-  return hookDestruction(this, collidee, collider);
+  if (objectTypeHooks.handleDestruction != nullptr) return hookDestruction(this, collidee, collider);
+  Mover* elemental = static_cast<Mover*>(collidee);
+  MechWarrior* pilot = elemental->getPilot();
+  if (pilot == nullptr) Fatal(0, " No Pilot in this elemental! ");
+  if (elemental->getPoint() == elemental) elemental->group->setPoint(nullptr);  // 0x65b3e2
+  if (elemental->sensor != nullptr) elemental->sensor->disable();
+  // FIX (A): docs/fixes.md (ElementalType::handleDestruction): no pilot, none told.
+  if (elemental->checkMapEdge != 0) {
+    elemental->field794 = 0.0f;
+    if (pilot != nullptr) pilot->triggerAlarm(8, 0);
+  } else {
+    elemental->field794 = 0.8f;  // 0x3f4ccccd
+    if (pilot != nullptr) pilot->triggerAlarm(7, collider != nullptr ? uint32_t(collider->partId) : 0u);
+  }
+  elemental->status = 2;
+  static_cast<Elemental*>(elemental)->field8b8 = 0;
+  std::memset(elemental->field798, 0, sizeof elemental->field798);
+  interfaceRemoveMech(elemental->partId);  // 0x6d05f0
+  // FIX (A): docs/fixes.md (ElementalType::handleDestruction): no home team, an enemy's.
+  if (homeTeam != nullptr && uint32_t(alignment) == uint32_t(homeTeam->alignment))
+    friendlyDestroyed = 1;
+  else
+    enemyDestroyed = 1;
+  return 1;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0065a920 ?destroy@ElementalType@@UAEXXZ (ElementalType::destroy)

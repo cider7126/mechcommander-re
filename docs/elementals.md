@@ -217,7 +217,32 @@ original's order, from the asm:
 Each is unset until its code is ported:
 
 - `elementalHooks.removeMech`: `InterfaceObject::RemoveMech` (`0x006d05f0`).
-- `objectTypeHooks.handleDestruction`: `ElementalType::handleDestruction` (`0x0065b3b0`).
+
+## Collisions and destruction (MC1-343)
+
+`CollisionSystem::checkExtents` (`0x00657d50`) tells both objects' types of each meeting; a type that answers a hit
+is then asked to destroy its object. Until MC1-343 the elemental's two answers were unported and did nothing.
+
+`ElementalType::handleCollision` (`0x0065ac00`) switches on the other object's class. The building, tree and 0x1d
+cases skip the object the elemental is already clear of (its collision-free object, until the collision-free time);
+the mech and vehicle case checks that only for a ram. Each that goes on makes the other object the collision-free one
+until the clock plus 2 seconds:
+
+- A mech or vehicle (2, 3): an enemy's ram (either pilot's order a ram at the other) always counts; otherwise only an
+  elemental whose type can't jump (+0x8cc 0, a building's marine) is struck. It turns 90 degrees in its frame and takes
+  5 damage at hit location 0 from the other, at the other's facing angle. No sound.
+- A building or tree building (0x10, 0x1b): it turns 45 degrees, or 135 when the building's extent radius is over
+  `objectCollisionThreshold`, and takes the building's tonnage x 0.1 (rounded) at a hit location of its own choosing.
+  Sample 4.
+- A tree (0x15): an elemental lighter than `tonnageCollisionThreshold` turns by threshold / tonnage x
+  `treeDeflection` degrees. Sample 4.
+- Class 0x1d: it turns 90 degrees.
+
+It always answers 0: an elemental is never destroyed by a collision itself (its damage goes through handleWeaponHit).
+
+`ElementalType::handleDestruction` (`0x0065b3b0`) is the vehicle's (`0x0066a120`) with three differences: it sets
++0x794 to 0.8 (the vehicle 0) when it died on the map, it clears status, +0x8b8 and +0x798 also when it left by the
+map's edge, and it counts a friendly or enemy loss by its type's side (+0x38) in both cases.
 
 ## Guards (FIX (A))
 

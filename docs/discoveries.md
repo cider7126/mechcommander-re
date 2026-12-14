@@ -1983,3 +1983,8 @@ When a mission ends the game writes the next mission's starting force from what 
   them (a player who has left) is written over the lights' width, so the ready lights then blink in the wrong places;
   with a status of 0 the width is 0, and pointing at the lights crashes the original (a division by zero; the rebuild
   ignores it).
+- Elementals bounce off what they walk into: running into a building or a tree turns an elemental aside (a big
+  building by 135 degrees, a small one by 45), and a building costs it a tenth of the building's tonnage in damage.
+  A mech or vehicle that rams an enemy elemental (a ram order) turns it 90 degrees and does 5 damage; otherwise only a
+  building's marines (elementals that can't jump) are hurt by a mech or vehicle walking into them. Until the rebuild
+  ported this (MC1-343), nothing happened when its elementals met another object.

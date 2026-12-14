@@ -15,9 +15,11 @@ class ObjectType;
 class PacketFile;
 class UserHeap;
 
+GameObject* objectTypeCreateBaseObject(ObjectType* type);
+
 struct ObjectTypeHooks {
-  // A type's createInstance (vtable +0xc): the object made from it (its class's new and init). nullptr: none.
-  GameObject* (*createInstance)(ObjectType* type) = nullptr;  // stands for ObjectType vtable +0xc
+  // A type's createInstance (vtable +0xc): the object made from it (its class's new and init).
+  GameObject* (*createInstance)(ObjectType* type) = objectTypeCreateBaseObject;  // stands for ObjectType vtable +0xc
   // A type's handleCollision and handleDestruction (+0x10, +0x14) where they reach objects: 0 when unset.
   int32_t (*handleCollision)(ObjectType* type, GameObject* collidee, GameObject* collider) = nullptr;  // stands for ObjectType vtable +0x10
   int32_t (*handleDestruction)(ObjectType* type, GameObject* collidee, GameObject* collider) = nullptr;  // stands for ObjectType vtable +0x14

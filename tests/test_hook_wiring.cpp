@@ -1,4 +1,4 @@
-// MC1-342: six hooks left empty in the game (MC1-332's hook audit) now default to what the original does at their
+// MC1-342, MC1-343: hooks left empty in the game (MC1-332's hook audit) now default to what the original does at their
 // addresses. Each test shows the default reads what the original reads; the logic around each call has its
 // differential (probe_move, probe_mover, probe_artlry, probe_gvupdate, probe_objque) with the same stand-ins.
 #include <cstdint>
@@ -9,7 +9,9 @@
 #include "Object/artlry.h"
 #include "Object/gvehicl.h"
 #include "Object/mover.h"
+#include "Lib/Heap.h"
 #include "Object/objque.h"
+#include "Object/objtype.h"
 #include "Object/warrior.h"
 #include "Terrain/terrmap.h"
 #include "ai/move.h"
@@ -136,4 +138,22 @@ TEST(hook_event_camera_is_the_windows) {
   EXPECT(ObjectQueueHooks{}.eventCamera(window) == camera.get());
   window->camera = nullptr;
   EXPECT(ObjectQueueHooks{}.eventCamera(window) == nullptr);
+}
+
+// MC1-343. 0x0068f4b0: a type with no createInstance of its own makes a BaseObject (0x14 bytes from objectCache),
+// init'd with the type, given the next id.
+TEST(hook_base_type_makes_a_base_object) {
+  EXPECT(ObjectTypeHooks{}.createInstance == objectTypeCreateBaseObject);
+  UserHeap* const saved = objectCache;
+  UserHeap cache;
+  EXPECT(cache.init(0x1000, "base objects") == 0);
+  objectCache = &cache;
+  Raw<ObjectType> type;
+  const uint32_t id = NextIdNumber;
+  auto* object = reinterpret_cast<BaseObject*>(ObjectTypeHooks{}.createInstance(type.get()));
+  EXPECT(object != nullptr);
+  EXPECT(object->field08 == int32_t(id) && NextIdNumber == id + 1);
+  EXPECT(object->objectClass == 0 && object->partId == -1 && object->queueNext == nullptr);
+  objectCache->free(object);
+  objectCache = saved;
 }

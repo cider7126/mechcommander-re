@@ -91,9 +91,8 @@ MultiPlayerHooks.deleteMultiPlayer unset runs the ported function (the call site
 ObjectBlockHooks.classSetup a test stand-in: setupObjectQueue 0x0068d720 casts every class on the disc (Building, TreeBuilding, Gate) first; unset, nothing for anything else
 ObjectBlockHooks.setClassField a test stand-in: setupObjectQueue 0x0068d720 writes MiscTerrainObject fields first; unset, nothing for anything else
 ObjectQueueHooks.classField a test stand-in for unported classes fields; unset, the real fields
-ObjectTypeHooks.createInstance GAP (minor): ObjectType::createInstance 0x0068f4b0 makes a BaseObject for a type without its own; unset, none (MC1-56)
-ObjectTypeHooks.handleCollision GAP: ElementalType::handleCollision 0x0065ac00 (0x790 bytes) is not ported; unset, 0
-ObjectTypeHooks.handleDestruction GAP: ElementalType::handleDestruction 0x0065b3b0 is not ported; unset, 0
+ObjectTypeHooks.handleCollision GAP: the types without their own port: BattleMechType 0x00675380 (MC1-351), GroundVehicleType 0x00669860 (MC1-352), TurretType 0x0069de70 (MC1-353); unset, 0
+ObjectTypeHooks.handleDestruction GAP: BattleMechType::handleDestruction 0x00675f80 is not ported (MC1-351); unset, 0; set, it also stands in for ElementalType::handleDestruction (test_scenario_parts)
 PurchaseBlockHooks.calls a test recorder: unset, the real code runs
 PurchaseBlockHooks.checkMaxUnits unset runs the ported function (the call site's else)
 PurchaseBlockHooks.dialog a test recorder: unset, the real code runs

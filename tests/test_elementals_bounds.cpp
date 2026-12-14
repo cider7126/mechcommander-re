@@ -170,7 +170,7 @@ TEST(elementals_hit_without_a_pilot) {
       EXPECT(e->getPilot() == nullptr);
       EXPECT(e->handleWeaponHit(&shot, 0) == 0);
       EXPECT(e->curHealth == 11 - int32_t(damage));
-      EXPECT(e->status == (damage > 11.0f && jumps == 0 ? 2 : 0));
+      EXPECT(e->status == (damage > 11.0f ? 2 : 0));
       deleteElemental(e);
     }
   }

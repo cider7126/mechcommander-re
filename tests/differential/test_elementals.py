@@ -17,13 +17,16 @@ the carrier, the icon name's bytes calcCV reads, its weapons broken or not, its 
 calcCV, handleWeaponHit (no shot, no damage, no hit location; a marine's death, a jumper's), getVitalInfo,
 calcAttackChance, isJumping, getJumpRange, canJump, isMarine, inTransport, canFireWeapons, getThrottle,
 getPositionFromHS, getBodyState, calcHitLocation, hitInventoryItem, updatePathLock, init(), Mover's
-calcWeaponEffectiveness, calcAmmoTotals, calcLongestRangeWeapon, getWeaponShots and isWeaponIndex. After each: the
+calcWeaponEffectiveness, calcAmmoTotals, calcLongestRangeWeapon, getWeaponShots and isWeaponIndex; ElementalType's
+handleCollision (MC1-343: the collider any live object, an elemental standing in for a mech, a vehicle, a building, a
+tree building, a tree and class 0x1d; the pilots' sides and ram orders, the thresholds and the clock drawn) and
+handleDestruction (off the map's edge or not; also reached through a death in handleWeaponHit). After each: the
 answer, the elemental's 0x8d8 bytes (pointers by what they name, floats within a tolerance), its inventory, its
 control and orders, its appearance, its pilot, the logs, the Fatal reports; the heaps every 100 rounds and at the
 end, after every elemental is deleted (its destructor).
 
 Stood in for on both sides, logged and compared in order: InterfaceObject::RemoveMech
-(43), ElementalType::handleDestruction (45). Never asked (the original's crashes; tests/test_elementals_bounds.cpp):
+(43). The collision's sample is counted on the original's side (the port's world has no sound system). Never asked (the original's crashes; tests/test_elementals_bounds.cpp):
 a hit on an elemental with no pilot, getThrottle with no control, getVitalInfo with no interface name (a profile that
 failed before its Name).
 """
@@ -65,15 +68,18 @@ FUNCTIONS = {0: 0x0065bcb0, 1: 0x0065bd10, 2: 0x0065c0b0, 3: 0x0065bf00, 4: 0x00
              6: 0x0065f720, 7: 0x0065e590, 8: 0x0065caf0, 9: 0x0065cb20, 10: 0x0065bc10, 11: 0x0065bc30,
              12: 0x0065bc00, 13: 0x0065bbf0, 14: 0x0065bbe0, 15: 0x0065da20, 16: 0x0065e580, 17: 0x0065e5e0,
              18: 0x0065e5f0, 19: 0x0065bbd0, 20: 0x0068b820, 21: 0x0068ba50, 22: 0x0068bf70, 23: 0x0068b760,
-             24: 0x0068c160}
+             24: 0x0068c160, 60: 0x0065ac00, 61: 0x0065b3b0}
 NAMES = {0: 'init()', 4: 'calcCV', 5: 'handleWeaponHit', 6: 'getVitalInfo', 7: 'calcAttackChance', 8: 'isJumping',
          9: 'getJumpRange', 10: 'canJump', 11: 'isMarine', 12: 'inTransport', 13: 'canFireWeapons',
          14: 'getThrottle', 15: 'getPositionFromHS', 16: 'getBodyState', 17: 'calcHitLocation',
          18: 'hitInventoryItem', 19: 'updatePathLock', 20: 'calcWeaponEffectiveness', 21: 'calcAmmoTotals',
-         22: 'calcLongestRangeWeapon', 23: 'getWeaponShots', 24: 'isWeaponIndex'}
+         22: 'calcLongestRangeWeapon', 23: 'getWeaponShots', 24: 'isWeaponIndex', 60: 'handleCollision',
+         61: 'handleDestruction'}
 LOAD_GAME_SYSTEM = 0x0065a8b0
 DAMAGE_ON_IMPACT, NO_JUMP_RANGE = 0x007dd0c8, 0x0078f100
-REMOVE_MECH, EL_DESTRUCTION = 0x006d05f0, 0x0065b3b0
+REMOVE_MECH, PLAY_SAMPLE, SOUND_SYSTEM = 0x006d05f0, 0x0073a6f0, 0x00809454
+COLLISION_GLOBALS = 0x007de650  # objectCollisionThreshold, tonnageCollisionThreshold, treeDeflection
+COLLIDER_CLASSES = (2, 3, 0x10, 0x1b, 0x15, 0x1d)
 DIFFICULTY, PLAYER_SKILLS, ENEMY_SKILLS = 0x007a5510, 0x00808fd0, 0x00808c9c
 WEAPON_RANGE, MAX_STATIONARY, FIRE_MODIFIERS = 0x00791888, 0x007e3704, 0x00790cb8
 CREATE_RETURN = 0x0065b4be  # createInstance, just past its operator new
@@ -100,7 +106,7 @@ SIGNATURES = {
     'probe_el_tail': ([P, ctypes.c_char_p, PU64], None), 'probe_el_set_tail': ([P, ctypes.c_char_p, P], None),
     'probe_el_item': ([P, I32, ctypes.c_char_p], None), 'probe_el_set_item': ([P, I32, ctypes.c_char_p], None),
     'probe_el_set_ammo_word': ([P, I32, I32], None), 'probe_el_fire_world': ([I32, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_float), ctypes.c_float, ctypes.POINTER(ctypes.c_float), ctypes.c_float], None), 'probe_el_hooks': ([], None),
-    'probe_el_unhook': ([], None), 'probe_el_log': ([PU64, I32], I32), 'probe_el_call': ([P, I32, PU64, PU64], I32),
+    'probe_el_unhook': ([], None), 'probe_el_collision_world': ([F, F, F], None), 'probe_el_log': ([PU64, I32], I32), 'probe_el_call': ([P, I32, PU64, PU64], I32),
     'probe_el_game_system': ([P], I32), 'probe_el_game_globals': ([ctypes.POINTER(ctypes.c_float)], None),
     'probe_mo_layout': ([PI32, PI32, PI32], I32), 'probe_mo_get': ([P, ctypes.c_char_p, PU64], None),
     'probe_mo_set': ([P, ctypes.c_char_p, PU64], None), 'probe_go_log': ([PU64, I32], I32),
@@ -142,7 +148,14 @@ class Elementals(tb.Buildings, Pilots):
                 uc.mem_write(block, bytes(SIZE))
         o.uc.hook_add(UC_HOOK_CODE, fresh, begin=CREATE_RETURN, end=CREATE_RETURN)
         o.stub_function(REMOVE_MECH, lambda o: elog((43, o.arg(0))), 4)
-        o.stub_function(EL_DESTRUCTION, lambda o: elog((45, o.ecx, o.arg(0), o.arg(1)), 1), 8)
+        # The collision's sample (counted: the port's world has no sound system; FIX (A), docs/fixes.md).
+        self.samples = 0
+
+        def sample(o):
+            self.samples += 1
+            return u32(-1)
+        o.stub_function(PLAY_SAMPLE, sample, 0x14)
+        o.u32(SOUND_SYSTEM, o.alloc(0x40))
 
     def write_pilot_skill(self, addr, value):
         """The pilot's gunnery (+0x24, a byte) on both sides."""
@@ -625,6 +638,16 @@ class Elementals(tb.Buildings, Pilots):
         for a in self.elementals:  # (no carrier left naming it: its address is reused)
             if a != addr and a in self.kind and self.o.r32(a + 0x8d4) == addr:
                 self.write_fields(a, [(0x8d4, bytes(4))])
+        for a in self.kind:  # (nor a collision-free object naming it, +0x4c)
+            if a != addr and self.kind[a] == ELEMENTAL and self.o.r32(a + 0x4c) == addr:
+                img, ptrs = ctypes.create_string_buffer(0x8a0), (U64 * 64)()
+                self.probe.probe_mo_get(self.o2p[a], img, ptrs)
+                ptrs[fx.POINTERS[0x4c]] = 0
+                self.probe.probe_mo_set(self.o2p[a], img.raw, ptrs)
+                self.o.u32(a + 0x4c, 0)
+        for a, pl in self.pilot_of.items():  # (nor a ram order's target, +0x94c +0x11c)
+            if a != addr and self.o.r32(pl + 0xa68) == addr:
+                self.pilot_write_pointer(pl, 0xa68, 0, None)
         pilot = self.pilot_of.pop(addr, None)
         if pilot:
             self.pilot_write_pointer(pilot, PILOT_VEHICLE, 0, None)
@@ -690,7 +713,7 @@ class Elementals(tb.Buildings, Pilots):
     def random_call(self, rng, addr, what):
         o = self.o
         fn = rng.choice((3, 4, 4, 5, 5, 5, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 20, 21, 22,
-                         22, 23, 23, 24, 0))
+                         22, 23, 23, 24, 0, 60, 60, 60, 60, 61))
         n = sum(self.item_counts(addr))
         index = rng.choice((-1, 0, 1, 2, n - 1, n, n + 1, rng.randrange(-2, n + 3)))
         name = NAMES.get(fn, str(fn))
@@ -716,6 +739,10 @@ class Elementals(tb.Buildings, Pilots):
         if fn == 5:
             a = self.random_hit(rng, addr, what)
             return a
+        if fn == 60:
+            return self.random_collision(rng, addr, what)
+        if fn == 61:
+            return self.random_destruction(rng, addr, what)
         if fn == 6 and not o.r32(addr + 0xc4):
             return  # (no interface name: the original's strlen reads through null; FIX (A))
         if fn == 6:
@@ -830,6 +857,73 @@ class Elementals(tb.Buildings, Pilots):
                 self.check(f'{what}: {name}', s32(a), c)
         self.counts[name] = self.counts.get(name, 0) + 1
         self.compare_elemental(addr, f'{what}: {name}')
+
+    def type_of(self, addr):
+        """The original's getObjectType (vtable +0x10)."""
+        return self.call(self.o.r32(self.o.r32(addr) + 0x10), ecx=addr)
+
+    def random_collision(self, rng, addr, what):
+        """ElementalType::handleCollision(addr, collider) on both sides: the collider any live object, an elemental
+        among them standing in for each class the switch takes (its class word changed, then put back); its pilot's
+        side and ram order drawn, the thresholds drawn, the collision-free object and time left from earlier calls."""
+        o, p = self.o, self.probe
+        # (a test object of another kind whose class word is a mech's or a vehicle's has no pilot: left out)
+        others = [x for x in self.kind if x != addr and (self.kind[x] == ELEMENTAL or s32(o.r32(x + 4)) not in (2, 3))]
+        if not others:
+            return
+        collider = rng.choice(others)
+        old_class = None
+        if self.kind[collider] == ELEMENTAL and rng.random() < 0.8:
+            old_class = o.read(collider + 4, 4)
+            classes = COLLIDER_CLASSES
+            if not (o.r32(collider + 0x124) and o.r32(addr + 0x124)):
+                classes = classes[2:]  # (a mech or vehicle with no pilot: the original reads +0x68 through 0; FIX (A))
+            self.write_fields(collider, [(4, struct.pack('<i', rng.choice(classes)))])
+            for who, other in ((collider, addr), (addr, collider)):
+                pilot = self.pilot_of.get(who)
+                if pilot and rng.random() < 0.5:
+                    self.pilot_write(pilot, 0x68, bytes([rng.choice((1, 0xff))]))
+                if pilot and rng.random() < 0.4:
+                    self.pilot_write(pilot, 0x94c + 0x18, struct.pack('<i', rng.choice((0x10, 0x10, 2))))
+                    self.pilot_write(pilot, 0x94c + 0xfc, struct.pack('<i', rng.choice((2, 2, 1))))
+                    target = rng.choice((other, other, 0))
+                    self.pilot_write_pointer(pilot, 0x94c + 0x11c, target, self.o2p.get(target, 0) if target else 0)
+        values = [f32(rng.choice((0.0, 5.0, 30.0, rng.uniform(0, 60)))), f32(rng.choice((0.0, 3.0, 50.0, 100.0))),
+                  f32(rng.choice((0.0, 15.0, rng.uniform(0, 45))))]
+        o.write(COLLISION_GLOBALS, struct.pack('<3f', *values))
+        p.probe_el_collision_world(*values)
+        if rng.random() < 0.3:
+            self.piece_world()
+        cls = s32(o.r32(collider + 4))
+        before = self.samples
+        a = self.call(FUNCTIONS[60], ecx=self.type_of(addr), args=(addr, collider))
+        c = p.probe_el_call(self.o2p[addr], 60, (U64 * 12)(self.o2p[collider]), (U64 * 8)())
+        self.check(f'{what}: handleCollision (class {cls})', s32(a), c)
+        key = f'handleCollision class {cls}' + (' sample' if self.samples != before else '')
+        self.counts[key] = self.counts.get(key, 0) + 1
+        if old_class is not None:
+            self.write_fields(collider, [(4, bytes(old_class))])
+        self.compare_elemental(addr, f'{what}: handleCollision (class {cls})')
+        if self.kind.get(collider) == ELEMENTAL:
+            self.compare_elemental(collider, f'{what}: handleCollision\'s collider')
+
+    def random_destruction(self, rng, addr, what):
+        """ElementalType::handleDestruction(addr, collider) on both sides (a pilot always there: with none the
+        original tells address 0 after its Fatal; FIX (A))."""
+        if not self.pilot_of.get(addr):
+            return
+        o = self.o
+        if rng.random() < 0.3:
+            self.write_fields(addr, [(0x79c, struct.pack('<i', rng.choice((0, 1))))])
+        others = [x for x in self.kind if x != addr]
+        collider = rng.choice([0] + others[:20])
+        a = self.call(FUNCTIONS[61], ecx=self.type_of(addr), args=(addr, collider))
+        c = self.probe.probe_el_call(self.o2p[addr], 61, (U64 * 12)(self.o2p.get(collider, 0) if collider else 0),
+                                     (U64 * 8)())
+        self.check(f'{what}: handleDestruction', s32(a), c)
+        edge = s32(o.r32(addr + 0x79c)) != 0
+        self.counts[f'handleDestruction edge {int(edge)}'] = self.counts.get(f'handleDestruction edge {int(edge)}', 0) + 1
+        self.compare_elemental(addr, f'{what}: handleDestruction')
 
     def random_hit(self, rng, addr, what):
         o = self.o

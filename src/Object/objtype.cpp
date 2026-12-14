@@ -105,8 +105,16 @@ int32_t ObjectType::init(File*, uint32_t) { return 0; }
 void ObjectType::destroy() {}
 
 // MCX.EXE 2.99.7.2601 @ 0x0068f4b0 ?createInstance@ObjectType@@UAEPAVBaseObject@@XZ (ObjectType::createInstance)
-// A BaseObject (0x14 bytes), inited with this type, given the next id. The objects are MC1-56's: a hook.
 GameObject* ObjectType::createInstance() { return hookCreateInstance(this); }
+
+// MCX.EXE 2.99.7.2601 @ 0x0068f4b0 (ObjectType::createInstance's body, objectTypeHooks.createInstance's default)
+GameObject* objectTypeCreateBaseObject(ObjectType* type) {
+  auto* object = new (0x14) BaseObject;
+  if (object == nullptr) return nullptr;  // FIX (A): docs/fixes.md (objectTypeCreateBaseObject)
+  object->init(type);
+  object->field08 = int32_t(NextIdNumber++);
+  return reinterpret_cast<GameObject*>(object);
+}
 
 // MCX.EXE 2.99.7.2601 @ 0x0068f6a0 ?handleCollision@ObjectType@@UAEHPAVGameObject@@0@Z (ObjectType::handleCollision)
 int32_t ObjectType::handleCollision(GameObject*, GameObject*) { return 1; }
