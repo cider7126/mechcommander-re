@@ -11,6 +11,7 @@
 #include "build_info.h"
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/launcher.h"
+#include "frontend/sdl/setup.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "network/transport.h"
 
@@ -22,7 +23,10 @@ void usage() {
       "\n"
       "  mcg [options] [game options]\n"
       "\n"
-      "  --game DIR             the game's install folder (default: the current folder)\n"
+      "  --game DIR             the game's install folder (default: the one the setup set up, else the current\n"
+      "                         folder; with none, the setup opens to find your disc, its image or your copy)\n"
+      "  --setup                open the setup (exit 0 ready, 1 cancelled, 2 failed); --setup --describe, --search,\n"
+      "                         --look PICK, --install PICK [--folder DIR]: the setup without a window, for a launcher\n"
       "  --write-dir DIR        where the game writes its files (default: this program's user folder)\n"
       "  --original             the game's own bugs left as they were (the settings file's bugfixes = 0)\n"
       "  --resolution WxH|off   show the game at W x H, sharply scaled (an upgrade, off by default); saved in the\n"
@@ -72,6 +76,7 @@ int main(int argc, char** argv) {
   {
     const std::vector<std::string> args(argv + 1, argv + argc);
     if (sdlfe::launcher::serves(args)) return sdlfe::launcher::answer(args);
+    if (sdlfe::setup::serves(args)) return sdlfe::setup::answer(args);
   }
   sdlfe::AppOptions options;
   for (int i = 1; i < argc; ++i) {
@@ -201,6 +206,10 @@ int main(int argc, char** argv) {
     }
     if (!options.commandLine.empty()) options.commandLine += ' ';
     options.commandLine += a;
+  }
+  if (options.gameDir.empty()) {
+    const int exit = sdlfe::setup::resolve(std::vector<std::string>(argv + 1, argv + argc), &options.gameDir);
+    if (exit >= 0) return exit;
   }
   return sdlfe::run_app(options);
 }

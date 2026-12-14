@@ -15,14 +15,20 @@ default.
 ## Your own copy of the game
 
 The rebuild contains none of the original's files and never will. It plays from your own copy of MechCommander Gold
-(the English release; the version this is built and checked against is the disc's `MCX.EXE` 2.99.7.2601). Point it at
-an installed copy's folder, the one holding `MCX.EXE` and `data`, with `--game`, or start it from that folder:
+(the English release; the version this is built and checked against is the disc's `MCX.EXE` 2.99.7.2601). The first
+time it starts, its setup asks for that copy: the disc, its image (`.nrg` or `.iso`, also inside a `.zip`), or the
+folder where you installed it. From a disc or an image it copies what the game needs into your own folder, as the
+original installer did, with the three movies the installer left on the CD; your copy is left as it was. An installed
+copy is played where it is and never written to. It remembers the copy, so later starts go straight to the game.
+`mcg --setup` opens the setup again to choose another.
+
+You can also name an installed copy's folder each time, which skips the setup:
 
 ```
 mcg --game "path/to/your/MechCommander Gold"
 ```
 
-`mcg --status` tells what it finds there, in one line of JSON: `files` is `ready`, `incomplete` or `missing`.
+`mcg --status` tells what it finds, in one line of JSON: `files` is `ready`, `incomplete` or `missing`.
 
 ## Playing
 

@@ -82,6 +82,40 @@ Read from `SETUP/SETUP.INS` (its strings and write calls; the installer hasn't b
 - It checks for the CD by looking on each drive letter for `data\tiles\gtiles90.pak` (and, for the original game's CD,
   `data\movies\opening.smk`).
 
+## Setup: the rebuild's own install (ours, MC1-303)
+
+The program sets itself up from the player's copy with the setup kit (`extern/re-setup-kit`, its DESIGN.md "The
+recipe"), in `src/frontend/sdl/setup.cpp`. Nothing of it is the original's.
+
+- **Finding the copy:** `MCX.EXE` is the clue for an installed copy and for the disc alike, judged a Windows program
+  and, when its SHA-256 is the disc's, version 2.99.7.2601 (any other `MCX.EXE` is asked about first). The search
+  looks at the installer's registry key (`Software\FASA Interactive\MechCommander Expansion`, `Path`), its default
+  folder (`MicroProse\MCX` under Program Files), a few common folders, and Wine and Proton prefixes.
+- **Disc or installed copy:** a disc's folder has `MCX.EXE` and `SYSTEM.CFG` at its top as an install does, so the kit
+  takes either as an install. The disc alone has `REZ.BIN`, `AUTORUN.INF` and `HIDDEN.TXT`: a folder with any of them is
+  installed from; one without them is an installed copy, played where it is and never written to.
+- **The install** lays out the disc as `SETUP.INS`'s full install does (the list above, the same rules as
+  `tools/game/make_game_dir.py`): the same files under the same folders in the disc's own names, `data/terrain/`,
+  `data/savegame/temp/` and `MPLAYNOW/MPLAYER/` made, and `system.cfg` and `prefs.cfg` written as the installer
+  writes them for a machine with more than 60 MB (CRLF). It also copies the three movies the installer leaves on the
+  CD (`OPENING.SMK`, `CLOSING.SMK`, `LOGOS1.SMK`) into `data/movies/`: the rebuild reads the CD's paths in the game's
+  own folder (`checkForCDInDrive` drops the drive letter), so with them there the opening plays and ORIGINAL CINEMA
+  is on. Installing from `game/disc` gives `game/install` file for file, plus those three movies, the setup's mark
+  (`mcg-install.txt`) and the kit's record of the files (`rebuild-files.sha256`).
+- **Sources:** a folder of the disc's files, a disc image (`.nrg`, `.iso`, `.cue`/`.bin`), or an archive holding
+  either (the reference `.zip` holds the `.nrg`). An image inside an archive is unpacked to the temporary folder, read
+  and deleted. The files read from an image have its ISO 9660 names (`README.TXT` where the folder has `Readme.txt`);
+  the game finds files in any case.
+- **Where:** the install goes into `install/` in the player's folder (the one saves and settings use, or `--write-dir`),
+  put together beside it and swapped in whole; a folder that isn't the setup's own is never written over. The folder
+  in use is kept in `setup.txt` there. A start without `--game` plays that folder, else the current folder or the
+  program's own when either holds a whole copy, else opens the setup (a run no player is at ends with a message).
+  `--setup` opens it again; `--setup --search`, `--look` and `--install` answer a launcher without a window, and
+  `--status` says so (`"setup": 1`) along with the player's folder.
+- **Whole:** a copy is ready when it has `MCX.EXE`, the five fast files, `system.cfg`, `data/art/art.pak`,
+  `data/sprites/sprites.pak` and `data/tiles/gtiles90.pak`; with some of them it is incomplete (`--status` lists what
+  is missing), with none it is missing.
+
 ## game/ and how to rebuild it
 
 ```

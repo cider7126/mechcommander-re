@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -217,6 +218,20 @@ void countFrame() {
   if (framesToRun > 0 && framesRun >= framesToRun) ::display.postQuit();
 }
 
+// MC1-303: docs/testing.md (skipmovies)
+bool (*moviePeek)(DisplayMessage*) = nullptr;
+const void* movieEscaped = nullptr;
+bool peekPastMovies(DisplayMessage* m) {
+  const void* const movie = application->smackerMovie != nullptr ? static_cast<const void*>(application->smackerMovie)
+                                                                  : static_cast<const void*>(application->smackerWindow);
+  if (movie != nullptr && movie != movieEscaped) {
+    movieEscaped = movie;
+    winput::key(0x1b, 0, false, true);
+    winput::key(0x1b, 0, false, false);
+  }
+  return moviePeek(m);
+}
+
 // UPGRADE (widescreen): docs/widescreen.md
 bool wideMissionView() { return events.mission == nullptr || (events.mission->state == 7 && events.scenario != nullptr); }
 
@@ -387,6 +402,10 @@ int run_app(const AppOptions& options) {
           script.push_back(step);
         }
       }
+    }
+    if (std::any_of(script.begin(), script.end(), [](const ScriptStep& st) { return st.command == "skipmovies"; })) {
+      moviePeek = ::display.peekMessage, movieEscaped = nullptr;  // MC1-303: docs/testing.md (skipmovies)
+      ::display.peekMessage = peekPastMovies;
     }
     if (framesToRun > 0 || !startMission.empty() || !script.empty()) {
       gameHooks.userInit = userInitLimited;

@@ -205,6 +205,10 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
   sound's real-time moments), two runs of a script play the same.
 - `STEP state` prints the turn, the clocks, the pause, the mouse buttons and the cursor's place in the frame (`mouse X Y`,
   MC1-313), then the selection and the selected units' places.
+- `STEP skipmovies` (MC1-303, at any step) presses Escape once at the start of each movie, as a player skipping it
+  does (the movies stop the script's frames while they play: the opening runs 4 minutes 14 seconds). A copy set up
+  from the disc has the opening, closing and logos movies; `game/install` lacks them, as the installer left them on
+  the CD.
 - `STEP world` prints every object that counts (not smoke, debris, lights or explosions), from the object list: its
   part, class, place, status and damage, and for a mover its pilot's order and its sensor's contacts; then camera 1's
   place, and `world F: turn T rand SEED objects N hash H`. `mcg_widescreen_battlefield_plays_the_same` compares them.

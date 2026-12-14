@@ -56,14 +56,14 @@ TEST(launcher_status_in_each_state) {
   fs::create_directories(d / "empty");
   s = L::status("mcg-v1.2.3", (d / "empty").string(), none);
   EXPECT(s.state == rekit::Status::kMissing);
-  // The program but no data folder (any case): incomplete, saying what.
+  // The program alone: incomplete, saying what is missing (any case: setup's check, tests/test_setup.cpp).
   put(d / "half" / "mcx.exe", "MZ");
   s = L::status("mcg-v1.2.3", (d / "half").string(), none);
-  EXPECT(s.state == rekit::Status::kIncomplete && s.where == (d / "half").string() && s.missing.size() == 1 &&
-         s.missing[0].find("data folder") != std::string::npos);
-  // Both there: ready; the files' version is unknown for an exe that is not the disc's.
-  put(d / "full" / "MCX.EXE", "MZ");
-  fs::create_directories(d / "full" / "DATA");
+  EXPECT(s.state == rekit::Status::kIncomplete && s.where == (d / "half").string() && !s.missing.empty());
+  // Everything the game opens at its start: ready; the files' version is unknown for an exe that is not the disc's.
+  for (const char* f : {"MCX.EXE", "ART.FST", "MISSION.FST", "MISC.FST", "TERRAIN.FST", "SHAPES.FST", "SYSTEM.CFG",
+                        "DATA/ART/ART.PAK", "DATA/SPRITES/SPRITES.PAK", "DATA/TILES/GTILES90.PAK"})
+    put(d / "full" / f, "MZ");
   s = L::status("mcg-v1.2.3", (d / "full").string(), none);
   EXPECT(s.state == rekit::Status::kReady && s.where == (d / "full").string() && s.data.empty());
   // A development build says its commit; with no update source it serves no update.
@@ -78,8 +78,9 @@ TEST(launcher_status_in_each_state) {
 #if !defined(_WIN32)
 TEST(launcher_the_program_answers_status_and_prints_json_only) {
   const fs::path d = scratch("launcher_program");
-  put(d / "game" / "MCX.EXE", "MZ");
-  fs::create_directories(d / "game" / "data");
+  for (const char* f : {"MCX.EXE", "ART.FST", "MISSION.FST", "MISC.FST", "TERRAIN.FST", "SHAPES.FST", "SYSTEM.CFG",
+                        "DATA/ART/ART.PAK", "DATA/SPRITES/SPRITES.PAK", "DATA/TILES/GTILES90.PAK"})
+    put(d / "game" / f, "MZ");
   const std::string cmd = std::string("SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy '") + MCG_PROGRAM + "' --status --game '" +
                           (d / "game").string() + "' --write-dir '" + (d / "user").string() + "' 2>/dev/null";
   std::string out;

@@ -9,17 +9,16 @@
 #include <system_error>
 
 #include "build_info.h"
+#include "frontend/sdl/setup.h"
 #include "rekit/hash.h"
 #include "rekit/program_record.h"
+#include "rekit/sdl/setup_serve.h"
 #include "rekit/sdl/update_serve.h"
 #include "rekit/sources.h"
 
 namespace sdlfe::launcher {
 namespace fs = std::filesystem;
 namespace {
-
-constexpr const char* kMcxSha256 = "5bf1fece0044874c9ec79dedafda889bf7e9f776ce54be66ea9dd386527044bb";
-constexpr const char* kMcxVersion = "2.99.7.2601";
 
 constexpr const char* kCatalogs[] = {"https://reverse-engineered.com/launcher/catalog.json",
                                      "https://raw.githubusercontent.com/telltaleatheist/mw3-re/main/catalog/games.json"};
@@ -130,16 +129,9 @@ rekit::Status status(const std::string& version, const std::string& folder, cons
   rekit::Status st;
   st.game = kId;
   st.version = program_version(version);
-  std::vector<std::string> missing;
-  const std::string exe = rekit::any_case_path(folder, "MCX.EXE");
-  if (exe.empty()) missing.push_back("the program MCX.EXE");
-  if (rekit::any_case_path(folder, "data").empty()) missing.push_back("the data folder");
-  if (missing.empty()) {
-    st.state = rekit::Status::kReady, st.where = folder;
-    if (rekit::sha256_path_hex(fs::path(exe)) == kMcxSha256) st.data = kMcxVersion;
-  } else if (missing.size() < 2) {
-    st.state = rekit::Status::kIncomplete, st.where = folder, st.missing = missing;
-  }
+  const setup::Check c = setup::check(folder);
+  st.state = c.state;
+  if (c.state != rekit::Status::kMissing) st.where = folder, st.data = c.version, st.missing = c.missing;
   st.update = rekit::sdl::served_update(src);
   st.update_failed = rekit::sdl::update_failed_words(src);
   return st;
@@ -159,7 +151,18 @@ int answer(const std::vector<std::string>& args) {
     return rekit::sdl::serve_update(src, kind, user, std::vector<std::string>(args.begin() + static_cast<long>(at) + 1, args.end()));
   }
   const rekit::sdl::UpdateSource src = updateSource(version, kind, file, "");
-  std::printf("%s\n", rekit::status_json(status(version, gameFolder(args), src)).c_str());
+  const std::string user = setup::userFolder(args);
+  std::string folder = gameFolder(args);
+  if (option(args, "--game").empty())
+    for (const std::string& dir : {setup::remembered(user), folder})
+      if (!dir.empty() && setup::check(dir).state == rekit::Status::kReady) {
+        folder = dir;
+        break;
+      }
+  rekit::Status st = status(version, folder, src);
+  st.setup = rekit::sdl::served_setup(setup::kitGame());
+  st.user = user;
+  std::printf("%s\n", rekit::status_json(st).c_str());
   std::fflush(stdout);
   return 0;
 }

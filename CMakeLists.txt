@@ -449,6 +449,7 @@ if(TARGET SDL3::SDL3)
     src/frontend/sdl/display_sdl.cpp
     src/frontend/sdl/launcher.cpp
     src/frontend/sdl/net_enet.cpp
+    src/frontend/sdl/setup.cpp
   )
   target_include_directories(mcgsdl PUBLIC src)
   target_link_libraries(mcgsdl PUBLIC mcgcore rekit_sdl SDL3::SDL3 enet)
@@ -472,6 +473,7 @@ if(TARGET SDL3::SDL3)
     tests/test_window.cpp
     tests/test_launcher.cpp
     tests/test_net_enet.cpp
+    tests/test_setup.cpp
     tests/test_dpobject.cpp
   )
   target_include_directories(mcgsdltests PRIVATE tests extern/re-setup-kit/tests extern/re-setup-kit/third_party)
