@@ -1,3 +1,4 @@
+#include "upgrades/widescreen/widescreen.h"
 #include "logistics/logrep.h"
 
 #include <cstdio>
@@ -91,7 +92,8 @@ void RepairScreen::init() {
   timerOn = 0;
   selectedMech = nullptr;
   selectedVehicle = nullptr;
-  uint32_t error = uint32_t(lObject::init(0, 0, 0x280, 0x1e0, nullptr, nullptr));
+  // UPGRADE (widescreen): docs/widescreen-screens.md
+  uint32_t error = uint32_t(lObject::init(0, 0, 0x280 + upgrades::widescreen::panelExtra(), 0x1e0, nullptr, nullptr));
   Assert(error == 0, error, "Unable to init repair screen", nullptr);
   char path[0x100];
   std::snprintf(path, sizeof path, "%slogart\\lsrbk00.tga", artPath);

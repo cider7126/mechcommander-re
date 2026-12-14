@@ -1,7 +1,9 @@
 #include "logistics/lport.h"
+#include "upgrades/widescreen/widescreen.h"
 
 #include <cstdio>
 #include <cstring>
+#include <vector>
 
 #include "Lib/File.h"
 #include "Lib/Heap.h"
@@ -87,11 +89,18 @@ int32_t lPort::init(const char* fileName) {
     std::memcpy(&w, data + 0xc, 2);
     std::memcpy(&h, data + 0xe, 2);
   }
+  std::vector<uint8_t> widened;  // UPGRADE (widescreen): docs/widescreen-screens.md (MC1-345)
+  const uint8_t* pixels = data + 0x312;
+  if (size >= 0x312 + uint32_t(int32_t(h) * int32_t(w)) &&
+      upgrades::widescreen::widenPanel(fileName, pixels, w, h, upgrades::widescreen::panelExtra(), widened)) {
+    w = int16_t(w + upgrades::widescreen::panelExtra());
+    pixels = widened.data();
+  }
   if (const int32_t error = init(int32_t(w), int32_t(h), -1)) return error;
   uint32_t count = uint32_t(int32_t(h) * int32_t(w));
-  const uint32_t has = size > 0x312 ? size - 0x312 : 0;
+  const uint32_t has = widened.empty() ? (size > 0x312 ? size - 0x312 : 0) : count;
   if (count > has) count = has;
-  std::memcpy(frameValue->window->buffer, data + 0x312, count);
+  std::memcpy(frameValue->window->buffer, pixels, count);
   logisticsHeap->free(data);
   return 0;
 }

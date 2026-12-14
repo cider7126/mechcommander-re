@@ -2500,27 +2500,34 @@ TEST(mcg_widescreen_campaign) {
       const uint8_t* rgb = &tga[18 + size_t(c) * 3];
       return uint32_t(rgb[2]) << 16 | uint32_t(rgb[1]) << 8 | rgb[0];
     };
-    const int32_t sw = mission ? fw : 640, sh = 480;
+    // The mission and the four widened screens (briefing, purchasing, mech bay, lobby: MC1-345) show the whole 854x480;
+    // every other screen is the original's 640x480 in the middle of 854 columns, black beside it (MC1-337).
+    const bool panel = i >= 2 && (k == 0 || k == 5);
+    const bool whole = mission || panel;
+    const int32_t sw = fw, sh = 480, offset = whole ? 0 : (fw - 640) / 2, cols = whole ? fw : 640;
     const ws::Fit f = ws::fit(ow, oh, sw, sh);
     int32_t same = 0, tried = 0, dark = 0, bars = 0;
     for (int32_t fy = 4; fy < sh; fy += 16)
-      for (int32_t fx = 4; fx < sw; fx += 16) {
+      for (int32_t fx = 4; fx < cols; fx += 16) {
         float ox = 0, oy = 0;
-        ws::toOutput(f, sw, sh, fx, fy, &ox, &oy);
+        ws::toOutput(f, sw, sh, fx + offset, fy, &ox, &oy);
         ++tried;
         if (at(int32_t(ox), int32_t(oy)) == frame(fx, fy)) ++same;
       }
     for (int32_t y = 0; y < oh; y += 37)
-      for (int32_t x = 0; x < ow; x += 23)
-        if (x < f.x || x >= f.x + f.w) {
+      for (int32_t x = 0; x < ow; x += 23) {
+        int32_t cx = 0, cy = 0;
+        ws::toFrame(f, sw, sh, float(x), float(y), &cx, &cy);
+        if (!whole && (cx < offset || cx >= offset + 640)) {
           ++bars;
           if (at(x, y) == 0) ++dark;
         }
+      }
     EXPECT(same * 10 >= tried * 8);
-    EXPECT(mission ? bars == 0 : bars > 100 && dark == bars);
+    EXPECT(whole ? bars == 0 : bars > 100 && dark == bars);
     if (same * 10 < tried * 8 || dark != bars)
       std::printf("  shot %d (%s): %d of %d frame pixels in place, %d of %d bar pixels black\n", i,
-                  mission ? "mission" : "screen", same, tried, dark, bars);
+                  mission ? "mission" : panel ? "panel screen" : "screen", same, tried, dark, bars);
     SDL_DestroySurface(shot);
   }
 }

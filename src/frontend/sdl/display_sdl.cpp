@@ -184,7 +184,10 @@ void fewerDrawables() {
 
 // UPGRADE (widescreen): docs/widescreen-screens.md (MC1-337). Off the mission view the 640 screen (the top left of the
 // frame) sits in the middle of up to 854 shown columns; the columns either side are black.
-int32_t sourceW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, 640); }
+int32_t sourceW() {
+  if (ws::wholeFrameShown()) return texWidth;
+  return std::min(texWidth, ws::panelScreenUp() ? 640 + ws::panelExtra() : 640);  // MC1-345: a widened screen
+}
 int32_t shownW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, ws::kScreenColumns); }
 int32_t shownOffset() { return (shownW() - sourceW()) / 2; }
 int32_t shownH() { return ws::wholeFrameShown() ? texHeight : std::min(texHeight, 480); }

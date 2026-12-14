@@ -1,10 +1,12 @@
 // The widescreen upgrade's setting and its arithmetic (src/upgrades/widescreen, docs/widescreen.md): ours, not the
 // original's.
+#include <array>
 #include <filesystem>
 #include <new>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "check.h"
 #include "fixes/fixes.h"
@@ -211,4 +213,51 @@ TEST(widescreen_default_follows_the_desktop) {
   ws::settings() = {};
   EXPECT(mcfix::readSettings(path) && ws::settings().off && !ws::enabled());
   ws::settings() = saved;
+}
+
+// MC1-345: the four screens' backgrounds widened. A picture whose pixel is its own column (low byte) and row (high
+// byte, folded) shows where every pixel went: left of the cut unchanged, the new columns the band forward then reversed
+// (the mock-ups' recipe, tools/widescreen_screens.py), the rest moved right by the extra. Other names, sizes and an
+// extra of 0 are left alone.
+TEST(widescreen_panel_background_is_widened_by_its_bands) {
+  namespace ws = upgrades::widescreen;
+  std::vector<uint8_t> source(640 * 480);
+  for (int32_t y = 0; y < 480; ++y)
+    for (int32_t x = 0; x < 640; ++x) source[size_t(y) * 640 + x] = uint8_t(x * 7 + y * 13);
+  struct Case {
+    const char* file;
+    std::vector<std::array<int32_t, 5>> bands;  // y0, y1, cut, b0, b1
+  };
+  const std::vector<Case> cases = {
+      {"logart\\lsbbk00.tga", {{0, 16, 420, 380, 410}, {16, 312, 506, 480, 500}, {312, 365, 506, 508, 524}, {365, 480, 450, 405, 420}}},
+      {"LSPBK00.TGA", {{0, 16, 420, 380, 410}, {16, 480, 480, 466, 486}}},
+      {"lsrbk00.tga", {{0, 16, 420, 380, 410}, {16, 480, 438, 398, 410}}},
+      {"Ses_bk00.tga", {{0, 16, 440, 445, 475}, {16, 250, 500, 490, 510}, {250, 480, 424, 421, 428}}},
+  };
+  for (const int32_t extra : {214, 128}) {
+    for (const Case& c : cases) {
+      std::vector<uint8_t> out;
+      EXPECT(ws::widenPanel(c.file, source.data(), 640, 480, extra, out));
+      EXPECT(out.size() == size_t(640 + extra) * 480);
+      if (out.size() != size_t(640 + extra) * 480) continue;
+      int32_t wrong = 0;
+      for (const auto& b : c.bands)
+        for (int32_t y = b[0]; y < b[1]; ++y) {
+          const uint8_t* from = &source[size_t(y) * 640];
+          const uint8_t* to = &out[size_t(y) * (640 + extra)];
+          for (int32_t x = 0; x < b[2]; ++x) wrong += to[x] != from[x];
+          const int32_t width = b[4] - b[3];
+          for (int32_t i = 0; i < extra; ++i) {
+            const int32_t k = i % (2 * width);
+            wrong += to[b[2] + i] != from[b[3] + (k < width ? k : 2 * width - 1 - k)];
+          }
+          for (int32_t x = b[2]; x < 640; ++x) wrong += to[x + extra] != from[x];
+        }
+      EXPECT(wrong == 0);
+    }
+  }
+  std::vector<uint8_t> out;
+  EXPECT(!ws::widenPanel("mm_bkgd.tga", source.data(), 640, 480, 214, out));
+  EXPECT(!ws::widenPanel("lsbbk00.tga", source.data(), 640, 480, 0, out));
+  EXPECT(!ws::widenPanel("lsbbk00.tga", source.data(), 412, 462, 214, out));
 }

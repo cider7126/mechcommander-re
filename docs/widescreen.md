@@ -222,6 +222,18 @@ its edge in a margin: the pointer can cross a margin, a button press there does 
 so a drag that ends there lets go). The hardware cursor and `warpCursor` add the margin back. The columns beside the
 screen are filled by the stories that follow (the widened panels, the menu painting).
 
+MC1-345 widens the four screens that hold a main pane (briefing, purchasing, mech bay, lobby) by `panelExtra()` columns
+(`min(frame width, 854) - 640`: 214 at 16:9, 128 at 16:10, none at 4:3 or with the upgrade off). Each screen's init
+asks for `640 + panelExtra()` (`BriefingScreen::init` 0x006da4c0, `PurchaseScreen::init` 0x007064c0,
+`RepairScreen::init` 0x00707410, the session screen in `Logistics::init`), and `lPort::init(name)` loads its
+background (`lsbbk00`, `lspbk00`, `lsrbk00`, `ses_bk00`) through `widenPanel`, the recipe of `tools/widescreen_screens.py`
+(variant B, docs/widescreen-screens.md): a band of the picture's own pixels, cut at one column per run of rows,
+mirrored and tiled across the new columns. While one of the four is the current screen (`panelScreenView`, set in
+`app.cpp`) the window shows its whole width, so the screen fills it with no margin. Nothing else on them moves in
+this story: the controls keep their 640 positions until MC1-346 (briefing), MC1-347 (purchasing and mech bay) and
+MC1-348 (lobby). The script's `rects` command prints the screen and every object under it with its place and size
+(`rect <class> x y w h`), the dump those stories read their positions from.
+
 ### What the scan's hits are
 
 `python3 tools/widescreen_scan.py` lists 182 instructions. Outside the C runtime, after dropping a symbol's offset

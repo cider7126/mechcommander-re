@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "upgrades/widescreen/widescreen.h"
 #include "Camera/camera.h"
 #include "netsession.h"
 #include "network/multplyr.h"
@@ -649,6 +650,44 @@ aEvent at(int32_t type, int32_t x, int32_t y) {
 // docs/fixes.md): an lObject given a port drawn, displayed and filled; a picture file too short or its name too long;
 // a pane's thumb and pressed arrows outside its bar (a pane 10 high, one resized taller); a first child 0 high; no
 // parent; the logistics heap full; a bar tile 0 high; lObject::init over itself.
+// MC1-345: with the panels widened by 214 columns, lPort::init(name) loads each of the four screens' pictures 854 wide
+// (the new columns made from the picture's own pixels), and any other picture as it was.
+TEST(gui_logistics_panel_picture_loads_widened) {
+  Gui g;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/gui_logistics_panel_picture_loads_widened";
+  std::filesystem::create_directories(dir);
+  char savedArt[sizeof artPath];
+  std::memcpy(savedArt, artPath, sizeof artPath);
+  artPath[0] = 0;
+  const std::filesystem::path savedDir = std::filesystem::current_path();
+  std::filesystem::current_path(dir);
+  logisticsHeap = new UserHeap;
+  EXPECT(logisticsHeap->init(0x400000, "LogisticsHeap") == 0);
+  writePicture(dir + "/lsbbk00.tga", 640, 480, 9);
+  writePicture(dir + "/other.tga", 640, 480, 9);
+  upgrades::widescreen::setPanelExtra(214);
+  lPort* wide = new lPort;
+  EXPECT(wide->init("lsbbk00.tga") == 0);
+  EXPECT(wide->width() == 854 && wide->height() == 480);
+  const uint8_t* bits = wide->bitmap()->buffer;
+  EXPECT(bits != nullptr && bits[0] == 9 && bits[853] == 9 && bits[479 * 854 + 853] == 9);
+  lPort* plain = new lPort;
+  EXPECT(plain->init("other.tga") == 0);
+  EXPECT(plain->width() == 640 && plain->height() == 480);
+  upgrades::widescreen::setPanelExtra(0);
+  lPort* off = new lPort;
+  EXPECT(off->init("lsbbk00.tga") == 0);
+  EXPECT(off->width() == 640);
+  upgrades::widescreen::setPanelExtra(-1);
+  delete wide;
+  delete plain;
+  delete off;
+  std::filesystem::current_path(savedDir);
+  std::memcpy(artPath, savedArt, sizeof artPath);
+  delete logisticsHeap;
+  logisticsHeap = nullptr;
+}
+
 TEST(gui_logistics_guards) {
   Gui g;
   const std::string dir = std::string(MCG_TEST_TMP) + "/gui_logistics_guards";

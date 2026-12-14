@@ -9,6 +9,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <typeinfo>
 #include <vector>
 
 #include "HonorB.h"
@@ -35,6 +36,8 @@
 #include "crt/strcmpi.h"
 #include "gui/winput.h"
 #include "logistics/loggen.h"
+#include "logistics/logbri.h"
+#include "logistics/logpur.h"
 #include "iface/iface.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
@@ -113,6 +116,14 @@ bool scriptWaiting(int32_t step) {
   return false;
 }
 
+// MC1-345: the rectangle of the screen and of each object under it, in screen coordinates (the script's `rects`).
+void dumpRects(aObject* object, int32_t depth) {
+  if (object == nullptr) return;
+  std::fprintf(stderr, "rect %*s%s %d %d %d %d\n", depth * 2, "", typeid(*object).name(), int(object->globalX()), int(object->globalY()),
+               int(object->width()), int(object->height()));
+  for (int32_t i = 0; i < object->numberOfChildren(); ++i) dumpRects(object->childList[i], depth + 1);
+}
+
 void runScript(int32_t frame) {
   reportScriptStates(frame);
   if (scriptWaiting(frame - scriptHeld)) {
@@ -170,6 +181,8 @@ void runScript(int32_t frame) {
             std::fprintf(stderr, "  part %d at %.1f %.1f %.1f\n", int(in->selected[i]), double(p.x), double(p.y), double(p.z));
           }
       }
+    } else if (s.command == "rects") {  // MC1-345: docs/testing.md
+      dumpRects(logFields.currentScreen, 0);
     } else if (s.command == "steady") {  // MC1-312: docs/testing.md
       scenarioHooks.timeGetTime = [] { return uint32_t(events.turn) * 100u / 3u; };
       ::display.tickCount = [] { return uint32_t(framesRun) * 100u / 3u; };
@@ -235,6 +248,14 @@ bool peekPastMovies(DisplayMessage* m) {
     winput::key(0x1b, 0, false, false);
   }
   return moviePeek(m);
+}
+
+// UPGRADE (widescreen): docs/widescreen.md
+bool widePanelScreen() {
+  const aObject* screen = logFields.currentScreen;
+  return screen != nullptr && (screen == static_cast<const aObject*>(logFields.briefingScreen) ||
+                               screen == static_cast<const aObject*>(logFields.purchaseScreen) ||
+                               screen == static_cast<const aObject*>(logFields.labScreen) || screen == logFields.sessionScreen);
 }
 
 // UPGRADE (widescreen): docs/widescreen.md
@@ -398,6 +419,7 @@ int run_app(const AppOptions& options) {
     if (upgrades::widescreen::enabled()) {  // UPGRADE (widescreen): docs/widescreen.md
       gameHooks.systemInit = wideSystemInit;
       upgrades::widescreen::wholeFrameView() = wideMissionView;
+      upgrades::widescreen::panelScreenView() = widePanelScreen;
     }
     framesToRun = options.frames;
     frameHook = options.eachFrame;
@@ -440,6 +462,7 @@ int run_app(const AppOptions& options) {
   display = headlessDisplay();
   gameHooks = GameHooks{};
   upgrades::widescreen::wholeFrameView() = nullptr;
+  upgrades::widescreen::panelScreenView() = nullptr;
   scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;

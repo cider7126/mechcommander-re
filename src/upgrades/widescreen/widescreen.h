@@ -2,6 +2,7 @@
 // UPGRADE (widescreen): docs/widescreen.md
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace upgrades::widescreen {
 
@@ -27,6 +28,17 @@ bool save(const std::string& path, const Settings& s);
 void frameSize(const Settings& s, int32_t* w, int32_t* h);
 bool (*&wholeFrameView())();
 bool wholeFrameShown();
+
+// MC1-345: the briefing, purchasing, mech bay and lobby screens widened (docs/widescreen-screens.md, variant B).
+// The columns added to each of the four: the shown columns (at most kScreenColumns) less the screen's 640, 0 when off.
+int32_t panelExtra();
+void setPanelExtra(int32_t extra);  // -1 returns to the settings' value
+// True while one of the four screens is on the screen: the window then shows its 640 + panelExtra() columns whole.
+bool (*&panelScreenView())();
+bool panelScreenUp();
+// A screen's background widened: `source` is w x h 8-bit pixels; `out` becomes (w + extra) x h. False for a file that
+// is none of the four.
+bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32_t h, int32_t extra, std::vector<uint8_t>& out);
 
 bool beyondOriginal(int32_t x, int32_t y);
 int ownRand();

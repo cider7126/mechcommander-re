@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "upgrades/widescreen/widescreen.h"
 #include "HonorB.h"
 #include "main.h"
 #include "Lib/Cident.h"
@@ -350,7 +351,8 @@ void Logistics::initFileScreens(InitPrep& p) {
     Assert(r == 0, r, " Unable to start save screen ", nullptr);
     pref->setEventRoutine(logInitHooks.prefScreen);
     // FIX (A): docs/fixes.md (Logistics::init): no session screen reads as nothing to place.
-    if (logFields.sessionScreen != nullptr) logFields.sessionScreen->init(0, 0, 0x280, 0x1e0, nullptr);
+    // UPGRADE (widescreen): docs/widescreen-screens.md
+    if (logFields.sessionScreen != nullptr) logFields.sessionScreen->init(0, 0, 0x280 + upgrades::widescreen::panelExtra(), 0x1e0, nullptr);
   }
   showLogScreen(0, 0);
 }

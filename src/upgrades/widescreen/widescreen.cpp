@@ -3,6 +3,7 @@
 #include "upgrades/widescreen/battlefield.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -96,6 +97,70 @@ bool (*&wholeFrameView())() {
 }
 
 bool wholeFrameShown() { return wholeFrameView() == nullptr || wholeFrameView()(); }
+
+namespace {
+int32_t panelExtraOverride = -1;
+
+struct PanelBand {
+  int32_t y0, y1, cut, b0, b1;
+};
+struct PanelFile {
+  const char* name;
+  std::vector<PanelBand> bands;
+};
+// The cut and the band for each run of rows (tools/widescreen_screens.py VARIANT_B, which the mock-ups were made with).
+const std::vector<PanelFile>& panelFiles() {
+  static const std::vector<PanelFile> files = {
+      {"lsbbk00.tga", {{0, 16, 420, 380, 410}, {16, 312, 506, 480, 500}, {312, 365, 506, 508, 524}, {365, 480, 450, 405, 420}}},
+      {"lspbk00.tga", {{0, 16, 420, 380, 410}, {16, 480, 480, 466, 486}}},
+      {"lsrbk00.tga", {{0, 16, 420, 380, 410}, {16, 480, 438, 398, 410}}},
+      {"ses_bk00.tga", {{0, 16, 440, 445, 475}, {16, 250, 500, 490, 510}, {250, 480, 424, 421, 428}}},
+  };
+  return files;
+}
+}  // namespace
+
+int32_t panelExtra() {
+  if (panelExtraOverride >= 0) return panelExtraOverride;
+  if (!enabled()) return 0;
+  int32_t w = 0, h = 0;
+  frameSize(settings(), &w, &h);
+  return std::max<int32_t>(0, std::min(w, kScreenColumns) - 640) & ~1;
+}
+
+void setPanelExtra(int32_t extra) { panelExtraOverride = extra; }
+
+bool (*&panelScreenView())() {
+  static bool (*view)() = nullptr;
+  return view;
+}
+
+bool panelScreenUp() { return panelExtra() > 0 && panelScreenView() != nullptr && panelScreenView()(); }
+
+bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32_t h, int32_t extra, std::vector<uint8_t>& out) {
+  std::string name = file.substr(file.find_last_of("\\/") + 1);
+  for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
+  const PanelFile* found = nullptr;
+  for (const PanelFile& f : panelFiles())
+    if (name == f.name) found = &f;
+  if (!found || extra <= 0 || w != 640 || h != 480) return false;
+  const int32_t wide = w + extra;
+  out.assign(size_t(wide) * size_t(h), 0);
+  for (const PanelBand& band : found->bands) {
+    for (int32_t y = band.y0; y < band.y1 && y < h; ++y) {
+      const uint8_t* row = source + size_t(y) * w;
+      uint8_t* to = out.data() + size_t(y) * wide;
+      std::copy(row, row + band.cut, to);
+      const int32_t width = band.b1 - band.b0;
+      for (int32_t i = 0; i < extra; ++i) {  // the band, then the band reversed, again and again
+        const int32_t k = i % (2 * width);
+        to[band.cut + i] = row[band.b0 + (k < width ? k : 2 * width - 1 - k)];
+      }
+      std::copy(row + band.cut, row + w, to + band.cut + extra);
+    }
+  }
+  return true;
+}
 
 bool beyondOriginal(int32_t x, int32_t y) { return enabled() && (x >= 640 || y >= 480); }
 

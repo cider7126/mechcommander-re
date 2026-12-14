@@ -51,6 +51,11 @@ object's rectangle:
 Variant B's changes touch ported original code (positions that are the original's), so each is a `FIX (A)`-style departure
 behind the widescreen switch and a row in `docs/fixes.md`; variant A touches none of it.
 
+The payload list's clip (checked for MC1-345): `MechRepairBlock::setInventory` 0x0071c8b0 makes the list's port
+`scroll->width() - 0xd` wide (`list->init(scroll->width() - 0xd, ...)`) and draws each line into it with `VFX_string_draw`, so
+a line longer than the port is cut at the port's right edge, as a long weapon name is at 640 ("ST SR Missile Pac" at the
+card's edge). The port follows the scroll pane's own width, so a pane widened by B3 clips at its new edge and shows the whole line.
+
 ## The screens
 
 13 screens in the original's own front end and logistics code, on six backgrounds. Backgrounds are 8-bit TGAs in `ART.FST`
