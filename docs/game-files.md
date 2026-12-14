@@ -111,7 +111,8 @@ recipe"), in `src/frontend/sdl/setup.cpp`. Nothing of it is the original's.
   in use is kept in `setup.txt` there. A start without `--game` plays that folder, else the current folder or the
   program's own when either holds a whole copy, else opens the setup (a run no player is at ends with a message).
   `--setup` opens it again; `--setup --search`, `--look` and `--install` answer a launcher without a window, and
-  `--status` says so (`"setup": 1`) along with the player's folder.
+  `--status` says so (`"setup": 1`) along with the player's folder, which it names without making it (the path
+  SDL's `SDL_GetPrefPath` gives, worked out from the environment: `SDL_GetPrefPath` creates the folder).
 - **Whole:** a copy is ready when it has `MCX.EXE`, the five fast files, `system.cfg`, `data/art/art.pak`,
   `data/sprites/sprites.pak` and `data/tiles/gtiles90.pak`; with some of them it is incomplete (`--status` lists what
   is missing), with none it is missing.

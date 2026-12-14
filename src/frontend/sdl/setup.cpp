@@ -417,10 +417,23 @@ Installed install(const rekit::Found& found, const std::string& out,
 }
 
 std::string userFolder(const std::vector<std::string>& args) {
-  std::string user = option(args, "--write-dir");
-  if (user.empty())
-    if (char* pref = SDL_GetPrefPath(nullptr, mcg::program_name())) user = pref, SDL_free(pref);
-  return user;
+  const std::string given = option(args, "--write-dir");
+  if (!given.empty()) return given;
+  const auto env = [](const char* name) -> std::string {
+    const char* v = SDL_getenv(name);
+    return v != nullptr ? v : "";
+  };
+  std::string base;
+#if defined(_WIN32)
+  base = env("APPDATA");
+#elif defined(__APPLE__)
+  if (!env("HOME").empty()) base = env("HOME") + "/Library/Application Support";
+#else
+  base = env("XDG_DATA_HOME");
+  if (base.empty() && !env("HOME").empty()) base = env("HOME") + "/.local/share";
+#endif
+  if (base.empty()) return "";
+  return (fs::path(base) / mcg::program_name()).string() + char(fs::path::preferred_separator);
 }
 
 std::string defaultInstall(const std::string& user) {

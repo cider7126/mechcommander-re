@@ -261,6 +261,20 @@ TEST(mcg_plain_start_with_no_files_opens_the_setup) {
   EXPECT(status == 0 && out.find("\"state\": \"missing\"") != std::string::npos && out.find("\"setup\": 1") != std::string::npos);
 }
 
+// --status is the launcher's ask: it names the player's folder and the copy set up there, but makes nothing.
+TEST(mcg_status_without_a_write_dir_writes_nothing) {
+  const fs::path d = scratch("setup_status_writes_nothing");
+  fs::create_directories(d / "home");
+  const std::string env = "HOME='" + (d / "home").string() + "' XDG_DATA_HOME='" + (d / "home/share").string() +
+                          "' APPDATA='" + (d / "home/appdata").string() + "'";
+  int status = -1;
+  const std::string out = runIn(d, env, "--status", status);
+  EXPECT(status == 0 && out.find("\"state\": \"missing\"") != std::string::npos);
+  EXPECT(out.find("MechCommander Gold Rebuild") != std::string::npos && out.find((d / "home").string()) != std::string::npos);
+  EXPECT(fs::is_empty(d / "home"));
+  if (!fs::is_empty(d / "home")) std::printf("%s\n", out.c_str());
+}
+
 TEST(mcg_setup_from_the_players_copy_reaches_the_main_menu) {
   const fs::path game = fs::path(MCG_GAME_DIR);
   const char* home = std::getenv("HOME");
