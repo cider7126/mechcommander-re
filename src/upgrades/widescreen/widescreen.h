@@ -6,6 +6,7 @@
 namespace upgrades::widescreen {
 
 constexpr bool kDefaultOn = true;
+constexpr int32_t kScreenColumns = 854;  // the most columns the menu, briefing and logistics screens show (16:9 at 480 rows)
 
 struct Settings {
   int32_t width = 0;

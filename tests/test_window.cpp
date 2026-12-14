@@ -2093,7 +2093,8 @@ TEST(sdl_widescreen_mouse_through_the_window) {
   display.close();
   // MC1-313: the frame at the output's shape (854x480 at 16:9, 640x512 at 5:4): its corners, its middle and a point in
   // its right side past the original's 640 columns
-  for (const auto& out : {std::pair{1920, 1080}, std::pair{3840, 2160}, std::pair{1280, 1024}}) {
+  for (const auto& out : {std::pair{1920, 1080}, std::pair{3840, 2160}, std::pair{1280, 1024}, std::pair{1280, 800},
+                          std::pair{2560, 1080}, std::pair{1280, 960}}) {
     ws::settings() = {out.first, out.second};
     int32_t fw = 0, fh = 0;
     ws::frameSize(ws::settings(), &fw, &fh);
@@ -2109,20 +2110,98 @@ TEST(sdl_widescreen_mouse_through_the_window) {
     at(fw - 1, fh - 1, fw - 1, fh - 1);
     at(fw / 2, fh / 2, fw / 2, fh / 2);
     at(fw - 54, 300, fw - 54, 300);
-    // MC1-314: off the mission view, the frame's 640x480 centered: its corners and middle, the bars clamped to it
+    // MC1-314, MC1-337: off the mission view, the frame's 640x480 screen in the middle of up to 854 shown columns: its
+    // corners and middle, the columns beside it clamped to it
     ws::wholeFrameView() = [] { return false; };
-    const ws::Fit g = ws::fit(out.first, out.second, 640, 480);
-    const auto in = [&](float ox, float oy, int32_t wantX, int32_t wantY) {
+    const int32_t srcW = std::min(fw, 640), shownW = std::min(fw, ws::kScreenColumns), shownH = std::min(fh, 480);
+    const int32_t margin = (shownW - srcW) / 2;
+    const ws::Fit g = ws::fit(out.first, out.second, shownW, shownH);
+    const auto in = [&](int32_t px, int32_t py, int32_t wantX, int32_t wantY) {
+      float ox = 0, oy = 0;
+      ws::toOutput(g, shownW, shownH, px + margin, py, &ox, &oy);
       int32_t mx = -1, my = -1;
       EXPECT(sdlfe::mouseFromWindow(ox, oy, &mx, &my) && mx == wantX && my == wantY);
     };
-    in(float(g.x) + 0.25f, float(g.y) + 0.25f, 0, 0);
-    in(float(g.x + g.w) - 0.25f, float(g.y + g.h) - 0.25f, 639, 479);
-    in(float(g.x) + g.w / 2.0f, float(g.y) + g.h / 2.0f, 320, 240);
-    in(float(out.first - 1), float(out.second / 2), 639, (out.second / 2 - g.y) * 480 / g.h);
+    in(0, 0, 0, 0);
+    in(srcW - 1, 479, srcW - 1, 479);
+    in(320, 240, 320, 240);
+    float lx = 0, ly = 0;
+    ws::toOutput(g, shownW, shownH, 0, 100, &lx, &ly);
+    int32_t mx = -1, my = -1;
+    EXPECT(sdlfe::mouseFromWindow(float(g.x) + 0.25f, ly, &mx, &my) && mx == 0);  // the left margin
+    EXPECT(sdlfe::mouseFromWindow(float(g.x + g.w) - 0.25f, ly, &mx, &my) && mx == srcW - 1);  // the right margin
     ws::wholeFrameView() = nullptr;
     display.close();
   }
+  ws::settings() = savedSetting;
+  display = saved;
+}
+
+// MC1-337: off the mission view the 640 screen shows in the middle of up to 854 columns, black beside it: the output's
+// columns at the 16:9 frame's left margin are black and the screen's first and last columns sit 107 columns in; a
+// click in the margin is not the game's, one on the screen is.
+TEST(sdl_widescreen_shows_the_screen_in_the_middle_of_854_columns) {
+  headless();
+  namespace ws = upgrades::widescreen;
+  const Display saved = display;
+  const ws::Settings savedSetting = ws::settings();
+  sdlfe::useSdlDisplay();
+  ws::settings() = {1920, 1080};
+  int32_t fw = 0, fh = 0;
+  ws::frameSize(ws::settings(), &fw, &fh);
+  EXPECT(fw == 854 && fh == 480);
+  EXPECT(display.open("mcg widescreen", fw, fh, false));
+  ws::wholeFrameView() = [] { return false; };
+  std::vector<uint8_t> pixels(size_t(fw) * size_t(fh), 1), colors(1024, 0);
+  colors[4] = 255;  // index 1: blue 255, as the lut reads each color's first byte as the low one
+  const std::string path = std::string(MCG_TEST_TMP) + "/mc1_337_out.bmp";
+  sdlfe::requestOutputShot(path);
+  display.present(pixels.data(), fw, fh, colors.data());
+  SDL_Surface* shot = SDL_LoadBMP(path.c_str());
+  EXPECT(shot != nullptr);
+  if (shot) {
+    const ws::Fit f = ws::fit(1920, 1080, 854, 480);
+    const auto at = [&](double column) {
+      const int32_t x = int32_t(f.x + column * f.w / 854.0), y = f.y + f.h / 2;
+      Uint8 r = 0, g = 0, b = 0;
+      SDL_ReadSurfacePixel(shot, x, y, &r, &g, &b, nullptr);
+      return int32_t(b) + int32_t(r) + int32_t(g);
+    };
+    EXPECT(at(2) == 0 && at(100) == 0);        // the left margin
+    EXPECT(at(110) != 0 && at(740) != 0);      // the screen
+    EXPECT(at(751) == 0 && at(850) == 0);      // the right margin
+    SDL_DestroySurface(shot);
+  }
+  const ws::Fit f = ws::fit(1920, 1080, 854, 480);
+  float ox = 0, oy = 0;
+  ws::toOutput(f, 854, 480, 50, 200, &ox, &oy);  // in the left margin
+  int32_t mx = -1, my = -1;
+  EXPECT(sdlfe::mouseFromWindow(ox, oy, &mx, &my) && mx == 0);
+  int windows = 0;
+  SDL_Window** all = SDL_GetWindows(&windows);
+  const SDL_WindowID id = all && windows > 0 ? SDL_GetWindowID(all[0]) : 0;
+  SDL_free(all);
+  const auto clicks = [&](double column) {
+    float cx = 0, cy = 0;
+    ws::toOutput(f, 854, 480, int32_t(column), 200, &cx, &cy);
+    float wx = cx, wy = cy;
+    SDL_Event e{};
+    e.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.windowID = id;
+    e.button.button = SDL_BUTTON_LEFT;
+    e.button.down = true;
+    e.button.clicks = 1;
+    e.button.x = wx, e.button.y = wy;
+    SDL_PushEvent(&e);
+    int seen = 0;
+    DisplayMessage m;
+    while (display.peekMessage(&m)) seen += m.message == 0x201;  // WM_LBUTTONDOWN
+    return seen;
+  };
+  EXPECT(clicks(50) == 0);   // beside the screen: nothing
+  EXPECT(clicks(300) == 1);  // on it
+  display.close();
+  ws::wholeFrameView() = nullptr;
   ws::settings() = savedSetting;
   display = saved;
 }
@@ -2188,15 +2267,25 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
       const uint8_t* c = &tga[18 + size_t(i) * 3];
       return uint32_t(c[2]) << 16 | uint32_t(c[1]) << 8 | c[0];
     };
-    const ws::Fit f = ws::fit(w, h, 640, 480);  // the main menu: the frame's 640x480 shown (MC1-314)
-    EXPECT(f.x > 0 && at(0, 0) == 0 && at(f.x - 1, h / 2) == 0 && at(w - 1, h - 1) == 0);
+    const int32_t shownW = std::min(fw, ws::kScreenColumns), margin = (shownW - 640) / 2;
+    const ws::Fit f = ws::fit(w, h, shownW, 480);  // the main menu: the frame's 640x480 in the middle of up to 854 columns (MC1-337)
+    EXPECT(at(0, 0) == 0 && at(w - 1, h - 1) == 0);
+    // the margin beside the 640 screen (or the window's own bar) is black
+    const int32_t edge = f.x + int32_t(margin * f.w / double(shownW));
+    EXPECT(edge > 0 || margin == 0);
+    for (int32_t x = 0; x < edge - 1; x += 7) EXPECT(at(x, h / 2) == 0);
     int32_t same = 0, tried = 0;
     for (int32_t fy = 4; fy < 480; fy += 16)
       for (int32_t fx = 4; fx < 640; fx += 16) {
         float ox = 0, oy = 0;
-        ws::toOutput(f, 640, 480, fx, fy, &ox, &oy);
+        ws::toOutput(f, shownW, 480, 0, fy, &ox, &oy);  // the row; the column from the screen's own left edge (drawn on a whole pixel)
+        ox = std::floor(float(f.x + margin * f.w / double(shownW)) + 0.5f) + float((fx + 0.5) * f.w / shownW);
         ++tried;
-        if (at(int32_t(ox), int32_t(oy)) == frame(fx, fy)) ++same;
+        // within a pixel of the place (the scale is not a whole number, and the screen sits on a whole column since MC1-337)
+        bool hit = false;
+        for (int32_t dy = -1; dy <= 1 && !hit; ++dy)
+          for (int32_t dx = -1; dx <= 1 && !hit; ++dx) hit = at(int32_t(ox) + dx, int32_t(oy) + dy) == frame(fx, fy);
+        if (hit) ++same;
       }
     EXPECT(same * 10 >= tried * 8);
     if (same * 10 < tried * 8) std::printf("  %dx%d: %d of %d frame pixels in place\n", w, h, same, tried);

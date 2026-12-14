@@ -214,6 +214,14 @@ screens' clicks land and the cursor can't leave them. Each present clears the wi
 is remade at a new size, so a switch leaves no stale border; the start noise covers the whole frame as a mission
 begins. The mission results screen shows centered over the mission behind it, as the original's at 640x480.
 
+MC1-337 widens what is shown off the mission view: up to 854 columns (`kScreenColumns`, 16:9 at 480 rows; the whole frame
+when it is narrower), with the 640 screen in the middle at `(shown - 640) / 2` and black beside it. At 16:9 that is
+107 columns a side, at 16:10 (a 768-column frame) 64, at 4:3 none; a 21:9 or wider frame still shows 854 with black
+beyond. The mouse maps through the shown part and takes the margin off, so the position is the screen's, clamped to
+its edge in a margin: the pointer can cross a margin, a button press there does nothing (a release always passes,
+so a drag that ends there lets go). The hardware cursor and `warpCursor` add the margin back. The columns beside the
+screen are filled by the stories that follow (the widened panels, the menu painting).
+
 ### What the scan's hits are
 
 `python3 tools/widescreen_scan.py` lists 182 instructions. Outside the C runtime, after dropping a symbol's offset

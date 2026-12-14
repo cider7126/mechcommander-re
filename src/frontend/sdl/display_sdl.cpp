@@ -182,7 +182,11 @@ void fewerDrawables() {
 #endif
 }
 
-int32_t shownW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, 640); }
+// UPGRADE (widescreen): docs/widescreen-screens.md (MC1-337). Off the mission view the 640 screen (the top left of the
+// frame) sits in the middle of up to 854 shown columns; the columns either side are black.
+int32_t sourceW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, 640); }
+int32_t shownW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, ws::kScreenColumns); }
+int32_t shownOffset() { return (shownW() - sourceW()) / 2; }
 int32_t shownH() { return ws::wholeFrameShown() ? texHeight : std::min(texHeight, 480); }
 
 ws::Fit wideFit() {
@@ -193,11 +197,12 @@ ws::Fit wideFit() {
 
 void presentWide() {
   const ws::Fit f = wideFit();
-  const int32_t sw = shownW(), sh = shownH();
+  const int32_t sw = sourceW(), sh = shownH();
   const SDL_FRect from{0.0f, 0.0f, float(sw), float(sh)};
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
-  const SDL_FRect to{float(f.x), float(f.y), float(f.w), float(f.h)};
+  const double perColumn = shownW() > 0 ? double(f.w) / double(shownW()) : 1.0;
+  const SDL_FRect to{SDL_floorf(float(f.x + shownOffset() * perColumn) + 0.5f), float(f.y), SDL_floorf(float(sw * perColumn) + 0.5f), float(f.h)};
   if (f.integer || f.upscale <= 1) {
     SDL_RenderTexture(renderer, texture, &from, &to);
   } else {
@@ -347,15 +352,19 @@ float gamePixelScale() {
 }
 
 // FIX (A): docs/fixes.md (on SDL, a texture scaled to the window).
-void toScreen(float wx, float wy, int32_t* x, int32_t* y) {
+void toScreen(float wx, float wy, int32_t* x, int32_t* y, bool* margin = nullptr) {
   float lx = wx, ly = wy;
   if (renderer) SDL_RenderCoordinatesFromWindow(renderer, wx, wy, &lx, &ly);
   if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
     ws::toFrame(wideFit(), shownW(), shownH(), lx, ly, x, y);
+    *x -= shownOffset();  // UPGRADE (widescreen): the columns beside the 640 screen are not the game's
+    if (margin) *margin = *x < 0 || *x >= sourceW();
+    *x = std::clamp(*x, 0, sourceW() - 1);
     return;
   }
   *x = int32_t(SDL_floorf(lx));
   *y = int32_t(SDL_floorf(ly));
+  if (margin) *margin = false;
 }
 
 bool translate(const SDL_Event& e, DisplayMessage* m) {
@@ -414,8 +423,10 @@ bool translate(const SDL_Event& e, DisplayMessage* m) {
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP: {
       int32_t x, y;
-      toScreen(e.button.x, e.button.y, &x, &y);
+      bool margin = false;
+      toScreen(e.button.x, e.button.y, &x, &y, &margin);
       winput::mouseMove(x, y);
+      if (margin && e.button.down) return false;  // UPGRADE (widescreen): a click beside the 640 screen does nothing
       const MouseButton b = e.button.button == SDL_BUTTON_LEFT    ? MouseButton::left
                             : e.button.button == SDL_BUTTON_RIGHT ? MouseButton::right
                                                                   : MouseButton::middle;
@@ -501,7 +512,7 @@ void warpCursor(int32_t x, int32_t y) {
   if (!window) return;
   float wx = float(x), wy = float(y);
   float rx = float(x) + 0.5f, ry = float(y) + 0.5f;
-  if (wide) ws::toOutput(wideFit(), shownW(), shownH(), x, y, &rx, &ry);  // UPGRADE (widescreen): docs/widescreen.md
+  if (wide) ws::toOutput(wideFit(), shownW(), shownH(), x + shownOffset(), y, &rx, &ry);  // UPGRADE (widescreen): docs/widescreen.md
   if (renderer) SDL_RenderCoordinatesToWindow(renderer, rx, ry, &wx, &wy);
   SDL_WarpMouseInWindow(window, wx, wy);
 }
