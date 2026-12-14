@@ -353,7 +353,18 @@ Installed install(const rekit::Found& found, const std::string& out,
                        fs::is_directory(foundFolder(found), ec) && !discOnly(foundFolder(found));
   uint64_t total = 0;
   int64_t whole = 0;
-  if (!found.steps.empty()) whole = int64_t(fs::file_size(found.path, ec));
+  if (!found.steps.empty()) {
+    whole = int64_t(fs::file_size(found.path, ec));
+  } else if (found.on_disk) {
+    rekit::Disc listing;
+    std::string error;
+    const bool folder = fs::is_directory(found.path, ec);
+    if (listing.open(folder ? foundFolder(found) : found.path, &error))
+      for (const rekit::Disc::File& f : listing.files()) {
+        const std::string rel = folder ? f.path : under(f.path, found.root);
+        if (!rel.empty() && !(copyAll ? rel : installPath(rel)).empty()) whole += int64_t(f.size);
+      }
+  }
   std::vector<uint8_t> buf(1 << 16);
   const std::string why = visitFound(found, [&](const std::string& rel, int64_t, const Reader& read) -> std::string {
     const std::string to = copyAll ? rel : installPath(rel);

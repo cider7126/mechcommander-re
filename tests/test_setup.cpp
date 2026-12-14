@@ -126,8 +126,15 @@ TEST(setup_installs_from_a_disc_folder) {
   const rekit::Found f = rekit::find_source((d / "disc").string(), S::rules());
   EXPECT(f.game == "mcg" && f.kind != rekit::Found::kNothing);
   EXPECT(S::inPlace(f).empty());  // a disc is installed from, never played in place
-  const S::Installed r = S::install(f, (d / "out").string());
+  std::vector<double> at;
+  const S::Installed r = S::install(f, (d / "out").string(), [&at](double fraction, const std::string&) {
+    at.push_back(fraction);
+    return true;
+  });
   EXPECT(r.ok && r.dir == (d / "out").string() && r.error.empty());
+  // The bar moves for a folder too: from above 0, never back, to the end.
+  EXPECT(at.size() == size_t(r.files) && !at.empty() && at.front() > 0 && at.back() > 0.999 && at.back() <= 1.0);
+  for (size_t i = 1; i < at.size(); ++i) EXPECT(at[i] >= at[i - 1]);
   EXPECT(installed(d / "out"));
   EXPECT(read(d / "disc/SYSTEM.CFG") == "SYSTEM.CFG");  // the disc as it was
   // Again over it: the old install (its marker) replaced, the new one whole.
