@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,8 @@
 #include "gui/asystem.h"
 #include "gui/display.h"
 #include "gui/winput.h"
+#include "gui/mouse.h"
+#include "upgrades/cursor/cursor.h"
 #include "upgrades/widescreen/widescreen.h"
 
 namespace sdlfe {
@@ -37,6 +40,12 @@ std::string outputShot;
 
 // FIX (A): docs/fixes.md (display: the pointer and the present queue).
 bool gameHidesPointer = false, keyFocus = false, mouseIn = false, pointerHidden = false;
+// UPGRADE (hardware cursor): docs/hardware-cursor.md
+SDL_Cursor* hwCursor = nullptr;
+bool hwShown = false;
+int32_t hwShape = -1, hwFrame = -1;
+float hwScale = 0.0f;
+uint8_t hwColors[256 * 4] = {};
 
 void systemPointer(bool hide) {
 #if defined(__APPLE__)
@@ -48,15 +57,77 @@ void systemPointer(bool hide) {
 }
 
 void applyPointer() {
-  if (gameHidesPointer) {
+  if (gameHidesPointer && !hwShown) {
     SDL_HideCursor();
     SDL_SetCursor(nullptr);
   } else {
     SDL_ShowCursor();
   }
-  const bool hide = gameHidesPointer && keyFocus && mouseIn;
+  const bool hide = gameHidesPointer && !hwShown && keyFocus && mouseIn;
   if (hide != pointerHidden) systemPointer(hide);
   pointerHidden = hide;
+}
+
+// UPGRADE (hardware cursor): docs/hardware-cursor.md
+float gamePixelScale();
+
+void dropHardwareCursor() {
+  if (hwCursor) {
+    SDL_SetCursor(SDL_GetDefaultCursor());
+    SDL_DestroyCursor(hwCursor);
+  }
+  hwCursor = nullptr;
+  hwShape = hwFrame = -1;
+  hwScale = 0.0f;
+}
+
+SDL_Surface* cursorSurface(const upgrades::cursor::Image& i) {
+  SDL_Surface* from = SDL_CreateSurfaceFrom(i.w, i.h, SDL_PIXELFORMAT_ARGB8888, const_cast<uint32_t*>(i.argb.data()), i.w * 4);
+  SDL_Surface* copy = from ? SDL_DuplicateSurface(from) : nullptr;
+  SDL_DestroySurface(from);
+  return copy;
+}
+
+void syncHardwareCursor(const uint8_t* colors) {
+  namespace hc = upgrades::cursor;
+  const int32_t shape = hc::hardware() && application && !application->smackerMovie && !application->smackerWindow
+                            ? application->cursor : -1;
+  const bool want = shape >= 0 && shape <= 0x7f && mouse.cursorShapes[shape] != nullptr && colors != nullptr;
+  if (!want) {
+    if (hwShown) {
+      hwShown = false;
+      dropHardwareCursor();
+      applyPointer();
+    }
+    return;
+  }
+  const int32_t frame = shape == 0x12 ? int32_t(mouse.AG_mouseFrame) : 0;
+  const float px = gamePixelScale();
+  if (!hwCursor || shape != hwShape || frame != hwFrame || px != hwScale || std::memcmp(colors, hwColors, sizeof hwColors) != 0) {
+    hc::Image img;
+    if (!hc::image(mouse.cursorShapes[shape], frame, colors, &img)) return;
+    const float density = window ? SDL_GetWindowPixelDensity(window) : 1.0f;
+    const hc::Image base = hc::scaled(img, px / (density > 0.0f ? density : 1.0f)), sharp = hc::scaled(img, px);
+    SDL_Surface* surface = cursorSurface(base);
+    if (!surface) return;
+    if (sharp.w != base.w)
+      if (SDL_Surface* alt = cursorSurface(sharp)) {
+        SDL_AddSurfaceAlternateImage(surface, alt);
+        SDL_DestroySurface(alt);
+      }
+    SDL_Cursor* made = SDL_CreateColorCursor(surface, base.hotX, base.hotY);
+    SDL_DestroySurface(surface);
+    if (!made) return;
+    SDL_SetCursor(made);
+    if (hwCursor) SDL_DestroyCursor(hwCursor);
+    hwCursor = made;
+    hwShape = shape, hwFrame = frame, hwScale = px;
+    std::memcpy(hwColors, colors, sizeof hwColors);
+  }
+  if (!hwShown) {
+    hwShown = true;
+    applyPointer();
+  }
 }
 
 void fewerDrawables() {
@@ -156,6 +227,8 @@ void setFullScreen(bool on) {
 }
 
 void close() {
+  hwShown = false;  // UPGRADE (hardware cursor): docs/hardware-cursor.md
+  dropHardwareCursor();
   if (pointerHidden) systemPointer(false);
   pointerHidden = keyFocus = mouseIn = false;
   if (upscaled) SDL_DestroyTexture(upscaled);  // UPGRADE (widescreen): docs/widescreen.md
@@ -182,6 +255,7 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   const size_t n = size_t(width) * size_t(height);
   for (size_t i = 0; i < n; ++i) argb[i] = lut[pixels[i]];
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
+  syncHardwareCursor(colors);  // UPGRADE (hardware cursor): docs/hardware-cursor.md
   if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
     presentWide();
     SDL_RenderPresent(renderer);
@@ -191,6 +265,17 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   SDL_RenderClear(renderer);
   SDL_RenderTexture(renderer, texture, nullptr, nullptr);
   SDL_RenderPresent(renderer);
+}
+
+// UPGRADE (hardware cursor): docs/hardware-cursor.md
+float gamePixelScale() {
+  if (wide) {
+    const ws::Fit f = wideFit();
+    return shownW() > 0 ? float(f.w) / float(shownW()) : 1.0f;
+  }
+  int w = 0, h = 0;
+  if (!renderer || !SDL_GetCurrentRenderOutputSize(renderer, &w, &h) || texWidth <= 0 || texHeight <= 0) return 1.0f;
+  return std::min(float(w) / float(texWidth), float(h) / float(texHeight));
 }
 
 // FIX (A): docs/fixes.md (on SDL, a texture scaled to the window).
@@ -429,6 +514,9 @@ int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y) {
 int16_t asyncKeyState(int32_t vk) { return pumpedKeyState(vk); }
 
 bool pointerHiddenOverGame() { return pointerHidden; }
+
+// UPGRADE (hardware cursor): docs/hardware-cursor.md
+bool hardwareCursorShown() { return hwShown && hwCursor != nullptr && SDL_GetCursor() == hwCursor; }
 
 void useSdlDisplay() {
   display = Display{open, setFullScreen, close, present, peekMessage, waitMessage, postQuit, defWindowProc,

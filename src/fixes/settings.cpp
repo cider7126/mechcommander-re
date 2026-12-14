@@ -4,6 +4,7 @@
 #include <string>
 
 #include "fixes/fixes.h"
+#include "upgrades/cursor/cursor.h"
 #include "upgrades/widescreen/widescreen.h"
 
 namespace mcfix {
@@ -33,6 +34,7 @@ bool readSettings(const std::string& path) {
     if (name == "bugfixes" && (value == "0" || value == "1")) {
       options().bugFixes = value == "1";
     } else if (upgrades::widescreen::readLine(name, value)) {  // UPGRADE (widescreen): docs/widescreen.md
+    } else if (upgrades::cursor::readLine(name, value)) {  // UPGRADE (hardware cursor): docs/hardware-cursor.md
     } else {
       std::fprintf(stderr, "mcg: %s line %d not understood: %s\n", path.c_str(), number, line.c_str());
     }

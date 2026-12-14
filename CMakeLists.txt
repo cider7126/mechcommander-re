@@ -296,6 +296,7 @@ add_library(mcgcore STATIC
   src/mission/scninit.cpp
   src/fixes/settings.cpp
   src/upgrades/widescreen/widescreen.cpp
+  src/upgrades/cursor/cursor.cpp
 )
 target_include_directories(mcgcore PUBLIC src)
 target_compile_definitions(mcgcore PRIVATE MCG_VERSION="${MCG_VERSION}" MCG_BUILD_NUMBER=${MCG_BUILD_NUMBER})

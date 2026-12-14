@@ -22,6 +22,7 @@
 #include "gui/events.h"
 #include "gui/mouse.h"
 #include "gui/winput.h"
+#include "upgrades/cursor/cursor.h"
 #include "upgrades/widescreen/widescreen.h"
 
 uint8_t* connectShape = nullptr;  // 0x0080943c
@@ -55,6 +56,7 @@ void cursorIntoFrame(PANE* frame) {
   mouse.AG_mouseY = y;
   if (shell.gWidth <= x) mouse.AG_mouseX = shell.gWidth - 1;
   if (shell.gHeight <= y) mouse.AG_mouseY = shell.gHeight - 1;
+  if (upgrades::cursor::hardware()) return;  // UPGRADE (hardware cursor): docs/hardware-cursor.md
   if (application->cursor != -1) {
     SaveMouseBackBuffer();
     AG_shape_draw(frame, mouse.cursorShapes[application->cursor], 0, mouse.AG_mouseX, mouse.AG_mouseY);
@@ -409,6 +411,10 @@ void MouseTimer() {
   if (!application->smackerMovie) {
     if (shell.gFullScreen == 0 || shell.gBackbuffers == 0 || shell.gBitDepth != 8) {
       unlock = false;
+    } else if (upgrades::cursor::hardware()) {  // UPGRADE (hardware cursor): docs/hardware-cursor.md
+      unlock = false;
+      if (application->cursor == 0x12 && ++mouse.AG_mouseFrame >= VFX_shape_count(mouse.cursorShapes[0x12]))
+        mouse.AG_mouseFrame = 0;
     } else if (application->cursor == -1) {
       if (mouse.AG_MouseBuffer != 0) EraseMouse();
     } else {

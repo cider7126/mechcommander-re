@@ -36,6 +36,7 @@
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
 #include "network/multplyr.h"
+#include "upgrades/cursor/cursor.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/abutton.h"
 #include "gui/afont.h"
@@ -47,6 +48,7 @@
 #include "gui/awindow.h"
 #include "gui/events.h"
 #include "gui/debugstart.h"
+#include "gui/mouse.h"
 #include "gui/winput.h"
 #include "gui/scrlpane.h"
 #include "logistics/lport.h"
@@ -2478,4 +2480,117 @@ TEST(sdl_pointer_stays_hidden_over_the_game) {
   EXPECT(!sdlfe::pointerHiddenOverGame());
   display = headlessDisplay();
   SDL_Quit();
+}
+
+// MC1-319: the hardware cursor (an upgrade, off by default): with it on the game's own cursor shape, in the game's
+// colors, is the system's cursor at its hot spot and nothing is drawn into the frame; off, the original's cursor in
+// the frame (docs/hardware-cursor.md).
+TEST(sdl_hardware_cursor_is_the_games_cursor) {
+  headless();
+  struct Shot {
+    std::vector<uint8_t> pixels, colors;
+  };
+  static Shot last, off, on;
+  static int32_t mx = -1, my = -1, shape = -1;
+  static bool offDrawn = false, onClean = false, onShown = false, offAgain = false, made = false;
+  static upgrades::cursor::Image img;
+  made = false;
+  img = upgrades::cursor::Image{};
+  last = off = on = Shot{};
+  mx = my = shape = -1;
+  offDrawn = onClean = onShown = offAgain = false;
+  const fs::path before = fs::current_path();
+  fs::current_path(install());
+  const std::string dir = std::string(MCG_TEST_TMP) + "/hardware_cursor";
+  fs::remove_all(dir);
+  fs::create_directories(dir);
+  setWriteFolder(dir);
+  EXPECT(loadStringResources("MCX.EXE"));
+  upgrades::cursor::hardware() = false;
+  sdlfe::useSdlDisplay();
+  static void (*sdlPresent)(const uint8_t*, int32_t, int32_t, const uint8_t*) = nullptr;
+  sdlPresent = display.present;
+  display.present = [](const uint8_t* pixels, int32_t w, int32_t h, const uint8_t* c) {
+    last.pixels.assign(pixels, pixels + size_t(w) * size_t(h));
+    last.colors.assign(c, c + 256 * 4);
+    sdlPresent(pixels, w, h, c);
+  };
+  DebugStart d;
+  d.gif = kGif;
+  d.frames = 10;
+  d.eachFrame = [](int32_t frame) {
+    if (frame == 2) {
+      int n = 0;
+      SDL_Window** all = SDL_GetWindows(&n);
+      SDL_Event e{};
+      e.type = SDL_EVENT_MOUSE_MOTION;
+      e.motion.windowID = all && n > 0 ? SDL_GetWindowID(all[0]) : 0;
+      e.motion.x = 200.5f;
+      e.motion.y = 150.5f;
+      SDL_free(all);
+      SDL_PushEvent(&e);
+    } else if (frame == 4) {
+      off = last;
+      offDrawn = mouse.AG_MouseBuffer != 0 && !sdlfe::hardwareCursorShown();
+      mx = mouse.AG_mouseX, my = mouse.AG_mouseY, shape = application->cursor;
+      made = shape >= 0 && off.colors.size() == 1024 && upgrades::cursor::image(mouse.cursorShapes[shape], 0, off.colors.data(), &img);
+      upgrades::cursor::hardware() = true;
+    } else if (frame == 6) {
+      on = last;
+      onClean = mouse.AG_MouseBuffer == 0;
+      onShown = sdlfe::hardwareCursorShown() && SDL_CursorVisible();
+      upgrades::cursor::hardware() = false;
+    } else if (frame == 8) {
+      offAgain = !sdlfe::hardwareCursorShown() && !SDL_CursorVisible() && mouse.AG_MouseBuffer != 0;
+    }
+  };
+  installDebugStart(d);
+  char line[] = "";
+  EXPECT(WinMain(line) == 0);
+  EXPECT(offDrawn);
+  EXPECT(onClean);
+  EXPECT(onShown);
+  EXPECT(offAgain);
+  EXPECT(mx == 200 && my == 150 && shape >= 0);
+  display = headlessDisplay();
+  gameHooks = GameHooks{};
+  upgrades::cursor::hardware() = upgrades::cursor::kDefaultHardware;
+  setWriteFolder("");
+  fs::current_path(before);
+  SDL_Quit();
+  EXPECT(made);
+  EXPECT(off.pixels.size() == 640 * 480 && on.pixels.size() == 640 * 480);
+  if (!made || off.pixels.size() != 640 * 480 || on.pixels.size() != 640 * 480) return;
+  const auto color = [&](uint8_t index) {
+    const uint8_t* c = off.colors.data() + index * 4;
+    return 0xff000000u | uint32_t(c[2]) << 16 | uint32_t(c[1]) << 8 | c[0];
+  };
+  int32_t differ = 0, outside = 0, wrong = 0, opaque = 0, misdrawn = 0;
+  for (int32_t y = 0; y < 480; ++y)
+    for (int32_t x = 0; x < 640; ++x) {
+      const size_t at = size_t(y) * 640 + size_t(x);
+      if (off.pixels[at] == on.pixels[at]) continue;
+      ++differ;
+      const int32_t ix = x - mx + img.hotX, iy = y - my + img.hotY;
+      if (ix < 0 || iy < 0 || ix >= img.w || iy >= img.h) {
+        ++outside;
+        continue;
+      }
+      if (img.argb[size_t(iy) * size_t(img.w) + size_t(ix)] != color(off.pixels[at])) ++wrong;
+    }
+  for (int32_t iy = 0; iy < img.h; ++iy)
+    for (int32_t ix = 0; ix < img.w; ++ix) {
+      const uint32_t px = img.argb[size_t(iy) * size_t(img.w) + size_t(ix)];
+      if ((px >> 24) == 0) continue;
+      ++opaque;
+      const int32_t x = mx - img.hotX + ix, y = my - img.hotY + iy;
+      if (x >= 0 && y >= 0 && x < 640 && y < 480 && color(off.pixels[size_t(y) * 640 + size_t(x)]) != px) ++misdrawn;
+    }
+  EXPECT(differ > 10);
+  EXPECT(outside == 0);
+  EXPECT(wrong == 0);
+  EXPECT(opaque >= differ);
+  EXPECT(misdrawn == 0);
+  std::printf("  hardware cursor: shape %d, %dx%d hot %d,%d, %d opaque, %d frame pixels the original drew\n", shape, img.w,
+              img.h, img.hotX, img.hotY, opaque, differ);
 }
