@@ -76,8 +76,12 @@ stop at 61 and the run-time ones follow them in memory.
 Digits are added up as a float, one at a time (`value * 10 + digit`, rounded to a float each step); past 20 digits
 they are only counted. An integer is that float through `_ftol`, which wraps past 2^31, so 99999999999 compiles as
 some other integer; only 0x80000000 itself is "out of range". The exponent never parses: after the 'e' the code
-looks at the 'e' itself again, so `1.5e3` is error 7, "Invalid exponent". A number at the very end of a file (no
-newline after it) is error 7 too: the end-of-file character is read as an exponent. A fraction's digits scale by
+looks at the 'e' itself again (no `getChar` between 0x00625f86 and the call at 0x00625fbd), so `1.5e3` is error 7,
+"Invalid exponent". What follows a number on a last line with no newline depends on the bytes before it:
+`File::readLineEx` reads 2,048 bytes from the line's start and puts its 0 one past the last character, so the byte
+right after the line is whatever the previous line's read left in the buffer. `var\n    integer[3` at a file's end
+reads `3e` (error 7); with `\r\n` line ends the bytes shift by one, it reads `3g` and is error 15, "Unexpected
+token". The port reads the same bytes (MC1-323, `test_abl_errors.py`'s `number_at_end`). A fraction's digits scale by
 `__CIpow(10.0, n)`, exact for 10^-1 to 10^-20 (the differential test checks each against the original's).
 
 ## Directives

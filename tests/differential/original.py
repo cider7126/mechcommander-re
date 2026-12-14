@@ -267,7 +267,15 @@ def child(script, args):
 
 def finish(ok, line):
     """Print the result line and leave: exit 0 when it matched, 1 when it didn't. os._exit, past ctypes' and
-    Unicorn's teardown."""
+    Unicorn's teardown; on Windows TerminateProcess, since os._exit there still detaches the probe DLL and runs its
+    static destructors (docs/testing.md)."""
     print(line)
     sys.stdout.flush()
+    sys.stderr.flush()
+    if os.name == 'nt':
+        from ctypes import wintypes
+        k = ctypes.WinDLL('kernel32')
+        k.GetCurrentProcess.restype = wintypes.HANDLE
+        k.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
+        k.TerminateProcess(k.GetCurrentProcess(), 0 if ok else 1)
     os._exit(0 if ok else 1)

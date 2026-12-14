@@ -457,8 +457,7 @@ def again_cases(t):
     t.ms_call(0, 'msn', what='initAgain\'s init')
     t.ms_write('camp2', campaign(movies=0))
     t.ms_call(1, 'camp2', what='initAgain with no movies')
-    t.ms_remove('camp2')
-    t.ms_call(1, 'camp2', what='initAgain with no file')
+    t.ms_call(1, 'camp3', what='initAgain with no file')
     for seg in (0, 1, 2, 7):
         for g in (0, 1):
             t.put_global(4, g)

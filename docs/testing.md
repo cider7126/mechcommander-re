@@ -161,7 +161,15 @@ The difftests run on Windows too (MSVC, the venv's `python.exe`). What a test or
 - **7-Zip is `7z.exe`**, in `%ProgramFiles%\7-Zip` (a recent one: an old 7z names the resources otherwise).
   `test_cloadstring.py`'s `seven_zip()` finds it; every test reading the string table goes through `table()`.
 - **An open file can't be removed.** Where the original leaves a file open (iface's `FitIniFile` when `seekBlock`
-  fails), each round writes its file in a folder of its own.
+  fails), each round writes its file in a folder of its own. `Mission::initAgain` leaks its `FitIniFile` on every
+  early return, so `test_mission.py`'s "no file" case asks for a name never written (`camp3`) instead of removing
+  `camp2.fit`.
+- **Leaving skips the probe's destructors.** `finish` ends with `os._exit`, which on POSIX runs no static
+  destructor in the probe library. On Windows `_exit` still detaches every DLL, and the probe DLL's runtime then runs
+  its static destructors, among them `probe_effects.cpp`'s `fxCameras` and `probe_gameobj.cpp`'s `goCameras`, whose
+  `CameraList::destroy` frees into a heap the test let go: an access violation after the result line, exit
+  0xC0000005. So on Windows `finish` calls `TerminateProcess`, which detaches nothing. On the Mac, leaving through
+  libc's `exit` instead shows the same crash (`heapObjectDelete` under `~CameraList`, from `__cxa_finalize_ranges`).
 - **No copy elision to lean on.** A struct holding a pointer to its own member is built in place and can't be copied
   (`ProbePane` in `probe.cpp`).
 - **Identical functions are folded.** MSVC's Release link puts functions of identical code at one address
@@ -171,6 +179,11 @@ The difftests run on Windows too (MSVC, the venv's `python.exe`). What a test or
 - **The movies** come from `game/disc/DATA/MOVIES` (`diff_smacker`), so `game/disc` has to be there.
 - **A seeded input stays inside what the game makes**: past it the original writes into its own 800x600 and the port
   past the test's frame (`test_input.py`'s mouse box, clipped to the frame as `SaveMouseBackBuffer` clips it).
+- **Text files are written with `\n` line ends** (`write_text(..., newline='\n')`): Python's text mode writes `\r\n`
+  on Windows, and a script's bytes can decide what it reaches. `File::readLineEx` leaves the byte after a last line
+  with no `\n` as the previous read left it, so `test_abl_errors.py`'s `number_at_end` (`integer[3` at the end)
+  reads `3e` on `\n` lines (error 7, a bad exponent) and `3g` on `\r\n` lines (error 15), the original and the port
+  alike (docs/abl.md).
 
 The `_all` sweeps aren't run on Windows: their quick twins run the same code.
 

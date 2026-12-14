@@ -143,9 +143,9 @@ def main():
     t = Abl()
     texts = {name: text for name, text, _ in CASES if text}
     texts['include_drops_line'] = module('    #include_ "inc.abi" x = 5;\n    x = 1;\n')
-    (t.folder / 'inc.abi').write_text('    x = 2;\n')
-    (t.folder / 'lib_as_module.abx').write_text(module('    x = 1;\n'))
-    (t.folder / 'lib_missing_end.abx').write_text('library L;\n' + VARS + 'code\n    x = 1;\n')
+    (t.folder / 'inc.abi').write_text('    x = 2;\n', newline='\n')
+    (t.folder / 'lib_as_module.abx').write_text(module('    x = 1;\n'), newline='\n')
+    (t.folder / 'lib_missing_end.abx').write_text('library L;\n' + VARS + 'code\n    x = 1;\n', newline='\n')
     cases = [(name, texts[name], want) for name, _, want in CASES]
     cases += [('lib_as_module', None, 39), ('lib_missing_end', None, 4)]  # (52 likewise needs Fatal ignored)
     reached = 0
@@ -156,7 +156,7 @@ def main():
                 print(name, flush=True)
             file = f'{name}.abx' if library else f'{name}.abl'
             if not library:
-                (t.folder / file).write_text(text)
+                (t.folder / file).write_text(text, newline='\n')
             t.init()
             result, kind = t.preprocess(file, library=library)
             t.compare(f'{name}: after compiling')
