@@ -135,6 +135,53 @@ def recipe_texture(bg, patch, band_rows=16):
     return body.copy(), body.copy()
 
 
+# ---- variant B: the panels widened -------------------------------------------------------------------------------
+# Each screen is cut at a column inside its main pane (an empty stretch of a list's card, the map's field, the gap between
+# the lobby's teams), a band of the picture's own pixels either side of the cut is mirrored and tiled across the 214 new
+# columns, and everything right of the cut moves right by 214. The map, a bitmap the game draws, is centered in its wider
+# field. Row bands may cut at different columns. Source: the 640x480 picture of the screen.
+
+EXTRA = W1 - W0
+
+
+def band_insert(a, bands):
+    out = np.zeros((H, W1, 3), np.uint8)
+    for y0, y1, cut, (b0, b1) in bands:
+        band = a[y0:y1, b0:b1]
+        tile = np.concatenate([band, band[:, ::-1]], axis=1)
+        reps = -(-EXTRA // tile.shape[1])
+        mid = np.tile(tile, (1, reps, 1))[:, :EXTRA]
+        out[y0:y1, :cut] = a[y0:y1, :cut]
+        out[y0:y1, cut:cut + EXTRA] = mid
+        out[y0:y1, cut + EXTRA:] = a[y0:y1, cut:]
+    return out
+
+
+VARIANT_B = {
+    # name: (bands, map rectangle to keep centered or None)
+    "briefing": ([(0, 16, 420, (380, 410)), (16, 312, 506, (480, 500)), (312, 365, 506, (508, 524)), (365, 480, 450, (405, 420))],
+                 (345, 24, 631, 312)),
+    "purchase": ([(0, 16, 420, (380, 410)), (16, 480, 480, (466, 486))], None),
+    "mech_bay": ([(0, 16, 420, (380, 410)), (16, 480, 438, (398, 410))], None),
+    "session": ([(0, 16, 440, (445, 475)), (16, 250, 500, (490, 510)), (250, 480, 424, (421, 428))], None),
+}
+
+
+def variant_b(name, frame):
+    bands, keep = VARIANT_B[name]
+    a = np.array(frame.convert("RGB"))
+    piece = None
+    if keep:
+        x0, y0, x1, y1 = keep
+        piece = a[y0:y1, x0:x1].copy()
+        a[y0:y1, x0:x1] = 0
+    out = band_insert(a, bands)
+    if keep:
+        x0, y0, x1, y1 = keep
+        out[y0:y1, x0 + EXTRA // 2:x1 + EXTRA // 2] = piece
+    return Image.fromarray(out)
+
+
 def widen(frame, left, right):
     out = np.zeros((H, W1, 3), np.uint8)
     out[:, :SIDE] = left
@@ -175,6 +222,13 @@ def page(out, names, extra=""):
     """One HTML page: each screen as it shows now (640x480 centered, black either side) and widened."""
     rows = []
     for n in names:
+        if os.path.exists(os.path.join(out, n + "_wideB.png")):
+            rows.append('<section><h2>%s</h2><div class="pair"><figure><img src="%s_now.png"><figcaption>now (MC1-314)</figcaption>'
+                        '</figure><figure><img src="%s_wide.png"><figcaption>A: 107 px a side of filler, the screen untouched'
+                        '</figcaption></figure><figure><img src="%s_wideB.png"><figcaption>B: the panels widened: lists, map and '
+                        'cards stretched from the art\'s own edges, columns spread across 854</figcaption></figure></div></section>'
+                        % (TITLES.get(n, n), n, n, n))
+            continue
         rows.append('<section><h2>%s</h2><div class="pair"><figure><img src="%s_now.png"><figcaption>now (MC1-314)</figcaption>'
                     '</figure><figure><img src="%s_wide.png"><figcaption>widened: 107 px a side from the screen\'s own art'
                     '</figcaption></figure></div></section>' % (TITLES.get(n, n), n, n))
@@ -237,6 +291,8 @@ def main():
         frame.convert("RGB").save(os.path.join(args.out, name + "_0640.png"))
         now(frame).save(os.path.join(args.out, name + "_now.png"))
         widen(frame, l, r).save(os.path.join(args.out, name + "_wide.png"))
+        if name in VARIANT_B:
+            variant_b(name, frame).save(os.path.join(args.out, name + "_wideB.png"))
         print(name)
     page(args.out, [n for n in screens if screens[n][0] is not None], args.extra_html)
 

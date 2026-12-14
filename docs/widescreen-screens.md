@@ -7,23 +7,49 @@ original picture in the middle and 107 pixels a side made from the screen's own 
 
 `tools/widescreen_screens.py` makes the mock-ups (below) from the player's own unpacked art; it holds no game pixels.
 
-## The finding that sets the plan
+## Two ways to widen the screens that hold lists and a map
 
-Every screen outside a mission is a 640x480 object at the frame's top left, with its art and several hundred controls placed inside
-it in screen coordinates (`docs/widescreen.md`, "The logistics screens"). Nothing needs to move to widen them:
+The briefing, purchasing, mech bay and lobby screens (10 to 13) are the ones that have a main pane of lists, cards and a
+map. The menu family (1 to 9) is one painting with a small panel on it, so it has one answer (the painting recipe, below).
+For the four, there are two variants, both shown on the page for the owner:
 
-- **The 640x480 screen stays where it is.** It is drawn into the frame's top left as now. Only the *presentation* changes:
-  the shown part grows from 640 to up to 854 pixels wide, the screen sits in its middle, and the 107 pixels a side hold
-  filler, which is not part of the game's picture and is never read by the game.
-- **No button, panel or text moves.** Their positions are the screen's, unchanged. The mouse already maps through the
-  shown part (`toFrame`, MC1-314); with the filler it takes the shown part's offset, 107 pixels, and a click on the filler
-  lands outside the screen and does nothing (the cursor may travel over it).
-- The filler is made at run time, once, from the player's own files by recipes (below), and chosen by which screen is up.
-  No widened art is stored.
+- **A, filler beside the screen.** Every screen outside a mission is a 640x480 object at the frame's top left, its art and
+  its controls placed inside it in screen coordinates (`docs/widescreen.md`, "The logistics screens"). Nothing moves: the
+  shown part grows from 640 to up to 854 columns, the screen sits in its middle, and 107 columns a side hold filler, which
+  the game never draws or reads. The mouse already maps through the shown part (`toFrame`, MC1-314). The filler is made at
+  run time from the player's own files by recipes (below). It leaves these four screens as a 640 screen with a wider
+  top bar and black sides.
+- **B, the panels widened** (what MW3's rebuild does: the images expanded and some of the controls repositioned). Each
+  screen is cut at a column inside its main pane; a band of its own art beside the cut (an empty stretch of a card, the
+  map's black field, the stone between the lobby's teams) is tiled across the 214 new columns; the parts right of the cut
+  move right by 214. The map, a bitmap the game draws, is centered in its wider field. The screen object itself becomes
+  854 wide, the frame's real pixels are the picture, and the presentation shows the whole frame.
 
-The alternative, growing the screens' main pane by 214 pixels (the briefing's black field, the purchase list), would move
-every control right of a cut (about 130 to 170 positions a screen) and give the screens nothing to put there: the map
-and the lists have fixed sizes. It is not recommended; it can come later screen by screen if a screen earns it.
+| Screen | The cut (screen columns, rows) | What B moves | What B stretches |
+|---|---|---|---|
+| Briefing (`LSBBK00`) | map field: x 506 for rows 16 to 312; stone strip x 506 for rows 312 to 365; bottom unit panel x 450; title bar x 420 | the map 107 right (centered); the begin button, the weight readout's right half, the RP and clock boxes, the payload list and refit buttons 214 right | the map's black field and its frame, the stone strip, the unit panel's black field |
+| Purchasing (`LSPBK00`) | x 480 for all rows below the bar; bar x 420 | each card's component list and its scroll bar 214 right | each card's black field (card edges are horizontal lines, so they extend) |
+| Mech bay (`LSRBK00`) | x 438 below the bar; bar x 420 | the refit and repair buttons, armor, internal and engine bars, the payload list 214 right | each card's black picture field |
+| Lobby (`Ses_bk00`) | x 500 for rows 16 to 250 (the description's field); x 424 below (the gap between the teams); bar x 440 | team 2's box, the ready button, the mission-time-limit box 214 right | the description box and the two boxes' stone below |
+
+### What variant B moves in code and the FIT files
+
+All four screens place their children in code (the FIT files hold the menu family only, which B leaves alone), as literal
+numbers. A script (`src/logistics`, every `(x, y)` argument pair written as literals) finds where the cut falls; the
+counts are estimates, upper bounds on what moves, and the first step of story B1 confirms them with a dump of every
+object's rectangle:
+
+| Where | Fixed positions moved (+214 or +107) | Also |
+|---|---|---|
+| `BriefingScreen::init` 0x006da4b0 and `BriefingScreen` (`logbri.cpp`) | about 8 (the map pane at 0xb9,0xdb, the mission port, the drop weight text and bar, the begin button) | `handleEvent`'s one absolute rectangle (211,367 to 639,479, 0x006dc727) becomes 211,367 to 853,479; the 12 deployment slots (x 0xdf to 0x149) stay |
+| `PurchaseScreen::init` 0x007064c0, `RepairScreen::init` 0x00707410 (`logpur.cpp`, `logrep.cpp`) | about 3 and 6 (the inventory and mech panes' places and widths, the chat pane) | the two screens' `lObject::init(0, 0, 640, 480)` and the port's art become 854 wide |
+| the cards: `purchase.cpp`, `mrblock.cpp`, `invblock.cpp` | about 20 block-local positions right of the cut (the component list, the scroll bar, the buttons and bars of the repair card, 14 in `mrblock.cpp` alone) | the cards' backgrounds (`INVBLOCK.tga` and the like) are widened by the same band recipe, at run time |
+| `SessionScreen` (`logsession.cpp`) | about 10 (team 2's box, the ready button, the time-limit box) | the screen's 640 x 480 init |
+| the FIT files | none | the menu family stays on the original's art (painting recipe) |
+| the shared 640-wide places | 3 (`lObject::init(0, 0, 0x280, 0x1e0)` in each of the three screens' inits) | `Logistics::transition`'s 427x462 pane (copied to 211,16) is cut and repasted at the wide pane's size |
+
+Variant B's changes touch ported original code (positions that are the original's), so each is a `FIX (A)`-style departure
+behind the widescreen switch and a row in `docs/fixes.md`; variant A touches none of it.
 
 ## The screens
 
@@ -96,21 +122,28 @@ The mock-ups' results are on the page for the owner (below). The pick decides st
 
 ## The cut
 
-Points are the size of the work as I see it now, not the time.
+Points are the size of the work as I see it now, not the time. Both cuts share the painting for the menu family (C), the
+movies and startup window (D) and the per-screen checks (E, sized per variant).
 
-| Story | Pts | What |
+| Story | A: filler beside | B: panels widened |
 |---|---|---|
-| A. The wide view for the menus and screens | 5 | `wholeFrameView` shows, off the mission view, the frame's `min(frame width, 854)` columns with the 640 screen in the middle (the offset is `(shown - 640) / 2`), black beyond; the mouse maps through it; clicks on the margin do nothing; the cursor may cross it. Filler is a slot filled black. Tests at 1920x1080 (16:9), 1280x800 (16:10), 2560x1080 (21:9) and 1280x960 (4:3 unchanged): the screen at the offset, the margin's pixels, a click on a button. |
-| B. The filler from the screens' own art | 5 | The three recipes in C++ (`src/upgrades/widescreen/`), built once from the player's art (`data\art` through the game's file layer), chosen from the screen that is up (the flow state, `logScreenShowing`). The script's output is the reference: a test compares each recipe's picture with it. |
-| C. The main menu's painting, extended | 5 | After the owner's pick: either the generated strips (their prompts and the cropping) or the mirror recipe kept. Run-time crossfade into the original's edge. |
-| D. Movies and the startup window in the wide view | 2 | The opening, closing and logos play centered in the wide frame; the briefing movies and the startup window ride with their screen. A script plays each for a few frames at 1920x1080 and checks the picture's place. |
-| E. A check of each screen at 16:9 | 3 | Every screen in the table (and the dialogs over them) at 1920x1080 through a script: shot, the filler's seam, a click on the screen's first control, a click on the margin. The network screens are seen with the checks' stand-in (they stop at the TCP/IP notice headless). |
-| **Total** | **20** | A, then B and D, then C, then E. |
+| Plumbing | **A1, 5:** `wholeFrameView` shows, off the mission view, the frame's `min(frame width, 854)` columns with the 640 screen in the middle (offset `(shown - 640) / 2`), black beyond; the mouse maps through it; clicks on the margin do nothing; the cursor may cross it. Tests at 1920x1080, 1280x800 (16:10), 2560x1080 (21:9), 1280x960 (4:3 unchanged). | **B1, 8:** the four screens become 854 wide (`lObject::init`, the art ports), the whole frame is shown for them, the dump of every object's rectangle that confirms the table above, the band recipe in C++ (run-time backgrounds from the player's art), the `FIX (A)` rows. |
+| The filler / the widened art | **A2, 5:** the three recipes in C++ (`src/upgrades/widescreen/`), chosen by the screen that is up; the script's output is the reference. | in B1 (the recipe) and below |
+| Briefing | none | **B2, 5:** the map centered, the begin button, weight text, unit panel and payload list moved, the 0x006dc727 rectangle, the slide transition. |
+| Purchasing and mech bay | none | **B3, 8:** the cards' art widened, their block-local positions (about 20), the scroll panes' widths and scroll bars, the lists' hit tests. |
+| Lobby | none | **B4, 3:** team 2, the ready button and the description widened; the chat window's places. |
+| The menu painting (1 to 9) | **C, 5** | **C, 5** (the same) |
+| Movies, startup window | **D, 2** | **D, 2** |
+| Checks of each screen at 16:9 | **E, 3** | **E, 5** (every moved control clicked) |
+| **Total** | **20** | **36** |
+
+Order for A: A1, A2 and D, then C, then E. For B: B1, then B2 to B4 together, C and D, then E. A can be done first and B
+laid over it screen by screen (a screen that gets B drops its filler).
 
 ## What the mock-ups show
 
 A page of pictures outside the repo (`index.html` beside the mock-ups; not published: it holds the game's artwork). For each of the 13 screens, now and widened; the main menu at 16:10 and at 21:9; the outpainted
-candidates when Crucible has made them. How they were made: the screens' pictures are the game's own shots at 640x480
+candidates when Crucible has made them. The four screens with a main pane show both variants. How they were made: the screens' pictures are the game's own shots at 640x480
 (`mcg --resolution off --script`, the main menu, preferences, multiplayer access, briefing, purchasing and mech bay), or
 composed from the screens' FIT files for the screens the headless game can't reach (load, save, LAN, modem, serial, ready
 room: the network ones stop at the TCP/IP notice), or the background alone (session).
