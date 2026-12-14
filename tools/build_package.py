@@ -178,6 +178,8 @@ def stage_common(root, build, sdl, stage):
     shutil.copy2(root / "LICENSE", stage / "LICENSE")
     shutil.copy2(root / "setup-kit-settings.json", stage / "setup-kit-settings.json")
     (stage / "README.txt").write_text(README, encoding="utf-8")
+    (stage / "data/setup").mkdir(parents=True)  # the setup screens' badge (tools/package/ICONS.md)
+    shutil.copy2(root / "data/setup/badge.png", stage / "data/setup/badge.png")
     notices = stage / "licenses"
     notices.mkdir()
     kit = root / "extern/re-setup-kit"
@@ -515,7 +517,8 @@ def appimage(root, stage, output, label, tools, game, sdl):
     env = dict(os.environ, APPIMAGE_EXTRACT_AND_RUN="1", ARCH="x86_64",
                LD_LIBRARY_PATH=str(stage.resolve()) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", ""))
     run(str(tools / "linuxdeploy-x86_64.AppImage"), "--appdir", str(appdir), "-e", str(bin_dir / PROGRAM),
-        "-d", str(root / "tools/package/mcg.desktop"), "-i", str(root / "tools/package/mcg.png"), env=env)
+        "-d", str(root / "tools/package/mcg.desktop"),
+        *[a for n in (16, 24, 32, 48, 64, 128, 256, 512) for a in ("-i", str(root / f"tools/package/icon/mcg-{n}.png"))], env=env)
     check_paths(root, appdir, root, sdl)
     write_files_record(root, bin_dir)
     smoke(bin_dir / PROGRAM, label, game)
@@ -656,8 +659,10 @@ def package_mac(root, build, sdl, output, label, game):
         shutil.rmtree(iconset)
     iconset.mkdir()
     png = root / "tools/package/mcg.png"
-    for n in (16, 32, 128, 256):
+    for n in (16, 32, 128, 256, 512):
         for scale, suffix in ((1, ""), (2, "@2x")):
+            if n * scale > 1024:
+                continue
             run("sips", "-z", str(n * scale), str(n * scale), str(png), "--out",
                 str(iconset / f"icon_{n}x{n}{suffix}.png"), stdout=subprocess.DEVNULL)
     run("iconutil", "-c", "icns", str(iconset), "-o", str(resources / f"{PROGRAM}.icns"))

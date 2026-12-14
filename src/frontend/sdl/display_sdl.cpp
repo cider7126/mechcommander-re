@@ -28,6 +28,7 @@
 #include "gui/mouse.h"
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/widescreen/widescreen.h"
+#include "frontend/sdl/window_icon.h"
 
 namespace sdlfe {
 
@@ -239,6 +240,10 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   if (!SDL_CreateWindowAndRenderer(title, windowW, windowH, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
     SDL_Log("mcg: no window: %s", SDL_GetError());
     return false;
+  }
+  if (SDL_Surface* icon = SDL_CreateSurfaceFrom(kWindowIconSize, kWindowIconSize, SDL_PIXELFORMAT_RGBA32, const_cast<uint8_t*>(kWindowIcon), kWindowIconSize * 4)) {
+    SDL_SetWindowIcon(window, icon);
+    SDL_DestroySurface(icon);
   }
   SDL_SetRenderVSync(renderer, 1);
   fewerDrawables();  // FIX (A): docs/fixes.md (display: the pointer and the present queue).

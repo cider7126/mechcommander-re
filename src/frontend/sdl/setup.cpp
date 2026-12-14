@@ -494,6 +494,9 @@ rekit::sdl::Game kitGame() {
 rekit::sdl::Theme theme() {
   rekit::sdl::Theme t;
   t.header = "MECHCOMMANDER GOLD";
+  std::error_code ec;
+  const std::filesystem::path badge = std::filesystem::path(programDir()) / "data" / "setup" / "badge.png";
+  if (std::filesystem::is_regular_file(badge, ec)) t.badge = badge.string();
   return t;
 }
 

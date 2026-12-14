@@ -80,6 +80,7 @@ UsePreviousPrivileges=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\mcg.exe
+SetupIconFile=icon\mcg.ico
 UninstallDisplayName={#AppTitle}
 ; The Setup's file name without .exe: MCG-Rebuild-v<version>-setup (build_package.py's setup_stem).
 OutputBaseFilename={#Stem}

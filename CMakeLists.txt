@@ -476,6 +476,7 @@ if(TARGET SDL3::SDL3)
   target_link_libraries(mcg PRIVATE mcgsdl)
   if(MSVC)
     target_sources(mcg PRIVATE tools/package/mcg.manifest)  # UTF-8 is the program's code page on Windows
+    target_sources(mcg PRIVATE tools/package/mcg.rc)  # the program's icon
   endif()
   # A package's program opens no console window (tools/build_package.py sets it); it still writes to redirected
   # stdout and stderr, which is how the launcher reads --status.
