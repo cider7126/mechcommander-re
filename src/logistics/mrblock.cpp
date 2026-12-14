@@ -1,3 +1,4 @@
+#include "upgrades/widescreen/widescreen.h"
 #include "logistics/mrblock.h"
 
 #include <cstdio>
@@ -39,14 +40,14 @@ RepairBlockDrag repairBlockDrag;
 void BriefingBox::init(LogMech* newMech, LogVehicle* newVehicle) {
   mech = newMech;
   vehicle = newVehicle;
-  lObject::init(0xd3, 0x16f, 0x1ab, 0x6f, nullptr, logFields.labScreen->lport());
+  lObject::init(0xd3, 0x16f, 0x1ab + upgrades::widescreen::panelExtra(), 0x6f, nullptr, logFields.labScreen->lport());  // UPGRADE (widescreen): docs/widescreen-screens.md
   if (newMech == nullptr) {
     pane = nullptr;
     return;
   }
   auto* scroll = new ScrollPane;
   pane = scroll;
-  scroll->init(0x62, 0x58, 0x143, 0x11, static_cast<const char*>(nullptr));
+  scroll->init(0x62, 0x58, 0x143 + upgrades::widescreen::panelExtra(), 0x11, static_cast<const char*>(nullptr));
   if (briefingBoxHooks.setInventory != nullptr) briefingBoxHooks.setInventory(newMech->repairBlock, scroll);
   else static_cast<MechRepairBlock*>(newMech->repairBlock)->setInventory(scroll);
   addChild(scroll);
@@ -64,7 +65,7 @@ void BriefingBox::destroy() {
 // MCX.EXE 2.99.7.2601 @ 0x0071e7b0 ?drawBackground@BriefingBox@@QAEXXZ
 void BriefingBox::drawBackground() {
   auto* art = new lPort;
-  art->init(0x1ab, 0x6f, -1);
+  art->init(0x1ab + upgrades::widescreen::panelExtra(), 0x6f, -1);
   if (mech == nullptr) {
     if (briefingBoxHooks.vehicleDrawBackground != nullptr)
       briefingBoxHooks.vehicleDrawBackground(vehicle->repairBlock, -1, art);
@@ -81,23 +82,24 @@ void BriefingBox::drawBackground() {
     view->init(0x62, 0x58, -1);
     VFX_pane_copy(scroll->fullPort->frame(), 0, crt_ftol(double(scroll->scrollPos) * double(scroll->scale)), view->frame(), 0,
                   0, -1);
-    VFX_pane_copy(view->frame(), 0, 0, art->frame(), 0x143, 0x11, -1);
-    VFX_pane_copy(scroll->barPort->frame(), 0, 0, art->frame(), scroll->width() + 0x136, 0x11, -1);
+    VFX_pane_copy(view->frame(), 0, 0, art->frame(), 0x143 + upgrades::widescreen::panelExtra(), 0x11, -1);
+    VFX_pane_copy(scroll->barPort->frame(), 0, 0, art->frame(), scroll->width() + 0x136 + upgrades::widescreen::panelExtra(), 0x11, -1);
     const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * 55.0);
+    const int32_t wide = upgrades::widescreen::panelExtra();  // UPGRADE (widescreen): docs/widescreen-screens.md
     PANE* frame = art->frame();
-    VFX_line_draw(frame, 0x16d, 9, 0x1a1, 9, 0, 0xed);
-    VFX_line_draw(art->frame(), 0x16c, 10, 0x1a1, 10, 0, 0xce);
-    VFX_line_draw(art->frame(), 0x16c, 11, 0x1a1, 11, 0, 0xce);
-    VFX_line_draw(art->frame(), 0x16d, 12, 0x1a1, 12, 0, 0xae);
-    VFX_line_draw(art->frame(), 0x1a2, 10, 0x1a2, 11, 0, 0xae);
+    VFX_line_draw(frame, 0x16d + wide, 9, 0x1a1 + wide, 9, 0, 0xed);
+    VFX_line_draw(art->frame(), 0x16c + wide, 10, 0x1a1 + wide, 10, 0, 0xce);
+    VFX_line_draw(art->frame(), 0x16c + wide, 11, 0x1a1 + wide, 11, 0, 0xce);
+    VFX_line_draw(art->frame(), 0x16d + wide, 12, 0x1a1 + wide, 12, 0, 0xae);
+    VFX_line_draw(art->frame(), 0x1a2 + wide, 10, 0x1a2 + wide, 11, 0, 0xae);
     if (bar != 0) {
-      const int32_t end = bar + 0x16c;
-      VFX_line_draw(art->frame(), 0x16d, 9, end, 9, 0, 0xe3);
-      VFX_line_draw(art->frame(), 0x16c, 10, 0x16c, 11, 0, 0xe3);
-      VFX_line_draw(art->frame(), 0x16d, 12, end, 12, 0, 0xe5);
+      const int32_t end = bar + 0x16c + wide;
+      VFX_line_draw(art->frame(), 0x16d + wide, 9, end, 9, 0, 0xe3);
+      VFX_line_draw(art->frame(), 0x16c + wide, 10, 0x16c + wide, 11, 0, 0xe3);
+      VFX_line_draw(art->frame(), 0x16d + wide, 12, end, 12, 0, 0xe5);
       VFX_line_draw(art->frame(), end + 1, 10, end + 1, 11, 0, 0xe5);
-      VFX_line_draw(art->frame(), 0x16d, 10, end, 10, 0, 0xe4);
-      VFX_line_draw(art->frame(), 0x16d, 11, end, 11, 0, 0xe4);
+      VFX_line_draw(art->frame(), 0x16d + wide, 10, end, 10, 0, 0xe4);
+      VFX_line_draw(art->frame(), 0x16d + wide, 11, end, 11, 0, 0xe4);
       VFX_line_draw(art->frame(), end + 2, 10, end + 2, 11, 0, 0x10);
       VFX_pixel_write(art->frame(), end + 1, 9, 0x10);
       VFX_pixel_write(art->frame(), end + 1, 0xc, 0x10);
@@ -137,7 +139,7 @@ void BriefingBox::draw() {
   VFX_pane_copy(scroll->barPort->frame(), 0, 0, view->frame(), scroll->width() - 0xd, 0, -1);
   Logistics log;
   log.darken(0, logisticFadeTable, view);
-  VFX_pane_copy(view->frame(), 0, 0, logFields.briefingScreen->lport()->frame(), 0x216, 0x180, -1);
+  VFX_pane_copy(view->frame(), 0, 0, logFields.briefingScreen->lport()->frame(), 0x216 + upgrades::widescreen::panelExtra(), 0x180, -1);
   delete view;
 }
 
@@ -297,7 +299,7 @@ void MechRepairBlock::drawButtons(lPort* port) {
   }
   lPort* work = newPort();
   lportValue = work;
-  work->init(width(), height(), -1);
+  work->init(width() + (standalone != 0 ? upgrades::widescreen::panelExtra() : 0), height(), -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
   VFX_pane_wipe(work->frame(), 0xff);
   LogMech* m = mech;
   hurt = 0;
@@ -320,7 +322,7 @@ void MechRepairBlock::drawButtons(lPort* port) {
   if (hurt != 0) {
     logFields.unnamedPorts[P110c]->copyTo(work->frame(), 0xea, 3, -1);
   } else {
-    logFields.unnamedPorts[P1118]->copyTo(work->frame(), standalone != 0 ? 0xf8 : 0xea, 3, -1);
+    logFields.unnamedPorts[P1118]->copyTo(work->frame(), standalone != 0 ? 0xf8 + upgrades::widescreen::panelExtra() : 0xea, 3, -1);
   }
   refit = 0;
   if (standalone == 0) {
@@ -346,7 +348,7 @@ void MechRepairBlock::drawButtons(lPort* port) {
   if (refit != 0) {
     logFields.unnamedPorts[P1114]->copyTo(work->frame(), 0xea, 0x17, -1);
   } else {
-    logFields.unnamedPorts[P111c]->copyTo(work->frame(), standalone != 0 ? 0xf8 : 0xea, 0x17, -1);
+    logFields.unnamedPorts[P111c]->copyTo(work->frame(), standalone != 0 ? 0xf8 + upgrades::widescreen::panelExtra() : 0xea, 0x17, -1);
   }
   lPort* finished = lportValue;
   finished->copyTo(port->frame(), 0, height() * rowIndex, -1);
@@ -488,15 +490,15 @@ void MechRepairBlock::drawSlider(lPort* port, int32_t which) {
   }
   lPort* work = newPort();
   lportValue = work;
-  work->init(width(), height(), -1);
+  work->init(width() + (standalone != 0 ? upgrades::widescreen::panelExtra() : 0), height(), -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
   VFX_pane_wipe(work->frame(), 0xff);
   lPort* art = newPort();
   char path[0x118];
   std::snprintf(path, sizeof path, "%slogart\\lsrupm%d.tga", artPath, which + 0xb);
   art->init(path);
-  art->copyTo(work->frame(), standalone != 0 ? 0xf8 : 0xea, y, -1);
+  art->copyTo(work->frame(), standalone != 0 ? 0xf8 + upgrades::widescreen::panelExtra() : 0xea, y, -1);
   freePort(art);
-  const int32_t off = standalone != 0 ? 0xe : 0;
+  const int32_t off = standalone != 0 ? 0xe + upgrades::widescreen::panelExtra() : 0;
   if (base > 0xec) {
     int32_t left = off + 0xec;
     int32_t reach = current + off;
@@ -1015,11 +1017,14 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
     if (index < 0 && m->briefingBox != logFields.briefingScreen->shownBox) return;
   }
   int32_t barX;
+  int32_t wide = 0;  // UPGRADE (widescreen): docs/widescreen-screens.md
+  const bool card = scroll == nullptr;
   if (scroll == nullptr) {
     scroll = pane;
     barX = 0x15e;
   } else {
-    barX = 0x169;
+    barX = 0x169 + upgrades::widescreen::panelExtra();
+    wide = upgrades::widescreen::panelExtra();
   }
   lPort* list = newPort();
   int32_t lines = 0;
@@ -1085,7 +1090,7 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
   scroll->setDisplayPort(list, -1, 0);
   lPort* view = newPort();
   lportValue = view;
-  view->init(width(), height(), -1);
+  view->init(width() + wide, height(), -1);
   VFX_pane_wipe(view->frame(), 0xff);
   const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * 53.0);
   line(view, barX + 1, 9, barX + 0x35, 9, 0xed);
@@ -1107,7 +1112,7 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
   }
   lPort* target;
   int32_t destX, destY;
-  if (barX == 0x15e) {
+  if (card) {
     labScreen()->pane->getDisplayPort(target);
     destX = 0;
     destY = height() * row;
@@ -1267,7 +1272,7 @@ void VehicleRepairBlock::drawBackground(int32_t atRow, lPort* port) {
   std::snprintf(text, sizeof text, "%slogart\\vmask%02d.tga", artPath, vehicle->nameIndex);
   mask->init(text);
   drawDamageDiagram(mask);
-  const int32_t atX = atRow < 0 ? 0x124 : 0x11d;
+  const int32_t atX = atRow < 0 ? 0x124 + upgrades::widescreen::panelExtra() : 0x11d;  // UPGRADE (widescreen): docs/widescreen-screens.md
   mask->copyTo(work->frame(), atX, 8, -1);
   freePort(mask);
   setBar(work, atX);

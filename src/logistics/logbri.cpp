@@ -679,10 +679,12 @@ void BriefingScreen::drawBackground() {
   const int32_t xMax = art->frame()->window->x_max;
   const int32_t yMax = art->frame()->window->y_max;
   SCRNVERTEX quad[4] = {};
-  quad[0].vx = 0x159, quad[0].vy = 0x1a;
-  quad[1].vx = 0x273, quad[1].vy = 0x1a, quad[1].u = uint32_t(xMax) << 16;
-  quad[2].vx = 0x273, quad[2].vy = 0x134, quad[2].u = uint32_t(xMax) << 16, quad[2].v = uint32_t(yMax) << 16;
-  quad[3].vx = 0x159, quad[3].vy = 0x134, quad[3].v = uint32_t(yMax) << 16;
+  // UPGRADE (widescreen): docs/widescreen-screens.md: the map in the middle of its wider field.
+  const int32_t mapShift = upgrades::widescreen::panelExtra() / 2;
+  quad[0].vx = 0x159 + mapShift, quad[0].vy = 0x1a;
+  quad[1].vx = 0x273 + mapShift, quad[1].vy = 0x1a, quad[1].u = uint32_t(xMax) << 16;
+  quad[2].vx = 0x273 + mapShift, quad[2].vy = 0x134, quad[2].u = uint32_t(xMax) << 16, quad[2].v = uint32_t(yMax) << 16;
+  quad[3].vx = 0x159 + mapShift, quad[3].vy = 0x134, quad[3].v = uint32_t(yMax) << 16;
   VFX_map_polygon(lport()->frame(), 4, quad, art->frame()->window, 2);
   loadArt(art, "lsbdf02.tga");
   art->copyTo(lport()->frame(), 0xd6, 0x18, -1);
@@ -698,10 +700,10 @@ void BriefingScreen::drawBackground() {
       const double sum = double(x) * k + double(yk);
       const float d = float(double(yk) - double(x) * k);
       const float d2 = float(double(d) / double(scale));
-      const float px = float(sum / double(scale) + 490.0);
+      const float px = float(sum / double(scale) + 490.0 + double(mapShift));  // UPGRADE (widescreen): docs/widescreen-screens.md
       const float py = float(141.0 - double(d2) + 31.0);
-      const int32_t xm = crt_ftol((double(px) - 351.0) * 0.5 + 351.0);
-      VFX_line_draw(lport()->frame(), 0x157, rowY, xm, rowY, 0, 0x1f);
+      const int32_t xm = crt_ftol((double(px) - 351.0 - double(mapShift)) * 0.5 + 351.0 + double(mapShift));
+      VFX_line_draw(lport()->frame(), 0x157 + mapShift, rowY, xm, rowY, 0, 0x1f);
       const int32_t iy = crt_ftol(double(py));
       const int32_t ix = crt_ftol(double(px));
       VFX_line_draw(lport()->frame(), xm, rowY, ix, iy, 0, 0x1f);
@@ -964,7 +966,7 @@ void BriefingScreen::drawTonnageBar() {
       if (logFields.noTonnageLimit == 0) name = "lsbdf00a.tga";
     }
     loadArt(art, name);
-    art->copyTo(lport()->frame(), 0x20d, 0x148, -1);
+    art->copyTo(lport()->frame(), 0x20d + upgrades::widescreen::panelExtra(), 0x148, -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
   }
   delete art;
   delete bar;
@@ -1158,7 +1160,7 @@ void BriefingScreen::handleEvent(aEvent* event) {
     } else if (inside(2, 0x46, 0xd0, 0x57, x, y)) {
       say(0x42);
       if (field4c8 == 0) stamp(logFields.repairHover, 2, 0x46);
-    } else if (inside(0x20c, 2, 0x24d, 0xd, x, y)) {
+    } else if (inside(0x20c + upgrades::widescreen::panelExtra(), 2, 0x24d + upgrades::widescreen::panelExtra(), 0xd, x, y)) {
       say(0x1f);
     } else {
       bool done = false;
@@ -1177,9 +1179,9 @@ void BriefingScreen::handleEvent(aEvent* event) {
         }
       }
       if (!done) {
-        if (inside(0x20d, 0x148, 0x26a, 0x15a, x, y)) {
+        if (inside(0x20d + upgrades::widescreen::panelExtra(), 0x148, 0x26a + upgrades::widescreen::panelExtra(), 0x15a, x, y)) {
           say(0x22);
-        } else if (inside(0xd3, 0x16f, 0x27f, 0x1df, x, y)) {
+        } else if (inside(0xd3, 0x16f, 0x27f + upgrades::widescreen::panelExtra(), 0x1df, x, y)) {
           say(0x23);
         } else if (inside(7, 0x15d, 0xcb, 0x1d8, x, y)) {
           say(0x24);
@@ -1232,7 +1234,7 @@ void BriefingScreen::handleEvent(aEvent* event) {
         setUpMission();
         return;
       }
-      if (field4c8 == 0 && inside(0x205, 0x14a, 0x270, 0x15c, x, y)) {
+      if (field4c8 == 0 && inside(0x205 + upgrades::widescreen::panelExtra(), 0x14a, 0x270 + upgrades::widescreen::panelExtra(), 0x15c, x, y)) {
         if (curDeployTonnage == 0 ||
             ((maxDeployTonnage < curDeployTonnage || Logistics().requiredAssigned() == 0) && logFields.noTonnageLimit == 0)) {
           eventHooks.playBettySample(0x1b);
@@ -1240,7 +1242,7 @@ void BriefingScreen::handleEvent(aEvent* event) {
         }
         auto* art = new lPort;
         loadArt(art, "lsbdf01.tga");
-        art->copyTo(lport()->frame(), 0x20d, 0x148, -1);
+        art->copyTo(lport()->frame(), 0x20d + upgrades::widescreen::panelExtra(), 0x148, -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
         logGenHooks.updateDisplay();
         delete art;
         if (!multiplayer()) {

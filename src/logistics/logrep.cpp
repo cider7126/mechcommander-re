@@ -410,11 +410,11 @@ void RepairScreen::display() {
   if (write) std::snprintf(text, sizeof text, "%d", int32_t(points));
   lObject* screen = static_cast<lObject*>(current);
   if (current != logFields.sessionScreen) {
-    VFX_pane_copy(logFields.unnamedPorts[2]->frame(), 0, 0, screen->lport()->frame(), 0x209, 2, -1);
+    VFX_pane_copy(logFields.unnamedPorts[2]->frame(), 0, 0, screen->lport()->frame(), 0x209 + upgrades::widescreen::panelExtra(), 2, -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
     const int32_t width = guiFonts.medWhiteFont->width(reinterpret_cast<const uint8_t*>(text));
-    aFont::writeString(guiFonts.medWhiteFont, screen->lport()->frame(), 0x244 - width, 4, reinterpret_cast<uint8_t*>(text), -1);
+    aFont::writeString(guiFonts.medWhiteFont, screen->lport()->frame(), 0x244 + upgrades::widescreen::panelExtra() - width, 4, reinterpret_cast<uint8_t*>(text), -1);
   }
-  VFX_pane_copy(logFields.unnamedPorts[3]->frame(), 0, 0, screen->lport()->frame(), 0x24c, 2, -1);
+  VFX_pane_copy(logFields.unnamedPorts[3]->frame(), 0, 0, screen->lport()->frame(), 0x24c + upgrades::widescreen::panelExtra(), 2, -1);
   char* clock = logFields.clockText;
   if (repairScreenHooks.strtime != nullptr) {
     repairScreenHooks.strtime(clock);
@@ -423,5 +423,5 @@ void RepairScreen::display() {
     const std::tm* local = std::localtime(&now);
     std::snprintf(clock, sizeof logFields.clockText, "%02d:%02d:%02d", local->tm_hour, local->tm_min, local->tm_sec);
   }
-  aFont::writeString(guiFonts.medWhiteFont, screen->lport()->frame(), 0x254, 4, reinterpret_cast<uint8_t*>(clock), -1);
+  aFont::writeString(guiFonts.medWhiteFont, screen->lport()->frame(), 0x254 + upgrades::widescreen::panelExtra(), 4, reinterpret_cast<uint8_t*>(clock), -1);
 }

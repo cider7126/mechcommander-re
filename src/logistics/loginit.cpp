@@ -141,9 +141,9 @@ void Logistics::initLists(InitPrep& p) {
   logFields.screenState = 0;
   logFields.field008 = 0;
   logFields.transitionTo = new lPort;
-  logFields.transitionTo->init(0x1ab, 0x1ce, 1);
+  logFields.transitionTo->init(0x1ab + upgrades::widescreen::panelExtra(), 0x1ce, 1);  // UPGRADE (widescreen): docs/widescreen-screens.md
   logFields.transitionFrom = new lPort;
-  logFields.transitionFrom->init(0x1ab, 0x1ce, 1);
+  logFields.transitionFrom->init(0x1ab + upgrades::widescreen::panelExtra(), 0x1ce, 1);
   for (int32_t slot = 0; slot < 12; ++slot) {
     logFields.deployedMech[slot][0] = -1;
     logFields.deployedMech[slot][1] = -1;

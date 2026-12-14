@@ -138,8 +138,8 @@ void Logistics::transition(lPort* from, lPort* to, int32_t direction) {
     do {
       const uint32_t start = logScreenHooks.counter();
       from->copyTo(port->frame(), 0, 0, 1);
-      const int32_t offset = crt_ftol(double(elapsed) * 4.0 * 427.0);
-      VFX_pane_copy(to->frame(), 0x1ab - offset, 0, port->frame(), 0, 0, -1);
+      const int32_t offset = crt_ftol(double(elapsed) * 4.0 * double(from->width()));  // UPGRADE (widescreen): docs/widescreen-screens.md
+      VFX_pane_copy(to->frame(), from->width() - offset, 0, port->frame(), 0, 0, -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
       logGenHooks.updateDisplay();
       const uint32_t end = logScreenHooks.counter();
       elapsed = float(double(end - start) / double(int32_t(frequency)) + double(elapsed));
@@ -148,7 +148,7 @@ void Logistics::transition(lPort* from, lPort* to, int32_t direction) {
     do {
       const uint32_t start = logScreenHooks.counter();
       to->copyTo(port->frame(), 0, 0, 1);
-      const int32_t offset = crt_ftol(double(elapsed) * 4.0 * 427.0);
+      const int32_t offset = crt_ftol(double(elapsed) * 4.0 * double(from->width()));  // UPGRADE (widescreen): docs/widescreen-screens.md
       VFX_pane_copy(from->frame(), offset, 0, port->frame(), 0, 0, -1);
       logGenHooks.updateDisplay();
       const uint32_t end = logScreenHooks.counter();

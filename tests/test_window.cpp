@@ -1774,7 +1774,8 @@ TEST(mcg_campaign_plays_into_mission_2) {
 // MC1-295: the first campaign's missions 1 to 3 played from the main menu to their results, with real orders (Hunter sent to a spot, then each of three
 // mechs sent across the map twice) and a scripted win, headless in a process of its own: no assert, no error file, status
 // 0, and each mission's saves in the write folder. `play` is the steps each mission is played before the win.
-std::string campaignScript(int play) {
+// `extra` is the briefing's added width (MC1-346): the begin button is that much further right.
+std::string campaignScript(int play, int extra = 0) {
   std::ostringstream s;
   int t = 600;
   s << t << " shot\n";
@@ -1793,7 +1794,7 @@ std::string campaignScript(int play) {
     t += 60;
     s << t << " shot\n";
     t += 100;
-    s << t << " click 585 337\n";
+    s << t << " click " << 585 + extra << " 337\n";
     t += 400;
     s << t << " shot\n";
     t += 60;
@@ -2443,6 +2444,69 @@ TEST(mcg_widescreen_mission_interface) {
   }
 }
 
+// MC1-346: the briefing at 1920x1080 (854x480, panelExtra 214): every object sits inside the screen, the map is in the
+// middle of its wider field (black columns either side of it in the frame), the unit panel is 214 wider with its payload
+// list 214 further right, the begin button's art stands at the right end, and at 1280x960 (4:3, nothing added) the
+// objects are where they were.
+TEST(mcg_widescreen_briefing_fits_the_wide_screen) {
+  namespace ws = upgrades::widescreen;
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  struct Run {
+    const char* resolution;
+    int32_t extra;
+  };
+  for (const Run& run : {Run{"1920x1080", 214}, Run{"1280x960", 0}}) {
+    const fs::path write = fs::path(MCG_TEST_TMP) / (std::string("mcg_widescreen_briefing_") + run.resolution);
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    { std::ofstream(write / "s.txt") << "700 click 480 160\n1300 shot\n1301 rects\n1400 quit\n"; }
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                           (write / "s.txt").string() + "' --resolution " + run.resolution,
+                                       status);
+    EXPECT(status == 0);
+    int32_t box = 0, boxPane = 0, screens = 0, outside = 0;
+    for (size_t at = out.find("rect "); at != std::string::npos; at = out.find("rect ", at + 1)) {
+      std::istringstream line(out.substr(at, out.find('\n', at) - at));
+      std::string tag, name;
+      int32_t x = 0, y = 0, w = 0, h = 0;
+      line >> tag >> name >> x >> y >> w >> h;
+      if (!line) continue;
+      const int32_t frameW = 640 + run.extra;
+      if (x < 0 || y < 0 || x + w > frameW || y + h > 480) ++outside;
+      if (name.find("BriefingScreen") != std::string::npos) screens += (w == frameW && h == 480);
+      if (name.find("BriefingBox") != std::string::npos && w == 427 + run.extra) ++box;
+      if (name.find("ScrollPane") != std::string::npos && x == 534 + run.extra && w == 98) ++boxPane;
+    }
+    EXPECT(screens == 1 && box == 1 && boxPane == 1 && outside == 0);
+    if (screens != 1 || box != 1 || boxPane != 1 || outside != 0)
+      std::printf("  %s: screens %d, box %d, pane %d, outside %d\n", run.resolution, screens, box, boxPane, outside);
+    const std::vector<uint8_t> tga = readAll((write / "scrn0001.tga").string());
+    const int32_t fw = run.extra > 0 ? 854 : 640, fh = 480;
+    EXPECT(tga.size() == 18 + 768 + size_t(fw) * fh);
+    if (tga.size() != 18 + 768 + size_t(fw) * fh) continue;
+    const bool topDown = (tga[17] & 0x20) != 0;
+    const auto lit = [&](int32_t x0, int32_t x1, int32_t y0, int32_t y1) {  // the share of non-black pixels
+      int32_t n = 0, all = 0;
+      for (int32_t y = y0; y < y1; y += 3)
+        for (int32_t x = x0; x < x1; x += 3, ++all) {
+          const uint8_t c = tga[18 + 768 + size_t(topDown ? y : fh - 1 - y) * fw + size_t(x)];
+          n += (tga[18 + size_t(c) * 3] | tga[18 + size_t(c) * 3 + 1] | tga[18 + size_t(c) * 3 + 2]) > 16;
+        }
+      return all > 0 ? n * 100 / all : 0;
+    };
+    if (run.extra > 0) {
+      EXPECT(lit(350, 440, 40, 300) < 5);    // the field left of the map
+      EXPECT(lit(470, 720, 60, 290) > 80);   // the map
+      EXPECT(lit(745, 835, 40, 300) < 5);    // the field right of the map
+    } else {
+      EXPECT(lit(360, 620, 60, 290) > 80);   // the map, where it was
+    }
+  }
+}
+
 // MC1-314: the first campaign's script (MC1-295's, main menu to mission 3) at 1920x1080 with the upgrade on: the
 // menus, the briefing and deployment and the results show the frame's 640x480 centered at the sharp scale with black
 // bars (out NNNN.bmp against the frame's scrnNNNN.tga), the missions the whole 854x480 frame; the orders land and every
@@ -2455,7 +2519,7 @@ TEST(mcg_widescreen_campaign) {
   const std::vector<uint8_t> prefs = windowedPrefs();
   std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
                                                              std::streamsize(prefs.size()));
-  { std::ofstream(write / "campaign.txt") << campaignScript(600); }
+  { std::ofstream(write / "campaign.txt") << campaignScript(600, 214); }
   int status = 0;
   const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
                                          (write / "campaign.txt").string() + "' --resolution 1920x1080",

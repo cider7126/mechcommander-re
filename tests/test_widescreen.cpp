@@ -256,7 +256,23 @@ TEST(widescreen_panel_background_is_widened_by_its_bands) {
       EXPECT(wrong == 0);
     }
   }
+  // The briefing's unit panel pictures (427x111), cut at 239 with the band 194 to 209.
+  std::vector<uint8_t> small(427 * 111);
+  for (size_t i = 0; i < small.size(); ++i) small[i] = uint8_t(i * 31 + i / 427);
+  for (const char* file : {"logart\\lsbbkm00.tga", "lsbbkv00.tga"}) {
+    std::vector<uint8_t> out;
+    EXPECT(ws::widenPanel(file, small.data(), 427, 111, 214, out) && out.size() == size_t(427 + 214) * 111);
+    int32_t wrong = 0;
+    for (int32_t y = 0; y < 111 && out.size() == size_t(427 + 214) * 111; ++y)
+      for (int32_t x = 0; x < 427 + 214; ++x) {
+        const int32_t k = (x - 239) % 30;
+        const int32_t from = x < 239 ? x : x < 239 + 214 ? 194 + (k < 15 ? k : 29 - k) : x - 214;
+        wrong += out[size_t(y) * 641 + x] != small[size_t(y) * 427 + from];
+      }
+    EXPECT(wrong == 0);
+  }
   std::vector<uint8_t> out;
+  EXPECT(!ws::widenPanel("lsbbkm00.tga", small.data(), 640, 480, 214, out));
   EXPECT(!ws::widenPanel("mm_bkgd.tga", source.data(), 640, 480, 214, out));
   EXPECT(!ws::widenPanel("lsbbk00.tga", source.data(), 640, 480, 0, out));
   EXPECT(!ws::widenPanel("lsbbk00.tga", source.data(), 412, 462, 214, out));

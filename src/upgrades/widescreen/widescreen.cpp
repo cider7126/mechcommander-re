@@ -106,15 +106,19 @@ struct PanelBand {
 };
 struct PanelFile {
   const char* name;
+  int32_t width, height;
   std::vector<PanelBand> bands;
 };
 // The cut and the band for each run of rows (tools/widescreen_screens.py VARIANT_B, which the mock-ups were made with).
 const std::vector<PanelFile>& panelFiles() {
   static const std::vector<PanelFile> files = {
-      {"lsbbk00.tga", {{0, 16, 420, 380, 410}, {16, 312, 506, 480, 500}, {312, 365, 506, 508, 524}, {365, 480, 450, 405, 420}}},
-      {"lspbk00.tga", {{0, 16, 420, 380, 410}, {16, 480, 480, 466, 486}}},
-      {"lsrbk00.tga", {{0, 16, 420, 380, 410}, {16, 480, 438, 398, 410}}},
-      {"ses_bk00.tga", {{0, 16, 440, 445, 475}, {16, 250, 500, 490, 510}, {250, 480, 424, 421, 428}}},
+      {"lsbbk00.tga", 640, 480, {{0, 16, 420, 380, 410}, {16, 312, 506, 480, 500}, {312, 365, 506, 508, 524}, {365, 480, 450, 405, 420}}},
+      {"lspbk00.tga", 640, 480, {{0, 16, 420, 380, 410}, {16, 480, 480, 466, 486}}},
+      {"lsrbk00.tga", 640, 480, {{0, 16, 420, 380, 410}, {16, 480, 438, 398, 410}}},
+      // the briefing's unit panel (and the vehicle's), cut at the same place as the screen's bottom rows (450 - 211)
+      {"lsbbkm00.tga", 427, 111, {{0, 111, 239, 194, 209}}},
+      {"lsbbkv00.tga", 427, 111, {{0, 111, 239, 194, 209}}},
+      {"ses_bk00.tga", 640, 480, {{0, 16, 440, 445, 475}, {16, 250, 500, 490, 510}, {250, 480, 424, 421, 428}}},
   };
   return files;
 }
@@ -143,7 +147,7 @@ bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32
   const PanelFile* found = nullptr;
   for (const PanelFile& f : panelFiles())
     if (name == f.name) found = &f;
-  if (!found || extra <= 0 || w != 640 || h != 480) return false;
+  if (!found || extra <= 0 || w != found->width || h != found->height) return false;
   const int32_t wide = w + extra;
   out.assign(size_t(wide) * size_t(h), 0);
   for (const PanelBand& band : found->bands) {
