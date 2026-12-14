@@ -84,7 +84,7 @@ int32_t ElementalType::handleCollision(GameObject* collidee, GameObject* collide
   };
   auto stillFree = [self, collider]() {
     return self->getCollisionFreeFrom() == collider &&
-           !(double(self->getCollisionFreeTime()) < double(events.scenarioTime));
+           double(self->getCollisionFreeTime()) >= double(events.scenarioTime);  // (NaN: not free, 0x65ac50)
   };
   auto freeFrom = [self, collider]() {
     self->setCollisionFreeFrom(collider);
@@ -103,7 +103,7 @@ int32_t ElementalType::handleCollision(GameObject* collidee, GameObject* collide
         GameObject* theirRam = theirs->curTacOrder.getRamTarget();
         if ((myRam == collider || theirRam == self) &&
             (self->getCollisionFreeFrom() != collider ||
-             double(self->getCollisionFreeTime()) < double(events.scenarioTime)))
+             !(double(self->getCollisionFreeTime()) >= double(events.scenarioTime))))  // 0x65adf9
           rammed = true;
       }
       if (!rammed && static_cast<Elemental*>(self)->typeCanJump != 0) return 0;  // +0x8cc

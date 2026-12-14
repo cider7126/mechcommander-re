@@ -154,12 +154,195 @@ GameObject* BattleMechType::createInstance() {
 
 // MCX.EXE 2.99.7.2601 @ 0x00675380 ?handleCollision@BattleMechType@@UAEHPAVGameObject@@0@Z (BattleMechType::handleCollision)
 int32_t BattleMechType::handleCollision(GameObject* collidee, GameObject* collider) {
-  return hookCollision(this, collidee, collider);
+  if (objectTypeHooks.handleCollision != nullptr) return hookCollision(this, collidee, collider);
+  if (inNetworkGame() && !isNetworkServer()) return 0;  // MPlayer +0x2e8
+  GameObject* const self = collidee;
+  const double halfPi = 1.5707963267910001;  // 0x0077cb50
+  // 0x0067543a: the frame turned in its i,j plane.
+  auto turn = [self](double angle) {
+    const float s = float(std::sin(angle)), c = float(std::cos(angle));
+    frame_of_ref f = self->getFrame();
+    const vector_3d oldI = f.i;
+    f.i = f.i * c + f.j * s;
+    f.j = f.j * c - oldI * s;
+    self->setFrame(f);
+  };
+  auto stillFree = [self, collider]() {
+    return self->getCollisionFreeFrom() == collider &&
+           double(self->getCollisionFreeTime()) >= double(events.scenarioTime);  // (NaN: not free, 0x6756c1)
+  };
+  auto freeFrom = [self, collider]() {
+    self->setCollisionFreeFrom(collider);
+    self->setCollisionFreeTime(float(double(events.scenarioTime) + 2.0));
+  };
+  auto shotBy = [](GameObject* target, GameObject* attacker, int32_t attackSource, double scale) {
+    _WeaponShotInfo shot;
+    const int32_t hitLocation = target->calcHitLocation(attacker, -1, attackSource, 0);
+    const float angle = target->relFacingTo(attacker->getPosition(), -1);
+    shot.init(attacker, -1, float(double(attacker->getTonnage()) * scale + 0.5), hitLocation, angle);
+    target->handleWeaponHit(&shot, inNetworkGame() ? 1 : 0);
+    return shot;
+  };
+  int32_t sameSide = 0;
+  int32_t selfJumped = static_cast<Mover*>(self)->isJumping(nullptr);
+  int32_t otherJumped = 0;
+  int32_t sound = 4;
+  switch (collider->objectClass) {
+    case 2:
+    case 3: {  // 0x0067554a, 0x00675612
+      MechWarrior* mine = self->getPilot();
+      MechWarrior* theirs = collider->getPilot();
+      // FIX (A): docs/fixes.md (BattleMechType::handleCollision): either with no pilot, nothing (the original reads
+      // the pilots' +0x68 through address 0).
+      if (mine == nullptr || theirs == nullptr) return 0;
+      if (collider->objectClass == 2) {
+        if (mine->alignment != theirs->alignment) {
+          if (theirs->curTacOrder.code == 0x10)
+            theirs->fielde8++;
+          else if (theirs->curTacOrder.code == 4 && mine->curTacOrder.getJumpTarget() == self)
+            mine->fieldf0++;
+        }
+        otherJumped = static_cast<Mover*>(collider)->isJumping(nullptr);
+        auto* other = static_cast<BattleMech*>(collider);
+        if (otherJumped == 0 && double(other->field8b0) >= 0.0)  // +0x8b0
+          otherJumped = !(double(events.scenarioTime) - double(other->field8b0) >= 0.5) ? 1 : 0;
+      }
+      auto* me = static_cast<BattleMech*>(self);
+      int32_t jumped = 1;
+      if (selfJumped == 0) {
+        jumped = otherJumped != 0;
+        if (double(me->field8b0) >= 0.0) {
+          const double since = double(events.scenarioTime) - double(me->field8b0);
+          me->field8b0 = -1.0f;
+          if (!(since >= 0.5)) selfJumped = 1, jumped = 1;
+        }
+      }
+      if (mine->alignment == theirs->alignment) {
+        sameSide = 1;
+        if (jumped == 0) return 0;
+      } else if (jumped == 0) {
+        if (mine->curTacOrder.getRamTarget() != collider && theirs->curTacOrder.getRamTarget() != self) return 0;
+      }
+      if (stillFree()) return 0;
+      freeFrom();
+      turn(halfPi);
+      self->getVelocity();
+      const double scale = sameSide != 0 ? 0.01 : 0.1;  // 0x0077c0c8, 0x0077d1f0
+      if (jumped != 0) {
+        if (selfJumped != 0) {
+          shotBy(self, collider, 3, scale);
+          _WeaponShotInfo shot;  // 0x00675937
+          const int32_t hitLocation = collider->calcHitLocation(self, -1, 2, 0);
+          const float angle = collider->relFacingTo(self->getPosition(), -1);
+          shot.init(self, -1, float(double(collider->getTonnage()) * scale + 0.5), hitLocation, angle);
+          collider->handleWeaponHit(&shot, inNetworkGame() ? 1 : 0);
+          vector_3d at = collider->getPosition();
+          CreateExplosion(0x290, at, 0.0f, 0.0f);
+        }
+      } else {
+        shotBy(self, collider, 1, scale);
+      }
+      static_cast<Mover*>(self)->bounceToAdjCell();
+      if (sameSide != 0) return 0;
+      break;
+    }
+    case 4: {  // 0x00675b06
+      MechWarrior* mine = self->getPilot();
+      MechWarrior* theirs = collider->getPilot();
+      if (mine == nullptr || theirs == nullptr) return 0;  // FIX (A): docs/fixes.md (BattleMechType::handleCollision)
+      if (mine->alignment == theirs->alignment) return 0;
+      if (mine->curTacOrder.getRamTarget() != collider && theirs->curTacOrder.getRamTarget() != self) return 0;
+      if (stillFree()) return 0;
+      if (collider->isMarine() != 0) return 0;
+      freeFrom();
+      self->getVelocity();
+      _WeaponShotInfo shot;
+      const int32_t hitLocation = self->calcHitLocation(collider, -1, 1, 0);
+      const float angle = self->relFacingTo(collider->getPosition(), -1);
+      shot.init(collider, -1, elmDamageOnImpact, hitLocation, angle);
+      self->handleWeaponHit(&shot, inNetworkGame() ? 1 : 0);
+      sound = 0x1e;
+      break;
+    }
+    case 0x10:
+    case 0x1b: {  // 0x00675c49
+      if (stillFree()) return 0;
+      freeFrom();
+      const vector_3d v = self->getVelocity();
+      double sum = double(v.x) * v.x;
+      sum += double(v.z) * v.z;
+      sum += double(v.y) * v.y;
+      if (!(std::sqrt(sum) > double(mechCollisionThreshold))) static_cast<Mover*>(self)->bounceToAdjCell();
+      _WeaponShotInfo shot = shotBy(self, collider, 1, 0.1);
+      collider->handleWeaponHit(&shot, inNetworkGame() ? 1 : 0);
+      break;
+    }
+    case 0x15: {  // 0x00675d81
+      if (stillFree()) return 0;
+      freeFrom();
+      frame_of_ref f = self->getFrame();
+      collider->getObjectType();
+      double deflection = 0.0;
+      if (!(double(tonnageClass) >= double(tonnageCollisionThreshold)))  // +0x3c
+        deflection = double(tonnageCollisionThreshold) / double(tonnageClass) * double(treeDeflection);
+      if (deflection > 0.0) {
+        const double a = deflection * 0.0174532925199;  // 0x0077c2a0
+        const float s = float(std::sin(a));
+        const double c = std::cos(a);
+        const vector_3d i = f.i, j = f.j;
+        f.i.x = float(c * i.x + double(s) * j.x);
+        f.i.y = float(double(float(c * i.y)) + double(float(s * j.y)));
+        f.i.z = float(double(float(c * i.z)) + double(float(s * j.z)));
+        f.j.x = float(double(float(c * j.x)) - double(float(i.x * s)));
+        f.j.y = float(double(float(c * j.y)) - double(float(i.y * s)));
+        f.j.z = float(c * j.z - double(float(i.z * s)));
+        self->setFrame(f);
+      }
+      break;
+    }
+    case 0x1d:  // 0x006753e1
+      if (stillFree()) return 0;
+      freeFrom();
+      turn(halfPi);
+      self->getVelocity();
+      static_cast<Mover*>(self)->bounceToAdjCell();
+      break;
+    default:
+      return 0;
+  }
+  // FIX (A): docs/fixes.md (BattleMechType::handleCollision): no sound system, no sound.
+  if (soundSystem != nullptr) soundSystem->playDigitalSample(uint32_t(sound), 1, self, 0, 0);  // 0x00675f2e
+  return 0;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00675f80 ?handleDestruction@BattleMechType@@UAEHPAVGameObject@@0@Z (BattleMechType::handleDestruction)
 int32_t BattleMechType::handleDestruction(GameObject* collidee, GameObject* collider) {
-  return hookDestruction(this, collidee, collider);
+  if (objectTypeHooks.handleDestruction != nullptr) return hookDestruction(this, collidee, collider);
+  auto* mech = static_cast<BattleMech*>(collidee);
+  MechWarrior* pilot = mech->getPilot();
+  if (pilot == nullptr) {
+    Fatal(0, " No Pilot in this mech! ");
+    return 1;  // FIX (A): docs/fixes.md (BattleMechType::handleDestruction)
+  }
+  if (mech->getPoint() == mech) mech->group->setPoint(nullptr);  // 0x675faf
+  if (mech->sensor != nullptr) mech->sensor->disable();
+  mech->field794 = 0.8f;  // 0x3f4ccccd
+  if (mech->checkMapEdge != 0) {
+    pilot->handleAlarm(8, 0);
+    interfaceRemoveMech(mech->partId);  // 0x6d05f0
+    return 1;
+  }
+  pilot->handleAlarm(7, collider != nullptr ? uint32_t(collider->partId) : 0u);
+  mech->status = 2;
+  mech->field8ec = 0;
+  std::memset(mech->field798, 0, sizeof mech->field798);
+  for (int32_t i = 0; i < mech->numBodyLocations; ++i) mech->destroyBodyLocation(i);
+  // FIX (A): docs/fixes.md (BattleMechType::handleDestruction): no home team, an enemy's.
+  if (homeTeam != nullptr && mech->getAlignment() == homeTeam->alignment)
+    friendlyDestroyed = 1;
+  else
+    enemyDestroyed = 1;
+  return 1;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00675330 ?destroy@BattleMechType@@UAEXXZ (BattleMechType::destroy)

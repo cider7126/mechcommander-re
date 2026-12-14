@@ -28,6 +28,9 @@
 #include "gui/aport.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
+#include "iface/iface.h"
+#include "mission/scenario.h"
+#include "Object/objque.h"
 #include "main.h"
 
 namespace {
@@ -451,4 +454,120 @@ TEST(mechhits_expected_damage_with_no_pilot_target_or_cluster) {
   ClusterSizeSRM = 2;  // (half its 12 missiles, three clusters of two: 6 * 2 * 10 / 4 * 0.5 more)
   EXPECT(mech.m->BattleMech::calcExpectedTargetDamage(target.m) == 17.5f && mech.m->maxTargetDamage == 17.5f);
   ClusterSizeSRM = savedSrm;
+}
+
+// MC1-351. BattleMechType::handleCollision with a mech or vehicle that has no pilot: the original reads both pilots'
+// sides (+0x68) through address 0 (0x675560, 0x675681). The port's answers 0 and changes nothing. A tree with no
+// sound system: the original plays the sample through address 0 (0x675f2e); the port's sets the collision-free
+// object and time and plays nothing.
+TEST(mechhits_collision_with_no_pilot_or_sound) {
+  World world;
+  Mech a(0, 0, 0), b(0, 0, 0);
+  a.givePilot();
+  b.m->objectClass = 2;
+  EXPECT(a.type.handleCollision(a.m, b.m) == 0);
+  EXPECT(a.m->getCollisionFreeFrom() == nullptr);
+  b.m->objectClass = 3;
+  EXPECT(b.type.handleCollision(b.m, a.m) == 0 && b.m->getCollisionFreeFrom() == nullptr);
+  b.m->objectClass = 0x15;
+  tonnageCollisionThreshold = 0.0f;
+  EXPECT(a.type.handleCollision(a.m, b.m) == 0);
+  EXPECT(a.m->getCollisionFreeFrom() == b.m && a.m->getCollisionFreeTime() == 12.0f);
+}
+
+// BattleMechType::handleDestruction with no pilot: after its Fatal the original tells address 0 of the death
+// (0x675fef, 0x67602b) and its legs' piloting checks read through it; the port's stops after the Fatal. With no
+// home team: the original reads its side through address 0 (0x67606e); the port's counts an enemy's.
+TEST(mechhits_destruction_with_no_pilot_or_home_team) {
+  World world;
+  objectTypeHooks.handleDestruction = nullptr;
+  homeTeam = nullptr;
+  enemyDestroyed = 0, friendlyDestroyed = 0;
+  Mech mech(0, 0, 0);
+  EXPECT(mech.type.handleDestruction(mech.m, nullptr) == 1);
+  EXPECT(asserts.find("No Pilot") != std::string::npos);
+  EXPECT(mech.m->status != 2 && enemyDestroyed == 0);
+  mech.givePilot();
+  mech.m->field1a8 = 1;  // (no piloting checks: the legs' would roll on a gyroscope this mech hasn't)
+  EXPECT(mech.type.handleDestruction(mech.m, nullptr) == 1);
+  EXPECT(mech.m->status == 2 && mech.m->field794 == 0.8f && mech.m->body[0].state == 2);
+  EXPECT(enemyDestroyed == 1 && friendlyDestroyed == 0);
+}
+
+namespace {
+int32_t removedPart = -99;  // InterfaceObject::RemoveMech's part (0x6d05f0), -99 for none
+}  // namespace
+
+// MC1-351. A center torso destroyed on its first hit (+0x8c4, the time it was first hurt, is now) goes through the
+// type's handleDestruction (0x67ee0f): the mech is destroyed (status 2), every body location with it, and counted a
+// loss for its side. Hurt before (and no engine lost in the last 5 s), it is shut down instead (disable, status 1).
+// Before the port the first case left the mech at status 0, neither disabled nor destroyed for the objectives.
+TEST(mech_center_torso_loss_destroys_the_mech) {
+  World world;
+  objectTypeHooks.handleDestruction = nullptr;
+  enemyDestroyed = 0, friendlyDestroyed = 0;
+  Mech mech(0, 0, 0);
+  mech.givePilot();
+  mech.m->field1a8 = 1;  // (no piloting checks: the legs' would roll on a gyroscope this mech hasn't)
+  mech.m->field8c4 = events.scenarioTime;
+  mech.m->destroyBodyLocation(1);
+  EXPECT(mech.m->status == 2 && mech.m->isDestroyed() != 0 && mech.m->body[7].state == 2);
+  EXPECT(enemyDestroyed == 1 && friendlyDestroyed == 0);
+  Mech ally(0, 0, 0);
+  ally.givePilot();
+  ally.m->alignment = 1;  // (the home team's side: a friendly loss)
+  ally.m->field1a8 = 1;
+  ally.m->field8c4 = events.scenarioTime;
+  enemyDestroyed = 0;
+  ally.m->destroyBodyLocation(1);
+  EXPECT(ally.m->status == 2 && friendlyDestroyed == 1 && enemyDestroyed == 0);
+  Mech hurt(0, 0, 0);
+  hurt.givePilot();
+  hurt.m->field1a8 = 1;
+  hurt.m->field8c4 = events.scenarioTime - 1.0f;
+  hurt.m->destroyBodyLocation(1);
+  EXPECT(hurt.m->status == 1);
+}
+
+// A mech leaving by the map's edge (+0x79c) is withdrawn: its pilot's alarm 8 (the pilot's status 2, withdrawn) and
+// InterfaceObject::RemoveMech with its part; not destroyed or counted.
+TEST(mech_leaving_by_the_edge_is_withdrawn) {
+  World world;
+  objectTypeHooks.handleDestruction = nullptr;
+  enemyDestroyed = 0, friendlyDestroyed = 0;
+  removedPart = -99;
+  interfaceHooks.called = [](uint32_t address, int32_t partId, int32_t, int32_t, int32_t) {
+    if (address == 0x6d05f0) removedPart = partId;
+  };
+  Mech mech(0, 0, 0);
+  MechWarrior* pilot = mech.givePilot();
+  mech.m->flags |= 1;  // (awake: the pilot hears its alarms)
+  mech.m->checkMapEdge = 1;
+  mech.m->partId = 7;
+  EXPECT(mech.type.handleDestruction(mech.m, nullptr) == 1);
+  interfaceHooks.called = nullptr;
+  EXPECT(removedPart == 7 && pilot->field34 == 2);
+  EXPECT(mech.m->status == 0 && enemyDestroyed == 0 && friendlyDestroyed == 0);
+}
+
+// ABL's destroy (Scenario::destroyPartObject, 0x737c0e) destroys a mech part through its type: status 2, counted,
+// and the part marked destroyed.
+TEST(mech_destroyed_by_the_mission_script) {
+  World world;
+  objectTypeHooks.handleDestruction = nullptr;
+  enemyDestroyed = 0, friendlyDestroyed = 0;
+  ObjectQueue* const savedList = objectList;
+  ObjectQueue queue;
+  objectList = &queue;
+  Mech mech(0, 0, 0);
+  mech.givePilot();
+  mech.m->field1a8 = 1;
+  alignas(Scenario) unsigned char bytes[sizeof(Scenario)] = {};
+  auto* scenario = reinterpret_cast<Scenario*>(bytes);
+  ScenarioPart part{};
+  part.object = mech.m;
+  scenario->parts = &part;
+  scenario->destroyPartObject(0);
+  objectList = savedList;
+  EXPECT(mech.m->status == 2 && enemyDestroyed == 1 && part.destroyed == 1);
 }

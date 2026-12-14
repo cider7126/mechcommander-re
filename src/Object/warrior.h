@@ -278,7 +278,9 @@ class MechWarrior {
   int8_t alignment = 0;                    // +0x068 its team's
   uint8_t field69[3]{};                    // +0x069
   uint8_t field6c[0x7c]{};                 // +0x06c
-  uint8_t fielde8[0xc]{};                  // +0x0e8
+  int32_t fielde8 = 0;                     // +0x0e8 (BattleMechType::handleCollision 0x6755c9)
+  int32_t fieldec = 0;                     // +0x0ec
+  int32_t fieldf0 = 0;                     // +0x0f0 (BattleMechType::handleCollision 0x6755c9)
   float skillLevel[4] = {};                // +0x0f4
   float skillPoints[4] = {};               // +0x104
   int8_t originalSkills[4] = {};           // +0x114

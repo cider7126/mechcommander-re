@@ -865,7 +865,8 @@ class Elementals(tb.Buildings, Pilots):
     def random_collision(self, rng, addr, what):
         """ElementalType::handleCollision(addr, collider) on both sides: the collider any live object, an elemental
         among them standing in for each class the switch takes (its class word changed, then put back); its pilot's
-        side and ram order drawn, the thresholds drawn, the collision-free object and time left from earlier calls."""
+        side and ram order drawn, the thresholds drawn, the collision-free object left from earlier calls or now and
+        then the collider, with its time drawn."""
         o, p = self.o, self.probe
         # (a test object of another kind whose class word is a mech's or a vehicle's has no pilot: left out)
         others = [x for x in self.kind if x != addr and (self.kind[x] == ELEMENTAL or s32(o.r32(x + 4)) not in (2, 3))]
@@ -894,6 +895,15 @@ class Elementals(tb.Buildings, Pilots):
         p.probe_el_collision_world(*values)
         if rng.random() < 0.3:
             self.piece_world()
+        if rng.random() < 0.2:  # (the collision-free time: the clock's either side, or NaN, C0 set on unordered)
+            clock = struct.unpack('<f', o.read(0x007f09c4, 4))[0]  # (scenarioTime)
+            free = f32(rng.choice((clock - 1.0, clock + 1.0, float('nan'))))
+            self.write_fields(addr, [(0x50, struct.pack('<f', free))])
+            img, ptrs = ctypes.create_string_buffer(0x8a0), (U64 * 64)()  # (free from this collider: +0x4c)
+            p.probe_mo_get(self.o2p[addr], img, ptrs)
+            ptrs[fx.POINTERS[0x4c]] = self.o2p[collider]
+            p.probe_mo_set(self.o2p[addr], img.raw, ptrs)
+            o.u32(addr + 0x4c, collider)
         cls = s32(o.r32(collider + 4))
         before = self.samples
         a = self.call(FUNCTIONS[60], ecx=self.type_of(addr), args=(addr, collider))

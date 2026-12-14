@@ -1988,3 +1988,19 @@ When a mission ends the game writes the next mission's starting force from what 
   A mech or vehicle that rams an enemy elemental (a ram order) turns it 90 degrees and does 5 damage; otherwise only a
   building's marines (elementals that can't jump) are hurt by a mech or vehicle walking into them. Until the rebuild
   ported this (MC1-343), nothing happened when its elementals met another object.
+- Mechs bump: two mechs of different sides that walk into each other do nothing unless one is ramming the other or
+  one has just jumped (or landed within half a second). A ram turns both 90 degrees, and each takes a tenth of the
+  other's tonnage in damage. A mech that lands on another (friend or foe) hurts both, each by a tenth of the
+  landed-on mech's tonnage (a hundredth between friends), with an explosion: landing a light mech on a heavy one hurts
+  the light one as much as the heavy one. A mech that walks into a building takes, and deals it, a tenth of the
+  building's tonnage, and a slow one bounces off; a mech lighter than the rules' threshold walking through trees is
+  turned aside, more the lighter it is. A mech that rams an enemy elemental takes the elemental's impact damage.
+- A mech's end is its type's work. When its center torso is destroyed on the hit that first reaches its structure,
+  or within 5 seconds of losing its engine, the type marks it destroyed (not only shut down), destroys every body
+  location, radios its pilot and cues the music and voice for a friendly or enemy loss. A mech ordered to withdraw
+  that walks off the map is marked withdrawn (its pilot's status) and taken off the interface; the
+  mission scripts count withdrawn units as fled ("NumWithdrawn", "isDeadOrFled"). Until the rebuild ported both
+  (MC1-351), mechs passed through each other, buildings and trees untouched; a mech killed that way was only shut
+  down (its engine, in the center torso, goes first), so it still counted as dead for the objectives; but a mech
+  that withdrew off the map stayed "alive" forever. In mission 4-5, where the Clan's mechs withdraw once their path
+  is done and the objective fails if any escape, an escape left the objective neither won nor lost.

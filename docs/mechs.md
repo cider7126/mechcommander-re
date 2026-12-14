@@ -159,8 +159,9 @@ other classes still go through `ObjectStandIn`.
   is moving (`field24` set and some speed), or it has jets (one of +0x92c, +0x930) and its actor's gesture isn't the
   jump (0x14).
 
-`calcHitLocation` (`0x0067e450`, slot +0x50), `handleWeaponHit` (`0x0067f940`, slot +0x5c) and
-`BattleMechType::handleCollision` (`0x00675380`) aren't ported yet: hooks, GameObject's answers when unset.
+`calcHitLocation` (`0x0067e450`, slot +0x50) and `handleWeaponHit` (`0x0067f940`, slot +0x5c) are in "Damage,
+criticals and ejection"; `BattleMechType::handleCollision` and `handleDestruction` in "Collisions and destruction"
+below.
 
 Checked against the original in `tests/differential/test_mechmove.py` (`diff_mechmove`, about 100 s) on
 `test_mechs.py`'s world: real mechs from OBJECT2.PAK with the disc's profiles and their MechActors, an AI control,
@@ -582,6 +583,45 @@ Checked against the original in `tests/differential/test_mechhits.py` (`diff_mec
 - **Blocks not reached, each named in the test:** the debug window's lines, the asserts and the Fatal the bounds test
   covers, and `injure`'s failed ejection.
 - **The guards:** `tests/test_mechhits_bounds.cpp`.
+
+## Collisions and destruction (MC1-351)
+
+`CollisionSystem::checkExtents` (`docs/collisions.md`) calls each side's type's `handleCollision`, then its
+`handleDestruction` on a hit. The mech's (`BattleMechType`, `0x00675380` and `0x00675f80`):
+
+- **`handleCollision`** answers 0 always. A network client does nothing (only the server, or a game with no network).
+  It switches on the other object's class:
+  - **A mech (2) or a vehicle (3).** For a mech of another side, the other's attack order (code 0x10) counts one at
+    its pilot's +0xe8; failing that, the other's jump order (4) with this mech's own jump order aimed at itself counts
+    one at this pilot's +0xf0. Then "jumped" is worked out: this mech jumping (+0x8b4), or having landed (+0x8b0, the
+    landing time, cleared to -1 when read) under half a second ago; for a mech, the other's jump or landing too. The
+    same side bumps only when one has jumped; another side bumps when one has jumped or when either has the other as
+    its ram target (attack order 0x10 with kind 2). Not again while this mech is collision-free from that object
+    (+0x4c, until +0x50, set to now + 2 s on each bump). On a bump: the frame turns 90 degrees in its own plane. If
+    this mech jumped, each takes a hit from the other (this mech at attack source 3, the other at 2) of the other
+    mech's tonnage times 0.01 (same side) or 0.1, plus 0.5, both hits sized by the other (a quirk: the landed-on mech
+    is hurt by its own tonnage), and an explosion 0x290 at the other; if only the other jumped, nothing more (its own
+    call does the hits); with no jump (a ram), this mech takes that hit (source 1). Then it bounces to the next cell,
+    and a sound (4) plays unless both are on the same side.
+  - **An elemental (4)** of another side, rammed (either's ram target): unless collision-free or a building's marine,
+    this mech takes `elmDamageOnImpact` (gamesys `[Elemental:Collision] DamageOnImpact`) and sound 0x1e plays.
+  - **A building (0x10, 0x1b):** unless collision-free, a mech moving no faster than `mechCollisionThreshold`
+    bounces; one shot of the building's tonnage times 0.1 plus 0.5 hits both the mech and the building. Sound 4.
+  - **A tree (0x15):** unless collision-free, a mech lighter than `tonnageCollisionThreshold` (its type's +0x3c) turns
+    by `threshold / tonnage * treeDeflection` degrees (the x87's own rounding: floats at some steps, the third row
+    kept). Sound 4.
+  - **0x1d:** unless collision-free, the frame turns 90 degrees and it bounces. Sound 4.
+- **`handleDestruction`** answers 1. Its callers: `checkExtents` on a collision's hit, `destroyBodyLocation` when the
+  center torso goes and the mech isn't shut down instead, `update` when a mech with `checkMapEdge` leaves the screen,
+  `Scenario::destroyPartObject` (ABL) and the debug key Z. With no pilot, the original's Fatal. The group's point is cleared if this mech is
+  it; its sensor is disabled; +0x794 = 0.8. A mech leaving by the map's edge (+0x79c) radios alarm 8 and is taken off
+  the interface. Otherwise alarm 7 (with the collider's part id), status 2 (destroyed), +0x8ec and +0x798..+0x7a4
+  cleared, every body location destroyed, and `friendlyDestroyed` or `enemyDestroyed` set by its side.
+
+A set `objectTypeHooks` member still stands in for both (the earlier mech differentials log the calls through it).
+Checked in `tests/differential/test_mechhits.py` (both real on both sides: every class the switch takes, both sides,
+rams, jumps and landings, the collision-free object and time, the thresholds, a network client); the FIX (A) guards
+in `tests/test_mechhits_bounds.cpp`.
 
 ## The rules file (MC1-186)
 

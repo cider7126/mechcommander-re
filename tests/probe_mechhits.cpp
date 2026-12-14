@@ -63,7 +63,7 @@ GameObject* create(ObjectType* type) {
 PROBE void probe_mh_hooks() {
   if (mhManager == nullptr) {
     mhManager = ::new ObjectTypeManager;
-    for (const int32_t number : {0x3f, 0x1c2, 0x1e4}) {
+    for (const int32_t number : {0x3f, 0x1c2, 0x1e4, 0x290}) {  // (0x290: BattleMechType::handleCollision's explosion)
       auto* type = ::new ObjectType;
       type->objTypeNum = number;
       mhManager->add(type);
@@ -175,11 +175,32 @@ PROBE int32_t probe_mh_call(BattleMech* m, int32_t fn, GameObject* other, int32_
     case 15: m->Mover::ammoExplosion(int32_t(a[0])); break;
     case 16: answer = m->Mover::getInventoryDamage(int32_t(a[0])); break;
     case 17: out[0] = bitsOf(m->BattleMech::calcExpectedTargetDamage(other)); break;
+    case 18: {  // (the type's own: the stand-in the hook gives the other calls set aside)
+      auto* saved = objectTypeHooks.handleCollision;
+      objectTypeHooks.handleCollision = nullptr;
+      answer = m->getObjectType()->handleCollision(m, other);
+      objectTypeHooks.handleCollision = saved;
+      break;
+    }
+    case 19: {
+      auto* saved = objectTypeHooks.handleDestruction;
+      objectTypeHooks.handleDestruction = nullptr;
+      answer = m->getObjectType()->handleDestruction(m, other);
+      objectTypeHooks.handleDestruction = saved;
+      break;
+    }
     default: answer = -1;
   }
   mhOn = false;
   objectTypeManager = types;
   return answer;
+}
+
+// BattleMechType::handleCollision's globals: mechCollisionThreshold, objectCollisionThreshold,
+// tonnageCollisionThreshold, treeDeflection, elmDamageOnImpact.
+PROBE void probe_mh_collision_world(const float* v) {
+  mechCollisionThreshold = v[0], objectCollisionThreshold = v[1], tonnageCollisionThreshold = v[2];
+  treeDeflection = v[3], elmDamageOnImpact = v[4];
 }
 
 // Object k made: its owner, owner's hot spot, position (3 words), whether it has a target position and that (3).

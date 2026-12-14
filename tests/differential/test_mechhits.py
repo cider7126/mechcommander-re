@@ -52,13 +52,14 @@ from unicorn.x86_const import UC_X86_REG_EIP  # noqa: E402
 from fastfiles import s32  # noqa: E402
 from original import finish  # noqa: E402
 from terrain import Fail, bits, f32  # noqa: E402
+import test_effects as fx  # noqa: E402
 from test_effects import F, I32, P, U64  # noqa: E402
 from test_elementals import u32  # noqa: E402
 from test_elemfire import SCENARIO_TIME  # noqa: E402
 from test_elemshoot import CREATE_OBJECT, MASTER_LIST  # noqa: E402
 from test_marines import RAND_SEED  # noqa: E402
 from test_mechfire import STANDING, MechFire  # noqa: E402
-from test_mechmove import ACTOR_FIELDS, OBJECT_LIST, PILOTING_CHECK, WEAPON_HIT  # noqa: E402
+from test_mechmove import ACTOR_FIELDS, MECH_TYPE_COLLISION, OBJECT_LIST, PILOTING_CHECK, WEAPON_HIT  # noqa: E402
 from test_mechs import HIT_SLOT, MECH, PACKET_KIND, PROFILES, SPACES, VTABLE  # noqa: E402
 from test_terrobjs import terrobj_world  # noqa: E402
 
@@ -69,9 +70,12 @@ FUNCTIONS = {0: (0x0067f940, 'handleWeaponHit'), 1: (0x0067e800, 'hitInventoryIt
              8: (0x0067e6a0, 'handleEjection'), 9: (0x00676910, 'relViewFacingTo'), 10: (0x0067f900, 'weaponLocked'),
              11: (0x00682e10, 'isWeaponWorking'), 12: (0x00682e50, 'getTotalEffectiveness'),
              13: (0x006a2c10, 'injure'), 14: (0x006a2d50, 'eject'), 15: (0x0068cab0, 'ammoExplosion'),
-             16: (0x00687f40, 'getInventoryDamage'), 17: (0x00682bd0, 'calcExpectedTargetDamage')}
+             16: (0x00687f40, 'getInventoryDamage'), 17: (0x00682bd0, 'calcExpectedTargetDamage'),
+             18: (0x00675380, 'BattleMechType::handleCollision'), 19: (0x00675f80, 'BattleMechType::handleDestruction')}
 WEIGHTS = [0] * 40 + [1] * 8 + [2] * 5 + [3] * 6 + [4] * 5 + [5] * 4 + [6] * 2 + [7] * 6 + [8] * 3 + [9, 10, 11] * 2 + \
-    [12] * 3 + [13] * 6 + [14] * 3 + [15] * 4 + [16] * 2 + [17] * 8
+    [12] * 3 + [13] * 6 + [14] * 3 + [15] * 4 + [16] * 2 + [17] * 12 + [18] * 24 + [19] * 6
+MECH_COLLISION, ELM_DAMAGE = 0x007de64c, 0x007dd0c8  # (mech, object, tonnage thresholds, treeDeflection; DamageOnImpact)
+COLLIDER_CLASSES = (2, 2, 2, 2, 3, 3, 4, 4, 0x10, 0x1b, 0x15, 0x1d, 1, 8)
 REMOVE_MECH, MECH_DESTRUCTION, ADD_SALVAGE, REMOVE_SALVAGE = 0x006d05f0, 0x00675f80, 0x00745b00, 0x00745be0
 PRJLASER_VT, PRJLASER_SIZE = 0x0077f4f0, 0x130
 BAD_GUY, FRIENDLY_DESTROYED, ENEMY_DESTROYED = 0x007de668, 0x00809464, 0x00809468
@@ -88,7 +92,7 @@ SIGNATURES = {
     'probe_mh_fx': ([I32, ctypes.POINTER(U64)], I32), 'probe_mh_types': ([ctypes.POINTER(U64), I32], I32),
     'probe_mh_log': ([ctypes.POINTER(U64), I32], I32), 'probe_mh_first_list': ([I32, ctypes.POINTER(P)], None),
     'probe_mh_tail': ([], P), 'probe_mh_master': ([I32, I32, ctypes.c_char_p, I32], None),
-    'probe_gu_sound': ([I32, I32], None), 'probe_mw_radio': ([P, I32], P),
+    'probe_gu_sound': ([I32, I32], None), 'probe_mh_collision_world': ([ctypes.POINTER(F)], None), 'probe_mw_radio': ([P, I32], P),
 }
 # The original's basic blocks (a function's start, a jump's target and the instruction after a conditional one; the
 # switches' cases from their tables at 0x67ecb0, 0x67ecd0, 0x67fecc and 0x67fee4).
@@ -141,10 +145,16 @@ BLOCKS = {
     'eject': (0x6a2d50, 0x6a2d5a, 0x6a2d63, 0x6a2d73, 0x6a2d7f, 0x6a2d91, 0x6a2da3, 0x6a2db3, 0x6a2dbb, 0x6a2dc7,
               0x6a2dd2, 0x6a2de4, 0x6a2def, 0x6a2df6),
 }
+BLOCKS['BattleMechType::handleCollision'] = tuple(int(x, 16) for x in '''675380 675397 6753a5 6753d2 6753e1 6753ef 67540a 67554a 67556a 67557d 67558e 6755a1 6755ba 6755c9 6755cb 6755dd 6755f0 675609 675610 675612 67561b 67562e 675651 67565a 67565d 675664 67566b 67568f 6756a1 6756af 6756ca 67581b 675826 675846 675884 67588f 6758c3 6758cb 6758d0 675909 675953 67598e 6759c7 675a2e 675a4a 675a85 675abe 675aec 675b01 675b06 675b2a 675b5a 675b62 675b70 675b8b 675b9d 675c49 675c57 675c72 675cdd 675ce7 675d81 675d8f 675daa 675e32 675e43 675e54 675f23 675f25 675f2e 675f39'''.split())
+BLOCKS['BattleMechType::handleDestruction'] = tuple(int(x, 16) for x in '''675f80 675f95 675fa4 675faf 675fbc 675fc6 675fcb 675fdf 67600d 676014 676019 67601b 676057 67606e 67608b 676095'''.split())
 # Blocks the rounds don't reach, each with why.
 DEBUG_LINES = "hitInventoryItem's Game System window lines (no debug window in this world: the bounds test)"
 NOT_REACHED = {a: DEBUG_LINES for a in BLOCKS['hitInventoryItem'] if 0x67e886 <= a < 0x67e9df}
 NOT_REACHED.update({
+    0x675a4a: "BattleMechType::handleCollision's same-side scale on a plain bump: the same side returns before it "
+              "unless a jump makes the bump",
+    0x675f95: "BattleMechType::handleDestruction's Fatal with no pilot (the original tells address 0 after it; FIX "
+              "(A))",
     0x67e590: "transferHitLocation's assert: a location outside the 8 (the bounds test)",
     0x682bee: "calcExpectedTargetDamage with no pilot: every walker has one (the bounds test)",
     0x67efc3: "calcCriticalHit's Assert on the body location: MechArmorToBodyLocation holds only 0 to 7",
@@ -192,7 +202,10 @@ class MechHits(MechFire):
             o.stubs.pop(addr, None)
         o.stub_function(CREATE_OBJECT, self.make_object, 0, when=lambda orig: self.hit_on)
         o.stub_function(REMOVE_MECH, lambda o: self.hlog.append((88, o.arg(0), 0, 0)) or 0, 4)
-        o.stub_function(MECH_DESTRUCTION, lambda o: self.hlog.append((89, o.arg(0), 0, 0)) or 0, 8)
+        self.real_destruction = self.real_collision = False
+        o.stub_when[MECH_TYPE_COLLISION] = lambda orig: not self.real_collision  # (test_mechmove's stand-in)
+        o.stub_function(MECH_DESTRUCTION, lambda o: self.hlog.append((89, o.arg(0), 0, 0)) or 0, 8,
+                        when=lambda orig: not self.real_destruction)
         o.stub_function(ADD_SALVAGE, lambda o: self.hlog.append((97, o.arg(0), 0, 0)) or 0, 4)
         o.stub_function(REMOVE_SALVAGE, lambda o: self.hlog.append((98, o.arg(0), o.arg(1), 0)) or 0, 8)
         p.probe_mh_hooks()
@@ -378,6 +391,51 @@ class MechHits(MechFire):
             self.write_fields(b, [(4, struct.pack('<i', cls))])
         return b
 
+    def draw_collision(self, rng, a, b):
+        """handleCollision(a, b): b standing as each class the switch takes (or another); both pilots' sides, orders
+        (a ram, a jump, others) and targets; a's collision-free object and time; each mech's jump landing time
+        (+0x8b0) and whether it is jumping (+0x8b4); the thresholds."""
+        o = self.o
+        clock = struct.unpack('<f', o.read(SCENARIO_TIME, 4))[0]
+        cls = rng.choice(COLLIDER_CLASSES)
+        if cls != 2:
+            self.saved_cls[b] = o.r32(b + 4)
+            self.write_fields(b, [(4, struct.pack('<i', cls))])
+        for who, other in ((a, b), (b, a)):
+            pilot = self.pilot_of[who]
+            if rng.random() < 0.8:
+                self.pilot_write(pilot, 0x68, bytes([rng.choice((0, 1))]))
+            if rng.random() < 0.6:
+                self.pilot_write(pilot, 0x964, struct.pack('<i', rng.choice((0x10, 0x10, 4, 4, 2, 0))))
+                self.pilot_write(pilot, 0xa48, struct.pack('<i', rng.choice((2, 2, 1))))
+                t = rng.choice((other, other, who, 0))
+                self.pilot_write_pointer(pilot, 0xa68, t, self.o2p[t] if t else None)
+            landed = rng.choice((-1.0, -1.0, -1.0, clock - 0.2, clock - 0.6, clock, float('nan')))
+            self.write_fields(who, [(0x8b0, struct.pack('<f', f32(landed))),
+                                    (0x8b4, struct.pack('<i', rng.choice((0, 0, 0, 1))))])  # (jumping)
+        if rng.random() < 0.15:  # (a jump order onto itself, the other's a jump: the jumper's +0xf0 counted)
+            for who, pilot in ((a, self.pilot_of[a]), (b, self.pilot_of[b])):
+                self.pilot_write(pilot, 0x964, struct.pack('<i', 4))
+                self.pilot_write_pointer(pilot, 0xa68, a, self.o2p[a])
+            self.pilot_write(self.pilot_of[a], 0x68, bytes([0]))
+            self.pilot_write(self.pilot_of[b], 0x68, bytes([1]))
+        free_from = rng.choice((b, b, 0, rng.choice(self.walkers)))
+        img, ptrs = ctypes.create_string_buffer(0x8a0), (U64 * 64)()
+        self.probe.probe_mo_get(self.o2p[a], img, ptrs)
+        ptrs[fx.POINTERS[0x4c]] = self.o2p[free_from] if free_from else 0
+        self.probe.probe_mo_set(self.o2p[a], img.raw, ptrs)
+        o.u32(a + 0x4c, free_from)
+        free = rng.choice((clock - 1.0, clock + 1.0, clock, 0.0, float('nan')))
+        self.write_fields(a, [(0x50, struct.pack('<f', f32(free)))])
+        values = [f32(rng.choice((0.0, 1.0, 5.0, 30.0, rng.uniform(0, 20)))), f32(rng.choice((0.0, 5.0, 30.0))),
+                  f32(rng.choice((0.0, 30.0, 50.0, 100.0, rng.uniform(20, 100)))),
+                  f32(rng.choice((0.0, 15.0, rng.uniform(0, 45)))), f32(rng.choice((0.0, 2.0, 10.0, rng.uniform(0, 20))))]
+        o.write(MECH_COLLISION, struct.pack('<4f', *values[:4]))
+        o.write(ELM_DAMAGE, struct.pack('<f', values[4]))
+        self.probe.probe_mh_collision_world((F * 5)(*values))
+        self.count(f'handleCollision class {cls:#x}')
+        return b, self.type_of(a), (a, b)
+
     def put_back(self):
         for b, cls in self.saved_cls.items():
             self.write_fields(b, [(4, struct.pack('<i', cls))])
@@ -505,6 +563,16 @@ class MechHits(MechFire):
             self.pilot_write_pointer(pilot, 0x1e28, last, self.o2p[last] if last else None)
             self.pilot_write(pilot, 0x1e2c, struct.pack('<f', f32(rng.choice((0.0, 5.0, rng.uniform(0, 300))))))
             args = (target,)
+        elif fn == 18:
+            target, ecx, args = self.draw_collision(rng, a, b)
+            self.real_collision = True
+            net = rng.choice((0, 0, 0, 0, 1, 2))
+        elif fn == 19:
+            if rng.random() < 0.3:
+                self.write_fields(a, [(0x79c, struct.pack('<i', rng.choice((0, 1))))])
+            target = rng.choice((b, b, 0))
+            ecx, args = self.type_of(a), (a, target)
+            self.real_destruction = True
         self.net_on(rng, [a] + ([target] if target else []), net)
         what = f'{what} (args {[hex(x) for x in args]}, network {net})'
         self.hit_kind = rng.choice((0, 0x1a, 0x1a))
@@ -528,7 +596,7 @@ class MechHits(MechFire):
         except UcError as e:
             raise Fail(f'{what}: the original stopped ({e}) at {o.uc.reg_read(UC_X86_REG_EIP):#x}')
         finally:
-            self.hit_on = False
+            self.hit_on = self.real_destruction = self.real_collision = False
             self.fatals_ended()
         sent = self.net_off()
         # The answer.
@@ -537,7 +605,7 @@ class MechHits(MechFire):
             if not close(x, y):
                 raise Fail(f'{what}: original {x!r}, port {y!r} (args {args})')
             self.count(f'{name}{" within tolerance" if x != y and x == x else ""}')
-        elif fn in (0, 1, 4, 6, 8, 11, 13, 16):
+        elif fn in (0, 1, 4, 6, 8, 11, 13, 16, 18, 19):
             self.check(f'{what}: the answer (args {args})', s32(ans), c)
             self.count(f'{name} answers {c}')
         else:
