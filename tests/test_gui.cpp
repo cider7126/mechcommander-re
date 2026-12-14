@@ -2308,6 +2308,30 @@ TEST(gui_logistics_chat_lost_player_lights) {
   testSessionAdd(2, 1, "P2");
   logistics.handleLostPlayer(2, 1);
   EXPECT(std::strncmp(holdString, "P2 ", 3) == 0 && asserts == 0);
+  // MC1-326: the dialog showing with DoExit on its first button (CheckExit's) takes the lost player's handler
+  // instead; leaving (result 1) is DoExit: the multiplayer set-up destroyed, the session left, the main screen.
+  {
+    static int32_t destroyed, left, mainScreen;
+    destroyed = left = mainScreen = 0;
+    const LogScreenHooks screenHooks = logScreenHooks;
+    const LogMainHooks mainHooks = logMainHooks;
+    const BriefingScreenHooks briefHooks = briefingScreenHooks;
+    logScreenHooks.destroyMultiplayer = [] { ++destroyed; };
+    logMainHooks.leaveSession = [] { ++left; };
+    briefingScreenHooks.setUpMainScreen = [](int32_t) { ++mainScreen; };
+    dialog->showing = 1;
+    dialog->button1->callback()->setExec(DoExit);
+    dialog->callbackRoutine = nullptr;
+    logistics.handleLostPlayer(2, 1);
+    EXPECT(dialog->callbackRoutine == LostPlayerHandler);
+    dialog->showing = 0;
+    launchedFromLobby = 0;
+    LostPlayerHandler(1);
+    EXPECT(destroyed == 1 && left == 1 && mainScreen == 1);
+    logScreenHooks = screenHooks;
+    logMainHooks = mainHooks;
+    briefingScreenHooks = briefHooks;
+  }
   dialog->destroy();
   delete dialog;
 

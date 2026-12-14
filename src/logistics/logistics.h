@@ -853,14 +853,14 @@ extern CampaignHooks campaignHooks;
 // FIX (A): docs/fixes.md (LogMultiHooks).
 void logFillDPIDArray(aObject* screen, uint32_t* out, int32_t* count, int32_t team);
 char logSessionTechbase(aObject* screen, int32_t team);
-void logDoExit();
+void DoExit();  // 0x00706290
 void logSendToGroup(void* manager, uint32_t group, void* message, uint32_t size);
 struct LogMultiHooks {
   // test seam: SessionScreen::fillDPIDArray 0x0070fac0: a team's players' ids, 1 this machine's team
   void (*fillDPIDArray)(aObject* screen, uint32_t* out, int32_t* count, int32_t team) = logFillDPIDArray;
   // test seam: the session screen's +0x504 (team 0) or +0x505 byte: 1 the Inner Sphere's techbase
   char (*sessionTechbase)(aObject* screen, int32_t team) = logSessionTechbase;
-  void (*doExit)() = logDoExit;  // stands for DoExit 0x00706290 (M1)
+  void (*doExit)() = DoExit;  // test seam: DoExit 0x00706290
   // test seam: SessionManager::SendMessageToGroupGuaranteed 0x00753470
   void (*sendToGroup)(void* manager, uint32_t group, void* message, uint32_t size) = logSendToGroup;
 };

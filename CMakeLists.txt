@@ -97,6 +97,9 @@ endif()
 # Our warnings, for our code only (set after SDL and the kit, which keep their own).
 if(MSVC)
   add_compile_options(/W4 /utf-8 "$<$<COMPILE_LANGUAGE:CXX>:/EHsc>")
+  # FIX (A): docs/fixes.md (/OPT:NOICF): the game compares function addresses; the Release link would fold
+  # identical functions into one.
+  add_link_options(/OPT:NOICF)
 else()
   add_compile_options(-Wall -Wextra -Wpedantic)
   # The x87 never fuses a multiply and an add; clang does by default on arm64, which rounds differently from the

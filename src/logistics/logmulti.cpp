@@ -138,8 +138,6 @@ char logSessionTechbase(aObject* screen, int32_t team) {
   if (screen == nullptr) return 1;  // FIX (A): docs/fixes.md (SessionScreen::fillDPIDArray): no session screen
   return team == 0 ? static_cast<SessionScreen*>(screen)->techbase1 : static_cast<SessionScreen*>(screen)->techbase2;
 }
-// DoExit 0x00706290 (M1): the stand-in, none
-void logDoExit() {}
 void logSendToGroup(void* manager, uint32_t group, void* message, uint32_t size) {
   static_cast<SessionManager*>(manager)->SendMessageToGroupGuaranteed(group, message, size);
 }
