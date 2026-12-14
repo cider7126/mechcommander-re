@@ -182,6 +182,7 @@ rekit::sdl::MenuHooks hooks(SDL_Window* window) {
   mode.current = [] { return pendingWindow >= 0 ? pendingWindow : shell.gFullScreen != 0 ? 1 : 0; };
   mode.choose = chooseWindow;
   h.display = {shape, mode};
+  h.splash_line = "For the screen shape, window or fullscreen, updates and your game files.";
   h.log = [](const std::string& line) { std::fprintf(stderr, "setup menu: %s\n", line.c_str()); };
   return h;
 }
@@ -220,7 +221,7 @@ void event(const SDL_Event& e, void (*game)(const SDL_Event&)) {
 
 bool isOpen() { return menu && menu->is_open(); }
 
-bool holds() { return isOpen() && events.MPlayer == nullptr; }
+bool holds() { return menu && menu->holds_game() && events.MPlayer == nullptr; }
 
 void drawOver(SDL_Renderer* renderer) {
   if (!menu || renderer == nullptr) return;

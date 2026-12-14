@@ -1008,6 +1008,12 @@ struct MovieRun {
   bool escaped = false;
 };
 MovieRun movieRun;
+struct MovieShot {  // the window's output asked for when this many frames have shown, with the game's frame then
+  size_t at = 0;
+  std::string path;
+  std::vector<uint8_t> pixels, colors;
+};
+MovieShot movieShot;
 aSmackerWindow* movieWindow() {
   return movieRun.inWindow ? static_cast<aSmackerWindow*>(smackWindowPointer) : application->smackerWindow;
 }
@@ -1070,6 +1076,11 @@ void playMovie(const char* name, bool inWindow, bool fast, std::vector<int16_t>*
           k.key.down = down;
           SDL_PushEvent(&k);
         }
+      }
+      if (movieShot.at != 0 && movieRun.shown.size() == movieShot.at && movieShot.pixels.empty()) {
+        movieShot.pixels.assign(pixels, pixels + 640 * 480);
+        movieShot.colors.assign(c, c + 1024);
+        sdlfe::requestOutputShot(movieShot.path);
       }
       if (application->smackerWindow) {
         std::vector<uint8_t> whole(pixels, pixels + 640 * 480);
@@ -1135,6 +1146,49 @@ const char* const kMovie = "data\\movies\\opvid1.smk";  // 176 by 64 interlaced 
 
 // The opening's way: a movie the screen shows alone, in the middle, in its own colors, every frame of it but the
 // last (the shell lets it go at once), its sound out through SDL; then the game's frames go on.
+// MC1-325: the setup kit's corner hint draws over a movie's frame (showFrame draws the kit's layer last, then the output
+// is read): in the window's output, the hint's corner differs from the movie's frame there, and the top right matches.
+TEST(mcg_kit_hint_draws_over_a_movie) {
+  headless();
+  const char* kitTest = SDL_getenv("RE_KIT_TEST");
+  const std::string savedKitTest = kitTest ? kitTest : "";
+  SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");
+  SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "REKIT_SPLASH_SECONDS", "0", true);
+  const std::string dir = std::string(MCG_TEST_TMP) + "/mcg_kit_hint_movie";
+  fs::remove_all(dir);
+  fs::create_directories(dir);
+  sdlfe::kitmenu::prepare({dir, install()});
+  movieShot = MovieShot{};
+  movieShot.at = 20;
+  movieShot.path = dir + "/out.bmp";
+  playMovie(kMovie, false, false, nullptr);
+  sdlfe::kitmenu::clear();
+  SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "REKIT_SPLASH_SECONDS");
+  if (kitTest) SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST", savedKitTest.c_str(), true);
+  SDL_Surface* shot = SDL_LoadBMP(movieShot.path.c_str());
+  EXPECT(shot != nullptr && !movieShot.pixels.empty());
+  if (shot && !movieShot.pixels.empty()) {
+    int corner = 0, cornerAll = 0, elsewhere = 0, elsewhereAll = 0;
+    for (int y = 0; y < shot->h; ++y)
+      for (int x = 0; x < shot->w; ++x) {
+        const bool inCorner = x < shot->w / 2 && y > shot->h * 4 / 5, inTopRight = x > shot->w / 2 && y < shot->h / 5;
+        if (!inCorner && !inTopRight) continue;
+        Uint8 r = 0, g = 0, b = 0, a = 0;
+        SDL_ReadSurfacePixel(shot, x, y, &r, &g, &b, &a);
+        const uint8_t* c = &movieShot.colors[size_t(movieShot.pixels[size_t(y * 480 / shot->h) * 640 + size_t(x * 640 / shot->w)]) * 4];
+        const bool differs = std::abs(int(r) - int(c[2])) + std::abs(int(g) - int(c[1])) + std::abs(int(b) - int(c[0])) > 60;
+        (inCorner ? corner : elsewhere) += differs;
+        ++(inCorner ? cornerAll : elsewhereAll);
+      }
+    std::printf("  output %dx%d: the corner %d of %d pixels not the movie's, the top right %d of %d\n", shot->w, shot->h, corner,
+                cornerAll, elsewhere, elsewhereAll);
+    EXPECT(corner > 300 && elsewhere * 100 < elsewhereAll);
+    SDL_DestroySurface(shot);
+  }
+  movieShot = MovieShot{};
+  fs::remove_all(dir);
+}
+
 TEST(mcg_plays_a_movie_on_the_whole_screen) {
   headless();
   std::vector<int16_t> heard;
@@ -1420,6 +1474,7 @@ TEST(mcg_setup_menu_holds_the_game_and_sets_the_display) {
   const char* kitTest = SDL_getenv("RE_KIT_TEST");
   const std::string savedKitTest = kitTest ? kitTest : "";
   SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");
+  SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "REKIT_SPLASH_SECONDS", "0", true);  // MC1-325: no start splash
   const std::string dir = std::string(MCG_TEST_TMP) + "/mcg_setup_menu";
   fs::remove_all(dir);
   const int32_t fullScreenBefore = shell.gFullScreen, segmentBefore = shell.globalGameSegment;
@@ -1472,6 +1527,7 @@ TEST(mcg_setup_menu_holds_the_game_and_sets_the_display) {
   sdlfe::kitmenu::whileHeld() = nullptr;
   shell.gFullScreen = fullScreenBefore, shell.globalGameSegment = segmentBefore;
   if (!savedKitTest.empty()) SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST", savedKitTest.c_str(), true);
+  SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "REKIT_SPLASH_SECONDS");
   // Held: every key went through, over many held frames, and no game frame ran meanwhile.
   EXPECT(menuRun.keys == std::size(kMenuKeys) && menuRun.held > 3 * int32_t(std::size(kMenuKeys)));
   EXPECT(menuRun.openAt >= 5 && menuRun.heldAt >= menuRun.openAt && menuRun.heldAt <= menuRun.openAt + 1);

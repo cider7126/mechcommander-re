@@ -218,13 +218,6 @@ void presentWide() {
       SDL_RenderTexture(renderer, texture, &from, &to);
     }
   }
-  if (!outputShot.empty()) {
-    if (SDL_Surface* shot = SDL_RenderReadPixels(renderer, nullptr)) {
-      if (!SDL_SaveBMP(shot, outputShot.c_str())) SDL_Log("mcg: no output screenshot: %s", SDL_GetError());
-      SDL_DestroySurface(shot);
-    }
-    outputShot.clear();
-  }
 }
 
 bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
@@ -308,15 +301,22 @@ void menuPointer() {
 }
 
 void showFrame() {
-  if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
+  if (wide && texture) {  // UPGRADE (widescreen): docs/widescreen.md
     presentWide();
   } else {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
-    SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+    if (texture) SDL_RenderTexture(renderer, texture, nullptr, nullptr);
   }
   kitmenu::drawOver(renderer);  // MC1-322: docs/setup-menu.md
   menuPointer();
+  if (!outputShot.empty()) {  // UPGRADE (widescreen): docs/widescreen.md
+    if (SDL_Surface* shot = SDL_RenderReadPixels(renderer, nullptr)) {
+      if (!SDL_SaveBMP(shot, outputShot.c_str())) SDL_Log("mcg: no output screenshot: %s", SDL_GetError());
+      SDL_DestroySurface(shot);
+    }
+    outputShot.clear();
+  }
   SDL_RenderPresent(renderer);
 }
 
@@ -434,7 +434,7 @@ void gameEvent(const SDL_Event& e) {
 
 // MC1-322: docs/setup-menu.md
 void holdForMenu() {
-  if (!kitmenu::holds() || !renderer || !texture) return;
+  if (!kitmenu::holds() || !renderer) return;
   frozenCounter = SDL_GetPerformanceCounter() - heldCounter, frozenNs = SDL_GetTicksNS() - heldNs;
   frozen = true;
   holdAudio(true);

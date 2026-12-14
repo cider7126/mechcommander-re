@@ -4,8 +4,23 @@ The shared setup kit's menu (`extern/re-setup-kit`, its `rekit::sdl::GameMenu`, 
 opens over the running game with Shift+Alt+F1 (Cmd+Shift+F1 on the Mac), as in the other BattleTech rebuilds. Its
 pages: GAME FILES (the copy in use, CHANGE restarts into the setup), DISPLAY, UPDATES, REPORT A PROBLEM, CHECK MY
 FILES, RESET SETTINGS and the player's folder. Esc goes back to the game. The hint naming the keys shows in a corner
-at each start. `RE_KIT_TEST=1` (every test run, through the test ledger) turns the keys and the hint off, so the
-screenshot tests are as they were.
+at each start. `RE_KIT_TEST=1` (every test run, through the test ledger) turns the keys, the splash and the hint off,
+so the screenshot tests are as they were.
+
+## The start splash (MC1-325)
+
+Each start opens on the kit's splash (the kit's DESIGN.md, the in-game menu): black, the keys as a button with a
+light crossing it, and MechCommander's line under it, "For the screen shape, window or fullscreen, updates and your
+game files." (`kit_menu.cpp`, `MenuHooks::splash_line`). The game is held while it shows, as for the menu
+(`kitmenu::holds` asks the kit's `holds_game`), so the logos start under its fade; the hold works before the game's
+first frame too (`showFrame` clears to black when no frame has been uploaded). Any key, click or pad button skips it
+and never reaches the game. `splash_seconds` in the kit's settings file scales it, 0 turning it off; the corner hint
+starts after it.
+
+Everything the kit draws stays on top: `showFrame` is the only present, and every picture goes through it (the game's
+frames, the 20 Hz `MouseTimer` primary through `display.present`, a movie's frames, the widescreen bars around the
+picture), with the kit's layer drawn after the picture and the bars, then the menu's pointer. The output screenshot
+(`requestOutputShot`) is read after the kit's layer, so it shows what the player sees.
 
 This is an addition, not the original's: the original has no in-game settings screen beyond its own options screen.
 
@@ -86,4 +101,11 @@ clocks stood still; `mcg.cfg` is `resolution = off`, `prefs.cfg` has `b DirectDr
 after the menu closed (`shell.gFullScreen`, the SDL window). Breaks shown: no hold (5 checks fail); the mission clock
 left on the steady clock (`runningTime` moved 0.55 s); sound and logistics clocks unheld; the movie clock unheld; the
 display clock unheld; the shape not saved; the switch not made (each its own check). The kit's
-`game_menu_sounds_outlive_the_games_audio` checks its audio hold (break: no hold).
+`game_menu_sounds_outlive_the_games_audio` checks its audio hold (break: no hold). The menu test runs with
+`REKIT_SPLASH_SECONDS=0` (no splash).
+
+`mcg_kit_hint_draws_over_a_movie`: the debug start plays a movie on the whole screen with the kit made
+(`kitmenu::prepare`, `RE_KIT_TEST` unset, no splash); at its 20th frame the window's output is read, and the hint's
+corner differs from the movie's frame there (about 8000 pixels) while the top right matches it. Break: the kit's
+layer drawn before the picture (the corner 0 pixels). The splash itself is checked in the kit
+(`game_menu_splash_*`).
