@@ -10,6 +10,8 @@
 #include <fstream>
 #include <sstream>
 #include <iterator>
+#include <map>
+#include <cmath>
 #include <utility>
 #include <set>
 #include <string>
@@ -1867,7 +1869,7 @@ TEST(mcg_async_key_state_hook_reads_sdl_escape) {
 
 // MC1-311: the widescreen upgrade (docs/widescreen.md, ours): the real SDL display opened at each output with the
 // frame sharply scaled in it, and a window point mapped to the frame's (the frame's corners, its middle, the bars
-// clamped); off, the window is the frame's.
+// clamped); off, the window is the frame's; the wider and taller frames (MC1-313) map too.
 TEST(sdl_widescreen_mouse_through_the_window) {
   headless();
   namespace ws = upgrades::widescreen;
@@ -1892,6 +1894,26 @@ TEST(sdl_widescreen_mouse_through_the_window) {
   int32_t x = -1, y = -1;
   EXPECT(sdlfe::mouseFromWindow(100.5f, 200.5f, &x, &y) && x == 100 && y == 200);
   display.close();
+  // MC1-313: the frame at the output's shape (854x480 at 16:9, 640x512 at 5:4): its corners, its middle and a point in
+  // its right side past the original's 640 columns
+  for (const auto& out : {std::pair{1920, 1080}, std::pair{3840, 2160}, std::pair{1280, 1024}}) {
+    ws::settings() = {out.first, out.second};
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::settings(), &fw, &fh);
+    EXPECT(display.open("mcg widescreen", fw, fh, false));
+    const ws::Fit f = ws::fit(out.first, out.second, fw, fh);
+    const auto at = [&](int32_t px, int32_t py, int32_t wantX, int32_t wantY) {
+      float ox = 0, oy = 0;
+      ws::toOutput(f, fw, fh, px, py, &ox, &oy);
+      int32_t mx = -1, my = -1;
+      EXPECT(sdlfe::mouseFromWindow(ox, oy, &mx, &my) && mx == wantX && my == wantY);
+    };
+    at(0, 0, 0, 0);
+    at(fw - 1, fh - 1, fw - 1, fh - 1);
+    at(fw / 2, fh / 2, fw / 2, fh / 2);
+    at(fw - 54, 300, fw - 54, 300);
+    display.close();
+  }
   ws::settings() = savedSetting;
   display = saved;
 }
@@ -2040,6 +2062,83 @@ TEST(mcg_widescreen_battlefield_plays_the_same) {
       for (int32_t x = 660; x < 850; x += 10, ++tried)
         if (wide.second[18 + 768 + size_t(y) * 854 + size_t(x)] != 0) ++lit;
     EXPECT(lit * 10 >= tried * 9);  // the map past the original's 640 columns
+  }
+}
+
+// MC1-313: the mission interface on the wider and taller frames (16:9 854x480, 4:3 640x480, 5:4 640x512): the mech
+// bar at the frame's bottom (a click on its first icon selects), a click at the frame's right side orders a move
+// there, a click in the tactical map moves the camera, and Pause stops the turns with its picture centered.
+TEST(mcg_widescreen_mission_interface) {
+  namespace ws = upgrades::widescreen;
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_widescreen_interface";
+  for (const auto& out : {std::pair{1920, 1080}, std::pair{1280, 960}, std::pair{1280, 1024}}) {
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::Settings{out.first, out.second}, &fw, &fh);
+    const std::string name = std::to_string(out.first) + "x" + std::to_string(out.second);
+    const fs::path write = root / name;
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    std::ofstream(write / "s.txt") << "1 steady\n300 click 25 " << fh - 20 << "\n330 state\n360 click " << fw - 54
+                                   << " 300\n361 state\n700 state\n710 world\n720 click 70 100\n740 world\n760 key 19\n800 state\n"
+                                   << "801 shot\n830 state\n840 key 19\n870 state\n871 quit\n";
+    int status = 0;
+    const std::string log = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
+                                           "' --mission mis0103 --resolution " + name + " --script '" +
+                                           (write / "s.txt").string() + "'",
+                                       status);
+    EXPECT(status == 0);
+    std::map<int32_t, std::vector<std::string>> at;  // the lines after each state or world line, by its frame
+    std::istringstream lines(log);
+    std::string line;
+    int32_t current = -1;
+    while (std::getline(lines, line)) {
+      int32_t f = 0;
+      if (std::sscanf(line.c_str(), "state %d:", &f) == 1 || std::sscanf(line.c_str(), "world %d:", &f) == 1) {
+        current = f;
+        at[f].push_back(line);
+      } else if (current >= 0 && line.rfind("  ", 0) == 0) {
+        at[current].push_back(line);
+      }
+    }
+    const auto find = [&](int32_t f, const char* head) {
+      for (const std::string& l : at[f])
+        if (l.find(head) != std::string::npos) return l;
+      return std::string();
+    };
+    float x0 = 0, y0 = 0, x1 = 0, y1 = 0, z = 0;
+    int32_t part0 = 0, part1 = 0;
+    EXPECT(find(330, "selected 1 ") != "");
+    // the clicks land on the frame's pixel the script names
+    EXPECT(find(330, "state ").find(" mouse 25 " + std::to_string(fh - 20)) != std::string::npos);
+    EXPECT(find(361, "state ").find(" mouse " + std::to_string(fw - 54) + " 300") != std::string::npos);
+    EXPECT(std::sscanf(find(330, "  part ").c_str(), "  part %d at %f %f %f", &part0, &x0, &y0, &z) == 4);
+    EXPECT(std::sscanf(find(700, "  part ").c_str(), "  part %d at %f %f %f", &part1, &x1, &y1, &z) == 4);
+    EXPECT(part0 == part1 && std::hypot(x1 - x0, y1 - y0) > 150.0f);  // went toward the frame's right side
+    EXPECT(find(740, "  camera at ") != find(700, "  camera at ") || find(710, "  camera at ") != find(740, "  camera at "));
+    int32_t turn800 = 0, turn830 = 0, turn870 = 0, paused = 0;
+    EXPECT(std::sscanf(find(800, "state ").c_str(), "state %*d: turn %d time %*f actual %*f paused %d", &turn800,
+                       &paused) == 2 &&
+           paused != 0);
+    EXPECT(std::sscanf(find(830, "state ").c_str(), "state %*d: turn %d", &turn830) == 1 && turn830 == turn800);
+    EXPECT(std::sscanf(find(870, "state ").c_str(), "state %*d: turn %d", &turn870) == 1 && turn870 > turn830);
+    const std::vector<uint8_t> tga = readAll((write / "scrn0001.tga").string());
+    EXPECT(tga.size() == 18 + 768 + size_t(fw) * size_t(fh));
+    if (tga.size() != 18 + 768 + size_t(fw) * size_t(fh)) continue;
+    const bool topDown = (tga[17] & 0x20) != 0;
+    const auto pixel = [&](int32_t x, int32_t y) {
+      return tga[18 + 768 + size_t(topDown ? y : fh - 1 - y) * size_t(fw) + size_t(x)];
+    };
+    // the pause picture's panel: the run of its color through the frame's middle column, 36 rows down
+    const uint8_t title = pixel(fw / 2, 36);
+    int32_t left = fw / 2, right = fw / 2;
+    while (left > 0 && pixel(left - 1, 36) == title) --left;
+    while (right < fw - 1 && pixel(right + 1, 36) == title) ++right;
+    EXPECT(right - left > 150 && std::abs((left + right) / 2 - fw / 2) <= 4);
+    if (right - left <= 150 || std::abs((left + right) / 2 - fw / 2) > 4)
+      std::printf("  %s: pause title from %d to %d\n", name.c_str(), left, right);
   }
 }
 

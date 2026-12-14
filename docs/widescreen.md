@@ -150,6 +150,25 @@ resolutions, where 640x480 panels are small.
 Data: `IFACE.FIT` (drag distance 20, scroll speeds; its `[ABL Window]` at 0,400 is the debugger's), `windows.fit`
 (`TacHidden`, `MainZoomed`), `CAMERAS.FIT` above.
 
+What 313 found: with the frame at the output's shape and 480 high (312), the original's own anchors lay the mission
+out, and no code changes:
+
+- The tactical map stays at the frame's top left, the mech bar at its bottom left (`moveTo(0, height() - 62)` from
+  the application's height, 0x006cb9a3 and `aMechBar::handleEvent`): at 640x512 (5:4) it moves down with the frame's
+  bottom. Its icons and lances are placed inside it, its 640 width is the original's. They are anchored to their
+  edges, as in the original at `Resolution` 2 and 3, never stretched; the frame being 480 high, they keep their size
+  on screen at any output.
+- The pause picture (Pause or Escape) is drawn at the camera's middle column (`Camera::render` 0x006af420,
+  `halfWidth`, y 60), and the network game's question (`asked`) at its middle: both centered on the wider frame.
+- The messages live in the panels: the chat and the objectives in the tactical map (`TacticalMap::handleChatMessage`,
+  its briefing view), the pilots' videos in its `VideoWindow`; the mouse-over tags (`InterfaceObject::UpdateMouseState`)
+  and the mechs' name tags follow the objects' screen places.
+- The mouse goes through the window's mapping at the frame's size (`toFrame` with the texture's width and height,
+  `src/frontend/sdl/display_sdl.cpp`), so a click past column 640 is a click there; the scroll rectangle and the
+  drag box follow the application's size.
+- Escape in a mission pauses (`aSystem`'s event handler, key 0x1b: `gamePaused`, or `gameAsked` in a network game)
+  rather than opening a menu; the options, load and save screens are the logistics screens (314).
+
 ### The logistics screens (MC1-314)
 
 Every screen is a 640x480 object at 0,0 with its art and controls placed inside: `BriefingScreen::init` 0x006da4b0
@@ -202,6 +221,13 @@ screen are smaller numbers the scan can't tell from others; they were counted fr
   radio's random numbers follow sound's real time): the same selection and orders (107 pixels right, the view's
   middle), then `world` at 1000, 2000 and 3000 frames must match line for line (`docs/testing.md`); the wide shot
   shows the map past column 640.
+- `mcg_widescreen_mission_interface` (mcgsdltests, MC1-313): mission 3 at 1920x1080 (854x480), 1280x960 (640x480) and
+  1280x1024 (640x512): a click on the mech bar's first icon at the frame's bottom selects, a click 54 pixels from the
+  frame's right side lands there (the `state` line's mouse) and the mech walks toward it, a click in the tactical map
+  moves the camera, Pause stops the turns and its picture is centered (the shot). `sdl_widescreen_mouse_through_the_window`
+  maps the wider and taller frames' corners, middle and right side through the real window.
 - The breaks: a bound, the upscale, the mapping's offset and the save's replace (the unit tests); the window's
   mapping and the stretch (the SDL tests); the frame's rounding, the original view's halves and the own numbers on
-  the game's `crt_rand` (the 312 unit tests); the start noise on the game's numbers (the play test).
+  the game's `crt_rand` (the 312 unit tests); the start noise on the game's numbers (the play test); the bar at a
+  fixed 480, the pause picture at 320 (the interface test) and the window's mapping at 640x480 (the SDL test), for
+  313.

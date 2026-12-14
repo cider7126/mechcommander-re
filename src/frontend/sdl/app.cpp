@@ -45,6 +45,7 @@
 #include "Object/objque.h"
 #include "Object/warrior.h"
 #include "crt/rand.h"
+#include "gui/mouse.h"
 
 namespace sdlfe {
 
@@ -151,9 +152,10 @@ void runScript(int32_t frame) {
     } else if (s.command == "win") {
       events.scenarioResult = uint32_t(s.a);
     } else if (s.command == "state") {
-      std::fprintf(stderr, "state %d: turn %d time %.2f actual %.2f paused %d result %u movers %d lmb %d rmb %d\n", frame,
-                   events.turn, double(events.scenarioTime), double(events.actualTime), events.gamePaused,
-                   events.scenarioResult, Mover::numMovers, events.leftMouseButtonDown, events.rightMouseButtonDown);
+      std::fprintf(stderr, "state %d: turn %d time %.2f actual %.2f paused %d result %u movers %d lmb %d rmb %d mouse %d %d\n",
+                   frame, events.turn, double(events.scenarioTime), double(events.actualTime), events.gamePaused,
+                   events.scenarioResult, Mover::numMovers, events.leftMouseButtonDown, events.rightMouseButtonDown,
+                   int(::mouse.AG_mouseX.load()), int(::mouse.AG_mouseY.load()));
       if (events.theInterface != nullptr) {
         InterfaceObject* const in = events.theInterface;
         std::fprintf(stderr, "  selected %d lances %d\n", int(in->numSelected), int(in->numSelectedLances));
