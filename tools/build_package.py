@@ -381,11 +381,39 @@ def check_first_run(executable, game):
     print(f"First run from the package: {FIRST_RUN_FRAMES} steps from an empty write folder, exit 0")
 
 
+def check_setup_from_zip(executable, game):
+    """The first-start setup (MC1-303) from a zip of the game's files the smoke makes in a scratch folder (never kept),
+    then a plain start (no --game) from another folder to the main menu, the movies skipped."""
+    with tempfile.TemporaryDirectory(prefix="mcg-setup-zip-") as scratch:
+        scratch = Path(scratch)
+        source, write, here = scratch / "MechCommander Gold.zip", scratch / "write", scratch / "here"
+        here.mkdir()
+        root = Path(game).resolve()
+        with zipfile.ZipFile(source, "w", zipfile.ZIP_STORED) as z:
+            for f in sorted(root.rglob("*")):
+                if f.is_file():
+                    z.write(f, "MechCommander Gold/" + f.relative_to(root).as_posix())
+        env = headless_env(scratch)
+        result = subprocess.run([str(executable), "--setup", "--install", str(source), "--write-dir", str(write)],
+                                cwd=here, env=env, capture_output=True, text=True, timeout=600)
+        lines = result.stdout.strip().splitlines()
+        if result.returncode != 0 or not lines or not json.loads(lines[-1]).get("ok"):
+            raise RuntimeError(f"Setup from a zip: exit {result.returncode}\n{result.stdout[-600:]}\n{result.stderr[-600:]}")
+        script = scratch / "menu.txt"
+        script.write_text("0 skipmovies\n0 wait mission 3\n30 quit\n")
+        result = subprocess.run([str(executable), "--write-dir", str(write), "--script", str(script)], cwd=here, env=env,
+                                capture_output=True, text=True, timeout=600)
+        if result.returncode != 0 or ": mission 3, screen" not in result.stderr:
+            raise RuntimeError(f"A plain start after the setup: exit {result.returncode}\n{result.stderr[-600:]}")
+    print("Setup from a zip of the game's files, then a plain start to the main menu: exit 0")
+
+
 def smoke(executable, label, game=None):
     check_usage(executable)
     check_status(executable, label, game)
     if game:
         check_first_run(executable, game)
+        check_setup_from_zip(executable, game)
     else:
         print("No game folder given (--game or MCG_GAME): the first run was not checked")
 

@@ -25,7 +25,9 @@ is its own script. Nothing here publishes: a tag, a release and the launcher's c
 7. The archive: `MCG-Rebuild-v<X.Y.Z>-win64.zip` or `-linux-x86_64.tar.gz`, with a `.sha256` beside it.
 8. The smoke, on the archive extracted to `smoke/`: the notices, the files record, the UTF-8 manifest (Windows),
    `ldd` (Linux), `--help`, `--status` (the launcher's ask: JSON only, nothing written, version as stamped), and with
-   `--game` (or `MCG_GAME`) a first run from an empty write folder, headless (SDL dummy video and audio), 90 steps.
+   `--game` (or `MCG_GAME`) a first run from an empty write folder, headless (SDL dummy video and audio), 90 steps,
+   then the first-start setup from a zip of that folder made in a scratch folder (`--setup --install`) and a plain
+   start from another folder to the main menu (the script's `skipmovies`).
 9. `--installer` on Linux: an AppImage (`--appimage-tools DIR`, filled by `tools/deps/get_appimage_tools.sh DIR`, each tool by its pinned sha256), `MCG-Rebuild-v<X.Y.Z>-x86_64.AppImage`, checked unpacked as the launcher takes it (files record, stamp, notices, smoke). On Windows: `MCG-Rebuild-v<X.Y.Z>-setup.exe` with Inno Setup (`tools/package/installer.iss`, from
    mw1-original's, without its old-installs pass: no earlier Setup of this game exists). It installs for the user
    into the family folder (`%LOCALAPPDATA%\Programs\BattleTech\MechCommander Gold Rebuild`, or where the other
@@ -42,7 +44,7 @@ The kit reads a zip (the reference copy) only through libarchive. mcg links the 
 with zlib and liblzma (`deps/archive`, git-ignored): `tools/deps/build_archive.sh mac|linux`, on Windows
 `tools\windows\build_deps_archive.cmd` (clang-cl). `CMakeLists.txt` finds it (or Homebrew's on a development Mac)
 and passes it to the kit; the package script refuses a build without the pinned static one, and ships its licenses.
-The packages' smoke does not yet read a zip: mcg has no importer until MC1-303.
+The packages' smoke reads a zip through the first-start setup (above).
 
 ## The Mac package (MC1-307)
 
