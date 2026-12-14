@@ -2008,7 +2008,8 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     SDL_DestroySurface(shot);
   };
   const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_widescreen";
-  for (const auto& out : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{3840, 2160}}) {
+  for (const auto& out : {std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{3840, 2160}, std::pair{3440, 1440},
+                          std::pair{5120, 1440}}) {
     const std::string name = std::to_string(out.first) + "x" + std::to_string(out.second);
     fs::remove_all(root / name);
     start(root / name, name);
@@ -2019,7 +2020,7 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
   check(root / "1920x1080", 1920, 1080);
   start(root / "1920x1080", "off");
   EXPECT(!fs::exists(root / "1920x1080" / "out0001.bmp") && fs::exists(root / "1920x1080" / "scrn0001.tga"));
-  EXPECT(cfg(root / "1920x1080").empty());
+  EXPECT(cfg(root / "1920x1080") == "resolution = off\n");  // MC1-321: off is kept
 }
 
 // MC1-312: the battlefield at 16:9 shows more of the map and plays the same. The first campaign's mission 3 with
@@ -2079,14 +2080,16 @@ TEST(mcg_widescreen_battlefield_plays_the_same) {
   }
 }
 
-// MC1-313: the mission interface on the wider and taller frames (16:9 854x480, 4:3 640x480, 5:4 640x512): the mech
+// MC1-313: the mission interface on the wider and taller frames (16:9 854x480, 4:3 640x480, 5:4 640x512, and since
+// MC1-321 21:9 1146x480 and 32:9 1706x480): the mech
 // bar at the frame's bottom (a click on its first icon selects), a click at the frame's right side orders a move
 // there, a click in the tactical map moves the camera, and Pause stops the turns with its picture centered.
 TEST(mcg_widescreen_mission_interface) {
   namespace ws = upgrades::widescreen;
   const std::vector<uint8_t> prefs = windowedPrefs();
   const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_widescreen_interface";
-  for (const auto& out : {std::pair{1920, 1080}, std::pair{1280, 960}, std::pair{1280, 1024}}) {
+  for (const auto& out : {std::pair{1920, 1080}, std::pair{1280, 960}, std::pair{1280, 1024}, std::pair{3440, 1440},
+                          std::pair{5120, 1440}}) {
     int32_t fw = 0, fh = 0;
     ws::frameSize(ws::Settings{out.first, out.second}, &fw, &fh);
     const std::string name = std::to_string(out.first) + "x" + std::to_string(out.second);
@@ -2658,4 +2661,31 @@ TEST(sdl_cursor_shows_in_the_next_present) {
   EXPECT(shown - takenAt == 1);
   std::printf("  the motion event pushed after present %d, taken in after present %d, the cursor there in present %d\n",
               int(pushedAt), int(takenAt), int(shown));
+}
+
+// MC1-321: a plain start (no --resolution, no resolution line) is widescreen at the desktop's shape: a 16:9 desktop
+// gets the 854x480 frame, --resolution off on it the original 640x480, and SDL's own dummy desktop (1024x768, 4:3)
+// 640x480 (docs/widescreen.md, The setting).
+TEST(mcg_plain_start_is_widescreen_at_the_desktops_shape) {
+  headless();
+  const auto start = [](const std::string& desktop, const std::string& resolution, const char* name) {
+    sdlfe::AppOptions o;
+    o.gameDir = install();
+    o.writeDir = std::string(MCG_TEST_TMP) + "/" + name;
+    fs::remove_all(o.writeDir);
+    o.desktop = desktop;
+    o.resolution = resolution;
+    o.frames = 3;
+    EXPECT(sdlfe::run_app(o) == 0);
+    return std::make_pair(int32_t(shell.displayWidth), int32_t(shell.displayHeight));
+  };
+  const auto wide = start("1920x1080", "", "plain_wide");
+  EXPECT(wide.first == 854 && wide.second == 480);
+  EXPECT(!fs::exists(std::string(MCG_TEST_TMP) + "/plain_wide/mcg.cfg"));
+  const auto off = start("1920x1080", "off", "plain_off");
+  EXPECT(off.first == 640 && off.second == 480);
+  const auto dummy = start("", "", "plain_dummy");
+  EXPECT(dummy.first == 640 && dummy.second == 480);
+  std::printf("  16:9 desktop %dx%d, off %dx%d, the dummy desktop %dx%d\n", wide.first, wide.second, off.first, off.second,
+              dummy.first, dummy.second);
 }

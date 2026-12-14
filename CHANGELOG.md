@@ -10,7 +10,8 @@ campaign) running natively on Windows, macOS and Linux, from your own copy.
   in place of DirectX and Windows.
 - The crashes and hangs I found in the original are fixed, and a few bugs that change play; the ones a player would
   notice are in [CHANGES.md](CHANGES.md), and every change is in [docs/fixes.md](docs/fixes.md). `mcg --original` (or `bugfixes = 0` in `mcg.cfg`) plays without the ones that change play.
-- A widescreen upgrade, off by default: `mcg --resolution 1920x1080` shows more of the battlefield in a mission, at
+- Widescreen, on by default at the shape of your display (`mcg --resolution off`, or `resolution = off` in `mcg.cfg`,
+  for the original 640x480; `--resolution 1920x1080` picks a size): more of the battlefield in a mission, at
   the original's scale and the screen's shape, with the mission interface laid out at the edges; the other screens
   stay 640x480 with black bars. Sharply scaled at any size, never stretched, with the mouse mapped to it; play is
   unchanged.

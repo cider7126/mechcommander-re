@@ -170,3 +170,45 @@ TEST(widescreen_original_view_and_own_numbers) {
   }
   EXPECT(crt::randSeed() == 99);
 }
+
+// MC1-321: on by default at the desktop's shape; a 4:3 or taller desktop, an explicit off or an explicit size win;
+// off is written to the file so it stays off.
+TEST(widescreen_default_follows_the_desktop) {
+  ws::Settings s;
+  EXPECT(ws::fromDesktop(1920, 1080, s) && s.width == 1920 && s.height == 1080 && !s.off);
+  int32_t w = 0, h = 0;
+  ws::frameSize(s, &w, &h);
+  EXPECT(w == 854 && h == 480);
+  s = {};
+  EXPECT(ws::fromDesktop(3440, 1440, s));
+  ws::frameSize(s, &w, &h);
+  EXPECT(w == 1146 && h == 480);
+  struct Big {
+    int32_t w, h, ww, wh;
+  };
+  for (const Big& b : {Big{7680, 4320, 3840, 2160}, Big{5120, 2880, 3840, 2160}, Big{7680, 2160, 5120, 1440},
+                       Big{6016, 3384, 3840, 2160}, Big{5120, 2160, 5120, 2160}, Big{10240, 1440, 5120, 720}}) {
+    s = {};
+    EXPECT(ws::fromDesktop(b.w, b.h, s) && s.width == b.ww && s.height == b.wh);
+    ws::Settings p;
+    EXPECT(ws::parse(ws::text(s), p) && p.width == s.width && p.height == s.height);
+  }
+  for (const auto& d : {std::pair<int32_t, int32_t>{1024, 768}, {1600, 1200}, {1080, 1920}, {0, 0}}) {
+    s = {};
+    EXPECT(!ws::fromDesktop(d.first, d.second, s) && !s.off && s.width == 0);
+  }
+  EXPECT(ws::parse("off", s) && s.off && !ws::fromDesktop(1920, 1080, s) && s.width == 0);
+  EXPECT(ws::parse("1280x1024", s) && !ws::fromDesktop(1920, 1080, s) && s.width == 1280);
+
+  namespace fs = std::filesystem;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/widescreen_default";
+  fs::create_directories(dir);
+  const std::string path = dir + "/mcg.cfg";
+  const ws::Settings saved = ws::settings();
+  { std::ofstream out(path, std::ios::trunc); }
+  ws::settings() = {};
+  EXPECT(ws::parse("off", ws::settings()) && ws::save(path));
+  ws::settings() = {};
+  EXPECT(mcfix::readSettings(path) && ws::settings().off && !ws::enabled());
+  ws::settings() = saved;
+}

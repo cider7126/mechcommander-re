@@ -15,6 +15,7 @@ struct AppOptions {
   std::string mission;      // FIX (A): docs/fixes.md (AppOptions::mission).
   std::string script;       // FIX (A): docs/fixes.md (AppOptions::script).
   std::string resolution;   // UPGRADE (widescreen): docs/widescreen.md
+  std::string desktop;      // UPGRADE (widescreen): docs/widescreen.md (the desktop's size, for the tests)
   bool logEvents = false;
   bool showWindow = false;
   bool sound = false;

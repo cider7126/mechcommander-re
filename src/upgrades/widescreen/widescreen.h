@@ -5,12 +5,16 @@
 
 namespace upgrades::widescreen {
 
+constexpr bool kDefaultOn = true;
+
 struct Settings {
   int32_t width = 0;
   int32_t height = 0;
+  bool off = false;
 };
 Settings& settings();
 bool enabled();
+bool fromDesktop(int32_t desktopW, int32_t desktopH, Settings& out);
 
 bool parse(const std::string& text, Settings& out);
 std::string text(const Settings& s);

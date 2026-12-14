@@ -49,12 +49,13 @@ alone:
 - **Bug fixes.** The rebuild fixes the crashes and hangs I found in the original, and a few bugs that change play (the ones a
   player would notice are in [CHANGES.md](CHANGES.md); every change is in [docs/fixes.md](docs/fixes.md)). To play exactly as the original did, `bugfixes = 0` in `mcg.cfg`, or
   `mcg --original`.
-- **Widescreen.** The original draws a 640x480 picture. `mcg --resolution 1920x1080` (or `resolution = 1920x1080`
-  in `mcg.cfg`) fills a screen of that shape: in a mission you see more of the battlefield at the original's scale
+- **Widescreen.** The original draws a 640x480 picture. The rebuild fills your display's shape by default (a 4:3
+  display keeps 640x480), and `mcg --resolution 1920x1080` (or `resolution = 1920x1080` in `mcg.cfg`) picks a size: in a mission you see more of the battlefield at the original's scale
   (854x480 at 16:9), with the tactical map, the mech bar and the messages in their places at the frame's edges; the
   menus, briefings, mech lab and results stay 640x480, centered with black bars. The picture is sharply scaled, never
   stretched, with the mouse mapped to it. Play is the original's: what the units do doesn't depend on how much you
-  see. `--resolution off` goes back. See [docs/widescreen.md](docs/widescreen.md). It is off by default.
+  see. `--resolution off` (or `resolution = off` in `mcg.cfg`) goes back to the original picture, and stays. See
+  [docs/widescreen.md](docs/widescreen.md).
 - **Network games.** `mcg --host` hosts on the default port; the multiplayer connect screen joins an address, or
   `mcg --join HOST[:PORT]` gives it one. Two rebuilds play each other; the original program can't join a rebuild's
   game.

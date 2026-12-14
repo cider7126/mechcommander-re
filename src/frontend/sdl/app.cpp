@@ -340,6 +340,16 @@ int run_app(const AppOptions& options) {
   if (!options.resolution.empty() && upgrades::widescreen::parse(options.resolution, upgrades::widescreen::settings()) &&
       !writeDir.empty() && !upgrades::widescreen::save((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
+  if (!upgrades::widescreen::enabled() && !upgrades::widescreen::settings().off) {  // UPGRADE (widescreen): docs/widescreen.md
+    upgrades::widescreen::Settings desktop;
+    if (!options.desktop.empty()) {
+      upgrades::widescreen::parse(options.desktop, desktop);
+    } else if (SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+      if (const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())) desktop = {mode->w, mode->h, false};
+      SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
+    upgrades::widescreen::fromDesktop(desktop.width, desktop.height, upgrades::widescreen::settings());
+  }
   if (!loadStringResources(win32::diskPath("MCX.EXE").c_str()))
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
   useSdlDisplay();

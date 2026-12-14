@@ -20,15 +20,28 @@ bool enabled() { return settings().width > 0 && settings().height > 0; }
 
 bool parse(const std::string& text, Settings& out) {
   if (text == "off") {
-    out = Settings{};
+    out = Settings{0, 0, true};
     return true;
   }
   int w = 0, h = 0;
   char x = 0, extra = 0;
   if (std::sscanf(text.c_str(), "%d%c%d%c", &w, &x, &h, &extra) != 3 || (x != 'x' && x != 'X')) return false;
   if (w < 640 || h < 480 || w > 5120 || h > 2160) return false;
-  out.width = w;
-  out.height = h;
+  out = Settings{w, h, false};
+  return true;
+}
+
+bool fromDesktop(int32_t desktopW, int32_t desktopH, Settings& out) {
+  if (!kDefaultOn || out.off || out.width > 0 || desktopW <= 0 || desktopH <= 0) return false;
+  if (int64_t(desktopW) * 3 <= int64_t(desktopH) * 4) return false;
+  int64_t w = desktopW, h = desktopH;
+  if (w > 5120 || h > 2160) {
+    if (w * 2160 > h * 5120)
+      h = (h * 5120 + w / 2) / w, w = 5120;
+    else
+      w = (w * 2160 + h / 2) / h, h = 2160;
+  }
+  out = Settings{int32_t(std::max<int64_t>(w, 640)), int32_t(std::max<int64_t>(h, 480)), false};
   return true;
 }
 
@@ -60,7 +73,7 @@ bool save(const std::string& path) {
       if (!ours) lines.push_back(line);
     }
   }
-  if (enabled()) lines.push_back("resolution = " + text(settings()));
+  if (enabled() || settings().off) lines.push_back("resolution = " + text(settings()));
   std::ofstream out(path, std::ios::trunc);
   for (const std::string& line : lines) out << line << '\n';
   return bool(out);

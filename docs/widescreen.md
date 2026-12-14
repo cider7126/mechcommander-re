@@ -1,15 +1,25 @@
 # Widescreen
 
 The original draws a 640x480 frame of 256 colors. Widescreen is an upgrade of ours (`src/upgrades/widescreen/`,
-off by default) in four pieces: this one (MC1-311) shows the frame at any resolution and screen shape, sharply
+on by default since MC1-321) in four pieces: this one (MC1-311) shows the frame at any resolution and screen shape, sharply
 scaled, with the mouse mapped to it; MC1-312 widens the battlefield, MC1-313 the mission interface and MC1-314 the
 logistics screens. With the upgrade off, the game is exactly as before.
 
 ## The setting
 
 `resolution = WxH` in the rebuild's settings file (`mcg.cfg` in the write folder, `docs/fixes.md` "The bug-fix
-switch"), from 640x480 to 5120x2160; no line, or `off`, is the original's window. `mcg --resolution WxH` (or `off`)
-sets it and writes it to the file, keeping the file's other lines; the next start reads it. A bad value is reported
+switch"), from 640x480 to 5120x2160; `off` is the original's window. `mcg --resolution WxH` (or `off`) sets it and
+writes it to the file (`resolution = off` too, so off stays off), keeping the file's other lines; the next start
+reads it.
+
+With no line and no `--resolution` (MC1-321, Owen's decision of 2026-12-13), the game takes the shape of the display
+its window opens on: SDL's desktop mode of the primary display, as `WxH` (`fromDesktop`, called from `run_app`), so
+the frame is 480 high at that shape (854x480 at 16:9, 1152x480 at 21:9). A display of 4:3 or taller keeps the
+original 640x480. A desktop past 5120x2160 (8K, 5K at 100%, a 7680x2160 super-ultrawide) is brought inside it at
+its shape (7680x4320 becomes 3840x2160), the window's size. That default isn't written to the file, so it follows the display the next time. It is
+`kDefaultOn` in `src/upgrades/widescreen/widescreen.h`. The tests run on SDL's dummy video, whose desktop is
+1024x768 (4:3), so every test that doesn't ask for a resolution keeps the original picture; `AppOptions::desktop`
+gives a test another desktop. A bad value is reported
 on stderr and not taken. The code: `upgrades::widescreen::settings()`, `parse`, `readLine` (called from
 `mcfix::readSettings`), `save` (called from `run_app`).
 
