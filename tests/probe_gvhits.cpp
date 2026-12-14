@@ -11,6 +11,7 @@
 #include "network/multplyr.h"
 #include "Lib/cvmath.h"
 #include "Object/artlry.h"
+#include "Object/gvehdyn.h"
 #include "Object/gvehicl.h"
 #include "Object/mover.h"
 #include "Object/warrior.h"
@@ -119,7 +120,8 @@ PROBE void probe_gh_restore_type(GameObject* o, ObjectType* old) { o->objectType
 // The functions by number: f holds the point (x, y, z), then range and modifiers; i the integers (a, b, c, d); the
 // answer an int in i[8] and the float answered. 0 relFacingTo(goal, a), 1 relViewFacingTo(goal), 2 weaponLocked(a, goal),
 // 3 calcAttackChance(target, b, range, a, modifiers), 4 calcHitLocation(attacker, a, b, c), 6 hitInventoryItem(a, b),
-// 7 destroyBodyLocation(a), 8 injureBodyLocation(a, f[3]), 9 calcCriticalHitV(&a), 10 pilotingCheck.
+// 7 destroyBodyLocation(a), 8 injureBodyLocation(a, f[3]), 9 calcCriticalHitV(&a), 10 pilotingCheck,
+// 11 the type's handleCollision(vehicle, object).
 PROBE float probe_gh_call(Mover* m, int32_t fn, GameObject* object, const float* f, int32_t* i) {
   GroundVehicle* v = vehicle(m);
   const vector_3d goal{f[0], f[1], f[2]};
@@ -139,6 +141,15 @@ PROBE float probe_gh_call(Mover* m, int32_t fn, GameObject* object, const float*
     case 8: i[8] = v->injureBodyLocation(i[0], f[3]); return 0.0f;
     case 9: i[8] = v->calcCriticalHitV(i[0]); return 0.0f;
     case 10: v->pilotingCheck(); return 0.0f;
+    case 11: {  // (the type's own, the hook set aside, on the logging copy: a ram's destruction is logged)
+      auto* saved = objectTypeHooks.handleCollision;
+      objectTypeHooks.handleCollision = nullptr;
+      ObjectType* old = probe_gh_log_type(v);
+      i[8] = v->getObjectType()->handleCollision(v, object);
+      probe_gh_restore_type(v, old);
+      objectTypeHooks.handleCollision = saved;
+      return 0.0f;
+    }
     default: return 0.0f;
   }
 }
@@ -159,6 +170,16 @@ PROBE int32_t probe_gh_hit(Mover* m, GameObject* attacker, int32_t part, float d
   out[2] = uint32_t(shot.hitLocation);
   out[3] = uint32_t(bits(shot.entryAngle));
   return answer;
+}
+
+// handleCollision's world: gvObjectCollisionThreshold, gvTonnageCollisionThreshold, gvTreeDeflection; the vehicle's
+// type's tonnage class (+0x3c), its dynamics' maxVelocity (+0x5c +0x14) and the collider's type's extentRadius (+0x20).
+PROBE void probe_gh_collision_world(Mover* m, Mover* collider, const float* v) {
+  gvObjectCollisionThreshold = v[0], gvTonnageCollisionThreshold = v[1], gvTreeDeflection = v[2];
+  auto* type = static_cast<GroundVehicleType*>(m->getObjectType());
+  type->tonnageClass = v[3];
+  static_cast<GroundVehicleDynamicsType*>(type->dynamics)->maxVelocity = v[4];
+  collider->getObjectType()->extentRadius = v[5];
 }
 
 // The critical hit table put on one entry (a roll lands there), or put back with -1.

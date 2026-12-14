@@ -43,14 +43,16 @@ SIGNATURES = {
     'probe_gh_log_type': ([P], P), 'probe_gh_restore_type': ([P, P], None),
     'probe_gh_call': ([P, I32, P, F32P, ctypes.POINTER(I32)], F),
     'probe_gh_hit': ([P, P, I32, F, I32, F, I32, ctypes.POINTER(ctypes.c_uint32)], I32),
+    'probe_gh_collision_world': ([P, P, ctypes.POINTER(ctypes.c_float)], None),
 }
 RAND_SEED, SCENARIO_TIME, CANT_TOUCH, NUM_COMPONENTS = 0x007a7074, 0x007f09c4, 0x007ab0f0, 0x007dd050
 DIFFICULTY, PLAYER_SKILLS, ENEMY_SKILLS = 0x007a5510, 0x00808fd0, 0x00808c9c
 WEAPON_RANGE, MAX_STATIONARY, FIRE_MODIFIERS = 0x00791888, 0x007e3704, 0x00790cb8
 FUNCTIONS = {0: 0x0066f730, 1: 0x0066a2e0, 2: 0x006700a0, 3: 0x0066f790, 4: 0x0066f7e0, 5: 0x006700d0, 6: 0x0066f8e0,
-             7: 0x0066f900, 8: 0x0066fad0, 9: 0x0066f910, 10: 0x0066b8a0}
+             7: 0x0066f900, 8: 0x0066fad0, 9: 0x0066f910, 10: 0x0066b8a0, 11: 0x00669860}
 NAMES = ('relFacingTo', 'relViewFacingTo', 'weaponLocked', 'calcAttackChance', 'calcHitLocation', 'handleWeaponHit',
-         'hitInventoryItem', 'destroyBodyLocation', 'injureBodyLocation', 'calcCriticalHitV', 'pilotingCheck')
+         'hitInventoryItem', 'destroyBodyLocation', 'injureBodyLocation', 'calcCriticalHitV', 'pilotingCheck',
+         'handleCollision')
 # The basic blocks the rounds must reach in the original: each function's start, a jump's target and the instruction
 # after a conditional jump.
 BLOCKS = {
@@ -70,9 +72,14 @@ BLOCKS = {
                         0x67032e, 0x670336, 0x67033c, 0x670341, 0x670347, 0x67034f, 0x670357, 0x67035b, 0x67035e,
                         0x670360, 0x670362, 0x670368, 0x67036d, 0x670388),
     'pilotingCheck': (0x66b8a0,),
+    'handleCollision': (0x669860, 0x66987d, 0x66988b, 0x6698a4, 0x6698b3, 0x6698c4, 0x6698df, 0x66991b, 0x669a21,
+                        0x669a30, 0x669a58, 0x669a5b, 0x669a61, 0x669a6f, 0x669a77, 0x669aa7, 0x669aaf, 0x669abd,
+                        0x669ad8, 0x669b1a, 0x669c3b, 0x669cad, 0x669cbe, 0x669cd9, 0x669d5b, 0x669d63, 0x669ed0,
+                        0x669ee1, 0x669efc, 0x669f84, 0x669f95, 0x669fa6, 0x66a0cc, 0x66a0ce, 0x66a0e2),
 }
 # Blocks the rounds do not reach, each with why (the check-in lists them as not checked).
-NOT_REACHED = {}
+NOT_REACHED = {0x669a61: 'a class-4 collider is an Elemental, read at +0x8cc; this world has none '
+                         '(tests/test_gvhits_bounds.cpp, vehicle_rammed_by_an_elemental)'}
 COVER = {a: f'{name} {a:#x}' for name, addresses in BLOCKS.items() for a in addresses}
 # The vehicle's slots these functions call through (the world's vtable has the ones the earlier parts set).
 SLOT_FUNCTIONS = {0xe8: 0x0066f730, 0xec: 0x0066a2e0, 0x268: 0x0066b710, 0x2d8: 0x0068c270, 0x320: 0x0066fad0,
@@ -81,6 +88,10 @@ SLOT_FUNCTIONS = {0xe8: 0x0066f730, 0xec: 0x0066a2e0, 0x268: 0x0066b710, 0x2d8: 
                   0x30c: 0x0066d830}  # (disable: the real injure disables the vehicle)
 VEHICLE_CLASSES = (2, 3, 4, 8)
 OTHER_CLASSES = (1, 5, 0x10, 0x15, 0x1e)
+COLLIDER_CLASSES = (2, 3, 0x10, 0x1b, 0x15, 0x1d, 5)  # (handleCollision's switch, and one it ignores)
+GV_COLLISION = 0x007de50c  # gvObjectCollisionThreshold, gvTonnageCollisionThreshold, gvTreeDeflection
+PLAY_SAMPLE = 0x0073a6f0
+RAM_ORDER = (0x94c + 0x18, 0x94c + 0xfc, 0x94c + 0x11c)  # (the pilot's tactical order: its code, state, target)
 
 
 def bits(v):
@@ -119,6 +130,13 @@ class GVHits(GVNet):
         o.stub_function(o.r32(self.type_vt + 0x14), destruction, 8)
         made = o.stubs[0x0068dea0][0]  # (createObject: none for the smoke a disabled vehicle makes)
         o.stub_function(0x0068dea0, lambda o: 0 if o.arg(0) == 0x1c2 else made(o))
+        self.samples = 0
+        self.collision_counts = {}
+
+        def sample(o):
+            self.samples += 1
+            return 0
+        o.stub_function(PLAY_SAMPLE, sample, 20)
         self.probe.probe_gh_hooks()
         difficulty(o, self.probe, 1, (100, 100), (100, 100))  # applyDifficultyWeapon on both sides
 
@@ -239,6 +257,61 @@ class GVHits(GVNet):
         self.check(f'{what}: the hit chunks sent', *self.sent)
         self.sent = ((0, []), (0, []))
 
+    def draw_collision(self, rng, m, pilot):
+        """handleCollision(m, b): b another vehicle standing as each class the switch takes (or another); both pilots'
+        sides and ram orders; m's collision-free object and time (NaN among them); the thresholds, m's type's tonnage
+        class and maxVelocity (0 and NaN: no turn), b's type's extent radius."""
+        o, p = self.o, self.probe
+        others = [a for a in self.mine if a != m and self.kinds[a] == VEHICLE]
+        if not others:
+            return None
+        b = rng.choice(others)
+        mine = o.r32(m + 0x124)
+        theirs = o.r32(b + 0x124)
+        if rng.random() < 0.7:
+            choices = [x for x in self.pilots if x != mine]
+            if choices:
+                theirs = rng.choice(choices)
+                self.mover_set(b, ptrs=[(0x124, theirs, self.o2p[theirs])])
+        classes = COLLIDER_CLASSES if mine and theirs else COLLIDER_CLASSES[2:]  # (no pilot: FIX (A), the bounds test)
+        cls = rng.choice(classes)
+        saved = o.r32(b + 4)
+        self.mover_set(b, [(4, struct.pack('<i', cls))])
+        for who, other, pl in ((m, b, mine), (b, m, theirs)):
+            if not pl:
+                continue
+            if rng.random() < 0.8:
+                self.pilot_write(pl, 0x68, bytes([rng.choice((0, 1))]))
+            if rng.random() < 0.6:
+                self.pilot_write(pl, RAM_ORDER[0], struct.pack('<i', rng.choice((0x10, 0x10, 2))))
+                self.pilot_write(pl, RAM_ORDER[1], struct.pack('<i', rng.choice((2, 2, 1))))
+                t = rng.choice((other, other, 0))
+                self.pilot_write_pointer(pl, RAM_ORDER[2], t, self.ports[t] if t else None)
+        clock = struct.unpack('<f', o.read(SCENARIO_TIME, 4))[0]
+        free_from = rng.choice((b, b, 0, rng.choice(others)))
+        free = f32(rng.choice((clock - 1.0, clock + 1.0, clock, 0.0, float('nan'))))
+        self.mover_set(m, [(0x50, struct.pack('<f', free))],
+                       ptrs=[(0x4c, free_from, self.ports[free_from] if free_from else 0)])
+        values = [f32(rng.choice((0.0, 5.0, 30.0, rng.uniform(0, 60)))),
+                  f32(rng.choice((0.0, 30.0, 50.0, 100.0, rng.uniform(0, 100)))),
+                  f32(rng.choice((0.0, 15.0, rng.uniform(0, 45)))),
+                  # (no 0: threshold / 0 turns by infinity, where Unicorn's fsin keeps infinity and the x87's
+                  # answer, and the port's, is NaN)
+                  f32(rng.choice((1.0, 20.0, 35.0, 60.0, 100.0, rng.uniform(1, 100), float('nan')))),
+                  f32(rng.choice((0.0, 0.0, 10.0, 25.0, -3.0, float('nan')))),
+                  f32(rng.choice((0.0, 5.0, 30.0, 60.0, rng.uniform(0, 80))))]
+        o.write(GV_COLLISION, struct.pack('<3f', *values[:3]))
+        t, tb = o.r32(m + 0x14), o.r32(b + 0x14)
+        o.write(t + 0x3c, struct.pack('<f', values[3]))
+        o.write(o.r32(t + 0x5c) + 0x14, struct.pack('<f', values[4]))
+        o.write(tb + 0x20, struct.pack('<f', values[5]))
+        p.probe_gh_collision_world(self.ports[m], self.ports[b], (F * 6)(*values))
+        if os.environ.get('GVHITS_TRACE'):
+            print('collision', hex(m), hex(b), f'class {cls:#x}', 'free', free_from == b, free, 'world', values, flush=True)
+        key = f'class {cls:#x}'
+        self.collision_counts[key] = self.collision_counts.get(key, 0) + 1
+        return b, saved
+
     def hit_step(self, rng, w):
         prep = self.prepare(rng, w)
         if prep is None:
@@ -246,9 +319,11 @@ class GVHits(GVNet):
         m, pilot = prep
         o, p = self.o, self.probe
         nbody, narm, body, armor, inv, items = self.part_counts(m)
-        fn = rng.choice((0, 1, 2, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 7, 8, 8, 9, 9, 9, 9, 9, 10))
+        fn = rng.choice((0, 1, 2, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 7, 8, 8, 9, 9, 9, 9, 9, 10) + (11,) * 12)
         locations = min(5, nbody, narm)
         if fn == 5 and (not (body and armor and inv) or locations < 1 or not o.r32(m + 0x14)):
+            return
+        if fn == 11 and (not (body and armor and inv) or locations < 5):  # (the ram's shot lands on any of five)
             return
         if fn == 8 and (not body or nbody < 1):
             return
@@ -290,6 +365,14 @@ class GVHits(GVNet):
             args = (0, ints[1], bits(f[3]), ints[0] & 0xffffffff, bits(f[4]), S, S + 0x10)
         if fn in (4, 5):
             att, att_saved = self.attacker(rng, m)
+        if fn == 11:
+            drawn = self.draw_collision(rng, m, pilot)
+            if drawn is None:
+                return
+            att, att_saved = drawn
+            args = (m, att)
+            samples_before = self.samples
+            self.mover_set(m, [(0x1dc, struct.pack('<i', 0))])  # (a hit chunk names the vehicle by roster index)
         if fn == 4:
             ints[0], ints[1], ints[2] = rng.randrange(0, 4), rng.randrange(0, 4), rng.randrange(0, 4)
             ints[1] = rng.choice((0, 1, 2, 3))
@@ -368,7 +451,8 @@ class GVHits(GVNet):
             if fn == 5:
                 old = self.o2p[o.r32(m + 0x14)]
             chunk_now = shot[5] if on and fn == 5 else 0  # (a hit is sent only in a network game: the original calls MPlayer)
-            ret = self.call(FUNCTIONS[fn], ecx=m, args=(S, chunk_now) if fn == 5 else args) & 0xffffffff
+            ret = self.call(FUNCTIONS[fn], ecx=o.r32(m + 0x14) if fn == 11 else m,
+                            args=(S, chunk_now) if fn == 5 else args) & 0xffffffff
             fret = self.st0() if fn in (0, 1, 2, 3) else 0.0
             if fn == 5:
                 old = p.probe_gh_log_type(c)
@@ -386,7 +470,7 @@ class GVHits(GVNet):
         try:
             sends = fn == 5 and shot[5]
             ret, fret, pret, pf = self.with_net(rng, both, True if sends or (fn == 9 and rng.random() < 0.5) else None,
-                                                roster_min=1 if sends else 0)
+                                                roster_min=1 if sends or fn == 11 else 0)
         except UcError as e:
             from unicorn.x86_const import UC_X86_REG_EIP
             raise Fail(f'{what}: the original stopped ({e}) at {o.uc.reg_read(UC_X86_REG_EIP):#x}; vehicle {m:#x}, attacker {att:#x}, disables {self.disables}')
@@ -399,8 +483,10 @@ class GVHits(GVNet):
                 self.mover_set(att, [(4, struct.pack('<i', att_saved))])
         if fn in (0, 1, 2, 3):
             self.close(f'{what}: the answer', fret, pf, rel=1e-6)
-        elif fn in (4, 5, 8, 9):
+        elif fn in (4, 5, 8, 9, 11):
             self.check(f'{what}: the answer', s32(ret), pret)
+        if fn == 11 and self.samples != samples_before:
+            self.collision_counts['sample'] = self.collision_counts.get('sample', 0) + 1
         if fn == 9:
             self.check(f'{what}: the critical hit', s32(o.r32(S)), ints[0])
         if fn == 5:
@@ -458,7 +544,8 @@ def main():
     blocks = ', '.join(f'{n} {sum(1 for a in addresses if COVER[a] in t.reached_h)}/{len(addresses)}'
                        for n, addresses in BLOCKS.items())
     finish(not missed, f'{"ok" if not missed else "NOT REACHED " + str(missed)}: {worlds} worlds of {steps} rounds '
-                       f'({rounds}); blocks reached {blocks}: as the original')
+                       f'({rounds}); handleCollision {dict(sorted(t.collision_counts.items()))}; blocks reached {blocks}: '
+                       'as the original')
 
 
 if __name__ == '__main__':

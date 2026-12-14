@@ -1995,6 +1995,11 @@ When a mission ends the game writes the next mission's starting force from what 
   the light one as much as the heavy one. A mech that walks into a building takes, and deals it, a tenth of the
   building's tonnage, and a slow one bounces off; a mech lighter than the rules' threshold walking through trees is
   turned aside, more the lighter it is. A mech that rams an enemy elemental takes the elemental's impact damage.
+- Vehicles bump too. A vehicle and an enemy mech, vehicle or jump-capable elemental that meet do nothing unless one
+  is ramming the other; then the vehicle takes a single point of damage, and if it can move it turns a quarter turn
+  and steps aside. A vehicle that drives into a building turns 45 degrees (135 for a big one), steps aside and takes
+  a hundredth of the building's tonnage plus half a point; a light vehicle in trees is turned aside, more the lighter
+  it is. Until the rebuild ported this (MC1-352), vehicles drove through buildings, trees and each other untouched.
 - A mech's end is its type's work. When its center torso is destroyed on the hit that first reaches its structure,
   or within 5 seconds of losing its engine, the type marks it destroyed (not only shut down), destroys every body
   location, radios its pilot and cues the music and voice for a friendly or enemy loss. A mech ordered to withdraw

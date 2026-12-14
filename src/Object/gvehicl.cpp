@@ -137,7 +137,94 @@ GameObject* GroundVehicleType::createInstance() {
 
 // MCX.EXE 2.99.7.2601 @ 0x00669860 ?handleCollision@GroundVehicleType@@UAEHPAVGameObject@@0@Z (GroundVehicleType::handleCollision)
 int32_t GroundVehicleType::handleCollision(GameObject* collidee, GameObject* collider) {
-  return hookCollision(this, collidee, collider);
+  if (objectTypeHooks.handleCollision != nullptr) return hookCollision(this, collidee, collider);
+  if (inNetworkGame() && !isNetworkServer()) return 0;  // MPlayer +0x2e8
+  GameObject* const self = collidee;
+  auto turn = [self](double angle) {
+    const float s = float(std::sin(angle)), c = float(std::cos(angle));
+    frame_of_ref f = self->getFrame();
+    const vector_3d oldI = f.i;
+    f.i = f.i * c + f.j * s;
+    f.j = f.j * c - oldI * s;
+    self->setFrame(f);
+  };
+  auto stillFree = [self, collider]() {
+    return self->getCollisionFreeFrom() == collider &&
+           double(self->getCollisionFreeTime()) >= double(events.scenarioTime);  // (NaN: not free, 0x6698d6)
+  };
+  auto freeFrom = [self, collider]() {
+    self->setCollisionFreeFrom(collider);
+    self->setCollisionFreeTime(float(double(events.scenarioTime) + 2.0));
+  };
+  auto shotBy = [self, collider](float damage) {
+    _WeaponShotInfo shot;
+    const int32_t hitLocation = self->calcHitLocation(collider, -1, 1, 0);
+    const float angle = self->relFacingTo(collider->getPosition(), -1);
+    shot.init(collider, -1, damage, hitLocation, angle);
+    self->handleWeaponHit(&shot, inNetworkGame() ? 1 : 0);
+  };
+  const double halfPi = 1.5707963267910001;  // 0x0077cb50
+  const float speed = static_cast<GroundVehicleDynamicsType*>(dynamics)->maxVelocity;  // +0x5c +0x14
+  const bool moves = speed < 0.0f || speed > 0.0f;  // (C3: 0 or NaN, 0x669912)
+  switch (collider->objectClass) {
+    case 0x1d:  // 0x006698b3
+      if (stillFree()) return 0;
+      freeFrom();
+      if (moves) {
+        turn(halfPi);
+        self->getVelocity();
+      }
+      static_cast<Mover*>(self)->bounceToAdjCell();
+      break;
+    case 2:
+    case 3:
+    case 4: {  // 0x00669a30
+      MechWarrior* mine = self->getPilot();
+      MechWarrior* theirs = collider->getPilot();
+      // FIX (A): docs/fixes.md (GroundVehicleType::handleCollision): either with no pilot, nothing (the original
+      // reads the pilots' +0x68 through address 0).
+      if (mine == nullptr || theirs == nullptr) return 0;
+      const bool sameSide = mine->alignment == theirs->alignment;
+      if (collider->objectClass == 4 && static_cast<Elemental*>(collider)->typeCanJump == 0) return 0;  // +0x8cc
+      if (sameSide) return 0;
+      if (mine->curTacOrder.getRamTarget() != collider && theirs->curTacOrder.getRamTarget() != self) return 0;
+      if (stillFree()) return 0;
+      freeFrom();
+      if (moves) {
+        turn(halfPi);
+        self->getVelocity();
+        static_cast<Mover*>(self)->bounceToAdjCell();
+      }
+      shotBy(1.0f);  // 0x3f800000
+      break;
+    }
+    case 0x10:
+    case 0x1b: {  // 0x00669cad
+      if (stillFree()) return 0;
+      freeFrom();
+      // 45 degrees (0x0077d420), 135 (0x0077d41c) for a building past the threshold (C0 or C3: 45)
+      const float degrees = collider->getObjectType()->extentRadius > gvObjectCollisionThreshold ? 135.0f : 45.0f;
+      turn(double(degrees) * 0.0174532925199);  // 0x0077c2a0
+      static_cast<Mover*>(self)->bounceToAdjCell();
+      shotBy(float(double(collider->getTonnage()) * 0.01 + 0.5));  // 0x0077c0c8, 0x0077aa30
+      break;
+    }
+    case 0x15: {  // 0x00669ed0
+      if (stillFree()) return 0;
+      freeFrom();
+      collider->getObjectType();
+      double deflection = 0.0;
+      if (!(double(tonnageClass) >= double(gvTonnageCollisionThreshold)))  // +0x3c
+        deflection = double(gvTonnageCollisionThreshold) / double(tonnageClass) * double(gvTreeDeflection);
+      if (deflection > 0.0) turn(deflection * 0.0174532925199);
+      break;
+    }
+    default:
+      return 0;
+  }
+  // FIX (A): docs/fixes.md (GroundVehicleType::handleCollision): no sound system, no sound.
+  if (soundSystem != nullptr) soundSystem->playDigitalSample(4, 1, self, 0, 0);  // 0x0066a0dd
+  return 0;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0066a120 ?handleDestruction@GroundVehicleType@@UAEHPAVGameObject@@0@Z (GroundVehicleType::handleDestruction)

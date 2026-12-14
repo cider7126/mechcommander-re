@@ -13,6 +13,8 @@
 #include "Lib/writefolder.h"
 #include "Object/artlry.h"
 #include "Object/cmponent.h"
+#include "Object/elemntl.h"
+#include "Object/gvehdyn.h"
 #include "Object/gvehicl.h"
 #include "Object/mover.h"
 #include "Object/objtype.h"
@@ -251,5 +253,85 @@ TEST(gvhits_weapon_recycle_with_no_inventory_or_part) {
   v->startWeaponRecycle(1);
   EXPECT(items[1].readyTime == 14.5f);
   v->inventory = nullptr;
+  deleteVehicle(v);
+}
+
+namespace {
+// A vehicle type whose dynamics are the given top speed (0: it doesn't turn when rammed); the dynamics let go before
+// the type's destroy would hand them to a heap.
+struct RamType {
+  GroundVehicleType type;
+  GroundVehicleDynamicsType dynamics;
+  explicit RamType(float speed) {
+    dynamics.maxVelocity = speed;
+    type.dynamics = &dynamics;
+  }
+  ~RamType() { type.dynamics = nullptr; }
+};
+MechWarrior* newPilot(int8_t side) {
+  auto* pilot = ::new MechWarrior;
+  pilot->init();
+  pilot->alignment = side;
+  return pilot;
+}
+void deletePilot(MechWarrior* pilot) {  // (made with ::new: its own delete is a heap's)
+  pilot->~MechWarrior();
+  ::operator delete(static_cast<void*>(pilot));
+}
+}  // namespace
+
+// MC1-352. GroundVehicleType::handleCollision with a mover on either side that has no pilot: the original reads the
+// pilots' sides (+0x68) through address 0 (0x669a49, 0x669a4c); the port's does nothing. With no sound system: the
+// original calls it through address 0 (0x66a0dd); the port's plays nothing, the collision handled.
+TEST(gvhits_collision_with_no_pilot_or_sound) {
+  World world;
+  objectTypeHooks.handleCollision = nullptr;
+  RamType ram(0.0f);
+  GroundVehicle* a = newVehicle(&ram.type);
+  GroundVehicle* b = newVehicle(&ram.type);
+  for (int32_t cls : {2, 3}) {
+    b->objectClass = cls;
+    EXPECT(ram.type.handleCollision(a, b) == 0 && a->getCollisionFreeFrom() == nullptr);
+  }
+  a->pilot = newPilot(0);
+  EXPECT(ram.type.handleCollision(a, b) == 0 && a->getCollisionFreeFrom() == nullptr);
+  b->objectClass = 0x15;
+  gvTonnageCollisionThreshold = 0.0f;
+  EXPECT(ram.type.handleCollision(a, b) == 0);
+  EXPECT(a->getCollisionFreeFrom() == b && a->getCollisionFreeTime() == 12.0f);
+  deletePilot(a->pilot);
+  deleteVehicle(a);
+  deleteVehicle(b);
+}
+
+// MC1-352. An elemental (class 4) meeting a vehicle: one that can't jump (a building's marine, +0x8cc 0) is ignored
+// (0x669a69); one that can, on the other side and rammed by the vehicle's order, hits it and frees it from that
+// elemental for 2 s. The differential test's world has no elemental.
+TEST(vehicle_rammed_by_an_elemental) {
+  World world;
+  objectTypeHooks.handleCollision = nullptr;
+  RamType ram(0.0f);
+  GroundVehicle* v = newVehicle(&ram.type);
+  Elemental* e = ::new Elemental;
+  e->objectClass = 4;
+  v->pilot = newPilot(0);
+  e->pilot = newPilot(1);
+  v->pilot->curTacOrder.code = 0x10;
+  v->pilot->curTacOrder.attackKind = 2;
+  v->pilot->curTacOrder.target = e;
+  e->typeCanJump = 0;
+  EXPECT(ram.type.handleCollision(v, e) == 0 && v->getCollisionFreeFrom() == nullptr);
+  e->typeCanJump = 1;
+  EXPECT(ram.type.handleCollision(v, e) == 0);
+  EXPECT(v->getCollisionFreeFrom() == e && v->getCollisionFreeTime() == 12.0f);
+  v->pilot->curTacOrder.target = nullptr;  // (no ram either way: ignored)
+  v->setCollisionFreeFrom(nullptr);
+  EXPECT(ram.type.handleCollision(v, e) == 0 && v->getCollisionFreeFrom() == nullptr);
+  deletePilot(v->pilot);
+  deletePilot(e->pilot);
+  e->pilot = nullptr;
+  Mover::numMovers = 1;
+  e->~Elemental();
+  ::operator delete(static_cast<void*>(e));
   deleteVehicle(v);
 }

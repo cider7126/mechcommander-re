@@ -142,6 +142,23 @@ the differential test's original vtable does the same.
   and the cell is marked gone off; a vehicle that is not laying mines takes the mine's damage, the pilot is told
   (radio 0x16) and the path pauses. The marking and the network's mine chunk follow.
 
+- `GroundVehicleType::handleCollision` (`0x00669860`, MC1-352) runs for each pair `CollisionSystem::checkExtents`
+  finds touching (nothing on a network client; always answers 0). By the other object's class:
+  - **2, 3, 4 (mech, vehicle, elemental):** nothing for an elemental that can't jump (+0x8cc 0, a building's marine),
+    nothing between pilots of one side (+0x68), nothing unless one pilot's order rams the other
+    (`TacticalOrder::getRamTarget`). Then, unless collision-free from it, free from it for 2 s; a vehicle whose
+    dynamics' top speed (+0x5c +0x14) is not 0 (or NaN) turns 90 degrees in its i,j plane and bounces to the next
+    cell; it takes a 1-point hit from the other (`calcHitLocation(other, -1, 1, 0)`, `relFacingTo` its position).
+  - **0x10, 0x1b (buildings):** unless collision-free, free for 2 s, turned 45 degrees (135 when the building's
+    extent radius is past `gvObjectCollisionThreshold`), bounced, and hit by the building's tonnage / 100 + 0.5.
+  - **0x15 (tree):** unless collision-free, free for 2 s; a vehicle lighter than `gvTonnageCollisionThreshold`
+    (its type's +0x3c, NaN counted lighter) turns by threshold / tonnage x `gvTreeDeflection` degrees (none when that
+    is 0 or NaN). No damage, no bounce.
+  - **0x1d:** unless collision-free, free for 2 s; a vehicle that can move turns 90 degrees; it bounces either way.
+  - Each of these plays sound 4 (FIX (A): not with no sound system); any other class, nothing. Collision-free holds
+    while the time (+0x50) is at least the clock: x87's unordered sense, NaN not free. FIX (A): a mover with no
+    pilot on either side, nothing (docs/fixes.md).
+
 ## In a network game
 
 A vehicle the host moves is told its place by chunks, not by `updateMovement`:
