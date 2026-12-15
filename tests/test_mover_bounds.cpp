@@ -1128,7 +1128,7 @@ TEST(calc_jump_goals_with_no_map_off_the_map_and_a_wild_overlay) {
 
 // 0x00683d80, 0x00644a30 to 0x00644af0 (docs/port-inventory.md)
 TEST(mover_globals_start_as_the_original) {
-  const WeaponFireChunk& c = CurMoverWeaponFireChunk;
+  const WeaponFireChunk c = startingWeaponFireChunk();  // what CurMoverWeaponFireChunk starts as (other tests write it)
   EXPECT(c.hitLocation == -1);
   EXPECT(c.targetType == 0 && c.targetId == 0 && c.targetBlockOrTrainNumber == 0 && c.targetVertexOrCarNumber == 0);
   EXPECT(c.targetItemNumber == 0 && c.targetCellRC[0] == 0 && c.targetCellRC[1] == 0 && c.weaponIndex == 0);

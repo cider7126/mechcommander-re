@@ -605,5 +605,6 @@ Mover* getMoverFromPartId(int32_t partId);
 // The weapon-fire message a mover is building (Mover.obj's; the static initializer 0x00683d80 is
 // WeaponFireChunk's constructor, init written out).
 extern WeaponFireChunk CurMoverWeaponFireChunk;  // 0x007dfe38
+WeaponFireChunk startingWeaponFireChunk();       // 0x00683d80 (the value the global starts with)
 // FIX (A): docs/fixes.md (moverField): the member at an original offset of a mover (nullptr: none).
 void* moverField(BaseObject* object, int32_t offset);
