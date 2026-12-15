@@ -232,8 +232,11 @@ movies), and tells movies apart by window, Smack, height and the frame number go
 last one's window). At the first present with 30% of the movie's rectangle lit (by frame 20 for LOGOS1, which goes
 dark, 60 for the others) it keeps the frame and its colors as presented and takes the output's shot, then presses
 Escape and clears `escapedSmackerMovie` so the next movie plays. The closing is started the way a won campaign starts
-it (Mission +0x14 = 3, state 10). The setup kit's corner hint draws over movies (MC1-325); `RE_KIT_TEST=1`, as in
-every ledger run, keeps it off.
+it (Mission +0x14 = 3, state 10). The setup kit's corner hint draws over movies (MC1-325, which has its own test), so
+the test sets `RE_KIT_TEST=1` itself before each of its runs and puts the variable back after: a run without it in
+the environment showed the hint in the bars of the first movie shot at each resolution. It sets both the process's
+environment and SDL's copy of it: SDL makes its copy again from the process's at its next start, so a variable set in
+the copy alone is gone after the first `run_app`.
 
 MC1-337 widens what is shown off the mission view: up to 854 columns (`kScreenColumns`, 16:9 at 480 rows; the whole frame
 when it is narrower), with the 640 screen in the middle at `(shown - 640) / 2` and black beside it. At 16:9 that is

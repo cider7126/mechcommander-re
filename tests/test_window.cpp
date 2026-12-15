@@ -3886,8 +3886,12 @@ void movieFillFrame(int) {
 TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
   namespace ws = upgrades::widescreen;
   headless();
+  const char* kitTest = SDL_getenv_unsafe("RE_KIT_TEST");
+  const std::string savedKitTest = kitTest ? kitTest : "";
   const std::string game = gameWithCdMovies();
   const auto run = [&](const std::string& resolution, size_t movies, const char* name) {
+    SDL_setenv_unsafe("RE_KIT_TEST", "1", 1);  // MC1-325: docs/widescreen.md
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST", "1", true);
     movieFill = MovieFill{};
     ws::Settings size;
     movieFill.write = std::string(MCG_TEST_TMP) + "/" + name;
@@ -3984,4 +3988,11 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
     EXPECT(t.x == 0 && t.y == (480 - 348) / 2 && !fs::exists(movieFill.write + "/out2.bmp"));
   }
   movieFill = MovieFill{};
+  if (kitTest) {
+    SDL_setenv_unsafe("RE_KIT_TEST", savedKitTest.c_str(), 1);
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST", savedKitTest.c_str(), true);
+  } else {
+    SDL_unsetenv_unsafe("RE_KIT_TEST");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");
+  }
 }
