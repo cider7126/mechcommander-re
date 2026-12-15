@@ -49,12 +49,32 @@ def run(argv):
         self.hook_add(unicorn.UC_HOOK_CODE, hit, begin=lo, end=hi)
 
     unicorn.Uc.__init__ = make_hooked
+    import itertools, subprocess, threading
+    kids, count, lock = [], itertools.count(), threading.Lock()
+
+    def follow(cmd):
+        if isinstance(cmd, list) and len(cmd) >= 3 and cmd[1] == '-I' and str(cmd[2]).endswith('.py') and Path(cmd[2]).is_file():
+            with lock:
+                kid = f'{out}.child{next(count)}'
+                kids.append(kid)
+            return [cmd[0], '-I', str(Path(__file__).resolve()), 'run', '--range', f'{lo:x}-{hi:x}', '--out', kid] + list(cmd[2:])
+        return cmd
+
+    run0, popen0 = subprocess.run, subprocess.Popen.__init__
+    subprocess.run = lambda cmd, *a, **k: run0(follow(cmd), *a, **k)
+    subprocess.Popen.__init__ = lambda self, cmd, *a, **k: popen0(self, follow(cmd), *a, **k)
     dumped = [False]
 
     def dump():
         if dumped[0]:
             return
         dumped[0] = True
+        for kid in kids:
+            if os.path.exists(kid):
+                for line in open(kid):
+                    a, b = line.split()
+                    edges.add((int(a, 16), int(b, 16)))
+                os.remove(kid)
         with open(out, 'a') as f:
             for a, b in edges:
                 f.write(f'{a:x} {b:x}\n')

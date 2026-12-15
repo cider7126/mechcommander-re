@@ -544,6 +544,9 @@ def virtual_calls(tables):
     return out
 
 
+IMPORT = re.compile(r'^\s*(?:import|from)\s+(\w+)', re.M)
+
+
 def test_reach(rev, fns, callers, ported, defs, vcalls=None):
     """Each function's tests at rev.
     - diff: a differential test (tests/differential) calls the original at its address and compares the port's answer;
@@ -585,6 +588,26 @@ def test_reach(rev, fns, callers, ported, defs, vcalls=None):
                     todo.append(c)
         for a in seen - called:
             reached[a].add(name)
+    # A helper module (not test_*) runs its calls for the tests that import it, directly or through other helpers.
+    imports = {}
+    for path in tree:
+        if path.startswith('tests/differential/') and path.endswith('.py'):
+            imports[path.rsplit('/', 1)[-1][:-3]] = set(IMPORT.findall(git('show', f'{rev}:{path}')))
+    users = {}
+    for helper in (m for m in imports if not m.startswith('test_')):
+        found, todo = set(), [helper]
+        while todo:
+            m = todo.pop()
+            for t, mods in imports.items():
+                if m in mods and t not in found:
+                    found.add(t)
+                    todo.append(t)
+        users[helper] = {t for t in found if t.startswith('test_')}
+    for table in (direct, reached):
+        for a, names in table.items():
+            helpers = {n for n in names if n in users}
+            if helpers:
+                table[a] = (names - helpers).union(*(users[h] for h in helpers))
     by_name = collections.defaultdict(list)
     for a, places in defs.items():
         for _, code in places:

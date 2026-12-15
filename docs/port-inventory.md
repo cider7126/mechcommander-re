@@ -152,7 +152,7 @@ where the others could answer differently (`diff_crt_text` checks the new ones a
 
 <!-- port_inventory -->
 
-At 87546b4: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At 51cdb5d: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
