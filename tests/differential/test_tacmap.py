@@ -853,8 +853,9 @@ def step_call(t, rng, fn):
             return
         m = o.alloc(16)
         o.write(m, bytes(16))
-        t.call(CHAT_MESSAGE, ecx=t.map, args=(rng.randrange(0, 5), m))
-        p.probe_tmap_call(17, rng.randrange(0, 5), 0, out)
+        sender = rng.randrange(0, 5)
+        t.call(CHAT_MESSAGE, ecx=t.map, args=(sender, m))
+        p.probe_tmap_call(17, sender, 0, out)
     elif fn == 'destroy':
         if not t.with_sound and False:
             return

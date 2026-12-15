@@ -767,8 +767,12 @@ PROBE void probe_tmap_call(int32_t fn, int32_t a0, int32_t a1, int32_t* out) {
     case 15: TMCZoomOut(); break;
     case 16: tmMap->HideMe(a0); break;
     case 17: {
+      // as the original's handleNetworkMessage, stubbed (CHAT_HANDLE 0x00618700): no line drawn
       uint8_t message[16] = {};
+      const ChatHooks saved = chatHooks;
+      chatHooks.smutiProcess = nullptr;
       tmMap->handleChatMessage(uint32_t(a0), message);
+      chatHooks = saved;
       break;
     }
     case 18: tmMap->destroy(); break;
