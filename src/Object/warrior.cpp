@@ -1483,22 +1483,23 @@ int32_t MechWarrior::getNextWayPoint(vector_3d& wayPoint, int32_t /*unused*/) {
 // is a step past the first crossable cell. Quirk (kept): the three compares read one x87 flag each, so a NaN length
 // is zero (not divided by), a NaN step answers `from`, and a NaN distance (a NaN height) walks on.
 vector_3d vectorOffset(vector_3d from, vector_3d to, int32_t reverse) {
-  float dx, dy;
+  double across;  // 0x6a55c8: x87 st(1) to 0x6a562e
+  float dy;       // ebp-0x20
   if (reverse == 0) {
-    dx = to.x - from.x;
+    across = double(to.x) - double(from.x);
     dy = to.y - from.y;
   } else {
-    dx = from.x - to.x;
+    across = double(from.x) - double(to.x);
     dy = from.y - to.y;
   }
-  const float len = float(std::sqrt(double(dx) * dx + double(dy) * dy));
-  if (len < 0.0f || len > 0.0f) {  // (NaN as zero: `test ah, 0x40`)
-    dx = dx / len;
-    dy = dy / len;
+  const double len = std::sqrt(double(dy) * dy + across * across);
+  if (len < 0.0 || len > 0.0) {  // 0x6a5602: test ah,0x40
+    across = across / len;
+    dy = float(double(dy) / len);
   }
   const float scale = float(double(Terrain::metersPerVertexDivMAPCELL_DIM) * 0.5);
-  dx = dx * scale;
-  dy = dy * scale;
+  const float dx = float(across * double(scale));  // 0x6a5631
+  dy = float(double(dy) * double(scale));
   const double step = std::sqrt(double(dx) * dx + double(dy) * dy);
   if (!(step < 0.0 || step > 0.0)) return from;  // (NaN as zero: `test ah, 0x40`)
 
@@ -1555,9 +1556,9 @@ vector_3d MechWarrior::calcWithdrawGoal(float withdrawRange) {
   auto distanceGone = [&]() {
     const vector_3d start = veh->getPosition();
     const vector_3d d{cur.x - start.x, cur.y - start.y, cur.z - start.z};
-    return float(std::sqrt(double(d.z) * d.z + double(d.y) * d.y + double(d.x) * d.x) * double(metersPerWorldUnit));
+    return std::sqrt(double(d.z) * d.z + double(d.y) * d.y + double(d.x) * d.x) * double(metersPerWorldUnit);
   };
-  float gone = distanceGone();
+  double gone = float(distanceGone());  // 0x6a59c4
   int32_t prevRow = 0, prevCol = 0;
   GameMap->worldToMapTilePos(cur, prevRow, prevCol);
   while (!(gone >= withdrawRange)) {
@@ -1573,7 +1574,7 @@ vector_3d MechWarrior::calcWithdrawGoal(float withdrawRange) {
     cur.x = cur.x + e.x;
     cur.y = e.y + cur.y;
     cur.z = e.z + cur.z;
-    gone = distanceGone();
+    gone = distanceGone();  // 0x6a5b0a: unrounded
   }
   return cur;
 }

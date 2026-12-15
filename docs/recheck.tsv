@@ -671,3 +671,175 @@ address	commit	story	found
 0x006770c0	ca6ee13	MC1-368	ok: the blocks and keys in order and their defaults, the inventory, ranges and ammo, the locations' spaces, the structure state (0x677cb5 C3, 0x677cca 0x41), the sensors and actuators; test_mechs; FIX (A) rows
 0x0067ff00	ca6ee13	MC1-368	ok: the ready and sight gates, the drone's 2 s (0x67ffae 0x41), the moving penalty (0x68025e 0x41), the rolls, the missile and streak paths, the round asserts (C3), the sight loop; test_mechfire; FIX (A) rows
 0x0067b780	ca6ee13	MC1-368	ok: the smoke and destruction timers (0x67d273, 0x67d4d8, 0x67d520: C0), the sight mark (0x67b855 C0), the selection timer (0x67b8d1 C3, 0x67b8e4 0x41), the warp (0x41), the arms' four throwArm copies (normalize C3, 45s C3, signs C0), the footprints; test_mechupdate; FIX (A) rows
+0x00690da0	5ef23e3	MC1-369	empty
+0x00690db0	5ef23e3	MC1-369	ok: Control::init, 0
+0x006a17d0	5ef23e3	MC1-369	ok: the system heap
+0x006a17f0	5ef23e3	MC1-369	ok: the system heap
+0x006a1810	5ef23e3	MC1-369	ok: the brain destroyed and freed, the 17 alarm functions cleared
+0x006a2250	5ef23e3	MC1-369	ok: the fields and their values (targetTime 0)
+0x006a2560	5ef23e3	MC1-369	ok: the combat half-way (signed /2)
+0x006a25a0	5ef23e3	MC1-369	ok: 16 places or 0, the queue pointer, the position
+0x006a2890	5ef23e3	MC1-369	ok
+0x006a2a10	5ef23e3	MC1-369	ok: the id wrap both ways
+0x006a2b10	5ef23e3	MC1-369	ok
+0x006a2b30	5ef23e3	MC1-369	ok
+0x006a2b50	5ef23e3	MC1-369	ok
+0x006a2b70	5ef23e3	MC1-369	ok: localMoverId > -1
+0x006a2e00	5ef23e3	MC1-369	ok; FIX (A) no team
+0x006a3050	5ef23e3	MC1-369	ok: the status byte, -1 without a unit
+0x006a30c0	5ef23e3	MC1-369	ok: the attackers list by id
+0x006a3160	5ef23e3	MC1-369	ok
+0x006a32e0	5ef23e3	MC1-369	ok
+0x006a3350	5ef23e3	MC1-369	ok: the fields and their values (targetTime -1)
+0x006a3520	5ef23e3	MC1-369	ok
+0x006a3540	5ef23e3	MC1-369	ok
+0x006a36e0	5ef23e3	MC1-369	ok
+0x006a3a00	5ef23e3	MC1-369	ok: the request with 255
+0x006a7410	5ef23e3	MC1-369	ok: the count copied and returned
+0x006a7440	5ef23e3	MC1-369	ok
+0x006a8170	5ef23e3	MC1-369	ok
+0x006a81b0	5ef23e3	MC1-369	ok
+0x006a81d0	5ef23e3	MC1-369	ok
+0x006a84f0	5ef23e3	MC1-369	ok
+0x006a8610	5ef23e3	MC1-369	ok; FIX (A) no window
+0x006a99e0	5ef23e3	MC1-369	ok
+0x006a99f0	5ef23e3	MC1-369	ok
+0x006a9a00	5ef23e3	MC1-369	ok
+0x006aa450	5ef23e3	MC1-369	ok: stored as a float; FIX (A) no unit
+0x006aa480	5ef23e3	MC1-369	ok; FIX (A) table bounds
+0x006aace0	5ef23e3	MC1-369	ok
+0x006aad00	5ef23e3	MC1-369	ok
+0x006aad20	5ef23e3	MC1-369	ok: the lookup, its answer unused; FIX (A) no list
+0x006aad40	5ef23e3	MC1-369	returns 0
+0x006aad50	5ef23e3	MC1-369	ok: 0 or -1 (0x6aad6c); FIX (A) no unit
+0x006aad80	5ef23e3	MC1-369	returns 0
+0x006aad90	5ef23e3	MC1-369	returns 0
+0x006aae60	5ef23e3	MC1-369	ok: the assert
+0x006aae90	5ef23e3	MC1-369	ok: the assert, field34 2
+0x006aaf20	5ef23e3	MC1-369	returns 0
+0x006ab080	5ef23e3	MC1-369	returns 0
+0x006ab090	5ef23e3	MC1-369	ok
+0x006ab0c0	5ef23e3	MC1-369	ok
+0x006ab0f0	5ef23e3	MC1-369	returns 0
+0x006ab660	5ef23e3	MC1-369	ok; FIX (A) bounds
+0x006ab680	5ef23e3	MC1-369	ok; FIX (A) bounds
+0x006ab690	5ef23e3	MC1-369	ok
+0x006ab6c0	5ef23e3	MC1-369	ok
+0x006ab6d0	5ef23e3	MC1-369	ok
+0x006b8d20	5ef23e3	MC1-369	ok: the system heap
+0x006b8d40	5ef23e3	MC1-369	ok: the system heap
+0x006b8d60	5ef23e3	MC1-369	ok: the fields, the param list made once
+0x006b8e80	5ef23e3	MC1-369	ok
+0x006c54a0	5ef23e3	MC1-369	ok: the system heap
+0x006c54c0	5ef23e3	MC1-369	ok: the system heap
+0x006c54e0	5ef23e3	MC1-369	ok: the fields and their values
+0x006c5650	5ef23e3	MC1-369	ok; FIX (A) bounds
+0x006c5690	5ef23e3	MC1-369	ok; FIX (A) bounds
+0x006c5720	5ef23e3	MC1-369	ok
+0x006c5740	5ef23e3	MC1-369	ok
+0x006c5750	5ef23e3	MC1-369	returns its +0x10
+0x006c5760	5ef23e3	MC1-369	ok
+0x006c5780	5ef23e3	MC1-369	ok
+0x006c57a0	5ef23e3	MC1-369	ok
+0x006c57c0	5ef23e3	MC1-369	ok
+0x006c5f60	5ef23e3	MC1-369	ok: the bit masked to 31
+0x006c7a30	5ef23e3	MC1-369	empty
+0x006a2920	5ef23e3	MC1-369	ok
+0x006a2930	5ef23e3	MC1-369	ok
+0x006a8500	5ef23e3	MC1-369	ok: the speed, the sprite call with its slots (the velocity's bits, this), the low bytes
+0x006a3300	5ef23e3	MC1-369	ok: no target clears the orders, else its position
+0x006a9990	5ef23e3	MC1-369	ok: the speed and sprite bytes (calcSpriteSpeed writes both first, so the seed never shows); FIX (A) no unit
+0x006a2e20	5ef23e3	MC1-369	ok: the class check and Fatal, the radio's owner; FIX (A) null
+0x006ab610	5ef23e3	MC1-369	ok: the list, the Fatal, the zeroing
+0x006ab7d0	5ef23e3	MC1-369	ok: the callsign (+4) then the name (+0), the title, the draw
+0x006c57e0	5ef23e3	MC1-369	ok: the assert, the id, its wrap at 0xff to 1
+0x006a2e70	5ef23e3	MC1-369	ok: the system heap copy
+0x006b8e30	5ef23e3	MC1-369	ok: the globals set, the module run with the params, the globals cleared
+0x006a72c0	5ef23e3	MC1-369	ok: 10 triggers full (-1), the cause stored, the count
+0x006a7640	5ef23e3	MC1-369	ok: captured clears; the combat tree unless +0x3d4 is past now (0x6a767a: 0x41, NaN runs it); FIX (A) no unit
+0x006a3100	5ef23e3	MC1-369	ok: since rounded to a float, kept when ordered and not below (C0)
+0x006a3060	5ef23e3	MC1-369	ok: found or added (50 at most), the time stored
+0x006a3940	5ef23e3	MC1-369	ok: the point, the count, patrol on the first; FIX (A) a 16th
+0x006a39a0	5ef23e3	MC1-369	ok: the Fatal, the copy, the count and step; FIX (A) over 0x50
+0x006aaec0	5ef23e3	MC1-369	ok: the order (2, 0x13), alarm 10
+0x006c56c0	5ef23e3	MC1-369	ok: the Fatal at 15, the stores re-reading the count; FIX (A) past the order
+0x006a27f0	5ef23e3	MC1-369	ok: 1 no queue, 2 none, the packed words, the first point, the id
+0x006a28a0	5ef23e3	MC1-369	ok: the signed count test, the flag, remove then set as the player's
+0x006a2b90	5ef23e3	MC1-369	ok: the try counted and its points (float sum), the roll, ftol(skill*mod) - roll - 1, success not for skill 2; FIX (A) skill bounds
+0x006a2fd0	5ef23e3	MC1-369	ok: the globals around the brain's run, its return value (+0x28); FIX (A) no unit
+0x006a3240	5ef23e3	MC1-369	ok: the attackers' counts under home command, the side test, the time and flags
+0x006a3380	5ef23e3	MC1-369	ok: the goal, way path, both paths, the modes and timers (-1), the global path, the manager; FIX (A) no manager
+0x006a3660	5ef23e3	MC1-369	ok: the distance left (getPosition's -1 left on the stack as the second argument), the route's cost on a long route; FIX (A) step bounds
+0x006a38c0	5ef23e3	MC1-369	ok: the points, the count, InitWayPath's index and patrol; FIX (A) over 15
+0x006a4ce0	5ef23e3	MC1-369	ok: the peek, a move order's first point
+0x006a8550	5ef23e3	MC1-369	ok: the window, init, back color, draw, the screen's child; FIX (A) rows
+0x006a87c0	5ef23e3	MC1-369	ok: the order (0, 0xb), the queue, moves, attack and target cleared, its status
+0x006ab100	5ef23e3	MC1-369	ok: never called; the endless loop kept; FIX (A) snprintf
+0x006ab190	5ef23e3	MC1-369	ok: the weighted mean (80-bit sums, a float mean), the first step under it (C0), the rank kept past the last
+0x006b8d90	5ef23e3	MC1-369	ok: the object, its pilot for the four classes, the module made and its init's answer; FIX (A) rows
+0x006c55e0	5ef23e3	MC1-369	ok: the points and run flags, the Fatal and skip at 15, the count; FIX (A) past the order
+0x006c5fa0	5ef23e3	MC1-369	ok: the 12 bits (sar), the commander's movers, the point unless 0xf
+0x006a2940	5ef23e3	MC1-369	ok: the current order's id, point and packed words, the queue (signed count); FIX (A) no queue block
+0x006a2a50	5ef23e3	MC1-369	ok: the confirm and the catch-up loop by compareTacOrderId
+0x006a2d50	5ef23e3	MC1-369	ok: the wound (C0, NaN adds), the radio and state by the wounds, disable 3, the group, the radio off
+0x006a3180	5ef23e3	MC1-369	ok: destroyed, disabled unless kept, own side unless then; the let-go's resets and combat clear; +0xa44 set to 3
+0x006aada0	5ef23e3	MC1-369	ok: the assert, causes <= 1 (unsigned) and 0x42 eject, the orders dropped, the paths emptied and kept, the target; FIX (A) rows
+0x006ab560	5ef23e3	MC1-369	ok: each pilot's destroy and its five orders (2, 1, 0 last), the frees
+0x006ab6f0	5ef23e3	MC1-369	ok: the wipe, the title, Wounds and its %.1f at their places, the display
+0x006c5510	5ef23e3	MC1-369	ok: every field and its value
+0x006a2160	5ef23e3	MC1-369	ok: every field and its value by offset (the goals -999999, the path end, the timers -1)
+0x006a2450	5ef23e3	MC1-369	ok: the strings (+0, +8, +4), the brain, both paths, the shared sort list at the last pilot, the three names
+0x006a25e0	5ef23e3	MC1-369	ok: 1 no queue, 2 at 16, the place's fields, the first-in run under the server and order tests; FIX (A) a count past 16
+0x006a26f0	5ef23e3	MC1-369	ok: 1, 2, the first's words, the shift (count entries), the count, unpack, id and point; FIX (A) past the queue
+0x006a2ec0	5ef23e3	MC1-369	ok: the old brain and its functions cleared (inside the test, 0x6a2eff), the module, its name, the 17 functions; FIX (A) rows
+0x006a3410	5ef23e3	MC1-369	ok: the place's ground test (C0, NaN grounded), the object looked up or taken (0x6a347d), none's values
+0x006a3560	5ef23e3	MC1-369	ok: the short and long path asks (0x281, the order's +0x124), the end's clears and alarm 0xf
+0x006a5b40	5ef23e3	MC1-369	ok: the cell's bridge and area, the path's crossing, the route's areas and kinds; FIX (A) rows
+0x006a6b50	5ef23e3	MC1-369	ok: every field but the pad, the copy destroyed
+0x006a7310	5ef23e3	MC1-369	ok: the assert, awake, the three fates, the client test, the function with the globals (CurAlarm kept); FIX (A) no unit
+0x006aaf30	5ef23e3	MC1-369	ok: the kinds by the jump table, their counts and KillSkill, the radio, the tenth within 1 side (cdq abs), the server stat; FIX (A) no list
+0x006a2c10	5ef23e3	MC1-369	ok: the radio, the sum stored and tested unrounded (0x6a2c43 C0), the ejection's points (unrounded) and its 5 or 6, the 6.0 test (0x6a2cdc C0), disable 2, the group, the radio; FIX (A) no unit
+0x006a6ed0	5ef23e3	MC1-369	ok: tacOrder[0] (+0x46c), its flag, the copy destroyed
+0x006c5830	5ef23e3	MC1-369	ok: the seven, the moves' and attack's extras, the points through ftol
+0x006a7010	5ef23e3	MC1-369	ok: tacOrder[1] (+0x5a4), its flag, queued, the queue cleared
+0x006a7160	5ef23e3	MC1-369	ok: the priority test (>=), tacOrder[2] (+0x6dc), its flag and priority
+0x006aa2e0	5ef23e3	MC1-369	ok: the order (0xf), the assert's text, handleEjection, the general order at origin 1; FIX (A) no unit
+0x006a2280	5ef23e3	MC1-369	ok: the five returns, the home test and the server's chunk, the 15 and 20 second waits (C0), the once-only pair, the 10-second wait's set (the table's cases and past 0x27), the play
+0x006a8630	5ef23e3	MC1-369	ok: code 1, the time (int + scenario time), the clears, the target, the general order, status
+0x006aa4a0	5ef23e3	MC1-369	ok: the bay's class 2, code 0x16, the target, -1, the flag byte, 1 and 0, the general order
+0x006aa9a0	5ef23e3	MC1-369	ok: class 3 and a carrier, code 0x19, the flag byte, 0, the general order; FIX (A) no unit
+0x006a7460	5ef23e3	MC1-369	ok: the globals with a brain, the 17 alarms' handlers (11 none), the brain's function off a client, the count cleared, the globals reset; FIX (A) no unit's class
+0x006aa800	5ef23e3	MC1-369	ok: an elemental into a carrying class 3, code 0x18, the target's fields, the general order; FIX (A) no unit
+0x006aab20	5ef23e3	MC1-369	ok: the three refusals (isCaptureable, own side, a blocker), code 0x15, the fields, the general order
+0x006aa630	5ef23e3	MC1-369	ok: the refit points (test 0x41: > 0), the +0x130 word against a mech (0) and vehicle (1), code 0x17, the fields; FIX (A) no unit
+0x006aa100	5ef23e3	MC1-369	ok: code 0x13 and the goal, calcWithdrawGoal(1000), orderMoveToPoint, the edge flag, the general order, the current code; FIX (A) no unit
+0x006a97f0	5ef23e3	MC1-369	ok: status 5 or 4 refused, code 0xd, status 1 refused, the clears, shutDown, the general order; FIX (A) no unit
+0x006a9610	5ef23e3	MC1-369	ok: status 5 only, code 0xc, status 1 refused, the clears, canPowerUp then startUp, general (1) or alarm at 0xff (2); FIX (A) no unit
+0x006a9420	5ef23e3	MC1-369	ok: code 7, the way path, status 1, the first point's goal, patrol 1, the attack clear when now, request 0x101/0xe, the general order
+0x006a9220	5ef23e3	MC1-369	ok: code 6, the way path, flag bit 3 at +0xf0, status 1, the goal, patrol 0, the clear, request 0x101/0xd, the general order
+0x006a8200	5ef23e3	MC1-369	ok: the jump table's texts (codes 0 to 0x13), the move and jump points, the object ids, the last target line
+0x006a8830	5ef23e3	MC1-369	ok: code 2, the flags' fields (1, 2, 8, 0x40), status 1, the goals cleared then set, the reroute time, running, 0x101 or 0x2101 and the leader's 0x1000, the request (255, 0xf), the general order; FIX (A) no path manager
+0x006a8ab0	5ef23e3	MC1-369	ok: no object 1, code 3, the fields (4 at +0xe8), status 1, the goal by part id with the object, running, 0x100 or 0x101 and 0x1000, the request 0xc, +0xdac after, the general order
+0x006a8d40	5ef23e3	MC1-369	ok: the jump range (test 0x41: past it refused, NaN goes), a mech's cell test, code 4, status, the clears and general order when now, always 1; FIX (A) no unit
+0x006a8f80	5ef23e3	MC1-369	ok: an own unit or building (2, 3, 4, 8) refused, the jump test, code 4 with the object, status, the clears and general order, always 1; FIX (A) no unit
+0x006a9a10	5ef23e3	MC1-369	ok: no target or no weapons (but ramming) clears and 1, code 0x10, ramming at -3, status 1, the fire range, pursue or clear, the attack fields, the last target, the general order, the debug window's lines; FIX (A) no unit
+0x006a9d90	5ef23e3	MC1-369	ok: code 0x11, the fields and point, status 1, the fire range, move or clear, the attack fields (no target, the point, -1), the last target cleared, the general order, the debug lines
+0x006ab200	5ef23e3	MC1-369	ok: the brain's Fatal, the blocks and their reads in order, the cells' words (MemType 0, 1, else 0x29a), the statics' four types (else 0x29b); FIX (A) rows (a cell outside the plain data, no brain, the array counts)
+0x006c59a0	5ef23e3	MC1-369	ok: the first word's fields and code 10's 0x1f, the target kinds by class (2, 3, 4, 8; 0x1d; else) and the place, the second word's flags and range+4; FIX (A) no target
+0x006c5c50	5ef23e3	MC1-369	ok: the first word's fields (code 0x1f is 10 without a target) and init, the second's, the place, the target kinds (0 the network's table at +0x64, 2, 1, else Fatal with 3 or 0), the point and its ground, the class
+0x006a3700	5ef23e3	MC1-369	ok: the assert, the swap when done, -1 and a lost object empty it, the target's place, the yield and wait (test 0x41: NaN as not waiting), the goal from the path, the last step's end into the order; FIX (A) a path missing
+0x006a4d60	5ef23e3	MC1-369	ok: canFire, the place, the range (C0, NaN too), the lean, each weapon's -1 to -5 (the arc's two test 0x41 compares), the ammo's two bands (test 0x41), odds above 0; FIX (A) rows
+0x006a55a0	5ef23e3	MC1-369	fixed: the x difference, the length and the x over it rounded to floats; the original keeps them 80-bit on the x87 stack (0x6a55c8 to 0x6a5631), so 16 of 3000 walks ended up to 4 mm off, now 3000 of 3000 bit-exact; warrior_vector_offset_x_step_is_not_rounded, its break the float arithmetic
+0x006a5840	5ef23e3	MC1-369	fixed: the walk's distance rounded to a float before its compare; the original compares it unrounded (0x6a5b0a; only the first, 0x6a59c4, is stored), so a range the distance rounds up to stopped a step short; warrior_withdraw_goal_walk_compares_unrounded, its break the float compare
+0x006a6c70	5ef23e3	MC1-369	ok: the current (+0x94c) and last (+0x814) orders, the combat count
+0x006a66e0	5ef23e3	MC1-369	ok: the combat count and its assert, the clears (alarm 0xf, -14), the cleared time (its bits), the order below by the level (2, 1, 0), the paths' steps, the move orders kept, the manager, the attack orders, execute and the radio at level 1; FIX (A) rows
+0x006a1850	5ef23e3	MC1-369	ok: every field and value (the two clearing loops +0x6c to +0xe3, the 17 functions, the three by the count, the 32 cells), the orders, the two paths' inline fields and Fatal, the target, the alarms, the radius, the shared sort list
+0x006a7690	5ef23e3	MC1-369	ok: the queue's run (host), the status-1 clear and its assert, the home team's idle time (C0), the weapons' three times (test 0x41) and the point order, the brain's time (test 0x41) and its frequency, the new target (C3), the alarms, the three levels' orders, the paths (a move order keeps path 0's steps), the move orders kept, execute, the radio, setCurTacOrder, the flags; FIX (A) rows
+0x006c6030	5ef23e3	MC1-369	ok: the refit let go, each code's order and message, the delays (test 0x40 then 0x41: -1 or NaN none, a time come cleared) and the power orders' times (test 0x41, C0), the attack's carrier, range, flags and messages, the capture, refit and bay checks (test 0x41: > 0), the carriers; FIX (A) rows
+0x006c6b80	5ef23e3	MC1-369	ok: each code's done test: the wait (test 0x41), the delays, the moves' margins (C0 and test 0x41: NaN near), the facing arc, the jump and power, the attack's carrier and disabled, the capture (C0 at 30) and its seats and prisoners, the refits' range (C0), times (C3, the 80-bit sums C0) and DoRefit, the loads (200, C0) and unloads; FIX (A) rows
+0x006c7a40	5ef23e3	MC1-369	ok: no points (Betty 0x15), the damaged and short counts (test 0x41), each location's armor and structure share (test 0x41 caps, the 80-bit sums, C0 below), the mend state (C3, over half), the leg and torso status, the ammo (C0), the done test, the radio and Betty 0x14, the quarter-point minimum; FIX (A) rows
+0x006a5000	5ef23e3	MC1-369	ok: the combat time, the ammo test, the order's type, aim and point, the radius drop (test 0x41: NaN keeps), the destroyed and disabled returns and their debug lines (the no-shot counts -1 to -6), the out-of-ammo radio, the fire loop (9999 for type 3), the all-failed end (0x1b, the clears); FIX (A) rows
+0x006a5c70	5ef23e3	MC1-369	ok: the move time-out (test 0x41, the 80-bit difference) and its radio, an elemental's closed gate, the yield (test 0x41, C0) and its bridge or random reroute, the next leg's request, the movement time (test 0x41), the idle target, the withdrawal, the ram, pursue, the range rethink (C0), the fire band (test 0x41, C0), the weapons' counts by class (8, 0x400 a vehicle following), the place goal's waits, the follow's 50 (test 0x41), the end's mode 5; FIX (A) rows
+0x006a3a30	5ef23e3	MC1-369	ok: the start (a jump's goal, else its place or last valid one), its area, the goal and its object (-1, -2), the 0x100 and 0x200 resets, the -666000 end (C0, NaN too), the path number, the route's next step, calcMoveGoal (-3), the escape path (-5) and its end, the already-there (C0, NaN too; -4), the window and long-range tests, the far point, the short path and its trail cut, the long route (-7 and its radio, -13's alarm order), each route step (the shut door's -11 and request, the last step's goal), -8 or -12, the yield and wait (test 0x41); FIX (A) rows
+0x00690dd0	5ef23e3	MC1-369	ok: each class's reset and keys (the mech's turns, throttle steps and bounds, torso, gestures, hits, destruction, jump 150 along j, combat modes, the two flags; the vehicle's; the elemental's turns, throttle steps and wraps, jump at 30), nothing in the first two turns, the key used up, a vehicle's or elemental's Z
+0x006a1b60	5ef23e3	MC1-369	ok: General's reads and defaults (-1, 0, pilotx.gif), the radio (made, init, freed on failure), PaintScheme, the four traits and startCourage, skills and their levels, Original/Latest skills (each missing one from skills), SkillPoints (0), calcRank, Status and Wounds, the 0x6c..0xd3 clear, the eject roll (skill+30, under 95); a failed trait or skill read leaves that field as it was where the original's read wrote 0 there, on a path the one caller asserts on

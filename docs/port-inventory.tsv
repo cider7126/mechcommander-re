@@ -2787,9 +2787,9 @@ Object	ObjectWatcherList::removeWatch	0x00690cd0	73	yes		debug+ghidra+symbols			
 Object	ObjectWatcherList::restart	0x00690d20	45	yes		debug+ghidra+symbols			0	0	test_gameobj				MC1-374
 Object	BaseObjectWatcher::free	0x00690d50	28	yes		debug+ghidra+symbols			3	3	test_gameobj				MC1-374
 Object	BaseObjectWatcher::setWatcher	0x00690d70	37	yes		debug+ghidra+symbols			10	10	test_elemshoot, test_gameobj, test_shots				MC1-374
-Object	PlayerControl::destroy	0x00690da0	1	yes		debug+ghidra+symbols	PlayerControl[1]		0	0					MC1-369
-Object	PlayerControl::init	0x00690db0	22	yes		debug+ghidra+symbols	PlayerControl[0]		0	0					MC1-369
-Object	PlayerControl::update	0x00690dd0	1727	yes		debug+ghidra+symbols	PlayerControl[2]		0	0					MC1-369
+Object	PlayerControl::destroy	0x00690da0	1	yes		debug+ghidra+symbols	PlayerControl[1]		0	0				5ef23e3 MC1-369	MC1-369
+Object	PlayerControl::init	0x00690db0	22	yes		debug+ghidra+symbols	PlayerControl[0]		0	0				5ef23e3 MC1-369	MC1-369
+Object	PlayerControl::update	0x00690dd0	1727	yes		debug+ghidra+symbols	PlayerControl[2]		0	0				5ef23e3 MC1-369	MC1-369
 Object	ProjectileLaserType::createInstance	0x00691490	273	yes		debug+ghidra+symbols	ProjectileLaserType[3]		0	0			test_shots_bounds		MC1-372
 object	ProjectileLaser::init	0x006915b0	1	yes		debug+ghidra+symbols	ProjectileLaser[1]		0	0	test_shots		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	b60eccc MC1-367	MC1-367
 object	ProjectileLaser::getFrame	0x006915c0	90	yes		debug+ghidra+symbols	ProjectileLaser[43]		0	0	test_shots			b60eccc MC1-367	MC1-367
@@ -2903,7 +2903,7 @@ Object	Team::getJammerEffect	0x00697d50	39	yes		debug+ghidra+symbols			1	1	test_
 Object	Team::addECM	0x00697d80	217	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
 Object	Team::removeECM	0x00697e60	65	yes		debug+ghidra+symbols			2	2	test_teams				MC1-374
 Object	Team::getECMEffect	0x00697eb0	155	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds		MC1-374
-Object	Team::calcEscapeVector	0x00697f50	529	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
+Object	Team::calcEscapeVector	0x00697f50	529	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds, test_warrior_bounds		MC1-374
 (object only) Team.obj	FUN_00698170	0x00698170	1	apart	a piece of Team::calcEscapeVector (Ghidra split it off; ported)	ghidra+symbols			0	0					
 Object	Team::statusCount	0x00698180	210	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds, test_teams_bounds		MC1-374
 Object	Team::destroy	0x00698260	135	yes		debug+ghidra+symbols	Team[12]		2	2	test_teams		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 18 more		MC1-374
@@ -3044,149 +3044,149 @@ Object	Turret::init	0x006a1300	695	yes		debug+ghidra+symbols	Turret[0]		0	0			te
 Object	Turret::handleWeaponHit	0x006a15c0	495	yes		debug+ghidra+symbols	Turret[23]		0	0	test_turrets		test_multiplayer_bounds, test_turrets_bounds		MC1-373
 (object only) Warrior.obj	thunk_FUN_006a17c0	0x006a17b0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
 Object	FUN_006a17c0	0x006a17c0	1	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		Turret::handleWeaponHit (ported)	1	1					
-Object	MechWarrior::operator_new	0x006a17d0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-369
-Object	MechWarrior::operator_delete	0x006a17f0	20	yes		debug+ghidra+symbols			2	2	test_abl_game, warrior		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-369
-Object	MechWarrior::lobotomy	0x006a1810	58	yes		debug+ghidra+symbols			3	3	test_mover_paths				MC1-369
-Object	MechWarrior::init	0x006a1850	781	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_abl_pilots, test_buildings_bounds, test_elementals_bounds and 23 more		MC1-369
-Object	MechWarrior::init	0x006a1b60	1530	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_abl_pilots, test_buildings_bounds, test_elementals_bounds and 23 more		MC1-369
-Object	_MoveOrders::init	0x006a2160	239	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 37 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-369
-Object	_AttackOrders::init	0x006a2250	42	yes		debug+ghidra+symbols			4	4	test_mover_paths				MC1-369
-Object	MechWarrior::radioMessage	0x006a2280	373	yes		debug+ghidra+symbols			20	20	test_abl_game, test_mover_paths				MC1-369
-Object	MechWarrior::destroy	0x006a2450	272	yes		debug+ghidra+symbols			2	2	test_abl_game, warrior		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 19 more		MC1-369
-Object	MechWarrior::getAggressiveness	0x006a2560	60	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::enableTacOrderQueue	0x006a25a0	57	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::addQueuedTacOrder	0x006a25e0	269	yes		debug+ghidra+symbols			3	3	test_tacorders		test_warrior_bounds		MC1-369
-Object	MechWarrior::removeQueuedTacOrder	0x006a26f0	256	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::peekQueuedTacOrder	0x006a27f0	145	yes		debug+ghidra+symbols			3	3	test_mover_paths				MC1-369
-Object	MechWarrior::clearTacOrderQueue	0x006a2890	15	yes		debug+ghidra+symbols			4	4	test_mover_paths				MC1-369
-Object	MechWarrior::executeTacOrderQueue	0x006a28a0	121	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::lockTacOrderQueue	0x006a2920	11	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds		MC1-369
-Object	MechWarrior::unlockTacOrderQueue	0x006a2930	11	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds		MC1-369
-Object	MechWarrior::getTacOrderQueue	0x006a2940	199	yes		debug+ghidra+symbols			4	4	test_gvupdate		test_gvupdate_bounds		MC1-369
-Object	compareTacOrderId	0x006a2a10	59	yes		debug+ghidra+symbols			1	1					MC1-369
-Object	MechWarrior::updateClientOrderQueue	0x006a2a50	179	yes		debug+ghidra+symbols			1	1					MC1-369
-Object	MechWarrior::getGroup	0x006a2b10	17	yes		debug+ghidra+symbols			8	8	test_mover_paths		test_teams_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::getPoint	0x006a2b30	32	yes		debug+ghidra+symbols			4	4	test_mover_paths				MC1-369
-Object	MechWarrior::onHomeTeam	0x006a2b50	17	yes		debug+ghidra+symbols			8	8	test_mover_paths				MC1-369
-Object	MechWarrior::underHomeCommand	0x006a2b70	27	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::checkSkill	0x006a2b90	120	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds		MC1-369
-Object	MechWarrior::injure	0x006a2c10	307	yes		debug+ghidra+symbols			4	4	test_mechhits		test_mechhits_bounds		MC1-369
-Object	MechWarrior::eject	0x006a2d50	168	yes		debug+ghidra+symbols			1	1	test_mechhits				MC1-369
-Object	MechWarrior::setTeam	0x006a2e00	19	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::setVehicle	0x006a2e20	72	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::setBrainName	0x006a2e70	77	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-369
-Object	MechWarrior::setBrain	0x006a2ec0	257	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-369
-Object	MechWarrior::runBrain	0x006a2fd0	121	yes		debug+ghidra+symbols			1	1	test_abl_run, test_mover_paths		test_abl_pilots		MC1-369
-Object	MechWarrior::getVehicleStatus	0x006a3050	16	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::updateAttackerStatus	0x006a3060	83	yes		debug+ghidra+symbols			7	7	test_elemfire				MC1-369
-Object	MechWarrior::getAttackerInfo	0x006a30c0	59	yes		debug+ghidra+symbols			1	1	test_abl_game, test_attackers				MC1-369
-Object	MechWarrior::getAttackers	0x006a3100	82	yes		debug+ghidra+symbols			1	1	test_abl_game, test_attackers				MC1-369
-Object	MechWarrior::setAttackTarget	0x006a3160	30	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::getLastTarget	0x006a3180	183	yes		debug+ghidra+symbols			31	31	test_abl_game, test_mover_paths		test_mechhits_bounds		MC1-369
-Object	MechWarrior::setLastTarget	0x006a3240	158	yes		debug+ghidra+symbols			12	12	test_mover_paths				MC1-369
-Object	MechWarrior::setCurrentTarget	0x006a32e0	20	yes		debug+ghidra+symbols			1	1	test_abl_game				MC1-369
-Object	MechWarrior::getAttackTargetPosition	0x006a3300	70	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds		MC1-369
-Object	MechWarrior::clearAttackOrders	0x006a3350	48	yes		debug+ghidra+symbols			16	16	test_mover_paths				MC1-369
-Object	MechWarrior::clearMoveOrders	0x006a3380	134	yes		debug+ghidra+symbols			21	21	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::setMoveGoal	0x006a3410	262	yes		debug+ghidra+symbols			10	10	test_abl_game, test_mover_paths				MC1-369
-Object	MechWarrior::pausePath	0x006a3520	18	yes		debug+ghidra+symbols			10	10	test_mover_paths				MC1-369
-Object	MechWarrior::resumePath	0x006a3540	17	yes		debug+ghidra+symbols			8	8	test_mover_paths				MC1-369
-Object	MechWarrior::rethinkPath	0x006a3560	250	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::getMoveDistanceLeft	0x006a3660	105	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds		MC1-369
+Object	MechWarrior::operator_new	0x006a17d0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::operator_delete	0x006a17f0	20	yes		debug+ghidra+symbols			2	2	test_abl_game, warrior		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::lobotomy	0x006a1810	58	yes		debug+ghidra+symbols			3	3	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::init	0x006a1850	781	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_abl_pilots, test_buildings_bounds, test_elementals_bounds and 23 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::init	0x006a1b60	1530	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_abl_pilots, test_buildings_bounds, test_elementals_bounds and 23 more	5ef23e3 MC1-369	MC1-369
+Object	_MoveOrders::init	0x006a2160	239	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 37 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	5ef23e3 MC1-369	MC1-369
+Object	_AttackOrders::init	0x006a2250	42	yes		debug+ghidra+symbols			4	4	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::radioMessage	0x006a2280	373	yes		debug+ghidra+symbols			20	20	test_abl_game, test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::destroy	0x006a2450	272	yes		debug+ghidra+symbols			2	2	test_abl_game, warrior		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 19 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getAggressiveness	0x006a2560	60	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::enableTacOrderQueue	0x006a25a0	57	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::addQueuedTacOrder	0x006a25e0	269	yes		debug+ghidra+symbols			3	3	test_tacorders		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::removeQueuedTacOrder	0x006a26f0	256	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::peekQueuedTacOrder	0x006a27f0	145	yes		debug+ghidra+symbols			3	3	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::clearTacOrderQueue	0x006a2890	15	yes		debug+ghidra+symbols			4	4	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::executeTacOrderQueue	0x006a28a0	121	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::lockTacOrderQueue	0x006a2920	11	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::unlockTacOrderQueue	0x006a2930	11	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getTacOrderQueue	0x006a2940	199	yes		debug+ghidra+symbols			4	4	test_gvupdate		test_gvupdate_bounds	5ef23e3 MC1-369	MC1-369
+Object	compareTacOrderId	0x006a2a10	59	yes		debug+ghidra+symbols			1	1				5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::updateClientOrderQueue	0x006a2a50	179	yes		debug+ghidra+symbols			1	1				5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getGroup	0x006a2b10	17	yes		debug+ghidra+symbols			8	8	test_mover_paths		test_teams_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getPoint	0x006a2b30	32	yes		debug+ghidra+symbols			4	4	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::onHomeTeam	0x006a2b50	17	yes		debug+ghidra+symbols			8	8	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::underHomeCommand	0x006a2b70	27	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::checkSkill	0x006a2b90	120	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::injure	0x006a2c10	307	yes		debug+ghidra+symbols			4	4	test_mechhits		test_mechhits_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::eject	0x006a2d50	168	yes		debug+ghidra+symbols			1	1	test_mechhits			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setTeam	0x006a2e00	19	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setVehicle	0x006a2e20	72	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setBrainName	0x006a2e70	77	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setBrain	0x006a2ec0	257	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::runBrain	0x006a2fd0	121	yes		debug+ghidra+symbols			1	1	test_abl_run, test_mover_paths		test_abl_pilots	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getVehicleStatus	0x006a3050	16	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::updateAttackerStatus	0x006a3060	83	yes		debug+ghidra+symbols			7	7	test_elemfire			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getAttackerInfo	0x006a30c0	59	yes		debug+ghidra+symbols			1	1	test_abl_game, test_attackers			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getAttackers	0x006a3100	82	yes		debug+ghidra+symbols			1	1	test_abl_game, test_attackers			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setAttackTarget	0x006a3160	30	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getLastTarget	0x006a3180	183	yes		debug+ghidra+symbols			31	31	test_abl_game, test_mover_paths		test_mechhits_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setLastTarget	0x006a3240	158	yes		debug+ghidra+symbols			12	12	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setCurrentTarget	0x006a32e0	20	yes		debug+ghidra+symbols			1	1	test_abl_game			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getAttackTargetPosition	0x006a3300	70	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::clearAttackOrders	0x006a3350	48	yes		debug+ghidra+symbols			16	16	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::clearMoveOrders	0x006a3380	134	yes		debug+ghidra+symbols			21	21	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setMoveGoal	0x006a3410	262	yes		debug+ghidra+symbols			10	10	test_abl_game, test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::pausePath	0x006a3520	18	yes		debug+ghidra+symbols			10	10	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::resumePath	0x006a3540	17	yes		debug+ghidra+symbols			8	8	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::rethinkPath	0x006a3560	250	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getMoveDistanceLeft	0x006a3660	105	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
 object	MechWarrior::getVehicle	0x006a36d0	4	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_gvupdate_bounds	b60eccc MC1-367	MC1-367
-Object	MechWarrior::isJumping	0x006a36e0	32	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::getMovePath	0x006a3700	442	yes		debug+ghidra+symbols			38	38	test_abl_game, test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::setMoveWayPath	0x006a38c0	121	yes		debug+ghidra+symbols			6	6	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::addMoveWayPoint	0x006a3940	84	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::setMoveGlobalPath	0x006a39a0	85	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::requestMovePath	0x006a3a00	36	yes		debug+ghidra+symbols			6	6	test_mover_paths				MC1-369
-Object	MechWarrior::calcMovePath	0x006a3a30	4772	yes		debug+ghidra+symbols			1	1		test_mission	test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::getNextWayPoint	0x006a4ce0	128	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::calcWeaponsStatus	0x006a4d60	660	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::combatDecisionTree	0x006a5000	1423	yes		debug+ghidra+symbols			1	1		test_mover_paths	test_warrior_bounds		MC1-369
-Object	vectorOffset	0x006a55a0	665	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::calcWithdrawGoal	0x006a5840	757	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::movingOverBlownBridge	0x006a5b40	295	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::movementDecisionTree	0x006a5c70	2664	yes		debug+ghidra+symbols			1	1		test_mover_paths	test_warrior_bounds		MC1-369
-Object	MechWarrior::clearCurTacOrder	0x006a66e0	1121	yes		debug+ghidra+symbols			16	16	test_mover_paths		test_warrior_bounds		MC1-369
-ai	TacticalOrder::operator=	0x006a6b50	279	yes		debug+ghidra+symbols			6	6	test_mover_paths				MC1-369
-Object	MechWarrior::setCurTacOrder	0x006a6c70	601	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::setGeneralTacOrder	0x006a6ed0	310	yes		debug+ghidra+symbols			20	20	test_mover_paths				MC1-369
-Object	MechWarrior::setPlayerTacOrder	0x006a7010	333	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::setAlarmTacOrder	0x006a7160	340	yes		debug+ghidra+symbols			5	5	test_mover_paths				MC1-369
-Object	MechWarrior::triggerAlarm	0x006a72c0	79	yes		debug+ghidra+symbols			23	23	test_mover_paths		test_elementals_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::handleAlarm	0x006a7310	248	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::getAlarmTriggers	0x006a7410	44	yes		debug+ghidra+symbols			1	1	test_abl_game, test_mover_paths				MC1-369
-Object	MechWarrior::clearAlarm	0x006a7440	24	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::checkAlarms	0x006a7460	404	yes		debug+ghidra+symbols			3	3	test_abl_run_cases, test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::updateActions	0x006a7640	79	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::mainDecisionTree	0x006a7690	2706	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds		MC1-369
+Object	MechWarrior::isJumping	0x006a36e0	32	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getMovePath	0x006a3700	442	yes		debug+ghidra+symbols			38	38	test_abl_game, test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setMoveWayPath	0x006a38c0	121	yes		debug+ghidra+symbols			6	6	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::addMoveWayPoint	0x006a3940	84	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setMoveGlobalPath	0x006a39a0	85	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::requestMovePath	0x006a3a00	36	yes		debug+ghidra+symbols			6	6	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::calcMovePath	0x006a3a30	4772	yes		debug+ghidra+symbols			1	1		test_mission	test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getNextWayPoint	0x006a4ce0	128	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::calcWeaponsStatus	0x006a4d60	660	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::combatDecisionTree	0x006a5000	1423	yes		debug+ghidra+symbols			1	1		test_mover_paths	test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	vectorOffset	0x006a55a0	665	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::calcWithdrawGoal	0x006a5840	757	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::movingOverBlownBridge	0x006a5b40	295	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::movementDecisionTree	0x006a5c70	2664	yes		debug+ghidra+symbols			1	1		test_mover_paths	test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::clearCurTacOrder	0x006a66e0	1121	yes		debug+ghidra+symbols			16	16	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::operator=	0x006a6b50	279	yes		debug+ghidra+symbols			6	6	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setCurTacOrder	0x006a6c70	601	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setGeneralTacOrder	0x006a6ed0	310	yes		debug+ghidra+symbols			20	20	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setPlayerTacOrder	0x006a7010	333	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setAlarmTacOrder	0x006a7160	340	yes		debug+ghidra+symbols			5	5	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::triggerAlarm	0x006a72c0	79	yes		debug+ghidra+symbols			23	23	test_mover_paths		test_elementals_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleAlarm	0x006a7310	248	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getAlarmTriggers	0x006a7410	44	yes		debug+ghidra+symbols			1	1	test_abl_game, test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::clearAlarm	0x006a7440	24	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::checkAlarms	0x006a7460	404	yes		debug+ghidra+symbols			3	3	test_abl_run_cases, test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::updateActions	0x006a7640	79	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::mainDecisionTree	0x006a7690	2706	yes		debug+ghidra+symbols			3	3	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
 (object only) Warrior.obj	_TacOrderAttackParams::_TacOrderAttackParams	0x006a8130	64	yes		debug+ghidra+symbols			2	2	test_mover_paths			b60eccc MC1-367	MC1-367
-Object	MechWarrior::setDebugFlag	0x006a8170	54	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds		MC1-369
-Object	MechWarrior::getDebugFlag	0x006a81b0	24	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds		MC1-369
-Object	MechWarrior::debugPrint	0x006a81d0	44	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_mover_paths			MC1-369
-Object	MechWarrior::debugOrders	0x006a8200	660	yes		debug+ghidra+symbols			1	1	test_abl_debug_callback				MC1-369
-Object	MechWarrior::setMoveSpeedType	0x006a84f0	16	yes		debug+ghidra+symbols			0	0	test_mover_paths				MC1-369
-Object	MechWarrior::setMoveSpeedVelocity	0x006a8500	66	yes		debug+ghidra+symbols			0	0	test_mover_paths				MC1-369
-Object	MechWarrior::openStatusWindow	0x006a8550	118	yes		debug+ghidra+symbols			2	2			test_gvupdate_bounds, test_mechrender_bounds		MC1-369
+Object	MechWarrior::setDebugFlag	0x006a8170	54	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::getDebugFlag	0x006a81b0	24	yes		debug+ghidra+symbols			0	0			test_leftovers_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::debugPrint	0x006a81d0	44	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_mover_paths		5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::debugOrders	0x006a8200	660	yes		debug+ghidra+symbols			1	1	test_abl_debug_callback			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setMoveSpeedType	0x006a84f0	16	yes		debug+ghidra+symbols			0	0	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::setMoveSpeedVelocity	0x006a8500	66	yes		debug+ghidra+symbols			0	0	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::openStatusWindow	0x006a8550	118	yes		debug+ghidra+symbols			2	2			test_gvupdate_bounds, test_mechrender_bounds	5ef23e3 MC1-369	MC1-369
 object	WarriorStatusWindow::getWarrior	0x006a85d0	7	yes		debug+ghidra+symbols	WarriorStatusWindow[77]		0	0			test_gvupdate_bounds, test_mechrender_bounds	b60eccc MC1-367	MC1-367
 (object only) Warrior.obj	WarriorStatusWindow::`vector_deleting_destructor'	0x006a85e0	46	yes		debug+ghidra+symbols	WarriorStatusWindow[0]		0	0				b60eccc MC1-367	MC1-367
-Object	MechWarrior::closeStatusWindow	0x006a8610	28	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_gvehicles_bounds, test_gvupdate_bounds, test_mechrender_bounds and 1 more		MC1-369
-Object	MechWarrior::orderWait	0x006a8630	386	yes		debug+ghidra+symbols			2	2	test_abl_game, test_mover_paths				MC1-369
-Object	MechWarrior::orderStop	0x006a87c0	110	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::orderMoveToPoint	0x006a8830	637	yes		debug+ghidra+symbols			10	10	test_abl_game, test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderMoveToObject	0x006a8ab0	644	yes		debug+ghidra+symbols			6	6	test_abl_game, test_mover_paths				MC1-369
-Object	MechWarrior::orderJumpToPoint	0x006a8d40	570	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderJumpToObject	0x006a8f80	666	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderTraversePath	0x006a9220	500	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::orderPatrolPath	0x006a9420	488	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::orderPowerUp	0x006a9610	473	yes		debug+ghidra+symbols			6	6	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::orderPowerDown	0x006a97f0	416	yes		debug+ghidra+symbols			4	4	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::orderUseSpeed	0x006a9990	71	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderOrbitPoint	0x006a99e0	8	yes		debug+ghidra+symbols			0	0	test_mover_paths				MC1-369
-Object	orderOrbitObject	0x006a99f0	6	yes		debug+ghidra+symbols			0	0	test_mover_paths				MC1-369
-Object	orderUseOrbitRange	0x006a9a00	6	yes		debug+ghidra+symbols			0	0	test_mover_paths				MC1-369
-Object	MechWarrior::orderAttackObject	0x006a9a10	891	yes		debug+ghidra+symbols			4	4	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::orderAttackPoint	0x006a9d90	821	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
+Object	MechWarrior::closeStatusWindow	0x006a8610	28	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_gvehicles_bounds, test_gvupdate_bounds, test_mechrender_bounds and 1 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderWait	0x006a8630	386	yes		debug+ghidra+symbols			2	2	test_abl_game, test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderStop	0x006a87c0	110	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderMoveToPoint	0x006a8830	637	yes		debug+ghidra+symbols			10	10	test_abl_game, test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderMoveToObject	0x006a8ab0	644	yes		debug+ghidra+symbols			6	6	test_abl_game, test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderJumpToPoint	0x006a8d40	570	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderJumpToObject	0x006a8f80	666	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderTraversePath	0x006a9220	500	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderPatrolPath	0x006a9420	488	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderPowerUp	0x006a9610	473	yes		debug+ghidra+symbols			6	6	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderPowerDown	0x006a97f0	416	yes		debug+ghidra+symbols			4	4	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderUseSpeed	0x006a9990	71	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderOrbitPoint	0x006a99e0	8	yes		debug+ghidra+symbols			0	0	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	orderOrbitObject	0x006a99f0	6	yes		debug+ghidra+symbols			0	0	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	orderUseOrbitRange	0x006a9a00	6	yes		debug+ghidra+symbols			0	0	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderAttackObject	0x006a9a10	891	yes		debug+ghidra+symbols			4	4	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderAttackPoint	0x006a9d90	821	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
 object	MechWarrior::setAttackTargetPoint	0x006aa0d0	34	yes		debug+ghidra+symbols			1	1	test_mover_paths			b60eccc MC1-367	MC1-367
-Object	MechWarrior::orderWithdraw	0x006aa100	467	yes		debug+ghidra+symbols			3	3	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::orderEject	0x006aa2e0	364	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-Object	MechWarrior::orderUseFireRange	0x006aa450	37	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderUseFireOdds	0x006aa480	28	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderRefit	0x006aa4a0	388	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit				MC1-369
-Object	MechWarrior::orderGetFixed	0x006aa630	454	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderLoadIntoCarrier	0x006aa800	416	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderDeployElementals	0x006aa9a0	377	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit		test_warrior_bounds		MC1-369
-Object	MechWarrior::orderCapture	0x006aab20	438	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit				MC1-369
-Object	MechWarrior::handleTargetOfWeaponFire	0x006aace0	25	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleHitByWeaponFire	0x006aad00	22	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleCollision	0x006aad20	21	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_gvhits_bounds, test_gvnet_bounds, test_mechhits_bounds and 1 more		MC1-369
-Object	MechWarrior::handleDamageTakenRate	0x006aad40	3	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleUnitMateDeath	0x006aad50	34	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::handleFriendlyVehicleCrippled	0x006aad80	3	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleFriendlyVehicleDestruction	0x006aad90	3	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleOwnVehicleIncapacitation	0x006aada0	188	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::handleOwnVehicleDestruction	0x006aae60	33	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::handleOwnVehicleWithdrawn	0x006aae90	42	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-Object	MechWarrior::handleMoraleBreak	0x006aaec0	87	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleCollisionAlert	0x006aaf20	3	yes		debug+ghidra+symbols			0	0	test_mover_paths				MC1-369
-Object	MechWarrior::handleKilledTarget	0x006aaf30	283	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarrior::handleUnitMateFiredWeapon	0x006ab080	3	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handlePlayerOrder	0x006ab090	37	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleNoMovePath	0x006ab0c0	36	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::handleGateClosing	0x006ab0f0	3	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-Object	MechWarrior::missionLog	0x006ab100	140	yes		debug+ghidra+symbols			0	0					MC1-369
-Object	MechWarrior::calcRank	0x006ab190	105	yes		debug+ghidra+symbols			2	2	test_missionres, test_mover_paths				MC1-369
-Object	MechWarrior::loadBrainParameters	0x006ab200	844	yes		debug+ghidra+symbols			1	1	test_abl_run_cases				MC1-369
-Object	MechWarriorManager::destroy	0x006ab560	162	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarriorManager::init	0x006ab610	73	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarriorManager::set	0x006ab660	19	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-Object	MechWarriorManager::get	0x006ab680	16	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_bridges_bounds, test_hook_wiring, test_mcgpak and 4 more		MC1-369
-Object	WarriorStatusWindow::init	0x006ab690	45	yes		debug+ghidra+symbols			1	1			test_gvupdate_bounds, test_mechrender_bounds		MC1-369
-Object	WarriorStatusWindow::handleEvent	0x006ab6c0	16	yes		debug+ghidra+symbols	WarriorStatusWindow[21]		0	0			test_gvupdate_bounds, test_mechrender_bounds		MC1-369
-Object	WarriorStatusWindow::resize	0x006ab6d0	20	yes		debug+ghidra+symbols	WarriorStatusWindow[8]		0	0			test_gvupdate_bounds, test_mechrender_bounds		MC1-369
-Object	WarriorStatusWindow::display	0x006ab6f0	214	yes		debug+ghidra+symbols	WarriorStatusWindow[50]		0	0			test_gvupdate_bounds, test_mechrender_bounds		MC1-369
-Object	WarriorStatusWindow::draw	0x006ab7d0	75	yes		debug+ghidra+symbols	WarriorStatusWindow[16]		0	0			test_gvupdate_bounds, test_mechrender_bounds		MC1-369
+Object	MechWarrior::orderWithdraw	0x006aa100	467	yes		debug+ghidra+symbols			3	3	test_abl_game, test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderEject	0x006aa2e0	364	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderUseFireRange	0x006aa450	37	yes		debug+ghidra+symbols			2	2	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderUseFireOdds	0x006aa480	28	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderRefit	0x006aa4a0	388	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderGetFixed	0x006aa630	454	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderLoadIntoCarrier	0x006aa800	416	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderDeployElementals	0x006aa9a0	377	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::orderCapture	0x006aab20	438	yes		debug+ghidra+symbols			1	1	test_abl_game, test_refit			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleTargetOfWeaponFire	0x006aace0	25	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleHitByWeaponFire	0x006aad00	22	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleCollision	0x006aad20	21	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_gvhits_bounds, test_gvnet_bounds, test_mechhits_bounds and 1 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleDamageTakenRate	0x006aad40	3	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleUnitMateDeath	0x006aad50	34	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleFriendlyVehicleCrippled	0x006aad80	3	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleFriendlyVehicleDestruction	0x006aad90	3	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleOwnVehicleIncapacitation	0x006aada0	188	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleOwnVehicleDestruction	0x006aae60	33	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleOwnVehicleWithdrawn	0x006aae90	42	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleMoraleBreak	0x006aaec0	87	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleCollisionAlert	0x006aaf20	3	yes		debug+ghidra+symbols			0	0	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleKilledTarget	0x006aaf30	283	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleUnitMateFiredWeapon	0x006ab080	3	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handlePlayerOrder	0x006ab090	37	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleNoMovePath	0x006ab0c0	36	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::handleGateClosing	0x006ab0f0	3	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::missionLog	0x006ab100	140	yes		debug+ghidra+symbols			0	0				5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::calcRank	0x006ab190	105	yes		debug+ghidra+symbols			2	2	test_missionres, test_mover_paths			5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::loadBrainParameters	0x006ab200	844	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			5ef23e3 MC1-369	MC1-369
+Object	MechWarriorManager::destroy	0x006ab560	162	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarriorManager::init	0x006ab610	73	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarriorManager::set	0x006ab660	19	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+Object	MechWarriorManager::get	0x006ab680	16	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_bridges_bounds, test_hook_wiring, test_mcgpak and 4 more	5ef23e3 MC1-369	MC1-369
+Object	WarriorStatusWindow::init	0x006ab690	45	yes		debug+ghidra+symbols			1	1			test_gvupdate_bounds, test_mechrender_bounds	5ef23e3 MC1-369	MC1-369
+Object	WarriorStatusWindow::handleEvent	0x006ab6c0	16	yes		debug+ghidra+symbols	WarriorStatusWindow[21]		0	0			test_gvupdate_bounds, test_mechrender_bounds	5ef23e3 MC1-369	MC1-369
+Object	WarriorStatusWindow::resize	0x006ab6d0	20	yes		debug+ghidra+symbols	WarriorStatusWindow[8]		0	0			test_gvupdate_bounds, test_mechrender_bounds	5ef23e3 MC1-369	MC1-369
+Object	WarriorStatusWindow::display	0x006ab6f0	214	yes		debug+ghidra+symbols	WarriorStatusWindow[50]		0	0			test_gvupdate_bounds, test_mechrender_bounds	5ef23e3 MC1-369	MC1-369
+Object	WarriorStatusWindow::draw	0x006ab7d0	75	yes		debug+ghidra+symbols	WarriorStatusWindow[16]		0	0			test_gvupdate_bounds, test_mechrender_bounds	5ef23e3 MC1-369	MC1-369
 Appear	Appearance::operator_new	0x006ab820	33	yes		debug+ghidra+symbols			18	18	test_appearance_render		test_gui		MC1-385
 Appear	Appearance::operator_delete	0x006ab850	31	yes		debug+ghidra+symbols			8	8		test_appearance_render	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-385
 Appear	Appearance::getScreenPos	0x006ab870	201	yes		debug+ghidra+symbols			2	2	test_appearance_render		test_bridges_bounds		MC1-385
@@ -3429,12 +3429,12 @@ Vfx	AG_shape_draw	0x006b7f00	1213	yes		debug+ghidra+symbols			17	17	test_sprites
 Vfx	AG_shape_lookaside	0x006b83c0	13	yes		debug+ghidra+symbols			5	5	test_drawlist, test_sprites		test_shape_bounds		MC1-386
 Vfx	AG_shape_translate_draw	0x006b83d0	1501	yes		debug+ghidra+symbols			5	5	test_sprites		test_shape_bounds		MC1-386
 Vfx	_VFX_nTile_draw	0x006b89b0	869	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds		MC1-386
-ai	GeneralOrder::operator_new	0x006b8d20	20	yes		debug+ghidra+symbols			0	0			test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-369
-ai	GeneralOrder::operator_delete	0x006b8d40	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-369
-ai	GeneralOrder::init	0x006b8d60	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-369
-ai	GeneralOrder::init	0x006b8d90	145	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-369
-ai	GeneralOrder::execute	0x006b8e30	77	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-369
-ai	GeneralOrder::destroy	0x006b8e80	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-369
+ai	GeneralOrder::operator_new	0x006b8d20	20	yes		debug+ghidra+symbols			0	0			test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	5ef23e3 MC1-369	MC1-369
+ai	GeneralOrder::operator_delete	0x006b8d40	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
+ai	GeneralOrder::init	0x006b8d60	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	5ef23e3 MC1-369	MC1-369
+ai	GeneralOrder::init	0x006b8d90	145	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	5ef23e3 MC1-369	MC1-369
+ai	GeneralOrder::execute	0x006b8e30	77	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	5ef23e3 MC1-369	MC1-369
+ai	GeneralOrder::destroy	0x006b8e80	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	5ef23e3 MC1-369	MC1-369
 ai	worldCoordToMapCoord	0x006b8eb0	115	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
 ai	worldCoordToMapTile	0x006b8f30	55	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
 ai	worldCoordToMapCell	0x006b8f70	55	yes		debug+ghidra+symbols			7	7	terrain				MC1-370
@@ -3591,31 +3591,31 @@ Lib	PriorityQueue::remove	0x006c53b0	88	yes		debug+ghidra+symbols			3	3	test_pqu
 Lib	PriorityQueue::change	0x006c5410	56	yes		debug+ghidra+symbols			5	5	test_pqueue				MC1-384
 Lib	PriorityQueue::find	0x006c5450	40	yes		debug+ghidra+symbols			5	5	test_pqueue				MC1-384
 Lib	PriorityQueue::destroy	0x006c5480	29	yes		debug+ghidra+symbols			1	1	test_movemap, test_pqueue		test_pqueue_bounds		MC1-384
-ai	TacticalOrder::operator_new	0x006c54a0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-369
-ai	TacticalOrder::operator_delete	0x006c54c0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-369
-ai	TacticalOrder::init	0x006c54e0	43	yes		debug+ghidra+symbols			40	40	test_iface, test_mover_paths		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-369
-ai	TacticalOrder::init	0x006c5510	202	yes		debug+ghidra+symbols			27	27	test_abl_game, test_iface, test_mover_paths		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-369
-ai	TacticalOrder::initWayPath	0x006c55e0	111	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds		MC1-369
-ai	TacticalOrder::getWayPoint	0x006c5650	55	yes		debug+ghidra+symbols			9	9	test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-ai	TacticalOrder::setWayPoint	0x006c5690	38	yes		debug+ghidra+symbols			10	10	test_mover_paths		test_mover_bounds, test_warrior_bounds		MC1-369
-ai	TacticalOrder::addWayPoint	0x006c56c0	93	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds		MC1-369
-ai	TacticalOrder::getRamTarget	0x006c5720	25	yes		debug+ghidra+symbols			3	3	test_mover_paths				MC1-369
-ai	TacticalOrder::getJumpTarget	0x006c5740	16	yes		debug+ghidra+symbols			3	3	test_mover_paths				MC1-369
-ai	TacticalOrder::isGroupOrder	0x006c5750	4	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-ai	TacticalOrder::isCombatOrder	0x006c5760	22	yes		debug+ghidra+symbols			9	9	test_mover_paths				MC1-369
-ai	TacticalOrder::isMoveOrder	0x006c5780	22	yes		debug+ghidra+symbols			6	6	test_mover_paths				MC1-369
-ai	TacticalOrder::isWayPathOrder	0x006c57a0	22	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-ai	TacticalOrder::isJumpOrder	0x006c57c0	22	yes		debug+ghidra+symbols			2	2	test_mover_paths				MC1-369
-ai	TacticalOrder::setId	0x006c57e0	76	yes		debug+ghidra+symbols			4	4	test_mover_paths				MC1-369
-ai	TacticalOrder::getParamData	0x006c5830	323	yes		debug+ghidra+symbols			2	2	test_abl_game, test_mover_paths				MC1-369
-ai	TacticalOrder::pack	0x006c59a0	426	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds		MC1-369
-ai	TacticalOrder::unpack	0x006c5c50	727	yes		debug+ghidra+symbols			6	6	test_mover_paths				MC1-369
-ai	TacticalOrder::setGroupFlag	0x006c5f60	52	yes		debug+ghidra+symbols			1	1	test_mover_paths				MC1-369
-ai	TacticalOrder::getGroup	0x006c5fa0	137	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds		MC1-369
-ai	TacticalOrder::execute	0x006c6030	2785	yes		debug+ghidra+symbols			3	3	warrior		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-369
-ai	TacticalOrder::status	0x006c6b80	3538	yes		debug+ghidra+symbols			13	13	test_abl_game, warrior		test_launcher, test_warrior_bounds		MC1-369
-ai	TacticalOrder::destroy	0x006c7a30	1	yes		debug+ghidra+symbols			48	48	test_iface, test_mover_paths		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-369
-ai	DoRefit	0x006c7a40	1355	yes		debug+ghidra+symbols			2	2	test_refit, test_refit_direct		test_warrior_bounds		MC1-369
+ai	TacticalOrder::operator_new	0x006c54a0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::operator_delete	0x006c54c0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::init	0x006c54e0	43	yes		debug+ghidra+symbols			40	40	test_iface, test_mover_paths		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::init	0x006c5510	202	yes		debug+ghidra+symbols			27	27	test_abl_game, test_iface, test_mover_paths		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::initWayPath	0x006c55e0	111	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::getWayPoint	0x006c5650	55	yes		debug+ghidra+symbols			9	9	test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::setWayPoint	0x006c5690	38	yes		debug+ghidra+symbols			10	10	test_mover_paths		test_mover_bounds, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::addWayPoint	0x006c56c0	93	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::getRamTarget	0x006c5720	25	yes		debug+ghidra+symbols			3	3	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::getJumpTarget	0x006c5740	16	yes		debug+ghidra+symbols			3	3	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::isGroupOrder	0x006c5750	4	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::isCombatOrder	0x006c5760	22	yes		debug+ghidra+symbols			9	9	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::isMoveOrder	0x006c5780	22	yes		debug+ghidra+symbols			6	6	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::isWayPathOrder	0x006c57a0	22	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::isJumpOrder	0x006c57c0	22	yes		debug+ghidra+symbols			2	2	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::setId	0x006c57e0	76	yes		debug+ghidra+symbols			4	4	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::getParamData	0x006c5830	323	yes		debug+ghidra+symbols			2	2	test_abl_game, test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::pack	0x006c59a0	426	yes		debug+ghidra+symbols			4	4	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::unpack	0x006c5c50	727	yes		debug+ghidra+symbols			6	6	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::setGroupFlag	0x006c5f60	52	yes		debug+ghidra+symbols			1	1	test_mover_paths			5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::getGroup	0x006c5fa0	137	yes		debug+ghidra+symbols			1	1	test_mover_paths		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::execute	0x006c6030	2785	yes		debug+ghidra+symbols			3	3	warrior		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::status	0x006c6b80	3538	yes		debug+ghidra+symbols			13	13	test_abl_game, warrior		test_launcher, test_warrior_bounds	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::destroy	0x006c7a30	1	yes		debug+ghidra+symbols			48	48	test_iface, test_mover_paths		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	5ef23e3 MC1-369	MC1-369
+ai	DoRefit	0x006c7a40	1355	yes		debug+ghidra+symbols			2	2	test_refit, test_refit_direct		test_warrior_bounds	5ef23e3 MC1-369	MC1-369
 iface	mechIconHandleEvent	0x006c7f90	1949	yes		debug+ghidra+symbols			0	0	test_iface		test_iface_bounds		MC1-388
 iface	InterfaceObject::GetCommandParser	0x006c87e0	4	apart	inline, from a header (iface.h): folded into its callers	debug+ghidra+symbols		mechIconHandleEvent (ported), InterfaceObject::handleEvent (ported)	2	2					
 iface	PaintSelBox	0x006c87f0	134	yes		debug+ghidra+symbols			0	0			test_iface_bounds		MC1-388

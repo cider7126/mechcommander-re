@@ -494,6 +494,81 @@ TEST(warrior_vector_offset_endless_distance) {
   EXPECT(r.x > World::at(10, 14).x && r.x < World::at(10, 17).x);
 }
 
+// The step's x as the original's: the difference and the length unrounded (x87, 0x6a55c8 to 0x6a5631), the y a float.
+TEST(warrior_vector_offset_x_step_is_not_rounded) {
+  World world;
+  for (int32_t i = 0; i < World::N * World::N; i++) world.map->map[i].word0 |= 0xffffc000u;
+  world.map->map[10 * World::N + 10].word0 &= 0x3fffu;
+  // (points where a step rounded to a float lands elsewhere, found by search)
+  const float cases[3][4] = {{-6318.8701171875f, 6368.1767578125f, -4498.138671875f, 4275.0556640625f},
+                             {-6331.94091796875f, 6375.85205078125f, -4577.79931640625f, 4229.431640625f},
+                             {-6371.22412109375f, 6298.45703125f, -4533.50390625f, 4272.1845703125f}};
+  for (const auto& c : cases) {
+    const float fx = c[0], fy = c[1], tx = c[2], ty = c[3];
+    int32_t row = 0, col = 0, cellRow = 0, cellCol = 0;
+    GameMap->worldToMapPos(vector_3d{fx, fy, 0.0f}, row, col, cellRow, cellCol);
+    EXPECT(row == 10 && col == 10);
+    double across = double(tx) - double(fx);
+    float dy = ty - fy;
+    const double len = std::sqrt(double(dy) * dy + across * across);
+    across /= len;
+    dy = float(double(dy) / len);
+    const float scale = float(double(Terrain::metersPerVertexDivMAPCELL_DIM) * 0.5);
+    const float sx = float(across * double(scale)), sy = float(double(dy) * double(scale));
+    const vector_3d r = vectorOffset(vector_3d{fx, fy, 0.0f}, vector_3d{tx, ty, 0.0f}, 0);
+    float x = fx, y = fy;
+    bool on = false;
+    for (int32_t k = 0; k < 40 && !on; ++k) {
+      x = sx + x, y = sy + y;
+      on = r.x == x && r.y == y;
+    }
+    EXPECT(on);
+  }
+}
+
+// The withdrawal's walk tests its distance unrounded (0x6a5b0a), the first one as a float (0x6a59c4): a range the
+// distance rounds up to is one step short of it, so the walk takes one more.
+TEST(warrior_withdraw_goal_walk_compares_unrounded) {
+  World world;
+  Pilot p, q;
+  Unit me(p.w, 10, 10), enemy(q.w, 11, 11);
+  static Mover* them;
+  them = enemy.m;
+  enemy.m->position = vector_3d{me.m->position.x - 3.0f, me.m->position.y + 4.0f, 0.0f};  // (within every range)
+  Team mine, other;
+  int32_t roster[1] = {7};
+  other.rosterSize = 1, other.roster = roster;
+  const TeamHooks savedTeamHooks = teamHooks;
+  teamHooks.moverFromPartId = [](int32_t id) -> GameObject* { return id == 7 ? them : nullptr; };
+  Team* const savedIS = innerSphereTeam;
+  Team* const savedClan = clanTeam;
+  innerSphereTeam = &mine, clanTeam = &other;
+  p.w->team = &mine;
+  const vector_3d away = other.calcEscapeVector(me.m, 1.0e6f);
+  const float scale = float(double(Terrain::metersPerVertexDivMAPCELL_DIM) * 0.5);
+  const vector_3d step{away.x * scale, away.y * scale, away.z * scale};
+  const vector_3d start = me.m->position;
+  vector_3d cur = start, points[8];
+  double gone[8];
+  for (int32_t k = 0; k < 8; ++k) {
+    points[k] = cur;
+    const vector_3d d{cur.x - start.x, cur.y - start.y, cur.z - start.z};
+    gone[k] = std::sqrt(double(d.z) * d.z + double(d.y) * d.y + double(d.x) * d.x) * double(metersPerWorldUnit);
+    cur = vector_3d{cur.x + step.x, step.y + cur.y, step.z + cur.z};
+  }
+  int32_t tried = 0;
+  for (int32_t k = 1; k < 7; ++k) {
+    const float range = float(gone[k]);
+    if (!(double(range) > gone[k])) continue;
+    ++tried;
+    const vector_3d r = p.w->calcWithdrawGoal(range);
+    EXPECT(r.x == points[k + 1].x && r.y == points[k + 1].y);
+  }
+  EXPECT(tried > 0);
+  innerSphereTeam = savedIS, clanTeam = savedClan, teamHooks = savedTeamHooks;
+  other.roster = nullptr, other.rosterSize = 0;
+}
+
 // An order with no heap: the original's new called through address 0. The port's hands back none.
 TEST(warrior_order_new_without_a_heap) {
   World world;
