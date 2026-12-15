@@ -57,6 +57,7 @@ fx.SIZES.update({GATE: 0x100})
 fx.APPEARANCE_AT.update({GATE: 0x88})
 fx.DELETING_DTOR.update({GATE: 0x006659b0})
 PACKET_KIND = {GATE: 0x16, FIRE: 5}
+NAN_RNG = random.Random(373)  # (NaN draws on their own: the rounds' sequence kept)
 FUNCTIONS = {0: 0x00665d70, 1: 0x00666cf0, 2: 0x00665d00, 3: 0x00665970, 5: 0x00666ac0, 6: 0x00665990,
              7: 0x00667240, 8: 0x006658e0, 9: 0x006658f0, 10: 0x00666b20, 11: 0x00665960, 12: 0x00665be0,
              13: 0x00665cf0, 14: 0x00666c10, 15: 0x00666180, 16: 0x00666060, 17: 0x006672b0, 19: 0x00666ab0,
@@ -274,6 +275,8 @@ class Gates(TerrObjs):
             level = s32(o.r32(o.r32(addr + 0x14) + 0x30))
             struct.pack_into('<f', img, 0x48, f32(r.choice((0.0, 1.0, level - 0.5, float(level),
                                                             r.uniform(0, level + 10)))))  # damage
+        if NAN_RNG.random() < 0.05:  # (handleWeaponHit's 0x41 level test, MC1-373)
+            struct.pack_into('<f', img, 0x48, float('nan'))
         struct.pack_into('<2f', img, 0x54, f32(r.uniform(-50, 700)), f32(r.uniform(-50, 500)))  # screenPos
         struct.pack_into('<i', img, 0x60, r.choice((self.turn, self.turn - 1, 0)))  # windowsVisible
         struct.pack_into('<i', img, 0x84, r.choice((0, 0, 0, 0, 1)))  # justCreated

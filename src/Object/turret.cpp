@@ -365,8 +365,9 @@ int32_t Turret::handleWeaponHit(_WeaponShotInfo* shot, int32_t addMultiplayChunk
     puffs->setOwner(this);
     puffs->setOwnerPosition(position);
     puffs->update();
-    smokeTime = float(double(smokeTime) - double(shell.frameLength));
-    if (!(double(smokeTime) > -30.0)) {
+    const double left = double(smokeTime) - double(shell.frameLength);
+    smokeTime = float(left);
+    if (!(left > -30.0)) {  // 0x6a16a5: unrounded
       delete puffs;
       smoke = nullptr;
     }

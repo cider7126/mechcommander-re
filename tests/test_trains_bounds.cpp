@@ -2,6 +2,7 @@
 // train it freed, the port's guards (FIX (A), docs/fixes.md). Each runs a case the original would take out of
 // bounds; under the address sanitizer, a read or write past our memory (or of a freed train) fails the run.
 #include <cstdint>
+#include <limits>
 #include <cstdlib>
 #include <filesystem>
 #include <new>
@@ -22,6 +23,7 @@
 #include "Terrain/terrain.h"
 #include "ai/move.h"
 #include "check.h"
+#include "crt/rand.h"
 #include "fixes/fixes.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
@@ -391,4 +393,25 @@ TEST(trains_with_the_heap_full) {
   systemHeap = &world.sys;
   delete train;
   tiny.destroy();
+}
+
+// A NaN derail angle turns the car as a negative one (0x69b83d: C0), not as 0 (MC1-373): with the same draws, the
+// same frame.
+TEST(trains_derail_nan_angle) {
+  World world;
+  auto turned = [&world](float angle) {
+    auto* train = new Train;
+    TrainCar* car = world.car(0, 0);
+    EXPECT(train->AddCar(car) == 1);
+    crt_srand(7);
+    car->derail(angle);
+    EXPECT(car->derailed == 1);
+    delete train;
+    return car->frame;
+  };
+  const frame_of_ref nan = turned(std::numeric_limits<float>::quiet_NaN());
+  const frame_of_ref negative = turned(-5.0f);
+  const frame_of_ref zero = turned(0.0f);
+  EXPECT(nan.i.x == negative.i.x && nan.i.y == negative.i.y && nan.j.x == negative.j.x && nan.j.y == negative.j.y);
+  EXPECT(nan.i.x != zero.i.x || nan.i.y != zero.i.y);
 }

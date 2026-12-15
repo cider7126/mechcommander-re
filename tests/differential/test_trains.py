@@ -58,6 +58,7 @@ fx.SIZES[TRAIN] = 0xd4
 fx.APPEARANCE_AT[TRAIN] = 0x88
 fx.DELETING_DTOR[TRAIN] = 0x0069a310
 PACKET_KIND = 0x14
+NAN_RNG = random.Random(373)  # (NaN draws on their own: the rounds' sequence kept)
 FUNCTIONS = {0: 0x0069ad10, 1: 0x0069af10, 2: 0x0069ac60, 4: 0x0069a300, 14: 0x0069a230, 15: 0x0069a290,
              30: 0x0069a830, 31: 0x0069b300, 32: 0x0069be10, 33: 0x0069bc50, 34: 0x0069ab70, 35: 0x0069ab50,
              36: 0x0069b3e0, 37: 0x0069baa0, 41: 0x0069a2f0}
@@ -320,7 +321,11 @@ class Trains(Shots):
             struct.pack_into('<f', img, 0xb0, f32(r.uniform(-30, 30)))
         if r.random() < 0.3:
             struct.pack_into('<f', img, 0xc4, f32(r.choice((0.0, r.uniform(0, 60)))))
+        if NAN_RNG.random() < 0.05:  # (update's derail tests, MC1-373)
+            struct.pack_into('<f', img, 0xc4, float('nan'))
         struct.pack_into('<f', img, 0xc8, f32(r.uniform(-180, 180)))
+        if NAN_RNG.random() < 0.05:  # (derail's C0 speed and angle tests, MC1-373)
+            struct.pack_into('<f', img, NAN_RNG.choice((0xb0, 0xc8)), float('nan'))
         struct.pack_into('<i', img, 0xc0, r.choice((0, 0, 0, 1)))
         struct.pack_into('<i', img, 0xcc, r.choice((-1, -1, -1, r.randrange(0, 40))))
         return bytes(img)
@@ -689,6 +694,8 @@ class Trains(Shots):
             w[4] = f32(r.choice((0.0, r.uniform(-50, 50), 45.0, -45.0)))
         if r.random() < 0.2:
             w[1], w[2], w[3] = f32(r.uniform(-2, 6)), f32(r.uniform(-1, 3)), f32(r.uniform(0, 60))
+        if NAN_RNG.random() < 0.05:  # (Update's C0 and C3 speed tests, MC1-373)
+            w[NAN_RNG.choice((0, 4))] = float('nan')
         w[5] = direction if direction is not None else (r.choice(DIRECTIONS) if r.random() < 0.9 else
                                                         r.randrange(-200, 200))
         o.write(a + 8, struct.pack('<5fi', *w))
@@ -930,6 +937,8 @@ def main():
                 args = (block, chunk)
             elif fn == 32:
                 angle, dist, flags = f32(rng.uniform(-360, 360)), f32(rng.uniform(-20, 30)), rng.randrange(0, 4)
+                if NAN_RNG.random() < 0.05:  # (the C3 length and step tests, MC1-373)
+                    angle, dist = NAN_RNG.choice(((float('nan'), dist), (angle, float('nan'))))
                 words[:3] = [bits(angle), bits(dist), flags]
                 args = (o.alloc(12), bits(angle), bits(dist), flags)
             elif fn == 33:

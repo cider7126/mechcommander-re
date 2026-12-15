@@ -17,12 +17,15 @@
 #include "Lib/writefolder.h"
 #include "Object/gameobj.h"
 #include "Object/objblck.h"
+#include "Object/smoke.h"
+#include "Object/smokmgr.h"
 #include "Object/team.h"
 #include "Object/turret.h"
 #include "Object/wchunk.h"
 #include "Sound/soundsys.h"
 #include "Terrain/terrain.h"
 #include "check.h"
+#include "gui/asystem.h"
 #include "gui/events.h"
 #include "main.h"
 #include "network/multplyr.h"
@@ -304,4 +307,34 @@ TEST(turrets_placed_on_roster) {
   EXPECT(player.numTurrets == 2 && a->rosterIndex == 0 && b->rosterIndex == 1);
   EXPECT(player.turretRoster[1] == b);
   events.MPlayer = nullptr;
+}
+
+// A destroyed turret's smoke whose time left is above -30 by less than a float's step: kept (0x6a16a5 compares the
+// unrounded difference, MC1-373); the next hit takes it below and lets the smoke go.
+TEST(turrets_smoke_time_unrounded) {
+  World world;
+  TurretType type;
+  turretType(type);
+  auto* t = world.turret(&type, 0, 0);
+  SmokeManager* savedManager = smokeManager;
+  SmokeManager manager;
+  manager.objectHeap = &world.cache;
+  smokeManager = &manager;
+  SmokeType smokeType;
+  auto* smoke = new (0xb4u) Smoke;
+  EXPECT(smoke != nullptr);
+  smoke->objectType = &smokeType;
+  smoke->starting = 0;
+  t->smoke = smoke;
+  t->smokeTime = -29.0f;
+  const float savedFrame = shell.frameLength;
+  shell.frameLength = 1.0f - 0x1p-22f;  // (-30 + 2^-22: a float rounds it to -30)
+  _WeaponShotInfo shot;
+  shot.init(nullptr, -1, 25.0f, 0, 0.0f);
+  EXPECT(t->handleWeaponHit(&shot, 0) == 0);
+  EXPECT(t->smoke == smoke && t->smokeTime == -30.0f);
+  EXPECT(t->handleWeaponHit(&shot, 0) == 0);
+  EXPECT(t->smoke == nullptr);
+  shell.frameLength = savedFrame;
+  smokeManager = savedManager;
 }

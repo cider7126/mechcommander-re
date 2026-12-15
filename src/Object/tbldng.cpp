@@ -325,7 +325,7 @@ int32_t TreeBuilding::handleWeaponHit(_WeaponShotInfo* shot, int32_t addMultipla
   const float total = float(double(getDamage()) + shot->damage);
   setDamage(total);
   hit = 1;
-  if (!(float(int32_t(type->dmgLevel)) <= total) || fallen != 0 || falling != 0) return 0;
+  if (float(int32_t(type->dmgLevel)) > total || fallen != 0 || falling != 0) return 0;  // 0x696e69
   falling = 1;
   field24 = 0;
   status = 2;

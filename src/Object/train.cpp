@@ -25,6 +25,7 @@
 #include "Terrain/terrain.h"
 #include "Vfx/vfx.h"
 #include "ai/move.h"
+#include "crt/x87cmp.h"
 #include "crt/acos.h"
 #include "fixes/fixes.h"
 #include "gui/asystem.h"
@@ -177,13 +178,13 @@ void Train::Update() {
           if (s > targetSpeed) s = targetSpeed;
           if (s > maxSpeed) s = maxSpeed;
         }
-      } else if (targetSpeed < s) {
+      } else if (x87Below(double(targetSpeed), double(s))) {  // 0x69934f
         if (s > 0.0f) {
           s = float(s - fl * decel);
           if (s < 0.0f) s = 0.0f;
         } else {
           s = float(s - fl * accel);
-          if (s < targetSpeed) s = targetSpeed;
+          if (x87Below(double(s), double(targetSpeed))) s = targetSpeed;  // 0x69937f
           if (-s > maxSpeed) s = -maxSpeed;
         }
       }
@@ -209,7 +210,7 @@ void Train::Update() {
   }
   speed = s;
   float dx = 0.0f, dy = 0.0f, dz = 0.0f;
-  if (s != 0.0f) {
+  if (!x87Equal(double(s), 0.0)) {  // 0x699489
     const float k = float(-(double(worldUnitsPerMeter) * s));
     frame_of_ref f = head->car->getFrame();
     turn45(f);
@@ -248,9 +249,9 @@ int32_t Train::AddCar(TrainCar* car) {
     vector_3d at = last->car->getPosition();
     turn45(f);
     if (std::fabs(f.j.x) <= std::fabs(f.j.y)) {
-      at.y = f.j.y <= 0.0f ? at.y - carOffset : carOffset + at.y;
+      at.y = !(f.j.y > 0.0f) ? at.y - carOffset : carOffset + at.y;  // 0x699e5e
     } else {
-      at.x = f.j.x <= 0.0f ? at.x - carOffset : carOffset + at.x;
+      at.x = !(f.j.x > 0.0f) ? at.x - carOffset : carOffset + at.x;  // 0x699e32
     }
     car->setPosition(at);
     last->next = entry;
@@ -321,10 +322,11 @@ void Train::RecalcInfo() {
     for (TrainListEntry* e = head; e != nullptr; e = e->next) {
       if (accel < e->car->GetMaxAccel()) accel = e->car->GetMaxAccel();
       if (decel < e->car->GetMaxDecel()) decel = e->car->GetMaxDecel();
-      if (e->car->GetMaxSpeed() < maxSpeed) maxSpeed = e->car->GetMaxSpeed();
+      if (x87Below(double(e->car->GetMaxSpeed()), double(maxSpeed))) maxSpeed = e->car->GetMaxSpeed();  // 0x69a03e
     }
   }
-  if (maxSpeed < std::fabs(targetSpeed)) targetSpeed = targetSpeed > 0.0f ? maxSpeed : -maxSpeed;
+  if (x87Below(double(maxSpeed), double(std::fabs(targetSpeed))))  // 0x69a062
+    targetSpeed = targetSpeed > 0.0f ? maxSpeed : -maxSpeed;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0069a0a0 ?GetTotalTonnage@Train@@QAEMXZ (Train::GetTotalTonnage)
@@ -495,8 +497,9 @@ int32_t TrainCar::update() {
   if (removed == 0) {
     auto* type = static_cast<TrainCarType*>(objectType);
     const int32_t health = type->damage;
-    if ((double(health / 2) <= damageTaken ||
-         (!(damageTaken < 10.0f) && damageTaken * 100.0 / health < double(RandomNumber(100)))) &&
+    if ((!(double(health / 2) > damageTaken) ||  // 0x69ad55
+         (!x87Below(double(damageTaken), 10.0) &&  // 0x69ad68
+          x87Below(damageTaken * 100.0 / health, double(RandomNumber(100))))) &&  // 0x69ad98
         derailed != 1) {
       damage = 0.0f;
       status = 2;
@@ -644,17 +647,17 @@ void TrainCar::derail(float angle) {
   derailed = 1;
   const int32_t roll = RandomNumber(100);
   Train* was = train;
-  const bool fast = !(std::fabs(was->speed) * 5.0 <= double(float(roll)));
+  const bool fast = std::fabs(was->speed) * 5.0 > double(float(roll));  // 0x69b75e
   if ((speed > 0.0f || fast) && entry->next != nullptr) {
     entry->next->car->derail(-angle);
-  } else if ((speed < 0.0f || fast) && entry->prev != nullptr) {
+  } else if ((x87Below(double(speed), 0.0) || fast) && entry->prev != nullptr) {  // 0x69b7a1
     entry->prev->car->derail(-angle);
   }
   // FIX (A): the car behind derailing first can split the train before this car and free it, when this car was
   if (trainIsLive(was)) was->RemoveCar(this, 0);
   frame_of_ref f = getFrame();
   double turn;
-  if (angle > 0.0f || angle < 0.0f) {
+  if (angle > 0.0f || x87Below(double(angle), 0.0)) {  // 0x69b804, 0x69b83d
     turn = -double(RandomNumber(50));
   } else {
     turn = 50.0 - double(RandomNumber(100));
@@ -809,7 +812,7 @@ vector_3d TrainCar::relativePosition(float angle, float distance, uint32_t flags
   float dirY = start.y - goal.y;
   const double rootLength = std::sqrt(double(dirY) * dirY + double(dirXf) * dirXf);
   const float length = float(rootLength);
-  if (rootLength != 0.0) {
+  if (!x87Equal(rootLength, 0.0)) {  // 0x69bfe7
     dirX = double(dirXf) / length;
     dirY = float(double(dirY) / length);
   }
@@ -817,7 +820,7 @@ vector_3d TrainCar::relativePosition(float angle, float distance, uint32_t flags
   const float stepX = float(dirX * step);
   const double stepYd = double(dirY) * step;
   const float stepY = float(stepYd);
-  if (std::sqrt(stepYd * stepY + double(stepX) * stepX) == 0.0) return {x0, y0, 0.0f};
+  if (x87Equal(std::sqrt(stepYd * stepY + double(stepX) * stepX), 0.0)) return {x0, y0, 0.0f};  // 0x69c036
   if (GameMap == nullptr) return {x0, y0, 0.0f};  // FIX (A): with no map the original read through address 0
   const float totalX = start.x - goal.x, totalY = start.y - goal.y;
   const float total = float(std::sqrt(double(totalY) * totalY + double(totalX) * totalX));
@@ -830,7 +833,7 @@ vector_3d TrainCar::relativePosition(float angle, float distance, uint32_t flags
     return (GameMap->cellAt(tileRow, tileCol).word0 & (0x4000u << (bit & 31))) >> ((bit + 0xe) & 31);
   };
   uint32_t set = lineBit(cur);
-  while ((toward ? set != 0 : set == 0) && walked < total) {
+  while ((toward ? set != 0 : set == 0) && x87Below(double(walked), double(total))) {  // 0x69c132, 0x69c205
     prev = cur;
     cur = {float(double(stepX) + cur.x), float(double(stepY) + cur.y)};
     const double ddx = double(cur.x) - goal.x, ddy = double(cur.y) - goal.y;
@@ -880,7 +883,7 @@ int32_t TrainCarType::handleCollision(GameObject* collidee, GameObject* collider
     return 0;
   }
   if (train == nullptr) return 0;  // FIX (A): no train
-  if (!(collider->getTonnage() < 20.0f)) train->speed = 0.0f;
+  if (!x87Below(double(collider->getTonnage()), 20.0)) train->speed = 0.0f;  // 0x69a5c8
   switch (collider->objectClass) {
     case 2:
     case 3:

@@ -58,6 +58,7 @@ fx.SIZES.update({BUILDING: 0x100, TBUILD: 0x138})
 fx.APPEARANCE_AT.update({BUILDING: 0x88, TBUILD: 0x88})
 fx.DELETING_DTOR.update({BUILDING: 0x00651c70, TBUILD: 0x006952d0})
 PACKET_KIND = {BUILDING: 1, TBUILD: 0x12, FIRE: 5}
+NAN_RNG = random.Random(373)  # (NaN draws on their own: the rounds' sequence kept)
 FUNCTIONS = {
     BUILDING: {0: 0x006520a0, 1: 0x006526f0, 2: 0x00652020, 3: 0x00651c10, 5: 0x006524a0, 6: 0x00651c50,
                7: 0x006535b0, 8: 0x00651b80, 9: 0x00651b90, 10: 0x00652500, 11: 0x00651c00, 12: 0x00651f90,
@@ -307,8 +308,12 @@ class Buildings(TerrObjs):
             struct.pack_into('<f', img, 0x38, f32(r.choice((20.0, 40.0, 60.0, r.uniform(0, 100)))))  # tonnage
         if r.random() < 0.3:
             struct.pack_into('<f', img, 0x48, f32(r.choice((0.0, 1.0, r.uniform(0, 30)))))  # damage
+        if NAN_RNG.random() < 0.05:  # (the hit tests' 0x41 level senses, MC1-373)
+            struct.pack_into('<f', img, 0x48, float('nan'))
         if r.random() < 0.2:
             struct.pack_into('<f', img, 0x50, f32(r.choice((0.0, r.uniform(0, 600)))))  # collisionFreeTime
+        if NAN_RNG.random() < 0.05:  # (handleCollision's C0 free-time test, MC1-373)
+            struct.pack_into('<f', img, 0x50, float('nan'))
         struct.pack_into('<2f', img, 0x54, f32(r.uniform(-50, 700)), f32(r.uniform(-50, 500)))  # screenPos
         img[0x5c] = (img[0x5c] & ~8) | (8 if r.random() < 0.15 else 0)  # captured
         struct.pack_into('<i', img, 0x60, r.choice((self.turn, self.turn - 1, self.turn - 3, 0)))  # windowsVisible

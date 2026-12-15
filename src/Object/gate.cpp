@@ -258,7 +258,7 @@ int32_t Gate::handleWeaponHit(_WeaponShotInfo* shot, int32_t addMultiplayChunk) 
   if (addMultiplayChunk != 0) sendWeaponHitChunk(this, shot, 0);
   const float total = float(double(getDamage()) + shot->damage);
   setDamage(total);
-  if (float(int32_t(static_cast<GateType*>(objectType)->dmgLevel)) <= total) destroyGate(0);
+  if (!(float(int32_t(static_cast<GateType*>(objectType)->dmgLevel)) > total)) destroyGate(0);  // 0x667288
   return 0;
 }
 

@@ -13,6 +13,7 @@
 #include "Lib/Heap.h"
 #include "Lib/Inifile.h"
 #include "Lib/aError.h"
+#include "crt/x87cmp.h"
 #include "Object/bridge.h"
 #include "Object/collsn.h"
 #include "Object/contact.h"
@@ -535,7 +536,8 @@ int32_t BuildingType::handleCollision(GameObject* collidee, GameObject* collider
     if (cls < 8 && cls != 7) {
       _WeaponShotInfo shot;
       shot.init(nullptr, -1, 10.0f, 0, 0.0f);
-      if (!(collider->getCollisionFreeTime() < events.scenarioTime)) collidee->handleWeaponHit(&shot, multiplayer());
+      if (!x87Below(double(collider->getCollisionFreeTime()), double(events.scenarioTime)))  // 0x651fd9
+        collidee->handleWeaponHit(&shot, multiplayer());
     }
   }
   return 1;

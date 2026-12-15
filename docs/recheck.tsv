@@ -1260,3 +1260,194 @@ address	commit	story	found
 0x00693b80	c70a64c	MC1-372	ok: totalSmokes counted, the smoke manager's object heap, as the port
 0x00694610	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
 0x00694940	c70a64c	MC1-372	ok: MaxSmokeSpheres puffs from the manager, each cleared with the type's shape, class 0x11, depth -200, as the port
+0x00651a20	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the port
+0x00651c70	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00651cc0	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x00651cd0	8bb9144	MC1-373	ok: every key, default and error return as the original; the burn level from the unsigned DmgLevel
+0x00651f90	8bb9144	MC1-373	fixed: the C0 free-time test (0x651fd9) skips the hit on a NaN time, as the original; port test building_compares_nan_collision_free_time (the differential test's colliders are buildings, which it passes by)
+0x00652010	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00652020	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006520a0	8bb9144	MC1-373	ok: the C3 offset tests (integers), the C0 extent and grid-radius tests, the C3 extent test as the port
+0x00652440	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006524a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00652500	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006525a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00652600	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00652610	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006526f0	8bb9144	MC1-373	ok: burnBuilding's 0x41 burn-time test (unrounded), drawBuildingBlip's 0x41 50 and 35 tonnage and 0.067 tests as the port
+0x00652d70	8bb9144	MC1-373	ok: the appearance, sensor and name let go as the original
+0x00652dd0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00652e10	8bb9144	MC1-373	ok: the 0x41 range > -1 test (buildingSensorData) as the port
+0x00652e90	8bb9144	MC1-373	ok: the 0x41 extent and range > -1 tests as the port
+0x00653170	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006531c0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00653210	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006535b0	8bb9144	MC1-373	ok: the C0 damage-level test as the port
+0x00653740	8bb9144	MC1-373	ok: every field it sets as the port
+0x00653850	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006538a0	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x006538b0	8bb9144	MC1-373	ok: every key, default (LightWallDmgLevel halving itself, as the original) and error return as the original; the edge shapes read as the original
+0x00653b60	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00653be0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00653bf0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00653e60	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00653ec0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00653f00	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00654340	8bb9144	MC1-373	ok: the C0 0.5 / 0x41 0.2 color tests and the C0 1.0 / 0x41 0.001 fill tests (a 0/0 share NaN included) as the port
+0x00654650	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x00654660	8bb9144	MC1-373	ok: the C3 damage-change test and the 0x41 level tests per kind as the port
+0x00654cf0	8bb9144	MC1-373	ok: its fields set as the original
+0x00654d30	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00654da0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00654e40	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00654ed0	8bb9144	MC1-373	ok: the 0x41 level tests per kind (NaN reaches it, as the port's !>) and the forest's second test (0x654f80: a fire made either way) as the port
+0x00655090	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006657f0	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the port
+0x006659b0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00665a00	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x00665a10	8bb9144	MC1-373	ok: every key, default and error return as the original (the three effect ids read unchecked: 0x665aa6, 0x665ab7, 0x665ac8)
+0x00665be0	8bb9144	MC1-373	ok: the C0 open-radius test against the unrounded square and the C0 1.2e8 test as the port
+0x00665cf0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00665d00	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00665d70	8bb9144	MC1-373	ok: its one compare is a C3 test on integers (0x665e37), as the port
+0x00666060	8bb9144	MC1-373	ok: the 0x41 reach-squared test as the port
+0x00666180	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00666ab0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00666ac0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00666b20	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00666c10	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00666cf0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00666fe0	8bb9144	MC1-373	ok: the appearance and name let go as the original
+0x00667020	8bb9144	MC1-373	ok: the C3 open-radius test (0x667118) and the 0x41 extent test as the port; the radius comes from the type file, whose reader makes no NaN
+0x00667200	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00667240	8bb9144	MC1-373	fixed: the 0x41 level test (0x667288) destroys on a NaN damage, as the original; test_gates draws NaN damage
+0x006672b0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0068d120	8bb9144	MC1-373	ok: its objects let go, then the heap and the packet file, as the original
+0x0068d180	8bb9144	MC1-373	ok: the packet file, heap (0x18 a packet + 0x5600), lists, 22000-byte buffer and vertex counts as the original; the bridges file: no file keeps the vertex list (0x68d389), none counted frees it (0x68d398), each bridge's fields, part id, starting damage and list as the original
+0x0068d720	8bb9144	MC1-373	ok: the two lists, the skipped type numbers, the unsigned vertex and block, the part id, each class's start (0x68d9cf to 0x68dad2) and the list each joins as the original
+0x0068dbc0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0068dc90	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0068dd90	8bb9144	MC1-373	ok: each block's two lists taken off the object list (head, tail, the one before) and deleted, as the original
+0x00694f50	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the port, the rest by the constructor's defaults
+0x00695320	8bb9144	MC1-373	ok: both shadows freed and cleared, as the original
+0x00695360	8bb9144	MC1-373	ok: every key, default and error return as the original (the three effect ids read unchecked, 0x6953cf to 0x6953f1), the shadows read as the original
+0x00695700	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695710	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695720	8bb9144	MC1-373	ok: the four C0 shadow-bounds tests differ from the port's only on a NaN screen position, which vertexProject (called first) never makes from a map vertex; left as the port
+0x00695900	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695960	8bb9144	MC1-373	ok: its one compare is a C3 test on integers (0x695a27), as the port
+0x00695c40	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695cb0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695cc0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695d20	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695e10	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00695ef0	8bb9144	MC1-373	ok: burnBuilding's and drawBuildingBlip's 0x41 tests as the port
+0x00696650	8bb9144	MC1-373	ok: the appearance, sensor and name let go as the original
+0x006966b0	8bb9144	MC1-373	ok: the 0x41 range > -1 test as the port
+0x00696730	8bb9144	MC1-373	ok: the 0x41 extent and range > -1 tests as the port
+0x006969c0	8bb9144	MC1-373	ok: the C3 zero-length test on whole-number offsets (never NaN) as the port
+0x00696e00	8bb9144	MC1-373	fixed: the 0x41 level test (0x696e69) goes on with a NaN damage, as the original; test_buildings draws NaN damage
+0x00698400	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the port
+0x006985c0	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x006985d0	8bb9144	MC1-373	ok: every key, default and error return as the original
+0x00698770	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006987e0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006987f0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00698860	8bb9144	MC1-373	ok: the C3 offset tests (integers), the C0 extent and grid-radius tests as the port
+0x00698be0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00698c40	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00698f30	8bb9144	MC1-373	ok: the appearance deleted and cleared, as the original
+0x00698f50	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00698f60	8bb9144	MC1-373	ok: the 0x41 extent test as the port
+0x00699080	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00699110	8bb9144	MC1-373	ok: the 0x41 clamp on the unrounded total as the port
+0x006991b0	8bb9144	MC1-373	ok: a systemHeap block, as the original; the live-train list beside it is the FIX (A) for derail's freed train (docs/fixes.md)
+0x006991d0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006991f0	8bb9144	MC1-373	ok: init, as the original
+0x00699200	8bb9144	MC1-373	ok: its places let go, head first, as the original
+0x00699210	8bb9144	MC1-373	ok: every field but the direction cleared, as the original
+0x00699230	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00699250	8bb9144	MC1-373	fixed: the C0 slow-down and floor tests (0x69934f, 0x69937f) and the C3 still test (0x699489) take the original's NaN senses; the other 0x41 and C0 tests were right; test_trains draws NaN speeds and targets, port test train_compares_nan_target_speed
+0x00699c20	8bb9144	MC1-373	fixed: a NaN heading takes the subtracting side (0x699e32, 0x699e5e: 0x41 tests), as the original; the |x| against |y| C0 test was right; port test train_compares_add_car_nan_heading
+0x00699ea0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x00699fc0	8bb9144	MC1-373	fixed: the C0 top-speed and target-clamp tests enter on NaN (0x69a03e, 0x69a062), as the original; the 0x41 accel and decel tests were right; port test train_compares_nan_target_speed
+0x0069a0a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069a0e0	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the port
+0x0069a310	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069a360	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x0069a370	8bb9144	MC1-373	ok: every key and error return as the original
+0x0069a580	8bb9144	MC1-373	fixed: the C0 tonnage test (0x69a5c8) leaves the speed on a NaN tonnage, as the original; port test train_compares_nan_tonnage_collider
+0x0069a7f0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069a830	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069a980	8bb9144	MC1-373	ok: its class, name copy, damage, tonnage and appearance as the original; the FIX (A) null-type and heap guards
+0x0069ab20	8bb9144	MC1-373	ok: the name freed and cleared, as the original
+0x0069ab50	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069ab70	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069ac60	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069ad10	8bb9144	MC1-373	fixed: a NaN damage taken derails (0x69ad55 0x41, 0x69ad68 C0, 0x69ad98 C0), as the original; test_trains draws NaN damage taken
+0x0069af10	8bb9144	MC1-373	ok: the 0x41 50 and 35 tonnage tests as the port
+0x0069b300	8bb9144	MC1-373	ok: the 0x41 damage tests as the port
+0x0069b3e0	8bb9144	MC1-373	fixed: the 0x41 fast test (0x69b75e), the C0 backward test (0x69b7a1) and the C0 angle test (0x69b83d) take the original's NaN senses; test_trains draws NaN speeds and hit angles, port test trains_derail_nan_angle
+0x0069baa0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069bc50	8bb9144	MC1-373	ok: the C3 length test and C0 cross test take NaN as the original (MC1-180)
+0x0069be10	8bb9144	MC1-373	fixed: the C3 length and step tests (0x69bfe7, 0x69c036) and the C0 walk test take the original's NaN senses; a NaN angle or distance now ends at the car, as the original; test_trains draws NaN angles and distances
+0x0069c310	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c320	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c330	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c340	8bb9144	MC1-373	ok: a systemHeap block, as the original
+0x0069c360	8bb9144	MC1-373	ok: freed to systemHeap, as the original
+0x0069c380	8bb9144	MC1-373	ok: init, as the original
+0x0069c390	8bb9144	MC1-373	ok: its three pointers cleared, as the original
+0x0069c3a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c3c0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c3e0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c400	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c440	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c480	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c4e0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c500	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the port
+0x0069c760	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069c7b0	8bb9144	MC1-373	ok: both shadows freed and cleared, as the original
+0x0069c7f0	8bb9144	MC1-373	ok: every key, default and error return as the original, the shadows read as the original
+0x0069ca10	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069cc20	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069cc30	8bb9144	MC1-373	ok: the four C0 shadow-bounds tests (bottom unrounded) as the port's >=
+0x0069ce00	8bb9144	MC1-373	ok: the C3 offset test (integers) and the C0 grid-radius test as the port
+0x0069d140	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069d1a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069d220	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069d650	8bb9144	MC1-373	ok: the appearance deleted and cleared, as the original
+0x0069d670	8bb9144	MC1-373	ok: its appearance made and checked, class and fields set as the original
+0x0069d770	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069d880	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069d960	8bb9144	MC1-373	ok: every field it sets (its asm stores) as the constructor's defaults
+0x0069db70	8bb9144	MC1-373	ok: an empty destroy, as the original
+0x0069db80	8bb9144	MC1-373	ok: every key, default and error return as the original (the effect ids defaulted on DmgLevelClosed's result, as the original)
+0x0069de70	8bb9144	MC1-373	ok: the C0 nearer tests (0x69df6b, 0x69dfd5) take NaN as the port
+0x0069e000	8bb9144	MC1-373	ok: answers 0, as the original
+0x0069e010	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069e080	8bb9144	MC1-373	ok: the C3 offset test (integers), the C0 reach test, the C0 -2 and 0x41 2 turn tests and the clamp (always the whole turn, NaN included) as the port
+0x0069e680	8bb9144	MC1-373	ok: the 0x41 ready-time test as the port
+0x0069e6b0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069e6e0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069e700	8bb9144	MC1-373	ok: the 0x41 range-class tests, the C0 weapon-range tests and the C3 still test as the port
+0x0069e850	8bb9144	MC1-373	ok: the C0 visual-radius test as the port
+0x0069e990	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069e9a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069e9d0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069e9f0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069ea50	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069eb20	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069eb50	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069edc0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x0069ee80	8bb9144	MC1-373	ok: the 0x41 drone start-time test, the C3 chance test (an integer) and markShotSeen's 0x41 sight tests as the port
+0x0069ff30	8bb9144	MC1-373	ok: markShotSeen's 0x41 sight tests as the port
+0x006a09a0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006a09c0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006a0a20	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006a0b10	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006a0bf0	8bb9144	MC1-373	ok: no float compares; its differential test passes on it
+0x006a0cd0	8bb9144	MC1-373	ok: drawTurretBlip's 0x41 50 and 35 tonnage tests as the port
+0x006a1290	8bb9144	MC1-373	ok: the appearance, the fire (its contact and owner cleared; only a fire is kept there) and the name let go as the original
+0x006a1300	8bb9144	MC1-373	ok: the C3 attack-radius and 0x41 extent tests as the port
+0x006a15c0	8bb9144	MC1-373	fixed: the 0x41 smoke-time test compares the unrounded difference (0x6a16a5), as the original; port test turrets_smoke_time_unrounded; the 0x41 level test was right
