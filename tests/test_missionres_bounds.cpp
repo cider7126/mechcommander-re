@@ -1,9 +1,11 @@
 // The mission results screen (docs/missionres.md) where the original reads or writes through address 0 or past its
 // memory: the port's guards (FIX (A), docs/fixes.md), which the differential test keeps clear of. Each runs a case the
 // original would take out of bounds; under the address sanitizer, a read or write past our memory fails the run.
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -24,6 +26,7 @@
 #include "Object/objque.h"
 #include "Sound/soundsys.h"
 #include "check.h"
+#include "crt/ftol.h"
 #include "gui/afont.h"
 #include "gui/aobject.h"
 #include "gui/aport.h"
@@ -671,4 +674,61 @@ TEST(missionres_objectives_full_table) {
     freeScreen(w, s);
   }
   events.scenario = nullptr;
+}
+
+namespace {
+// One counted pilot with these skills through a solo activate (a win: skills raised); its record's skills read back.
+struct SkillRun {
+  int32_t skills[4] = {};
+  float level[4] = {}, points[4] = {};
+  SkillRun(const float (&levels)[4], const float (&pointsIn)[4], float maxSkill) {
+    World w;
+    ArtFiles art(w.dir);
+    Team home;
+    home.alignment = 1;
+    homeTeam = &home;
+    Pilot pilot(&home, 1, 3);
+    for (int k = 0; k < 4; ++k) pilot.warrior->skillLevel[k] = levels[k], pilot.warrior->skillPoints[k] = pointsIn[k];
+    MechWarrior* table[2] = {nullptr, pilot.warrior};
+    Scenario scenario;
+    scenario.numWarriors = 1;
+    scenario.warriors = table;
+    events.scenario = &scenario;
+    events.scenarioResult = 5;
+    Solo = 0;
+    const float savedMax = MaxPilotSkill;
+    MaxPilotSkill = maxSkill;
+    auto* s = new MissionResultsScreen;
+    EXPECT(s->init() == 0);
+    EXPECT(s->activate() == 0);
+    EXPECT(s->pilotCount == 1);
+    if (s->pilots != nullptr) std::memcpy(skills, s->pilots[0].skills, sizeof skills);
+    for (int k = 0; k < 4; ++k) level[k] = pilot.warrior->skillLevel[k], points[k] = pilot.warrior->skillPoints[k];
+    MaxPilotSkill = savedMax;
+    w.screen->removeChild(s);
+    s->ended = 1;
+    s->destroy();
+    delete s;
+    events.scenario = nullptr;
+    homeTeam = nullptr;
+  }
+};
+}  // namespace
+
+// A record's skill is the level through _ftol (0x72ecb6: wraps); a NaN top skill raises (0x72ecf2: C0).
+TEST(missionres_activate_skill_ftol_and_nan_top) {
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  SkillRun run({3.0e9f, 1.0f, 2.0f, 2.0f}, {0.0f, 3.0f, 0.0f, 0.0f}, nan);
+  EXPECT(run.skills[0] == crt_ftol(3.0e9));
+  EXPECT(run.level[1] == 3.0f && run.points[1] == 0.0f);
+  SkillRun control({2.0f, 1.0f, 2.0f, 2.0f}, {0.0f, 3.0f, 0.0f, 0.0f}, 1.0f);  // (the control: none raised)
+  EXPECT(control.level[1] == 1.0f && control.points[1] == 0.0f);
+}
+
+// A NaN level is passed over (0x72eccc: C3), and NaN points stop the raising (0x72ecdf: C0).
+TEST(missionres_activate_nan_skill_stops) {
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  SkillRun run({2.0f, nan, 2.0f, 2.0f}, {0.0f, 5.0f, nan, 0.0f}, 80.0f);
+  EXPECT(run.skills[1] == 0 && std::isnan(run.level[1]));
+  EXPECT(run.level[2] == 2.0f && std::isnan(run.points[2]));
 }

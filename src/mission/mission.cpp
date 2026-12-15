@@ -15,6 +15,7 @@
 #include "Camera/camera.h"
 #include "Camera/viewwin.h"
 #include "crt/ftol.h"
+#include "crt/x87cmp.h"
 #include "crt/splitpath.h"
 #include "Lib/Cident.h"
 #include "Lib/File.h"
@@ -1371,7 +1372,7 @@ void MissionResultsScreen::drawPilots() {
     const int32_t x = row < 6 ? 0xe8 : 0x18a;
     const int32_t y = row < 6 ? row * 0x42 + 0x2c : row * 0x42 - 0x160;
     const int32_t status = pilot->field34;
-    const uint32_t statusText = status == 4 ? 0x356 : (pilot->wounds <= 0.0f ? 0x358 : 0x357);
+    const uint32_t statusText = status == 4 ? 0x356 : (x87BelowOrEqual(double(pilot->wounds), 0.0) ? 0x358 : 0x357);  // 0x72d9c2
     cLoadString(thisInstance, statusText, line, 0xfe);
     const int32_t textY = y + 3;
     aFont::writeString(guiFonts.whiteFont, port()->frame(), x + 3, textY, reinterpret_cast<uint8_t*>(line), -1);
@@ -1386,9 +1387,9 @@ void MissionResultsScreen::drawPilots() {
     int32_t barY = y + 0x18;
     for (const int32_t skill : skillOrder) {
       const int32_t start = record->skills[skill];
-      const int32_t scaledStart = int32_t(double(int32_t(double(start) - double(MinPilotSkill)) * 0x37) / range);
-      const int32_t now = int32_t(double(pilot->skillLevel[skill]));
-      const int32_t scaledNow = int32_t(double(int32_t(double(now) - double(MinPilotSkill)) * 0x37) / range);
+      const int32_t scaledStart = crt_ftol(double(crt_ftol(double(start) - double(MinPilotSkill)) * 0x37) / range);  // 0x72dbb3, 0x72dbc9
+      const int32_t now = crt_ftol(double(pilot->skillLevel[skill]));  // 0x72dbdb
+      const int32_t scaledNow = crt_ftol(double(crt_ftol(double(now) - double(MinPilotSkill)) * 0x37) / range);  // 0x72dbec, 0x72dc02
       PANE* pane = port()->frame();
       const int32_t right = x + 0x62;
       VFX_line_draw(pane, right, barY - 1, right, barY, 0, 0xe3);
@@ -1481,8 +1482,8 @@ void MissionResultsScreen::drawMPPilots(int32_t team) {
     const double range = double(MaxPilotSkill) - double(MinPilotSkill);
     int32_t barY = y + 0x17;
     for (const int32_t skill : skillOrder) {
-      const int32_t now = int32_t(double(pilot->skillLevel[skill]));
-      const int32_t scaled = int32_t(double(int32_t(double(now) - double(MinPilotSkill)) * 0x37) / range);
+      const int32_t now = crt_ftol(double(pilot->skillLevel[skill]));
+      const int32_t scaled = crt_ftol(double(crt_ftol(double(now) - double(MinPilotSkill)) * 0x37) / range);
       const int32_t end = x + 0x62 + scaled, stop = end - 2;
       VFX_line_draw(port()->frame(), x + 0x62, barY, x + 0x62, barY + 1, 0, 0xe3);
       VFX_line_draw(port()->frame(), x + 99, barY - 1, stop, barY - 1, 0, 0xe3);
@@ -1568,10 +1569,10 @@ void scoreMultiplayerPilot(PilotRecord* record, MechWarrior* pilot, Mover* mover
   }
   const MoverArmorLocation* const armor = static_cast<const MoverArmorLocation*>(mover->armor);
   for (int32_t i = 0; i < int8_t(mover->numArmorLocations); ++i)  // 0x72f109
-    record->score = int32_t(double(armor[i].max) - double(armor[i].cur) + double(record->score));
+    record->score = crt_ftol(double(armor[i].max) - double(armor[i].cur) + double(record->score));  // 0x72f136
   for (int32_t i = 0; i < mover->numBodyLocations; ++i) {  // 0x72f14d
     const MoverBodyLocation& b = mover->body[i];
-    record->score = int32_t((double(b.maxStructure) - double(b.curStructure)) * 2.0 + double(record->score));
+    record->score = crt_ftol((double(b.maxStructure) - double(b.curStructure)) * 2.0 + double(record->score));  // 0x72f18b
   }
 }
 }
@@ -1674,12 +1675,12 @@ int32_t MissionResultsScreen::activate() {
       for (int32_t k = 0; k < 4; ++k) {  // 0x72ecad
         float& level = w->skillLevel[k];
         float& points = w->skillPoints[k];
-        record->skills[k] = int32_t(level);
+        record->skills[k] = crt_ftol(level);  // 0x72ecb6
         if (events.scenarioResult > 3) {
           int32_t raised = 0;
-          while (level != 0.0f && !(points < level)) {
+          while (!x87Equal(double(level), 0.0) && !x87Below(double(points), double(level))) {  // 0x72eccc, 0x72ed11, 0x72ecdf
             points = points - level;
-            if (level < MaxPilotSkill && raised < 3) {
+            if (x87Below(double(level), double(MaxPilotSkill)) && raised < 3) {  // 0x72ecf2
               ++raised;
               level = level + 1.0f;
             }
@@ -1779,7 +1780,7 @@ int32_t MissionResultsScreen::activate() {
       aFont::writeString(guiFonts.medWhiteFont, port()->frame(), 0xcc, row[0], reinterpret_cast<uint8_t*>(line2), -1);
     }
     const double seconds = std::fmod(double(events.actualTime), 60.0);  // 0x72f5d1
-    std::snprintf(line, sizeof line, "%02i:%02i", int32_t(double(events.actualTime)) / 60, int32_t(seconds));
+    std::snprintf(line, sizeof line, "%02i:%02i", crt_ftol(double(events.actualTime)) / 60, crt_ftol(seconds));  // 0x72f5e2, 0x72f5d6
     aFont::writeString(guiFonts.medWhiteFont, port()->frame(), 0xb8, 0xa0, reinterpret_cast<uint8_t*>(line), -1);
     int16_t shown = 0;
     for (int32_t k = 0; k < 6; ++k) {  // 0x72f65a

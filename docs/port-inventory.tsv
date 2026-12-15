@@ -4,7 +4,7 @@ area	function	address	bytes	ported	reason	found_in	vtables	callers	ported_caller
 network	ShowConnectStatus	0x00601070	285	yes		debug+ghidra+symbols			0	0			test_gui		MC1-389
 network	DestroyConnectStatusWindow	0x00601190	153	yes		debug+ghidra+symbols			0	0			test_gui		MC1-389
 network	loadMultiplayerGameSystem	0x00601230	76	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-389
-network	WorldStateChunk::operator_new	0x00601280	55	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-389
+network	WorldStateChunk::operator_new	0x00601280	55	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-389
 network	WorldStateChunk::operator_delete	0x006012c0	56	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-389
 network	WorldStateChunk::buildMine	0x00601300	248	yes		debug+ghidra+symbols			1	1		test_gvupdate, test_mechupdate			MC1-389
 network	WorldStateChunk::buildTerrainFire	0x00601400	207	yes		debug+ghidra+symbols			1	1					MC1-389
@@ -53,7 +53,7 @@ network	MultiPlayerSystemCallback	0x00604560	250	yes		debug+ghidra+symbols			0	0
 network	MultiPlayerApplicationCallback	0x006046a0	1759	yes		debug+ghidra+symbols			0	0			test_hook_defaults, test_multiplayer_bounds		MC1-389
 network	MultiPlayerFileSentCallback	0x00604e20	5	yes		debug+ghidra+symbols			0	0					MC1-389
 network	MultiPlayerFileReceivedCallback	0x00604e30	5	yes		debug+ghidra+symbols			0	0					MC1-389
-network	MultiPlayer::operator_new	0x00604e40	55	yes		debug+ghidra+symbols			4	4	test_abl_debug_callback		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-389
+network	MultiPlayer::operator_new	0x00604e40	55	yes		debug+ghidra+symbols			4	4	test_abl_debug_callback		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-389
 network	MultiPlayer::operator_delete	0x00604e80	56	yes		debug+ghidra+symbols			9	10	test_abl_debug_callback, test_logistics_switch		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-389
 network	MultiPlayer::init	0x00604ec0	93	yes		debug+ghidra+symbols			4	4	test_abl_debug_callback		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-389
 network	MultiPlayer::init	0x00604f20	481	yes		debug+ghidra+symbols			4	4	test_abl_debug_callback		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-389
@@ -124,7 +124,7 @@ gui	aAnimation::destroy	0x006094e0	49	yes		debug+ghidra+symbols			4	4		test_logi
 gui	aAnimation::shapeTable	0x00609520	4	yes		debug+ghidra+symbols			0	0					MC1-387
 gui	aAnimation::loadShape	0x00609530	344	yes		debug+ghidra+symbols			1	1					MC1-387
 gui	aAnimation::width	0x00609690	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aAnimation::height	0x006096a0	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 2 more		MC1-387
+gui	aAnimation::height	0x006096a0	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
 gui	aAnimation::drawFrame	0x006096b0	35	yes		debug+ghidra+symbols			0	0					MC1-387
 gui	aAnimation::draw	0x006096e0	102	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
 gui	aAnimation::nextFrame	0x00609750	19	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more			MC1-387
@@ -176,7 +176,7 @@ gui	aFont::~aFont	0x0060a980	1	yes		debug+ghidra+symbols			1	1					MC1-387
 gui	aFont::init	0x0060a990	267	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
 gui	aFont::destroy	0x0060aaa0	29	yes		debug+ghidra+symbols			3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
 gui	aFont::load	0x0060aac0	27	yes		debug+ghidra+symbols			0	0			test_gui, test_mover_gs_bounds		MC1-387
-gui	aFont::height	0x0060aae0	17	yes		debug+ghidra+symbols			43	43	test_gui, test_ticker		test_gui, test_gvupdate_bounds, test_mechrender_bounds and 2 more		MC1-387
+gui	aFont::height	0x0060aae0	17	yes		debug+ghidra+symbols			43	43	test_gui, test_ticker		test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
 gui	aFont::width	0x0060ab00	106	yes		debug+ghidra+symbols			22	22	test_gui		test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
 gui	aFont::width	0x0060ab70	46	yes		debug+ghidra+symbols			3	3	test_gui		test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
 gui	aFont::writeChar	0x0060aba0	66	yes		debug+ghidra+symbols			2	2	test_gui				MC1-387
@@ -212,7 +212,7 @@ gui	aComboBox::draw	0x0060c2b0	24	yes		debug+ghidra+symbols	aComboBox[16]		0	0		
 gui	aComboBox::resize	0x0060c2d0	131	yes		debug+ghidra+symbols	aComboBox[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
 gui	aComboBox::ChangeItemString	0x0060c360	75	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui		MC1-387
 gui	aComboBox::SelectItem	0x0060c3b0	67	yes		debug+ghidra+symbols			0	0	test_widget_boxes				MC1-387
-gui	aPort::operator_new	0x0060c400	20	yes		debug+ghidra+symbols			17	17	test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-387
+gui	aPort::operator_new	0x0060c400	20	yes		debug+ghidra+symbols			17	17	test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
 gui	aPort::operator_delete	0x0060c420	20	yes		debug+ghidra+symbols			19	19		test_abl_debug_callback, test_abl_game, test_abl_run and 53 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
 gui	aPort::aPort	0x0060c440	26	yes		debug+ghidra+symbols			116	116	test_gui, test_logistics_dialogs, test_widgets				MC1-387
 gui	aPort::~aPort	0x0060c460	11	yes		debug+ghidra+symbols			123	123	test_logistics_dialogs, test_ticker				MC1-387
@@ -223,7 +223,7 @@ gui	aPort::destroy	0x0060ca70	86	yes		debug+ghidra+symbols	aPort[1]		2	2	test_ta
 gui	aPort::resize	0x0060cad0	108	yes		debug+ghidra+symbols	aPort[2]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
 gui	aPort::copyTo	0x0060cb40	84	yes		debug+ghidra+symbols			88	88		test_abl_game, test_abl_run, test_abl_run_cases and 73 more			MC1-387
 gui	aPort::width	0x0060cba0	4	yes		debug+ghidra+symbols			43	43		test_abl_debug_callback, test_abl_game, test_abl_run and 77 more	test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aPort::height	0x0060cbb0	4	yes		debug+ghidra+symbols			48	48		test_abl_debug_callback, test_abl_game, test_abl_run and 76 more	test_gui, test_gvupdate_bounds, test_mechrender_bounds and 2 more		MC1-387
+gui	aPort::height	0x0060cbb0	4	yes		debug+ghidra+symbols			48	48		test_abl_debug_callback, test_abl_game, test_abl_run and 76 more	test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
 gui	aPort::bitmap	0x0060cbc0	4	yes		debug+ghidra+symbols			13	13		appearance, contacts, drawing and 128 more	test_gui, test_gvupdate_bounds, test_hook_defaults and 7 more		MC1-387
 gui	aPort::bits	0x0060cbd0	11	yes		debug+ghidra+symbols			4	4		test_gui, test_widget_boxes, test_widgets	test_collision_bounds, test_gui, test_gvupdate_bounds and 2 more		MC1-387
 gui	aPort::frame	0x0060cbe0	4	yes		debug+ghidra+symbols			207	207	test_camera_windows, test_logistics_brief, test_logistics_invscreen		test_dpobject, test_gui, test_hook_defaults and 4 more		MC1-387
@@ -313,7 +313,7 @@ gui	aObject::dragStartY	0x0060f450	7	yes		debug+ghidra+symbols	aSpinnerButton[37
 gui	aObject::foremostChild	0x0060f460	55	yes		debug+ghidra+symbols	aSpinnerButton[33] aListBox[33] aComboBox[33] and 79 more		0	0					MC1-387
 gui	aObject::child	0x0060f4a0	31	yes		debug+ghidra+symbols	aSpinnerButton[35] aListBox[35] aComboBox[35] and 79 more		0	0			test_gui		MC1-387
 gui	aObject::width	0x0060f4c0	4	yes		debug+ghidra+symbols	aSpinnerButton[3] aListBox[3] aComboBox[3] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aObject::height	0x0060f4d0	4	yes		debug+ghidra+symbols	aSpinnerButton[4] aListBox[4] aComboBox[4] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 2 more		MC1-387
+gui	aObject::height	0x0060f4d0	4	yes		debug+ghidra+symbols	aSpinnerButton[4] aListBox[4] aComboBox[4] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
 gui	aObject::ptr	0x0060f4e0	18	yes		debug+ghidra+symbols	aSpinnerButton[54] aListBox[54] aComboBox[54] and 79 more		0	0					MC1-387
 gui	aObject::port	0x0060f500	7	yes		debug+ghidra+symbols	aSpinnerButton[58] aListBox[58] aComboBox[58] and 79 more		0	0			test_dpobject, test_gui, test_gvupdate_bounds and 4 more		MC1-387
 gui	aObject::x	0x0060f510	4	yes		debug+ghidra+symbols	aSpinnerButton[5] aListBox[5] aComboBox[5] and 79 more		0	0			test_abl_debugger, test_gui, test_gvupdate_bounds and 2 more		MC1-387
@@ -371,7 +371,7 @@ gui	aSystem::stop	0x00613b70	2068	yes		debug+ghidra+symbols			1	1					MC1-387
 gui	aSystem::startSmackerMovie	0x00614390	246	yes		debug+ghidra+symbols			1	1					MC1-387
 gui	aSystem::run	0x00614490	738	yes		debug+ghidra+symbols			1	1			test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more		MC1-387
 gui	aSystem::width	0x00614780	7	yes		debug+ghidra+symbols	aSystem[3]		0	0			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aSystem::height	0x00614790	7	yes		debug+ghidra+symbols	aSystem[4]		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 2 more		MC1-387
+gui	aSystem::height	0x00614790	7	yes		debug+ghidra+symbols	aSystem[4]		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
 gui	aSystem::screenOffsetX	0x006147a0	7	yes		debug+ghidra+symbols			0	0					MC1-387
 gui	aSystem::screenOffsetY	0x006147b0	7	yes		debug+ghidra+symbols			0	0					MC1-387
 gui	aSystem::window	0x006147c0	7	yes		debug+ghidra+symbols			23	23		appearance, contacts, drawing and 123 more	test_gui, test_iface_bounds, test_setup and 2 more		MC1-387
@@ -404,7 +404,7 @@ gui	aSystem::RemoveTimer	0x006155f0	74	yes		debug+ghidra+symbols			34	34	test_gu
 gui	aSystem::RemoveTimers	0x00615640	70	yes		debug+ghidra+symbols			2	2	test_gui, test_tachandle		test_gui		MC1-387
 gui	aSystem::SetCurrentCursor	0x00615690	151	yes		debug+ghidra+symbols			17	17	test_input, test_logistics_briefscreen, test_tacbuttons				MC1-387
 gui	aSystem::showCursor	0x00615730	50	yes		debug+ghidra+symbols			14	14	test_input		test_input		MC1-387
-gui	aCallback::operator_new	0x00615770	36	yes		debug+ghidra+symbols			9	9	test_missionres		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-387
+gui	aCallback::operator_new	0x00615770	36	yes		debug+ghidra+symbols			9	9	test_missionres		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
 gui	aCallback::operator_delete	0x006157a0	20	yes		debug+ghidra+symbols			11	11		test_iface, test_mission, test_mission_flow and 2 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
 gui	aCallback::aCallback	0x006157c0	31	yes		debug+ghidra+symbols			10	10	test_missionres				MC1-387
 gui	aCallback::~aCallback	0x006157e0	28	yes		debug+ghidra+symbols			12	12		test_iface, test_mission, test_mission_flow and 2 more			MC1-387
@@ -416,7 +416,7 @@ gui	aEvent::clear	0x006158c0	42	yes		debug+ghidra+symbols			15	15		test_abl_game
 gui	TimerCallback	0x006158f0	503	yes		debug+ghidra+symbols			0	0	test_gui, test_widgets		test_gui		MC1-387
 gui	aTimerManager::aTimerManager	0x00615af0	30	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets				MC1-387
 gui	aTimerManager::~aTimerManager	0x00615b10	43	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aTimerManager::operator_new	0x00615b40	20	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-387
+gui	aTimerManager::operator_new	0x00615b40	20	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
 gui	aTimerManager::operator_delete	0x00615b60	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
 gui	aTimerManager::Init	0x00615b80	58	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_gui, test_gvupdate_bounds, test_hook_defaults and 5 more		MC1-387
 gui	aTimerManager::destroy	0x00615bc0	110	yes		debug+ghidra+symbols			1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
@@ -1364,7 +1364,7 @@ Lib	SignedRandomNumber	0x00644bb0	24	yes		debug+ghidra+symbols			0	0	test_librar
 Lib	FastFileInit	0x00644bd0	114	yes		debug+ghidra+symbols			1	1	fastfiles		test_iface_bounds, test_library_last_bounds		MC1-384
 Lib	FastFileFini	0x00644c50	104	yes		debug+ghidra+symbols			1	1	fastfiles		test_sound, test_window		MC1-384
 Lib	FastFileFind	0x00644cc0	76	yes		debug+ghidra+symbols			1	1		fastfiles, packfiles, terrain and 90 more			MC1-384
-Lib	FastFile::operator_new	0x00644d10	17	yes		debug+ghidra+symbols			1	1		fastfiles	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-384
+Lib	FastFile::operator_new	0x00644d10	17	yes		debug+ghidra+symbols			1	1		fastfiles	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-384
 Lib	FastFile::operator_delete	0x00644d30	17	yes		debug+ghidra+symbols			1	1		fastfiles	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-384
 Lib	FastFile::FastFile	0x00644d50	26	yes		debug+ghidra+symbols			1	1	fastfiles, test_fastfile				MC1-384
 Lib	FastFile::~FastFile	0x00644d70	5	yes		debug+ghidra+symbols			1	1		fastfiles			MC1-384
@@ -1380,7 +1380,7 @@ Lib	FastFile::lzSizeFast	0x006452c0	45	yes		debug+ghidra+symbols			0	0	fastfiles
 Lib	createTrafficLog	0x006452f0	78	yes		debug+ghidra+symbols			2	2	test_library_last		test_library_last_bounds		MC1-384
 Lib	fileExists	0x00645340	25	yes		debug+ghidra+symbols			17	17	test_file_more		test_sound		MC1-384
 Lib	fileOpenAlready	0x00645360	54	yes		debug+ghidra+symbols			1	1	test_file_more				MC1-384
-Lib	File::operator_new	0x006453a0	45	yes		debug+ghidra+symbols			59	59	contacts, test_iface, test_move and 2 more		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-384
+Lib	File::operator_new	0x006453a0	45	yes		debug+ghidra+symbols			59	59	contacts, test_iface, test_move and 2 more		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-384
 Lib	File::operator_delete	0x006453d0	45	yes		debug+ghidra+symbols			59	60	contacts, test_move, test_scninit and 1 more		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-384
 Lib	File::File	0x00645400	57	yes		debug+ghidra+symbols			74	74	fastfiles, packfiles, test_heap_dump and 2 more				MC1-384
 lib	File::getFileClass	0x00645440	3	yes		debug+ghidra+symbols	File[4]		0	0					MC1-384
@@ -1584,14 +1584,14 @@ Lib	PacketFile::insertPacket	0x0064d7f0	390	yes		debug+ghidra+symbols			0	0	pack
 Lib	PacketFile::writePacket	0x0064d980	90	yes		debug+ghidra+symbols			0	0	packfiles		test_effects_bounds, test_gui		MC1-384
 Lib	memclear	0x0064d9e0	118	yes		debug+ghidra+symbols			14	14	test_routines				MC1-384
 Lib	memfill	0x0064da60	128	yes		debug+ghidra+symbols			0	0	test_routines				MC1-384
-Object	MechAIControl::init	0x0064dae0	52	yes		debug+ghidra+symbols	MechAIControl[4]		0	0					MC1-374
-Object	MechAIControl::update	0x0064db20	206	yes		debug+ghidra+symbols	MechAIControl[2]		0	0					MC1-374
-Object	GroundVehicleAIControl::init	0x0064dbf0	52	yes		debug+ghidra+symbols	GroundVehicleAIControl[4]		0	0					MC1-374
-Object	GroundVehicleAIControl::update	0x0064dc30	153	yes		debug+ghidra+symbols	GroundVehicleAIControl[2]		0	0					MC1-374
-Object	ElementalAIControl::init	0x0064dcd0	52	yes		debug+ghidra+symbols	ElementalAIControl[4]		0	0					MC1-374
-Object	ElementalAIControl::update	0x0064dd10	133	yes		debug+ghidra+symbols	ElementalAIControl[2]		0	0					MC1-374
+Object	MechAIControl::init	0x0064dae0	52	yes		debug+ghidra+symbols	MechAIControl[4]		0	0				c43ce49 MC1-374	MC1-374
+Object	MechAIControl::update	0x0064db20	206	yes		debug+ghidra+symbols	MechAIControl[2]		0	0				c43ce49 MC1-374	MC1-374
+Object	GroundVehicleAIControl::init	0x0064dbf0	52	yes		debug+ghidra+symbols	GroundVehicleAIControl[4]		0	0				c43ce49 MC1-374	MC1-374
+Object	GroundVehicleAIControl::update	0x0064dc30	153	yes		debug+ghidra+symbols	GroundVehicleAIControl[2]		0	0				c43ce49 MC1-374	MC1-374
+Object	ElementalAIControl::init	0x0064dcd0	52	yes		debug+ghidra+symbols	ElementalAIControl[4]		0	0				c43ce49 MC1-374	MC1-374
+Object	ElementalAIControl::update	0x0064dd10	133	yes		debug+ghidra+symbols	ElementalAIControl[2]		0	0				c43ce49 MC1-374	MC1-374
 Object	CallArtillery	0x0064dda0	478	yes		debug+ghidra+symbols			4	4	test_artlry		test_teams_bounds	c70a64c MC1-372	MC1-372
-Object	ArtilleryChunk::operator_new	0x0064dfa0	38	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	c70a64c MC1-372	MC1-372
+Object	ArtilleryChunk::operator_new	0x0064dfa0	38	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c70a64c MC1-372	MC1-372
 Object	ArtilleryChunk::operator_delete	0x0064dfd0	38	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c70a64c MC1-372	MC1-372
 Object	ArtilleryChunk::build	0x0064e000	65	yes		debug+ghidra+symbols			1	1	test_artlry			c70a64c MC1-372	MC1-372
 Object	ArtilleryChunk::pack	0x0064e050	42	yes		debug+ghidra+symbols			1	1	test_artlry			c70a64c MC1-372	MC1-372
@@ -1629,7 +1629,7 @@ object	GameObject::setControl	0x0064e440	5	yes		debug+ghidra+symbols	Artillery[2
 object	GameObject::killFireObject	0x0064e450	1	yes		debug+ghidra+symbols	Artillery[25] BigGameObject[25] GameObject[25] and 15 more		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::kill	0x0064e460	3	yes		debug+ghidra+symbols	GameObject[5]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getTeam	0x0064e470	3	yes		debug+ghidra+symbols	GameObject[26] MiscTerrainObject[26]		0	0			test_abl_pilots	b60eccc MC1-367	MC1-367
-object	GameObject::getPosition	0x0064e480	27	yes		debug+ghidra+symbols	Artillery[27] BigGameObject[27] GameObject[27] and 22 more		0	0			test_artlry_compares, test_multiplayer_bounds, test_scenario_bounds and 1 more	b60eccc MC1-367	MC1-367
+object	GameObject::getPosition	0x0064e480	27	yes		debug+ghidra+symbols	Artillery[27] BigGameObject[27] GameObject[27] and 22 more		0	0			test_artlry_compares, test_collision_compares, test_contact_compares and 4 more	b60eccc MC1-367	MC1-367
 object	GameObject::getPositionFromHS	0x0064e4a0	27	yes		debug+ghidra+symbols	Artillery[10] BigGameObject[10] GameObject[10] and 17 more		0	0			test_mechmove_bounds	b60eccc MC1-367	MC1-367
 object	GameObject::setPosition	0x0064e4c0	27	yes		debug+ghidra+symbols	Artillery[29] BigGameObject[29] GameObject[29] and 18 more		0	0			test_mover_bounds	b60eccc MC1-367	MC1-367
 object	GameObject::setTerrainPosition	0x0064e4e0	3	yes		debug+ghidra+symbols	Artillery[30] BigGameObject[30] GameObject[30] and 16 more		0	0				b60eccc MC1-367	MC1-367
@@ -1642,7 +1642,7 @@ object	GameObject::setContactTagged	0x0064e540	3	yes		debug+ghidra+symbols	GameO
 object	GameObject::getContactTagged	0x0064e550	5	yes		debug+ghidra+symbols	GameObject[37] MiscTerrainObject[37]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getContactType	0x0064e560	5	yes		debug+ghidra+symbols	GameObject[39] MiscTerrainObject[39]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getContactType	0x0064e570	5	yes		debug+ghidra+symbols	GameObject[38] MiscTerrainObject[38]		0	0				b60eccc MC1-367	MC1-367
-object	GameObject::getVelocity	0x0064e580	20	yes		debug+ghidra+symbols	Artillery[40] BigGameObject[40] GameObject[40] and 17 more		0	0				b60eccc MC1-367	MC1-367
+object	GameObject::getVelocity	0x0064e580	20	yes		debug+ghidra+symbols	Artillery[40] BigGameObject[40] GameObject[40] and 17 more		0	0			test_collision_compares	b60eccc MC1-367	MC1-367
 object	GameObject::getScreenPos	0x0064e5a0	40	yes		debug+ghidra+symbols	GameObject[41] MiscTerrainObject[41]		0	0			test_bridges_bounds	b60eccc MC1-367	MC1-367
 object	GameObject::setVelocity	0x0064e5d0	3	yes		debug+ghidra+symbols	Artillery[42] BigGameObject[42] GameObject[42] and 17 more		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getFrame	0x0064e5e0	136	yes		debug+ghidra+symbols	Artillery[43] BigGameObject[43] GameObject[43] and 12 more		0	0				b60eccc MC1-367	MC1-367
@@ -1669,9 +1669,9 @@ object	GameObject::getMechClass	0x0064e7d0	3	yes		debug+ghidra+symbols	GameObjec
 object	GameObject::inTransport	0x0064e7e0	3	yes		debug+ghidra+symbols	GameObject[71] MiscTerrainObject[71]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::isCaptureable	0x0064e7f0	3	yes		debug+ghidra+symbols	GameObject[72] MiscTerrainObject[72]		0	0			test_warrior_bounds	b60eccc MC1-367	MC1-367
 object	GameObject::isPrison	0x0064e800	3	yes		debug+ghidra+symbols	GameObject[73] MiscTerrainObject[73]		0	0				b60eccc MC1-367	MC1-367
-object	GameObject::getAwake	0x0064e810	6	yes		debug+ghidra+symbols	GameObject[74] MiscTerrainObject[74]		0	0			test_abl_pilots, test_mover_bounds, test_multiplayer_bounds	b60eccc MC1-367	MC1-367
-object	GameObject::getExists	0x0064e820	6	yes		debug+ghidra+symbols	GameObject[75] MiscTerrainObject[75]		0	0			test_abl_pilots, test_mover_bounds	b60eccc MC1-367	MC1-367
-object	GameObject::getExistsAndAwake	0x0064e830	6	yes		debug+ghidra+symbols	GameObject[76] MiscTerrainObject[76]		0	0				b60eccc MC1-367	MC1-367
+object	GameObject::getAwake	0x0064e810	6	yes		debug+ghidra+symbols	GameObject[74] MiscTerrainObject[74]		0	0			test_abl_pilots, test_contact_compares, test_mover_bounds and 1 more	b60eccc MC1-367	MC1-367
+object	GameObject::getExists	0x0064e820	6	yes		debug+ghidra+symbols	GameObject[75] MiscTerrainObject[75]		0	0			test_abl_pilots, test_contact_compares, test_mover_bounds	b60eccc MC1-367	MC1-367
+object	GameObject::getExistsAndAwake	0x0064e830	6	yes		debug+ghidra+symbols	GameObject[76] MiscTerrainObject[76]		0	0			test_contact_compares, test_team_compares	b60eccc MC1-367	MC1-367
 object	GameObject::getUseMe	0x0064e840	3	yes		debug+ghidra+symbols	GameObject[13] MiscTerrainObject[13]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::setUseMe	0x0064e850	3	yes		debug+ghidra+symbols	GameObject[77] MiscTerrainObject[77]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::setExists	0x0064e860	3	yes		debug+ghidra+symbols	GameObject[78] MiscTerrainObject[78]		0	0				b60eccc MC1-367	MC1-367
@@ -1689,7 +1689,7 @@ object	GameObject::getCollisionFreeTime	0x0064e910	7	yes		debug+ghidra+symbols	G
 object	GameObject::setObjPosition	0x0064e920	3	yes		debug+ghidra+symbols	GameObject[90] MiscTerrainObject[90]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getObjPosition	0x0064e930	3	yes		debug+ghidra+symbols	GameObject[91] MiscTerrainObject[91]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::damageObject	0x0064e940	3	yes		debug+ghidra+symbols	GameObject[92] MiscTerrainObject[92]		0	0				b60eccc MC1-367	MC1-367
-object	GameObject::getAlignment	0x0064e950	4	yes		debug+ghidra+symbols	Artillery[93] BigGameObject[93] GameObject[93] and 22 more		0	0			test_elementals_bounds, test_scenario_bounds	b60eccc MC1-367	MC1-367
+object	GameObject::getAlignment	0x0064e950	4	yes		debug+ghidra+symbols	Artillery[93] BigGameObject[93] GameObject[93] and 22 more		0	0			test_collision_compares, test_contact_compares, test_elementals_bounds and 1 more	b60eccc MC1-367	MC1-367
 object	GameObject::setExplDmg	0x0064e960	3	yes		debug+ghidra+symbols	GameObject[94] MiscTerrainObject[94]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::setExplRad	0x0064e970	3	yes		debug+ghidra+symbols	GameObject[95] MiscTerrainObject[95]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getExplDmg	0x0064e980	7	yes		debug+ghidra+symbols	GameObject[96] MiscTerrainObject[96]		0	0				b60eccc MC1-367	MC1-367
@@ -1808,9 +1808,9 @@ Object	CameraDrone::handleEvent	0x00651640	78	yes		debug+ghidra+symbols	CameraDr
 Object	CameraDrone::render	0x006516a0	66	yes		debug+ghidra+symbols	CameraDrone[7]		0	0				c70a64c MC1-372	MC1-372
 Object	CameraDrone::handleWeaponHit	0x006516f0	146	yes		debug+ghidra+symbols	CameraDrone[23]		0	0	test_artlry			c70a64c MC1-372	MC1-372
 Object	CameraDrone::findNextTargetTile	0x00651790	523	yes		debug+ghidra+symbols			2	2	test_artlry			c70a64c MC1-372	MC1-372
-Object	BaseObject::operator_new	0x006519b0	49	yes		debug+ghidra+symbols			23	23		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	BaseObject::operator_delete	0x006519f0	20	yes		debug+ghidra+symbols			25	26		test_artlry, test_bridges, test_buildings and 9 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	BaseObject::destroy	0x00651a10	13	yes		debug+ghidra+symbols	BaseObject[2]		26	27		test_artlry, test_bridges, test_buildings and 9 more	test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 9 more		MC1-374
+Object	BaseObject::operator_new	0x006519b0	49	yes		debug+ghidra+symbols			23	23		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	BaseObject::operator_delete	0x006519f0	20	yes		debug+ghidra+symbols			25	26		test_artlry, test_bridges, test_buildings and 9 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	BaseObject::destroy	0x00651a10	13	yes		debug+ghidra+symbols	BaseObject[2]		26	27		test_artlry, test_bridges, test_buildings and 9 more	test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 9 more	c43ce49 MC1-374	MC1-374
 Object	BuildingType::createInstance	0x00651a20	243	yes		debug+ghidra+symbols	BuildingType[3]		0	0				8bb9144 MC1-373	MC1-373
 object	GameObject::GameObject	0x00651b20	58	yes		debug+ghidra+symbols			11	11			test_mechhits_bounds, test_mechmove_bounds	b60eccc MC1-367	MC1-367
 object	Building::init	0x00651b60	30	yes		debug+ghidra+symbols	Building[1]		0	0	test_buildings		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
@@ -1893,111 +1893,111 @@ sprite	ArmAppearance::getFrameNumber	0x00655cd0	4	yes		debug+ghidra+symbols	ArmA
 Object	Bullet::setOwner	0x00655d20	16	yes		debug+ghidra+symbols			0	0	test_shots			c70a64c MC1-372	MC1-372
 Object	Bullet::setTarget	0x00655d30	16	yes		debug+ghidra+symbols			0	0	test_shots			c70a64c MC1-372	MC1-372
 Object	Bullet::setTargetPosition	0x00655d40	60	yes		debug+ghidra+symbols			2	2	test_shots		test_shots_bounds	c70a64c MC1-372	MC1-372
-Object	MasterComponent::operator_new	0x00655d80	20	yes		debug+ghidra+symbols			0	0	test_cmponent		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	MasterComponent::operator_delete	0x00655da0	20	yes		debug+ghidra+symbols			0	0	test_cmponent		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	MasterComponent::destroy	0x00655dc0	1	yes		debug+ghidra+symbols			0	0	test_cmponent		test_elementals_bounds, test_elemmove_bounds, test_gui and 17 more		MC1-374
-Object	MasterComponent::initEXCEL	0x00655dd0	2361	yes		debug+ghidra+symbols			1	1	test_cmponent				MC1-374
-Object	MasterComponent::isOffensiveWeapon	0x00656760	29	yes		debug+ghidra+symbols			0	0	test_cmponent				MC1-374
-Object	MasterComponent::isDefensiveWeapon	0x00656780	29	yes		debug+ghidra+symbols			0	0	test_cmponent				MC1-374
-Object	MasterComponent::multiplyWeaponRanges	0x006567a0	106	yes		debug+ghidra+symbols			1	1	test_cmponent				MC1-374
-Object	initMasterComponentListEXCEL	0x00656810	619	yes		debug+ghidra+symbols			2	2	test_cmponent, test_elementals, test_gvfire				MC1-374
-Object	multiplyMasterWeaponRanges	0x00656a80	71	yes		debug+ghidra+symbols			0	0	test_cmponent				MC1-374
-Object	GlobalCollisionAlert::init	0x00656ad0	57	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_collision, test_logistics_briefscreen and 7 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-374
-Object	GlobalCollisionAlert::destroy	0x00656b10	29	yes		debug+ghidra+symbols			1	1		test_collision, test_mission, test_mission_flow and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	GlobalCollisionAlert::addRecord	0x00656b30	93	yes		debug+ghidra+symbols			1	1	test_collision				MC1-374
-Object	GlobalCollisionAlert::findAlert	0x00656b90	97	yes		debug+ghidra+symbols			0	0	test_collision				MC1-374
-Object	GlobalCollisionAlert::purgeRecords	0x00656c00	36	yes		debug+ghidra+symbols			2	2	test_collision				MC1-374
-Object	CollisionGrid::operator_new	0x00656c30	33	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_collision, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	CollisionGrid::operator_delete	0x00656c60	31	yes		debug+ghidra+symbols			1	1		test_collision, test_mission, test_mission_flow and 1 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	CollisionGrid::init	0x00656c80	326	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-374
-Object	CollisionGrid::destroy	0x00656dd0	91	yes		debug+ghidra+symbols			1	1		test_collision, test_mission, test_mission_flow and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	CollisionGrid::add	0x00656e30	85	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_collision_bounds, test_drawlist and 8 more		MC1-374
-Object	CollisionGrid::add	0x00656e90	304	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_collision_bounds, test_drawlist and 8 more		MC1-374
-Object	CollisionGrid::createGrid	0x00656fc0	291	yes		debug+ghidra+symbols			1	1	test_collision		test_collision_bounds		MC1-374
-Object	CollisionGrid::checkGrid	0x006570f0	160	yes		debug+ghidra+symbols			1	1	test_collision				MC1-374
-Object	CollisionSystem::operator_new	0x00657190	33	yes		debug+ghidra+symbols			1	1	test_collision		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	CollisionSystem::operator_delete	0x006571c0	31	yes		debug+ghidra+symbols			1	1	test_collision		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	CollisionSystem::init	0x006571e0	591	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-374
-Object	CollisionSystem::checkObjects	0x00657430	246	yes		debug+ghidra+symbols			1	1	test_collision		test_collision_bounds		MC1-374
-Object	CollisionSystem::checkAlarums	0x00657530	335	yes		debug+ghidra+symbols			0	0	test_collision				MC1-374
-Object	CollisionSystem::detectCollision	0x00657680	340	yes		debug+ghidra+symbols			1	1	test_collision		test_collision_bounds		MC1-374
-Object	CollisionSystem::detectStaticCollision	0x006577e0	297	yes		debug+ghidra+symbols			6	6	test_artlry, test_collision		test_collision_bounds		MC1-374
-Object	CollisionSystem::checkCollisionAlerts	0x00657910	1088	yes		debug+ghidra+symbols			2	2	test_collision				MC1-374
-Object	CollisionSystem::checkExtents	0x00657d50	168	yes		debug+ghidra+symbols			2	2	test_artlry, test_collision		test_collision_bounds		MC1-374
-Object	CollisionSystem::processCollisions	0x00657e00	262	yes		debug+ghidra+symbols			0	0	test_collision				MC1-374
-Object	CollisionSystem::removeCollisions	0x00657f10	43	yes		debug+ghidra+symbols			1	1	test_collision				MC1-374
-Object	CollisionSystem::findNextPending	0x00657f40	3	yes		debug+ghidra+symbols			0	0	test_collision				MC1-374
-Object	CollisionSystem::addPendingCollision	0x00657f50	5	yes		debug+ghidra+symbols			0	0	test_collision				MC1-374
-Object	CollisionSystem::timeToImpact	0x00657f60	783	yes		debug+ghidra+symbols			0	0	test_collision				MC1-374
+Object	MasterComponent::operator_new	0x00655d80	20	yes		debug+ghidra+symbols			0	0	test_cmponent		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	MasterComponent::operator_delete	0x00655da0	20	yes		debug+ghidra+symbols			0	0	test_cmponent		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	MasterComponent::destroy	0x00655dc0	1	yes		debug+ghidra+symbols			0	0	test_cmponent		test_elementals_bounds, test_elemmove_bounds, test_gui and 17 more	c43ce49 MC1-374	MC1-374
+Object	MasterComponent::initEXCEL	0x00655dd0	2361	yes		debug+ghidra+symbols			1	1	test_cmponent			c43ce49 MC1-374	MC1-374
+Object	MasterComponent::isOffensiveWeapon	0x00656760	29	yes		debug+ghidra+symbols			0	0	test_cmponent			c43ce49 MC1-374	MC1-374
+Object	MasterComponent::isDefensiveWeapon	0x00656780	29	yes		debug+ghidra+symbols			0	0	test_cmponent			c43ce49 MC1-374	MC1-374
+Object	MasterComponent::multiplyWeaponRanges	0x006567a0	106	yes		debug+ghidra+symbols			1	1	test_cmponent			c43ce49 MC1-374	MC1-374
+Object	initMasterComponentListEXCEL	0x00656810	619	yes		debug+ghidra+symbols			2	2	test_cmponent, test_elementals, test_gvfire			c43ce49 MC1-374	MC1-374
+Object	multiplyMasterWeaponRanges	0x00656a80	71	yes		debug+ghidra+symbols			0	0	test_cmponent			c43ce49 MC1-374	MC1-374
+Object	GlobalCollisionAlert::init	0x00656ad0	57	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_collision, test_logistics_briefscreen and 7 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	c43ce49 MC1-374	MC1-374
+Object	GlobalCollisionAlert::destroy	0x00656b10	29	yes		debug+ghidra+symbols			1	1		test_collision, test_mission, test_mission_flow and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	GlobalCollisionAlert::addRecord	0x00656b30	93	yes		debug+ghidra+symbols			1	1	test_collision			c43ce49 MC1-374	MC1-374
+Object	GlobalCollisionAlert::findAlert	0x00656b90	97	yes		debug+ghidra+symbols			0	0	test_collision			c43ce49 MC1-374	MC1-374
+Object	GlobalCollisionAlert::purgeRecords	0x00656c00	36	yes		debug+ghidra+symbols			2	2	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::operator_new	0x00656c30	33	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_collision, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::operator_delete	0x00656c60	31	yes		debug+ghidra+symbols			1	1		test_collision, test_mission, test_mission_flow and 1 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::init	0x00656c80	326	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::destroy	0x00656dd0	91	yes		debug+ghidra+symbols			1	1		test_collision, test_mission, test_mission_flow and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::add	0x00656e30	85	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_collision_bounds, test_drawlist and 8 more	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::add	0x00656e90	304	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_collision_bounds, test_drawlist and 8 more	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::createGrid	0x00656fc0	291	yes		debug+ghidra+symbols			1	1	test_collision		test_collision_bounds	c43ce49 MC1-374	MC1-374
+Object	CollisionGrid::checkGrid	0x006570f0	160	yes		debug+ghidra+symbols			1	1	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::operator_new	0x00657190	33	yes		debug+ghidra+symbols			1	1	test_collision		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::operator_delete	0x006571c0	31	yes		debug+ghidra+symbols			1	1	test_collision		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::init	0x006571e0	591	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::checkObjects	0x00657430	246	yes		debug+ghidra+symbols			1	1	test_collision		test_collision_bounds	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::checkAlarums	0x00657530	335	yes		debug+ghidra+symbols			0	0	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::detectCollision	0x00657680	340	yes		debug+ghidra+symbols			1	1	test_collision		test_collision_bounds	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::detectStaticCollision	0x006577e0	297	yes		debug+ghidra+symbols			6	6	test_artlry, test_collision		test_collision_bounds	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::checkCollisionAlerts	0x00657910	1088	yes		debug+ghidra+symbols			2	2	test_collision		test_collision_compares	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::checkExtents	0x00657d50	168	yes		debug+ghidra+symbols			2	2	test_artlry, test_collision		test_collision_bounds	c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::processCollisions	0x00657e00	262	yes		debug+ghidra+symbols			0	0	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::removeCollisions	0x00657f10	43	yes		debug+ghidra+symbols			1	1	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::findNextPending	0x00657f40	3	yes		debug+ghidra+symbols			0	0	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::addPendingCollision	0x00657f50	5	yes		debug+ghidra+symbols			0	0	test_collision			c43ce49 MC1-374	MC1-374
+Object	CollisionSystem::timeToImpact	0x00657f60	783	yes		debug+ghidra+symbols			0	0	test_collision		test_collision_compares	c43ce49 MC1-374	MC1-374
 lib	operator|	0x00658270	31	yes		debug+ghidra+symbols			4	4	test_cvmath_dot				MC1-384
-Object	CollisionSystem::destroy	0x00658290	107	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	Commander::operator_new	0x00658300	20	yes		debug+ghidra+symbols			1	1	sides, test_teams		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	Commander::operator_delete	0x00658320	20	yes		debug+ghidra+symbols			1	1	test_scninit, test_teams		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	Commander::init	0x00658340	120	yes		debug+ghidra+symbols	Commander[0]		1	1	sides, test_teams		test_abl_pilots, test_iface_bounds, test_mechrender_bounds and 4 more		MC1-374
+Object	CollisionSystem::destroy	0x00658290	107	yes		debug+ghidra+symbols			1	1	test_collision		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	Commander::operator_new	0x00658300	20	yes		debug+ghidra+symbols			1	1	sides, test_teams		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	Commander::operator_delete	0x00658320	20	yes		debug+ghidra+symbols			1	1	test_scninit, test_teams		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	Commander::init	0x00658340	120	yes		debug+ghidra+symbols	Commander[0]		1	1	sides, test_teams		test_abl_pilots, test_iface_bounds, test_mechrender_bounds and 4 more	c43ce49 MC1-374	MC1-374
 object	MoverGroup::init	0x006583c0	19	yes		debug+ghidra+symbols	MoverGroup[0]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
 object	MoverGroup::getId	0x006583e0	4	yes		debug+ghidra+symbols	MoverGroup[2]		0	0	test_iface			b60eccc MC1-367	MC1-367
 object	MoverGroup::setId	0x006583f0	13	yes		debug+ghidra+symbols	MoverGroup[3]		0	0				b60eccc MC1-367	MC1-367
 object	MoverGroup::getPoint	0x00658400	4	yes		debug+ghidra+symbols	MoverGroup[9]		0	0	test_iface			b60eccc MC1-367	MC1-367
 object	MoverGroup::setDisbandOnNoPoint	0x00658410	13	yes		debug+ghidra+symbols	MoverGroup[10]		0	0				b60eccc MC1-367	MC1-367
 object	MoverGroup::getDisbandOnNoPoint	0x00658420	4	yes		debug+ghidra+symbols	MoverGroup[11]		0	0				b60eccc MC1-367	MC1-367
-Object	Commander::destroy	0x00658430	55	yes		debug+ghidra+symbols	Commander[1]		1	1	test_scninit, test_teams		test_iface_bounds, test_mechrender_bounds, test_scninit_bounds and 2 more		MC1-374
-Object	Commander::setGroup	0x00658470	168	yes		debug+ghidra+symbols			2	2	test_teams		test_teams_bounds		MC1-374
-Object	Commander::setLocalMoverId	0x00658520	56	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Commander::addToGUI	0x00658560	38	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Commander::setNumSmallStrikes	0x00658590	41	yes		debug+ghidra+symbols			3	3	test_teams				MC1-374
-Object	Commander::setNumLargeStrikes	0x006585c0	41	yes		debug+ghidra+symbols			4	4	test_teams				MC1-374
-Object	Commander::setNumSensorStrikes	0x006585f0	41	yes		debug+ghidra+symbols			3	3	test_teams				MC1-374
-Object	Commander::setNumCameraDrones	0x00658620	41	yes		debug+ghidra+symbols			3	3	test_teams				MC1-374
-Object	_PotentialContact::init	0x00658650	79	yes		debug+ghidra+symbols			1	1	contacts		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-374
-Object	_PotentialContact::updateStatus	0x006586a0	221	yes		debug+ghidra+symbols			3	3	contacts, test_teams				MC1-374
-Object	PotentialContactManager::operator_new	0x00658780	20	yes		debug+ghidra+symbols			0	0	contacts		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	PotentialContactManager::operator_delete	0x006587a0	20	yes		debug+ghidra+symbols			0	0	contacts		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	PotentialContactManager::init	0x006587c0	305	yes		debug+ghidra+symbols			1	1	contacts		test_abl_pilots, test_elementals_bounds, test_elemmove_bounds and 10 more		MC1-374
-Object	PotentialContactManager::add	0x00658900	111	yes		debug+ghidra+symbols			1	1	contacts		test_elementals_bounds, test_mechmove_bounds, test_mover_bounds and 1 more		MC1-374
-Object	PotentialContactManager::getContactCounts	0x00658970	262	yes		debug+ghidra+symbols			0	0	contacts		test_teams_bounds		MC1-374
-Object	PotentialContactManager::remove	0x00658a80	207	yes		debug+ghidra+symbols			3	3	contacts		test_teams_bounds		MC1-374
-Object	PotentialContactManager::move	0x00658b50	89	yes		debug+ghidra+symbols			1	1	contacts		test_teams_bounds		MC1-374
-Object	PotentialContactManager::updateStatus	0x00658bb0	123	yes		debug+ghidra+symbols			1	1	contacts, test_teams				MC1-374
-Object	PotentialContactManager::destroy	0x00658c30	33	yes		debug+ghidra+symbols			1	1	contacts		test_elementals_bounds, test_elemmove_bounds, test_gvehicles_bounds and 9 more		MC1-374
-Object	SensorSystem::operator_new	0x00658c60	20	yes		debug+ghidra+symbols			1	1		sides, test_appearance_all, test_logistics_briefscreen and 8 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	SensorSystem::operator_delete	0x00658c80	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	SensorSystem::init	0x00658ca0	189	yes		debug+ghidra+symbols			1	1		sides, test_appearance_all, test_logistics_briefscreen and 8 more	test_buildings_bounds, test_mover_bounds, test_scninit_bounds and 1 more		MC1-374
-Object	SensorSystem::destroy	0x00658d60	52	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_mover_bounds, test_scninit_bounds and 1 more		MC1-374
-Object	SensorSystem::setRange	0x00658da0	206	yes		debug+ghidra+symbols			9	9	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystem::getSkilledRange	0x00658e70	145	yes		debug+ghidra+symbols			2	2	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystem::setTeam	0x00658f10	136	yes		debug+ghidra+symbols			8	8	test_teams		test_mover_bounds		MC1-374
-Object	SensorSystem::enabled	0x00658fa0	104	yes		debug+ghidra+symbols			4	4	test_teams				MC1-374
-Object	SensorSystem::disable	0x00659010	19	yes		debug+ghidra+symbols			8	8	test_teams		test_mover_bounds		MC1-374
-Object	SensorSystem::calcTeamEffect	0x00659030	88	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	SensorSystem::calcTeamMultipliers	0x00659090	280	yes		debug+ghidra+symbols			2	2	test_teams				MC1-374
-Object	SensorSystem::addSensorContact	0x006591b0	77	yes		debug+ghidra+symbols			1	1		test_teams	test_teams_bounds		MC1-374
-Object	SensorSystem::removeSensorContact	0x00659200	109	yes		debug+ghidra+symbols			3	3	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystem::removeSensorContact	0x00659270	35	yes		debug+ghidra+symbols			2	2		contacts, test_artlry, test_buildings and 10 more	test_teams_bounds		MC1-374
-Object	SensorSystem::clearSensorContacts	0x006592a0	34	yes		debug+ghidra+symbols			4	4	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystem::updateContacts	0x006592d0	235	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	SensorSystem::updateScan	0x006593c0	244	yes		debug+ghidra+symbols			2	2	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystem::scanBattlefield	0x006594c0	199	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	SensorSystem::scanBattlefield	0x00659590	108	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	SensorSystem::onSensors	0x00659600	425	yes		debug+ghidra+symbols			2	2	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystemManager::operator_new	0x006597b0	20	yes		debug+ghidra+symbols			1	1	sides, test_teams		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	SensorSystemManager::operator_delete	0x006597d0	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	SensorSystemManager::init	0x006597f0	229	yes		debug+ghidra+symbols			1	1	sides, test_teams		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 10 more		MC1-374
-Object	SensorSystemManager::newSensor	0x006598e0	67	yes		debug+ghidra+symbols			6	6	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystemManager::freeSensor	0x00659930	43	yes		debug+ghidra+symbols			4	4	test_teams		test_teams_bounds		MC1-374
-Object	SensorSystemManager::destroy	0x00659960	124	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 10 more		MC1-374
-Object	ControlData::operator_new	0x006599e0	33	yes		debug+ghidra+symbols			3	3	test_control		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	ControlData::operator_delete	0x00659a10	31	yes		debug+ghidra+symbols			0	0	test_control		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	ControlData::destroy	0x00659a30	1	yes		debug+ghidra+symbols			0	0	test_control				MC1-374
-Object	ControlData::init	0x00659a40	5	yes		debug+ghidra+symbols			0	0	test_control				MC1-374
-Object	ControlData::reset	0x00659a50	1	yes		debug+ghidra+symbols			0	0	test_control				MC1-374
-Object	Control::operator_new	0x00659a60	33	yes		debug+ghidra+symbols			3	3	test_control		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	Control::operator_delete	0x00659a90	31	yes		debug+ghidra+symbols			4	4	test_control		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	Control::destroy	0x00659ab0	1	yes		debug+ghidra+symbols	ElementalAIControl[1] Control[1] GroundVehicleAIControl[1] and 3 more		4	4		test_elementals, test_gvehicles, test_mechs	test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 1 more		MC1-374
-Object	Control::init	0x00659ac0	15	yes		debug+ghidra+symbols	ElementalAIControl[0] Control[0] GroundVehicleAIControl[0] and 3 more		6	6			test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 1 more		MC1-374
-Object	Control::update	0x00659ad0	3	yes		debug+ghidra+symbols	Control[2]		0	0			test_elemmove_bounds, test_mechmove_bounds		MC1-374
+Object	Commander::destroy	0x00658430	55	yes		debug+ghidra+symbols	Commander[1]		1	1	test_scninit, test_teams		test_iface_bounds, test_mechrender_bounds, test_scninit_bounds and 2 more	c43ce49 MC1-374	MC1-374
+Object	Commander::setGroup	0x00658470	168	yes		debug+ghidra+symbols			2	2	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Commander::setLocalMoverId	0x00658520	56	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Commander::addToGUI	0x00658560	38	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Commander::setNumSmallStrikes	0x00658590	41	yes		debug+ghidra+symbols			3	3	test_teams			c43ce49 MC1-374	MC1-374
+Object	Commander::setNumLargeStrikes	0x006585c0	41	yes		debug+ghidra+symbols			4	4	test_teams			c43ce49 MC1-374	MC1-374
+Object	Commander::setNumSensorStrikes	0x006585f0	41	yes		debug+ghidra+symbols			3	3	test_teams			c43ce49 MC1-374	MC1-374
+Object	Commander::setNumCameraDrones	0x00658620	41	yes		debug+ghidra+symbols			3	3	test_teams			c43ce49 MC1-374	MC1-374
+Object	_PotentialContact::init	0x00658650	79	yes		debug+ghidra+symbols			1	1	contacts		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	c43ce49 MC1-374	MC1-374
+Object	_PotentialContact::updateStatus	0x006586a0	221	yes		debug+ghidra+symbols			3	3	contacts, test_teams			c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::operator_new	0x00658780	20	yes		debug+ghidra+symbols			0	0	contacts		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::operator_delete	0x006587a0	20	yes		debug+ghidra+symbols			0	0	contacts		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::init	0x006587c0	305	yes		debug+ghidra+symbols			1	1	contacts		test_abl_pilots, test_elementals_bounds, test_elemmove_bounds and 10 more	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::add	0x00658900	111	yes		debug+ghidra+symbols			1	1	contacts		test_elementals_bounds, test_mechmove_bounds, test_mover_bounds and 1 more	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::getContactCounts	0x00658970	262	yes		debug+ghidra+symbols			0	0	contacts		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::remove	0x00658a80	207	yes		debug+ghidra+symbols			3	3	contacts		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::move	0x00658b50	89	yes		debug+ghidra+symbols			1	1	contacts		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::updateStatus	0x00658bb0	123	yes		debug+ghidra+symbols			1	1	contacts, test_teams			c43ce49 MC1-374	MC1-374
+Object	PotentialContactManager::destroy	0x00658c30	33	yes		debug+ghidra+symbols			1	1	contacts		test_elementals_bounds, test_elemmove_bounds, test_gvehicles_bounds and 9 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::operator_new	0x00658c60	20	yes		debug+ghidra+symbols			1	1		sides, test_appearance_all, test_logistics_briefscreen and 8 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::operator_delete	0x00658c80	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::init	0x00658ca0	189	yes		debug+ghidra+symbols			1	1		sides, test_appearance_all, test_logistics_briefscreen and 8 more	test_buildings_bounds, test_mover_bounds, test_scninit_bounds and 1 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::destroy	0x00658d60	52	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_mover_bounds, test_scninit_bounds and 1 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::setRange	0x00658da0	206	yes		debug+ghidra+symbols			9	9	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::getSkilledRange	0x00658e70	145	yes		debug+ghidra+symbols			2	2	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::setTeam	0x00658f10	136	yes		debug+ghidra+symbols			8	8	test_teams		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::enabled	0x00658fa0	104	yes		debug+ghidra+symbols			4	4	test_teams			c43ce49 MC1-374	MC1-374
+Object	SensorSystem::disable	0x00659010	19	yes		debug+ghidra+symbols			8	8	test_teams		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::calcTeamEffect	0x00659030	88	yes		debug+ghidra+symbols			1	1	test_teams		test_contact_compares	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::calcTeamMultipliers	0x00659090	280	yes		debug+ghidra+symbols			2	2	test_teams		test_contact_compares	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::addSensorContact	0x006591b0	77	yes		debug+ghidra+symbols			1	1		test_teams	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::removeSensorContact	0x00659200	109	yes		debug+ghidra+symbols			3	3	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::removeSensorContact	0x00659270	35	yes		debug+ghidra+symbols			2	2		contacts, test_artlry, test_buildings and 10 more	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::clearSensorContacts	0x006592a0	34	yes		debug+ghidra+symbols			4	4	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::updateContacts	0x006592d0	235	yes		debug+ghidra+symbols			1	1	test_teams		test_contact_compares	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::updateScan	0x006593c0	244	yes		debug+ghidra+symbols			2	2	test_teams		test_contact_compares, test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystem::scanBattlefield	0x006594c0	199	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	SensorSystem::scanBattlefield	0x00659590	108	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	SensorSystem::onSensors	0x00659600	425	yes		debug+ghidra+symbols			2	2	test_teams		test_contact_compares, test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystemManager::operator_new	0x006597b0	20	yes		debug+ghidra+symbols			1	1	sides, test_teams		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystemManager::operator_delete	0x006597d0	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystemManager::init	0x006597f0	229	yes		debug+ghidra+symbols			1	1	sides, test_teams		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 10 more	c43ce49 MC1-374	MC1-374
+Object	SensorSystemManager::newSensor	0x006598e0	67	yes		debug+ghidra+symbols			6	6	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystemManager::freeSensor	0x00659930	43	yes		debug+ghidra+symbols			4	4	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	SensorSystemManager::destroy	0x00659960	124	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 10 more	c43ce49 MC1-374	MC1-374
+Object	ControlData::operator_new	0x006599e0	33	yes		debug+ghidra+symbols			3	3	test_control		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	ControlData::operator_delete	0x00659a10	31	yes		debug+ghidra+symbols			0	0	test_control		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	ControlData::destroy	0x00659a30	1	yes		debug+ghidra+symbols			0	0	test_control			c43ce49 MC1-374	MC1-374
+Object	ControlData::init	0x00659a40	5	yes		debug+ghidra+symbols			0	0	test_control			c43ce49 MC1-374	MC1-374
+Object	ControlData::reset	0x00659a50	1	yes		debug+ghidra+symbols			0	0	test_control			c43ce49 MC1-374	MC1-374
+Object	Control::operator_new	0x00659a60	33	yes		debug+ghidra+symbols			3	3	test_control		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	Control::operator_delete	0x00659a90	31	yes		debug+ghidra+symbols			4	4	test_control		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	Control::destroy	0x00659ab0	1	yes		debug+ghidra+symbols	ElementalAIControl[1] Control[1] GroundVehicleAIControl[1] and 3 more		4	4		test_elementals, test_gvehicles, test_mechs	test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 1 more	c43ce49 MC1-374	MC1-374
+Object	Control::init	0x00659ac0	15	yes		debug+ghidra+symbols	ElementalAIControl[0] Control[0] GroundVehicleAIControl[0] and 3 more		6	6			test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 1 more	c43ce49 MC1-374	MC1-374
+Object	Control::update	0x00659ad0	3	yes		debug+ghidra+symbols	Control[2]		0	0			test_elemmove_bounds, test_mechmove_bounds	c43ce49 MC1-374	MC1-374
 Object	DebrisType::createInstance	0x00659ae0	217	yes		debug+ghidra+symbols	DebrisType[3]		0	0				c70a64c MC1-372	MC1-372
 object	Debris::init	0x00659bc0	1	yes		debug+ghidra+symbols	Debris[1]		0	0	test_effects		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
-object	Debris::getVelocity	0x00659bd0	49	yes		debug+ghidra+symbols	Debris[40]		0	0	test_effects			b60eccc MC1-367	MC1-367
+object	Debris::getVelocity	0x00659bd0	49	yes		debug+ghidra+symbols	Debris[40]		0	0	test_effects		test_collision_compares	b60eccc MC1-367	MC1-367
 object	Debris::setVelocity	0x00659c10	36	yes		debug+ghidra+symbols	Debris[42]		0	0	test_effects			b60eccc MC1-367	MC1-367
 object	Debris::getFrame	0x00659c40	90	yes		debug+ghidra+symbols	Debris[43]		0	0	test_effects			b60eccc MC1-367	MC1-367
 object	Debris::setFrame	0x00659ca0	90	yes		debug+ghidra+symbols	Debris[44]		0	0	test_effects			b60eccc MC1-367	MC1-367
@@ -2015,30 +2015,30 @@ Object	Debris::render	0x0065a220	58	yes		debug+ghidra+symbols	Debris[7]		0	0	tes
 Object	Debris::destroy	0x0065a260	32	yes		debug+ghidra+symbols	Debris[2]		1	1		test_effects	test_effects_bounds, test_mechmove_bounds	c70a64c MC1-372	MC1-372
 Object	Debris::init	0x0065a280	238	yes		debug+ghidra+symbols	Debris[0]		0	0			test_effects_bounds, test_mechmove_bounds	c70a64c MC1-372	MC1-372
 Object	Debris::setPaintScheme	0x0065a370	19	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds	c70a64c MC1-372	MC1-372
-Object	DynamicsType::operator_new	0x0065a390	33	yes		debug+ghidra+symbols			3	3			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	DynamicsType::operator_delete	0x0065a3c0	31	yes		debug+ghidra+symbols			3	3	objtypes		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	DynamicsType::destroy	0x0065a3e0	1	yes		debug+ghidra+symbols	DynamicsType[1]		3	3					MC1-374
-Object	DynamicsType::createInstance	0x0065a3f0	24	yes		debug+ghidra+symbols	DynamicsType[2]		0	0					MC1-374
+Object	DynamicsType::operator_new	0x0065a390	33	yes		debug+ghidra+symbols			3	3			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	DynamicsType::operator_delete	0x0065a3c0	31	yes		debug+ghidra+symbols			3	3	objtypes		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	DynamicsType::destroy	0x0065a3e0	1	yes		debug+ghidra+symbols	DynamicsType[1]		3	3				c43ce49 MC1-374	MC1-374
+Object	DynamicsType::createInstance	0x0065a3f0	24	yes		debug+ghidra+symbols	DynamicsType[2]		0	0				c43ce49 MC1-374	MC1-374
 object	Dynamics::brake	0x0065a410	3	yes		debug+ghidra+symbols	Dynamics[3] ElementalDynamics[3] MechDynamics[3]		0	0				b60eccc MC1-367	MC1-367
 object	Dynamics::getDynamicsClass	0x0065a420	3	yes		debug+ghidra+symbols	Dynamics[4]		0	0				b60eccc MC1-367	MC1-367
-object	Dynamics::getVelocity	0x0065a430	7	yes		debug+ghidra+symbols	Dynamics[5] MechDynamics[5]		0	0				b60eccc MC1-367	MC1-367
-Object	DynamicsType::init	0x0065a440	5	yes		debug+ghidra+symbols	DynamicsType[0]		0	0					MC1-374
-Object	Dynamics::operator_new	0x0065a450	33	yes		debug+ghidra+symbols			4	4			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	Dynamics::operator_delete	0x0065a480	31	yes		debug+ghidra+symbols			1	1	test_control		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	Dynamics::destroy	0x0065a4a0	1	yes		debug+ghidra+symbols	Dynamics[1]		1	1		test_elementals, test_gvehicles, test_mechs			MC1-374
-Object	Dynamics::init	0x0065a4b0	21	yes		debug+ghidra+symbols	Dynamics[0]		3	3					MC1-374
-Object	Dynamics::update	0x0065a4d0	3	yes		debug+ghidra+symbols	Dynamics[2]		0	0					MC1-374
-Object	ElementalControlData::init	0x0065a4e0	5	yes		debug+ghidra+symbols	ElementalControlData[0]		0	0			test_elemmove_bounds		MC1-374
-Object	ElementalControlData::destroy	0x0065a4f0	1	yes		debug+ghidra+symbols	ElementalControlData[1]		0	0			test_elemmove_bounds		MC1-374
-Object	ElementalControlData::reset	0x0065a500	16	yes		debug+ghidra+symbols	ElementalControlData[2]		0	0					MC1-374
-Object	ElementalDynamicsType::destroy	0x0065a510	1	yes		debug+ghidra+symbols	ElementalDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	ElementalDynamicsType::init	0x0065a520	88	yes		debug+ghidra+symbols	ElementalDynamicsType[0]		0	0					MC1-374
-Object	ElementalDynamicsType::createInstance	0x0065a580	35	yes		debug+ghidra+symbols	ElementalDynamicsType[2]		0	0					MC1-374
-object	ElementalDynamics::getVelocity	0x0065a5b0	4	yes		debug+ghidra+symbols	ElementalDynamics[5]		0	0				b60eccc MC1-367	MC1-367
+object	Dynamics::getVelocity	0x0065a430	7	yes		debug+ghidra+symbols	Dynamics[5] MechDynamics[5]		0	0			test_collision_compares	b60eccc MC1-367	MC1-367
+Object	DynamicsType::init	0x0065a440	5	yes		debug+ghidra+symbols	DynamicsType[0]		0	0				c43ce49 MC1-374	MC1-374
+Object	Dynamics::operator_new	0x0065a450	33	yes		debug+ghidra+symbols			4	4			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	Dynamics::operator_delete	0x0065a480	31	yes		debug+ghidra+symbols			1	1	test_control		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	Dynamics::destroy	0x0065a4a0	1	yes		debug+ghidra+symbols	Dynamics[1]		1	1		test_elementals, test_gvehicles, test_mechs		c43ce49 MC1-374	MC1-374
+Object	Dynamics::init	0x0065a4b0	21	yes		debug+ghidra+symbols	Dynamics[0]		3	3				c43ce49 MC1-374	MC1-374
+Object	Dynamics::update	0x0065a4d0	3	yes		debug+ghidra+symbols	Dynamics[2]		0	0				c43ce49 MC1-374	MC1-374
+Object	ElementalControlData::init	0x0065a4e0	5	yes		debug+ghidra+symbols	ElementalControlData[0]		0	0			test_elemmove_bounds	c43ce49 MC1-374	MC1-374
+Object	ElementalControlData::destroy	0x0065a4f0	1	yes		debug+ghidra+symbols	ElementalControlData[1]		0	0			test_elemmove_bounds	c43ce49 MC1-374	MC1-374
+Object	ElementalControlData::reset	0x0065a500	16	yes		debug+ghidra+symbols	ElementalControlData[2]		0	0				c43ce49 MC1-374	MC1-374
+Object	ElementalDynamicsType::destroy	0x0065a510	1	yes		debug+ghidra+symbols	ElementalDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	ElementalDynamicsType::init	0x0065a520	88	yes		debug+ghidra+symbols	ElementalDynamicsType[0]		0	0				c43ce49 MC1-374	MC1-374
+Object	ElementalDynamicsType::createInstance	0x0065a580	35	yes		debug+ghidra+symbols	ElementalDynamicsType[2]		0	0				c43ce49 MC1-374	MC1-374
+object	ElementalDynamics::getVelocity	0x0065a5b0	4	yes		debug+ghidra+symbols	ElementalDynamics[5]		0	0			test_collision_compares	b60eccc MC1-367	MC1-367
 object	ElementalDynamics::getDynamicsClass	0x0065a5c0	6	yes		debug+ghidra+symbols	ElementalDynamics[4]		0	0				b60eccc MC1-367	MC1-367
-Object	ElementalDynamics::destroy	0x0065a5d0	1	yes		debug+ghidra+symbols	ElementalDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	ElementalDynamics::init	0x0065a5e0	35	yes		debug+ghidra+symbols	ElementalDynamics[0]		0	0					MC1-374
-Object	ElementalDynamics::update	0x0065a610	667	yes		debug+ghidra+symbols	ElementalDynamics[2]		0	0					MC1-374
+Object	ElementalDynamics::destroy	0x0065a5d0	1	yes		debug+ghidra+symbols	ElementalDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	ElementalDynamics::init	0x0065a5e0	35	yes		debug+ghidra+symbols	ElementalDynamics[0]		0	0				c43ce49 MC1-374	MC1-374
+Object	ElementalDynamics::update	0x0065a610	667	yes		debug+ghidra+symbols	ElementalDynamics[2]		0	0				c43ce49 MC1-374	MC1-374
 Object	loadElementalGameSystem	0x0065a8b0	107	yes		debug+ghidra+symbols			1	1	test_elementals			c1db8a7 MC1-371	MC1-371
 Object	ElementalType::destroy	0x0065a920	76	yes		debug+ghidra+symbols	ElementalType[2]		1	1			test_elementals_bounds	c1db8a7 MC1-371	MC1-371
 object	DynamicsType::getDynamicsTypeClass	0x0065a970	3	yes		debug+ghidra+symbols	DynamicsType[3]		0	0				b60eccc MC1-367	MC1-367
@@ -2050,7 +2050,7 @@ Object	ElementalType::createInstance	0x0065b4b0	145	yes		debug+ghidra+symbols	El
 lib	frame_of_ref::reset_to_world_frame	0x0065b550	83	yes		debug+ghidra+symbols			4	4					MC1-384
 ai	MoveChunk::init	0x0065b5b0	25	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 object	StatusChunk::init	0x0065b5d0	41	yes		debug+ghidra+symbols			3	3				b60eccc MC1-367	MC1-367
-object	Mover::getVelocity	0x0065b600	36	yes		debug+ghidra+symbols	Elemental[40] Mover[40] GroundVehicle[40] and 1 more		0	0				b60eccc MC1-367	MC1-367
+object	Mover::getVelocity	0x0065b600	36	yes		debug+ghidra+symbols	Elemental[40] Mover[40] GroundVehicle[40] and 1 more		0	0			test_collision_compares	b60eccc MC1-367	MC1-367
 object	Mover::setVelocity	0x0065b630	36	yes		debug+ghidra+symbols	Elemental[42] Mover[42] GroundVehicle[42] and 1 more		0	0				b60eccc MC1-367	MC1-367
 object	Mover::getFrame	0x0065b660	90	yes		debug+ghidra+symbols	Elemental[43] Mover[43] GroundVehicle[43] and 1 more		0	0				b60eccc MC1-367	MC1-367
 object	Mover::getSpeedState	0x0065b6c0	3	yes		debug+ghidra+symbols	Elemental[117] Mover[117]		0	0		test_gvmove, test_mechmove, test_tacdisplay and 1 more	test_gvmove_bounds, test_mechmove_bounds	b60eccc MC1-367	MC1-367
@@ -2156,7 +2156,7 @@ Object	Elemental::getVitalInfo	0x0065f720	93	yes		debug+ghidra+symbols	Elemental
 Object	ExplosionType::createInstance	0x0065f780	150	yes		debug+ghidra+symbols	ExplosionType[3]		0	0				c70a64c MC1-372	MC1-372
 object	Explosion::init	0x0065f820	43	yes		debug+ghidra+symbols	Explosion[1]		0	0	test_effects		test_scninit_bounds	b60eccc MC1-367	MC1-367
 object	Explosion::kill	0x0065f850	3	yes		debug+ghidra+symbols	Explosion[5]		0	0	test_effects		test_effects_bounds	b60eccc MC1-367	MC1-367
-object	Explosion::getExtentRadius	0x0065f860	4	yes		debug+ghidra+symbols	Explosion[66]		0	0	test_effects			b60eccc MC1-367	MC1-367
+object	Explosion::getExtentRadius	0x0065f860	4	yes		debug+ghidra+symbols	Explosion[66]		0	0	test_effects		test_collision_compares	b60eccc MC1-367	MC1-367
 object	Explosion::setExtentRadius	0x0065f870	13	yes		debug+ghidra+symbols	Explosion[67]		0	0	test_effects			b60eccc MC1-367	MC1-367
 object	Explosion::getAppearancePtr	0x0065f880	7	yes		debug+ghidra+symbols	Explosion[116]		0	0	test_effects			b60eccc MC1-367	MC1-367
 (object only) explode.obj	Explosion::`vector_deleting_destructor'	0x0065f890	78	yes		debug+ghidra+symbols	Explosion[3]		0	0	test_effects			c70a64c MC1-372	MC1-372
@@ -2176,7 +2176,7 @@ Object	FireType::createInstance	0x006604b0	176	yes		debug+ghidra+symbols	FireTyp
 object	Fire::init	0x00660560	69	yes		debug+ghidra+symbols	Fire[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
 object	Fire::kill	0x006605b0	3	yes		debug+ghidra+symbols	Fire[5]		0	0	test_terrobjs		test_effects_bounds	b60eccc MC1-367	MC1-367
 object	Fire::getAppearancePtr	0x006605c0	9	yes		debug+ghidra+symbols	Fire[116]		0	0	test_terrobjs			b60eccc MC1-367	MC1-367
-object	Fire::getExtentRadius	0x006605d0	7	yes		debug+ghidra+symbols	Fire[66]		0	0	test_terrobjs			b60eccc MC1-367	MC1-367
+object	Fire::getExtentRadius	0x006605d0	7	yes		debug+ghidra+symbols	Fire[66]		0	0	test_terrobjs		test_collision_compares	b60eccc MC1-367	MC1-367
 object	Fire::setExtentRadius	0x006605e0	16	yes		debug+ghidra+symbols	Fire[67]		0	0	test_terrobjs			b60eccc MC1-367	MC1-367
 (object only) fire.obj	Fire::`vector_deleting_destructor'	0x006605f0	78	yes		debug+ghidra+symbols	Fire[3]		0	0	test_terrobjs			c70a64c MC1-372	MC1-372
 Object	FireType::destroy	0x00660640	117	yes		debug+ghidra+symbols	FireType[2]		1	1			test_terrobj_bounds	c70a64c MC1-372	MC1-372
@@ -2195,7 +2195,7 @@ Object	Fire::init	0x00661880	852	yes		debug+ghidra+symbols	Fire[0]		0	0			test_b
 Object	_WeaponShotInfo::init	0x00661be0	412	yes		debug+ghidra+symbols			38	38	test_wchunk		test_artlry_compares, test_bridges_bounds, test_buildings_bounds and 9 more	b60eccc MC1-367	MC1-367
 Object	_WeaponShotInfo::setDamage	0x00661d80	77	yes		debug+ghidra+symbols			2	2	test_wchunk		test_bridges_bounds, test_buildings_bounds	b60eccc MC1-367	MC1-367
 Object	_WeaponShotInfo::setEntryAngle	0x00661dd0	176	yes		debug+ghidra+symbols			1	1	test_wchunk			b60eccc MC1-367	MC1-367
-Object	WeaponFireChunk::operator_new	0x00661e80	38	yes		debug+ghidra+symbols			0	0	test_wchunk		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	b60eccc MC1-367	MC1-367
+Object	WeaponFireChunk::operator_new	0x00661e80	38	yes		debug+ghidra+symbols			0	0	test_wchunk		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	b60eccc MC1-367	MC1-367
 Object	WeaponFireChunk::operator_delete	0x00661eb0	38	yes		debug+ghidra+symbols			0	0	test_wchunk		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	b60eccc MC1-367	MC1-367
 Object	DebugWeaponFireChunk	0x00661ee0	3481	yes		debug+ghidra+symbols			5	5	test_wchunk		test_mechfire_bounds	b60eccc MC1-367	MC1-367
 Object	OpenWeaponFireLog	0x00662c80	1	yes		debug+ghidra+symbols			0	0				b60eccc MC1-367	MC1-367
@@ -2209,7 +2209,7 @@ Object	WeaponFireChunk::pack	0x00663140	220	yes		debug+ghidra+symbols			5	5	test
 Object	WeaponFireChunk::unpack	0x00663230	443	yes		debug+ghidra+symbols			9	9	test_wchunk			b60eccc MC1-367	MC1-367
 Object	WeaponFireChunk::equalTo	0x00663400	332	yes		debug+ghidra+symbols			3	3	test_wchunk			b60eccc MC1-367	MC1-367
 Object	DebugWeaponHitChunk	0x00663550	2037	yes		debug+ghidra+symbols			2	2	test_wchunk			b60eccc MC1-367	MC1-367
-Object	WeaponHitChunk::operator_new	0x00663d50	38	yes		debug+ghidra+symbols			0	0	test_wchunk		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	b60eccc MC1-367	MC1-367
+Object	WeaponHitChunk::operator_new	0x00663d50	38	yes		debug+ghidra+symbols			0	0	test_wchunk		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	b60eccc MC1-367	MC1-367
 Object	WeaponHitChunk::operator_delete	0x00663d80	38	yes		debug+ghidra+symbols			0	0	test_wchunk		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	b60eccc MC1-367	MC1-367
 Object	WeaponHitChunk::buildMoverTarget	0x00663db0	200	yes		debug+ghidra+symbols			1	1	test_wchunk			b60eccc MC1-367	MC1-367
 Object	WeaponHitChunk::buildTerrainTarget	0x00663e80	99	yes		debug+ghidra+symbols			1	1	test_wchunk			b60eccc MC1-367	MC1-367
@@ -2244,7 +2244,7 @@ Object	BigGameObject::getContactTagged	0x006652b0	64	yes		debug+ghidra+symbols	A
 Object	BigGameObject::getContactType	0x006652f0	75	yes		debug+ghidra+symbols	Artillery[39] BigGameObject[39] CameraDrone[39] and 20 more		0	0				b60eccc MC1-367	MC1-367
 Object	BigGameObject::getContactType	0x00665340	64	yes		debug+ghidra+symbols	Artillery[38] BigGameObject[38] CameraDrone[38] and 20 more		0	0				b60eccc MC1-367	MC1-367
 Object	BigGameObject::onScreen	0x00665380	319	yes		debug+ghidra+symbols	BigGameObject[19] Building[19] Bullet[19] and 11 more		0	0			test_mover_bounds, test_trains_bounds	b60eccc MC1-367	MC1-367
-Object	GameObject::getExtentRadius	0x006654c0	7	yes		debug+ghidra+symbols	Artillery[66] BigGameObject[66] GameObject[66] and 19 more		0	0				b60eccc MC1-367	MC1-367
+Object	GameObject::getExtentRadius	0x006654c0	7	yes		debug+ghidra+symbols	Artillery[66] BigGameObject[66] GameObject[66] and 19 more		0	0			test_collision_compares	b60eccc MC1-367	MC1-367
 Object	GameObject::setExtentRadius	0x006654d0	16	yes		debug+ghidra+symbols	Artillery[67] BigGameObject[67] GameObject[67] and 20 more		0	0				b60eccc MC1-367	MC1-367
 Object	BigGameObject::getMechClass	0x006654e0	80	yes		debug+ghidra+symbols	Artillery[70] BigGameObject[70] CameraDrone[70] and 20 more		0	0			test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	BigGameObject::getVitalInfo	0x00665530	27	yes		debug+ghidra+symbols	Artillery[115] BigGameObject[115] CameraDrone[115] and 16 more		1	1		test_elementals, test_gvupdate, test_mechrender	test_mover_bounds	b60eccc MC1-367	MC1-367
@@ -2280,45 +2280,45 @@ sprite	PUAppearance::setTypeId	0x006671e0	29	yes		debug+ghidra+symbols	PUAppeara
 (object only) gate.obj	PUAppearance::`vector_deleting_destructor'	0x00667200	57	yes		debug+ghidra+symbols	PUAppearance[2]		0	0	test_appearance_render			8bb9144 MC1-373	MC1-373
 Object	Gate::handleWeaponHit	0x00667240	99	yes		debug+ghidra+symbols	Gate[23]		0	0	test_gates		test_gates_bounds	8bb9144 MC1-373	MC1-373
 Object	Gate::destroyGate	0x006672b0	980	yes		debug+ghidra+symbols			2	2	test_gates		test_gates_bounds	8bb9144 MC1-373	MC1-373
-Object	MoverGroup::operator_new	0x006676d0	20	yes		debug+ghidra+symbols			1	1		sides, test_appearance_all, test_logistics_briefscreen and 8 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	MoverGroup::operator_delete	0x006676f0	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts and 2 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	MoverGroup::destroy	0x00667710	1	yes		debug+ghidra+symbols	MoverGroup[1]		1	1		test_mission, test_mission_flow, test_scenario_parts and 2 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	MoverGroup::add	0x00667720	68	yes		debug+ghidra+symbols	MoverGroup[4]		0	0	test_teams		test_mover_bounds		MC1-374
-Object	MoverGroup::remove	0x00667770	116	yes		debug+ghidra+symbols	MoverGroup[5]		0	0	test_iface, test_teams				MC1-374
-Object	MoverGroup::isMember	0x006677f0	48	yes		debug+ghidra+symbols	MoverGroup[6]		0	0			test_mover_bounds		MC1-374
-Object	MoverGroup::disband	0x00667820	69	yes		debug+ghidra+symbols	MoverGroup[7]		0	0	test_iface, test_teams		test_mover_bounds		MC1-374
-Object	MoverGroup::setPoint	0x00667870	72	yes		debug+ghidra+symbols	MoverGroup[8]		0	0	test_teams		test_mover_bounds		MC1-374
-Object	MoverGroup::selectPoint	0x006678c0	120	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_mover_bounds		MC1-374
-Object	MoverGroup::getMovers	0x00667940	28	yes		debug+ghidra+symbols	MoverGroup[12]		0	0			test_mover_bounds		MC1-374
-Object	MoverGroup::getPointPilot	0x00667960	18	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds		MC1-374
-Object	MoverGroup::statusCount	0x00667980	139	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_run, test_abl_run_cases and 35 more	test_mover_bounds, test_teams_bounds		MC1-374
-Object	MoverGroup::addToGUI	0x00667a10	72	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	CalcJumpGoals	0x00667a60	1151	yes		debug+ghidra+symbols			3	3	test_tacorders		test_mover_bounds		MC1-374
-Object	MoverGroup::calcJumpGoals	0x00667f10	41	yes		debug+ghidra+symbols			1	1	test_tacorders		test_mover_bounds		MC1-374
-Object	MoverGroup::handleTacticalOrder	0x00667f40	1914	yes		debug+ghidra+symbols	MoverGroup[13]		0	0	test_iface, test_tacorders		test_iface_bounds, test_mover_bounds, test_multiplayer_bounds		MC1-374
-Object	MoverGroup::orderMoveToPoint	0x006686f0	127	yes		debug+ghidra+symbols			1	1	test_abl_game		test_warrior_bounds		MC1-374
-Object	MoverGroup::orderMoveToObject	0x00668770	124	yes		debug+ghidra+symbols			2	2	test_abl_game				MC1-374
-Object	MoverGroup::orderTraversePath	0x006687f0	120	yes		debug+ghidra+symbols			0	0					MC1-374
-Object	MoverGroup::orderPatrolPath	0x00668870	116	yes		debug+ghidra+symbols			0	0					MC1-374
-Object	MoverGroup::orderPowerDown	0x006688f0	110	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds		MC1-374
-Object	MoverGroup::orderPowerUp	0x00668960	110	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds		MC1-374
-Object	MoverGroup::orderAttackObject	0x006689d0	148	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds		MC1-374
-Object	MoverGroup::orderWithdraw	0x00668a70	123	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds		MC1-374
-Object	MoverGroup::orderEject	0x00668af0	112	yes		debug+ghidra+symbols			0	0			test_mover_bounds, test_warrior_bounds		MC1-374
-Object	MoverGroup::triggerAlarm	0x00668b60	60	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more	test_elementals_bounds, test_warrior_bounds		MC1-374
-Object	MoverGroup::handleMateCrippled	0x00668ba0	20	yes		debug+ghidra+symbols			0	0					MC1-374
-Object	MoverGroup::handleMateDisabled	0x00668bc0	5	yes		debug+ghidra+symbols			0	0					MC1-374
-Object	MoverGroup::handleMateDestroyed	0x00668bd0	20	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-374
-Object	MoverGroup::handleMateEjected	0x00668bf0	5	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-374
-Object	MoverGroup::handleMateFiredWeapon	0x00668c00	18	yes		debug+ghidra+symbols			5	5	test_elemfire		test_elementals_bounds		MC1-374
-Object	GroundVehicleControlData::init	0x00668c20	5	yes		debug+ghidra+symbols	GroundVehicleControlData[0]		0	0			test_gvmove_bounds, test_gvnet_bounds		MC1-374
-Object	GroundVehicleControlData::destroy	0x00668c30	1	yes		debug+ghidra+symbols	GroundVehicleControlData[1]		0	0			test_gvmove_bounds, test_gvnet_bounds		MC1-374
-Object	GroundVehicleControlData::reset	0x00668c40	27	yes		debug+ghidra+symbols	GroundVehicleControlData[2]		0	0					MC1-374
-Object	GroundVehicleControlData::brake	0x00668c60	7	yes		debug+ghidra+symbols	GroundVehicleControlData[3]		0	0					MC1-374
+Object	MoverGroup::operator_new	0x006676d0	20	yes		debug+ghidra+symbols			1	1		sides, test_appearance_all, test_logistics_briefscreen and 8 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::operator_delete	0x006676f0	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts and 2 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::destroy	0x00667710	1	yes		debug+ghidra+symbols	MoverGroup[1]		1	1		test_mission, test_mission_flow, test_scenario_parts and 2 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::add	0x00667720	68	yes		debug+ghidra+symbols	MoverGroup[4]		0	0	test_teams		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::remove	0x00667770	116	yes		debug+ghidra+symbols	MoverGroup[5]		0	0	test_iface, test_teams			c43ce49 MC1-374	MC1-374
+Object	MoverGroup::isMember	0x006677f0	48	yes		debug+ghidra+symbols	MoverGroup[6]		0	0			test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::disband	0x00667820	69	yes		debug+ghidra+symbols	MoverGroup[7]		0	0	test_iface, test_teams		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::setPoint	0x00667870	72	yes		debug+ghidra+symbols	MoverGroup[8]		0	0	test_teams		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::selectPoint	0x006678c0	120	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::getMovers	0x00667940	28	yes		debug+ghidra+symbols	MoverGroup[12]		0	0			test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::getPointPilot	0x00667960	18	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::statusCount	0x00667980	139	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_run, test_abl_run_cases and 35 more	test_mover_bounds, test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::addToGUI	0x00667a10	72	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	CalcJumpGoals	0x00667a60	1151	yes		debug+ghidra+symbols			3	3	test_tacorders		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::calcJumpGoals	0x00667f10	41	yes		debug+ghidra+symbols			1	1	test_tacorders		test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::handleTacticalOrder	0x00667f40	1914	yes		debug+ghidra+symbols	MoverGroup[13]		0	0	test_iface, test_tacorders		test_iface_bounds, test_mover_bounds, test_multiplayer_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderMoveToPoint	0x006686f0	127	yes		debug+ghidra+symbols			1	1	test_abl_game		test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderMoveToObject	0x00668770	124	yes		debug+ghidra+symbols			2	2	test_abl_game			c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderTraversePath	0x006687f0	120	yes		debug+ghidra+symbols			0	0				c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderPatrolPath	0x00668870	116	yes		debug+ghidra+symbols			0	0				c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderPowerDown	0x006688f0	110	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderPowerUp	0x00668960	110	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderAttackObject	0x006689d0	148	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderWithdraw	0x00668a70	123	yes		debug+ghidra+symbols			1	1	test_abl_game		test_mover_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::orderEject	0x00668af0	112	yes		debug+ghidra+symbols			0	0			test_mover_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::triggerAlarm	0x00668b60	60	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more	test_elementals_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
+Object	MoverGroup::handleMateCrippled	0x00668ba0	20	yes		debug+ghidra+symbols			0	0				c43ce49 MC1-374	MC1-374
+Object	MoverGroup::handleMateDisabled	0x00668bc0	5	yes		debug+ghidra+symbols			0	0				c43ce49 MC1-374	MC1-374
+Object	MoverGroup::handleMateDestroyed	0x00668bd0	20	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		c43ce49 MC1-374	MC1-374
+Object	MoverGroup::handleMateEjected	0x00668bf0	5	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		c43ce49 MC1-374	MC1-374
+Object	MoverGroup::handleMateFiredWeapon	0x00668c00	18	yes		debug+ghidra+symbols			5	5	test_elemfire		test_elementals_bounds	c43ce49 MC1-374	MC1-374
+Object	GroundVehicleControlData::init	0x00668c20	5	yes		debug+ghidra+symbols	GroundVehicleControlData[0]		0	0			test_gvmove_bounds, test_gvnet_bounds	c43ce49 MC1-374	MC1-374
+Object	GroundVehicleControlData::destroy	0x00668c30	1	yes		debug+ghidra+symbols	GroundVehicleControlData[1]		0	0			test_gvmove_bounds, test_gvnet_bounds	c43ce49 MC1-374	MC1-374
+Object	GroundVehicleControlData::reset	0x00668c40	27	yes		debug+ghidra+symbols	GroundVehicleControlData[2]		0	0				c43ce49 MC1-374	MC1-374
+Object	GroundVehicleControlData::brake	0x00668c60	7	yes		debug+ghidra+symbols	GroundVehicleControlData[3]		0	0				c43ce49 MC1-374	MC1-374
 Object	GroundVehicleDynamicsType::destroy	0x00668c70	1	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	bab68a1 MC1-371	MC1-371
 Object	GroundVehicleDynamicsType::init	0x00668c80	202	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[0]		0	0			test_gvehicles_bounds, test_gvhits_bounds, test_gvmove_bounds	c1db8a7 MC1-371	MC1-371
 Object	GroundVehicleDynamicsType::createInstance	0x00668d50	38	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[2]		0	0				c1db8a7 MC1-371	MC1-371
-object	GroundVehicleDynamics::getVelocity	0x00668d80	4	yes		debug+ghidra+symbols	GroundVehicleDynamics[5]		0	0				b60eccc MC1-367	MC1-367
+object	GroundVehicleDynamics::getVelocity	0x00668d80	4	yes		debug+ghidra+symbols	GroundVehicleDynamics[5]		0	0			test_collision_compares	b60eccc MC1-367	MC1-367
 object	GroundVehicleDynamics::getDynamicsClass	0x00668d90	6	yes		debug+ghidra+symbols	GroundVehicleDynamics[4]		0	0				b60eccc MC1-367	MC1-367
 Object	GroundVehicleDynamics::destroy	0x00668da0	1	yes		debug+ghidra+symbols	GroundVehicleDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	bab68a1 MC1-371	MC1-371
 Object	GroundVehicleDynamics::init	0x00668db0	35	yes		debug+ghidra+symbols	GroundVehicleDynamics[0]		0	0			test_gvnet_bounds	c1db8a7 MC1-371	MC1-371
@@ -2431,21 +2431,21 @@ Object	Laser::render	0x00673b90	2490	yes		debug+ghidra+symbols	Laser[7]		0	0	tes
 object	ObjectQueueNode::addNode	0x00674550	44	yes		debug+ghidra+symbols			4	4	test_artlry, test_effects, test_objque		test_abl_pilots, test_collision_bounds, test_gvnet_bounds and 1 more	b60eccc MC1-367	MC1-367
 Object	Laser::init	0x00674580	53	yes		debug+ghidra+symbols	Laser[0]		0	0			test_mechrender_bounds, test_shots_bounds	c70a64c MC1-372	MC1-372
 Object	Laser::setTargetPosition	0x006745c0	60	yes		debug+ghidra+symbols			2	2	test_shots		test_shots_bounds	c70a64c MC1-372	MC1-372
-Object	LightType::createInstance	0x00674600	125	yes		debug+ghidra+symbols	LightType[3]		0	0					MC1-374
+Object	LightType::createInstance	0x00674600	125	yes		debug+ghidra+symbols	LightType[3]		0	0				c43ce49 MC1-374	MC1-374
 object	Light::init	0x00674680	21	yes		debug+ghidra+symbols	Light[1]		0	0	test_effects			b60eccc MC1-367	MC1-367
 object	Light::kill	0x006746a0	3	yes		debug+ghidra+symbols	Light[5]		0	0	test_effects		test_effects_bounds	b60eccc MC1-367	MC1-367
-object	Light::getExtentRadius	0x006746b0	7	yes		debug+ghidra+symbols	Light[66]		0	0	test_effects			b60eccc MC1-367	MC1-367
+object	Light::getExtentRadius	0x006746b0	7	yes		debug+ghidra+symbols	Light[66]		0	0	test_effects		test_collision_compares	b60eccc MC1-367	MC1-367
 object	Light::getAppearancePtr	0x006746c0	7	yes		debug+ghidra+symbols	Light[116]		0	0	test_effects			b60eccc MC1-367	MC1-367
-(object only) light.obj	Light::`vector_deleting_destructor'	0x006746d0	78	yes		debug+ghidra+symbols	Light[3]		0	0	test_effects				MC1-374
-Object	LightType::destroy	0x00674720	1	yes		debug+ghidra+symbols	LightType[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-374
-Object	LightType::init	0x00674730	210	yes		debug+ghidra+symbols	LightType[0]		0	0					MC1-374
-Object	LightType::handleCollision	0x00674810	5	yes		debug+ghidra+symbols	LightType[4]		0	0	test_effects		test_artlry_compares, test_bridges_bounds, test_building_compares and 10 more		MC1-374
-Object	LightType::handleDestruction	0x00674820	5	yes		debug+ghidra+symbols	LightType[5]		0	0	test_effects		test_collision_bounds, test_effects_bounds, test_gvdestroy_bounds and 3 more		MC1-374
-Object	Light::onScreen	0x00674830	170	yes		debug+ghidra+symbols	Light[19]		0	0	test_effects				MC1-374
-Object	Light::update	0x006748e0	105	yes		debug+ghidra+symbols	Light[6]		0	0	test_effects				MC1-374
-Object	Light::render	0x00674950	67	yes		debug+ghidra+symbols	Light[7]		0	0	test_effects				MC1-374
-Object	Light::destroy	0x006749a0	32	yes		debug+ghidra+symbols	Light[2]		1	1		test_effects			MC1-374
-Object	Light::init	0x006749c0	248	yes		debug+ghidra+symbols	Light[0]		0	0					MC1-374
+(object only) light.obj	Light::`vector_deleting_destructor'	0x006746d0	78	yes		debug+ghidra+symbols	Light[3]		0	0	test_effects			c43ce49 MC1-374	MC1-374
+Object	LightType::destroy	0x00674720	1	yes		debug+ghidra+symbols	LightType[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	c43ce49 MC1-374	MC1-374
+Object	LightType::init	0x00674730	210	yes		debug+ghidra+symbols	LightType[0]		0	0				c43ce49 MC1-374	MC1-374
+Object	LightType::handleCollision	0x00674810	5	yes		debug+ghidra+symbols	LightType[4]		0	0	test_effects		test_artlry_compares, test_bridges_bounds, test_building_compares and 10 more	c43ce49 MC1-374	MC1-374
+Object	LightType::handleDestruction	0x00674820	5	yes		debug+ghidra+symbols	LightType[5]		0	0	test_effects		test_collision_bounds, test_effects_bounds, test_gvdestroy_bounds and 3 more	c43ce49 MC1-374	MC1-374
+Object	Light::onScreen	0x00674830	170	yes		debug+ghidra+symbols	Light[19]		0	0	test_effects			c43ce49 MC1-374	MC1-374
+Object	Light::update	0x006748e0	105	yes		debug+ghidra+symbols	Light[6]		0	0	test_effects			c43ce49 MC1-374	MC1-374
+Object	Light::render	0x00674950	67	yes		debug+ghidra+symbols	Light[7]		0	0	test_effects			c43ce49 MC1-374	MC1-374
+Object	Light::destroy	0x006749a0	32	yes		debug+ghidra+symbols	Light[2]		1	1		test_effects		c43ce49 MC1-374	MC1-374
+Object	Light::init	0x006749c0	248	yes		debug+ghidra+symbols	Light[0]		0	0				c43ce49 MC1-374	MC1-374
 Object	loadMechGameSystem	0x00674ac0	741	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		ca6ee13 MC1-368	MC1-368
 Object	BattleMechType::init	0x00674db0	160	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more	ca6ee13 MC1-368	MC1-368
 Object	BattleMechType::init	0x00674e50	1224	yes		debug+ghidra+symbols	BattleMechType[0]		0	0			test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more	ca6ee13 MC1-368	MC1-368
@@ -2570,7 +2570,7 @@ Object	FUN_00683d80	0x00683d80	82	yes		debug+ghidra+symbols			1	1			test_abl_deb
 Object	loadMoverGameSystem	0x00683e00	2677	yes		debug+ghidra+symbols			1	1	test_mover_gs		test_mover_gs_bounds	b60eccc MC1-367	MC1-367
 Object	getMoverFromPartId	0x00684880	30	yes		debug+ghidra+symbols			7	7		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more	test_abl_pilots, test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	DebugStatusChunk	0x006848a0	3000	yes		debug+ghidra+symbols			1	1	test_wchunk			b60eccc MC1-367	MC1-367
-Object	StatusChunk::operator_new	0x00685460	38	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	b60eccc MC1-367	MC1-367
+Object	StatusChunk::operator_new	0x00685460	38	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	b60eccc MC1-367	MC1-367
 Object	StatusChunk::operator_delete	0x00685490	38	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	b60eccc MC1-367	MC1-367
 Object	StatusChunk::build	0x006854c0	11	yes		debug+ghidra+symbols	StatusChunk[0]		0	0			test_move_bounds	b60eccc MC1-367	MC1-367
 Object	StatusChunk::pack	0x006854d0	302	yes		debug+ghidra+symbols	StatusChunk[1]		0	0			test_mcgpak, test_warrior_bounds	b60eccc MC1-367	MC1-367
@@ -2680,113 +2680,113 @@ Object	Mover::isWithdrawing	0x0068cde0	21	yes		debug+ghidra+symbols	Elemental[65
 Object	Mover::getGroupId	0x0068ce00	19	yes		debug+ghidra+symbols	Elemental[12] Mover[12] GroundVehicle[12] and 1 more		0	0				b60eccc MC1-367	MC1-367
 Object	Mover::getVitalInfo	0x0068ce20	137	yes		debug+ghidra+symbols	Mover[115]		3	3		test_elementals, test_gvupdate, test_mechrender	test_gvupdate_bounds, test_mechrender_bounds, test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::setSelected	0x0068ceb0	59	yes		debug+ghidra+symbols	Elemental[63] Mover[63] GroundVehicle[63] and 1 more		0	0			test_tacmap_bounds	b60eccc MC1-367	MC1-367
-Object	MechNetControl::init	0x0068cef0	52	yes		debug+ghidra+symbols	MechNetControl[4]		0	0					MC1-374
-Object	MechNetControl::update	0x0068cf30	232	yes		debug+ghidra+symbols	MechNetControl[2]		0	0					MC1-374
-Object	GroundVehicleNetControl::init	0x0068d020	52	yes		debug+ghidra+symbols	GroundVehicleNetControl[4]		0	0					MC1-374
-Object	GroundVehicleNetControl::update	0x0068d060	183	yes		debug+ghidra+symbols	GroundVehicleNetControl[2]		0	0					MC1-374
+Object	MechNetControl::init	0x0068cef0	52	yes		debug+ghidra+symbols	MechNetControl[4]		0	0				c43ce49 MC1-374	MC1-374
+Object	MechNetControl::update	0x0068cf30	232	yes		debug+ghidra+symbols	MechNetControl[2]		0	0				c43ce49 MC1-374	MC1-374
+Object	GroundVehicleNetControl::init	0x0068d020	52	yes		debug+ghidra+symbols	GroundVehicleNetControl[4]		0	0				c43ce49 MC1-374	MC1-374
+Object	GroundVehicleNetControl::update	0x0068d060	183	yes		debug+ghidra+symbols	GroundVehicleNetControl[2]		0	0				c43ce49 MC1-374	MC1-374
 Object	ObjectBlockManager::destroy	0x0068d120	83	yes		debug+ghidra+symbols			1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	8bb9144 MC1-373	MC1-373
 Object	ObjectBlockManager::init	0x0068d180	1409	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	8bb9144 MC1-373	MC1-373
 Object	ObjectBlockManager::setupObjectQueue	0x0068d720	1133	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more		8bb9144 MC1-373	MC1-373
 Object	ObjectBlockManager::update	0x0068dbc0	202	yes		debug+ghidra+symbols			1	1	test_objque		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more	8bb9144 MC1-373	MC1-373
 Object	ObjectBlockManager::updateAllObjects	0x0068dc90	247	yes		debug+ghidra+symbols			1	1	test_objque			8bb9144 MC1-373	MC1-373
 Object	ObjectBlockManager::destroyAllObjects	0x0068dd90	265	yes		debug+ghidra+symbols			1	1				8bb9144 MC1-373	MC1-373
-Object	createObject	0x0068dea0	26	yes		debug+ghidra+symbols			44	44	test_artlry, test_effects		test_effects_bounds		MC1-374
-Object	destroyObject	0x0068dec0	57	yes		debug+ghidra+symbols			4	4	test_objque				MC1-374
-Object	startObjects	0x0068df00	640	yes		debug+ghidra+symbols			1	1	test_artlry, test_effects, test_objque				MC1-374
-(object only) Object.obj	ObjectTypeManager::`vector_deleting_destructor'	0x0068e180	52	yes		debug+ghidra+symbols	ObjectTypeManager[0]		0	0					MC1-374
+Object	createObject	0x0068dea0	26	yes		debug+ghidra+symbols			44	44	test_artlry, test_effects		test_effects_bounds	c43ce49 MC1-374	MC1-374
+Object	destroyObject	0x0068dec0	57	yes		debug+ghidra+symbols			4	4	test_objque			c43ce49 MC1-374	MC1-374
+Object	startObjects	0x0068df00	640	yes		debug+ghidra+symbols			1	1	test_artlry, test_effects, test_objque			c43ce49 MC1-374	MC1-374
+(object only) Object.obj	ObjectTypeManager::`vector_deleting_destructor'	0x0068e180	52	yes		debug+ghidra+symbols	ObjectTypeManager[0]		0	0				c43ce49 MC1-374	MC1-374
 (object only) Object.obj	LinkedList::`vector_deleting_destructor'	0x0068e1c0	39	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	LinkedList[0]		0	0					
 object	ObjectQueueNode::init	0x0068e1f0	46	yes		debug+ghidra+symbols			1	1	test_objque		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
 object	ObjectQueueNode::ObjectQueueNode	0x0068e220	56	yes		debug+ghidra+symbols			1	1	test_artlry, test_effects, test_objque		test_collision_bounds, test_gvnet_bounds, test_iface_bounds and 2 more	b60eccc MC1-367	MC1-367
 object	ObjectQueue::addList	0x0068e260	43	yes		debug+ghidra+symbols			2	2	test_artlry, test_effects, test_objque		test_abl_pilots, test_collision_bounds, test_effects_bounds and 3 more	b60eccc MC1-367	MC1-367
 object	ObjectQueue::findList	0x0068e290	138	yes		debug+ghidra+symbols			1	1	test_objque		test_trains_bounds	b60eccc MC1-367	MC1-367
-Object	endObjects	0x0068e320	186	yes		debug+ghidra+symbols			1	1	test_objque		test_scninit_bounds		MC1-374
-Object	ObjectEvent::operator_new	0x0068e3e0	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	ObjectEvent::operator_delete	0x0068e400	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	ObjectEvent::init	0x0068e420	87	yes		debug+ghidra+symbols			7	7	test_gameobj		test_iface_bounds, test_mover_bounds		MC1-374
-Object	ObjectEvent::initCombat	0x0068e480	55	yes		debug+ghidra+symbols			0	0	test_gameobj				MC1-374
-Object	blockInList	0x0068e4c0	44	yes		debug+ghidra+symbols			3	3	test_objque				MC1-374
-Object	moverInList	0x0068e4f0	44	yes		debug+ghidra+symbols			0	0	test_objque				MC1-374
-Object	ObjectQueue::render	0x0068e520	48	yes		debug+ghidra+symbols			1	1	test_objque		test_buildings_bounds, test_effects_bounds, test_shots_bounds and 2 more		MC1-374
-Object	ObjectQueue::update	0x0068e550	40	yes		debug+ghidra+symbols			1	1	test_objque		test_buildings_bounds, test_effects_bounds, test_mechmove_bounds and 3 more		MC1-374
-Object	ObjectQueue::findObjectFromEvent	0x0068e580	106	yes		debug+ghidra+symbols			1	1	test_objque				MC1-374
-Object	ObjectQueue::handleEvent	0x0068e5f0	44	yes		debug+ghidra+symbols			0	0	test_objque		test_iface_bounds, test_mover_bounds, test_tacmap_bounds		MC1-374
-Object	ObjectQueue::handleEvent	0x0068e620	44	yes		debug+ghidra+symbols			0	0	test_objque		test_iface_bounds, test_mover_bounds, test_tacmap_bounds		MC1-374
-Object	ObjectQueue::findObject	0x0068e650	106	yes		debug+ghidra+symbols			0	0	test_objque		test_tacmap_bounds		MC1-374
-Object	ObjectQueue::findObjectId	0x0068e6c0	86	yes		debug+ghidra+symbols			1	1	test_objque				MC1-374
-Object	ObjectQueue::findObjectFromPart	0x0068e720	356	yes		debug+ghidra+symbols			118	118	test_iface, test_objque, test_wchunk				MC1-374
-Object	ObjectQueue::findObjectInGroup	0x0068e890	494	yes		debug+ghidra+symbols			4	4	test_objque				MC1-374
-Object	findObjectFromPos	0x0068ea80	3	yes		debug+ghidra+symbols			0	0	test_objque				MC1-374
-Object	ObjectQueueNode::destroy	0x0068ea90	53	yes		debug+ghidra+symbols			3	3	test_objque		test_collision_bounds, test_effects_bounds, test_elementals_bounds and 8 more		MC1-374
-Object	ObjectQueueNode::remove	0x0068ead0	99	yes		debug+ghidra+symbols			5	5	test_objque				MC1-374
-Object	ObjectQueueNode::render	0x0068eb40	193	yes		debug+ghidra+symbols			1	1	test_objque		test_effects_bounds, test_mechrender_bounds, test_trains_bounds		MC1-374
-Object	ObjectQueueNode::update	0x0068ec10	231	yes		debug+ghidra+symbols			1	1	test_objque		test_effects_bounds, test_mechmove_bounds, test_trains_bounds		MC1-374
-Object	ObjectQueueNode::findObjectFromEvent	0x0068ed00	1447	yes		debug+ghidra+symbols			2	2	test_objque				MC1-374
-Object	ObjectQueueNode::handleEvent	0x0068f2b0	38	yes		debug+ghidra+symbols			1	1	test_objque		test_iface_bounds, test_mechrender_bounds		MC1-374
-Object	ObjectQueueNode::findObject	0x0068f2e0	148	yes		debug+ghidra+symbols			1	1	test_objque				MC1-374
-Object	ObjectQueueNode::makeObjDataBlock	0x0068f380	234	yes		debug+ghidra+symbols			0	0	test_objque				MC1-374
-Object	ObjectType::operator_new	0x0068f470	20	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-374
-Object	ObjectType::operator_delete	0x0068f490	27	yes		debug+ghidra+symbols			23	23	objtypes		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-374
-Object	ObjectType::createInstance	0x0068f4b0	72	yes		debug+ghidra+symbols	ObjectType[3]		0	0			test_hook_wiring, test_shots_bounds		MC1-374
-Object	ObjectType::destroy	0x0068f500	1	yes		debug+ghidra+symbols	ObjectType[2]		27	27			test_buildings_bounds, test_collision_bounds, test_effects_bounds and 13 more		MC1-374
-Object	ObjectType::init	0x0068f510	5	yes		debug+ghidra+symbols	ObjectType[0]		0	0			test_buildings_bounds, test_collision_bounds, test_effects_bounds and 14 more		MC1-374
-Object	ObjectType::init	0x0068f520	229	yes		debug+ghidra+symbols			22	22			test_buildings_bounds, test_collision_bounds, test_effects_bounds and 14 more		MC1-374
-Object	ObjectType::createExplosion	0x0068f610	130	yes		debug+ghidra+symbols			12	12		test_appearance_all, test_artlry, test_bridges and 15 more			MC1-374
-Object	ObjectType::handleCollision	0x0068f6a0	8	yes		debug+ghidra+symbols	ObjectType[4]		0	0			test_collision_bounds, test_gvnet_bounds, test_mechhits_bounds and 1 more		MC1-374
-Object	ObjectType::handleDestruction	0x0068f6b0	51	yes		debug+ghidra+symbols	ObjectType[5]		0	0	test_artlry		test_collision_bounds, test_effects_bounds, test_gvnet_bounds and 2 more		MC1-374
-Object	ObjectTypeManager::init	0x0068f6f0	344	yes		debug+ghidra+symbols			1	1	objtypes		test_collision_bounds, test_effects_bounds, test_elementals_bounds and 7 more		MC1-374
-Object	ObjectTypeManager::destroy	0x0068f850	118	yes		debug+ghidra+symbols			2	2	objtypes		test_collision_bounds, test_effects_bounds, test_elementals_bounds and 7 more		MC1-374
-Object	ObjectTypeManager::add	0x0068f8d0	67	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_collision_bounds, test_elementals_bounds, test_mechfire_bounds and 3 more		MC1-374
+Object	endObjects	0x0068e320	186	yes		debug+ghidra+symbols			1	1	test_objque		test_scninit_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectEvent::operator_new	0x0068e3e0	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	ObjectEvent::operator_delete	0x0068e400	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	ObjectEvent::init	0x0068e420	87	yes		debug+ghidra+symbols			7	7	test_gameobj		test_iface_bounds, test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectEvent::initCombat	0x0068e480	55	yes		debug+ghidra+symbols			0	0	test_gameobj			c43ce49 MC1-374	MC1-374
+Object	blockInList	0x0068e4c0	44	yes		debug+ghidra+symbols			3	3	test_objque			c43ce49 MC1-374	MC1-374
+Object	moverInList	0x0068e4f0	44	yes		debug+ghidra+symbols			0	0	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::render	0x0068e520	48	yes		debug+ghidra+symbols			1	1	test_objque		test_buildings_bounds, test_effects_bounds, test_shots_bounds and 2 more	c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::update	0x0068e550	40	yes		debug+ghidra+symbols			1	1	test_objque		test_buildings_bounds, test_effects_bounds, test_mechmove_bounds and 3 more	c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::findObjectFromEvent	0x0068e580	106	yes		debug+ghidra+symbols			1	1	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::handleEvent	0x0068e5f0	44	yes		debug+ghidra+symbols			0	0	test_objque		test_iface_bounds, test_mover_bounds, test_tacmap_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::handleEvent	0x0068e620	44	yes		debug+ghidra+symbols			0	0	test_objque		test_iface_bounds, test_mover_bounds, test_tacmap_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::findObject	0x0068e650	106	yes		debug+ghidra+symbols			0	0	test_objque		test_tacmap_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::findObjectId	0x0068e6c0	86	yes		debug+ghidra+symbols			1	1	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::findObjectFromPart	0x0068e720	356	yes		debug+ghidra+symbols			118	118	test_iface, test_objque, test_wchunk			c43ce49 MC1-374	MC1-374
+Object	ObjectQueue::findObjectInGroup	0x0068e890	494	yes		debug+ghidra+symbols			4	4	test_objque			c43ce49 MC1-374	MC1-374
+Object	findObjectFromPos	0x0068ea80	3	yes		debug+ghidra+symbols			0	0	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::destroy	0x0068ea90	53	yes		debug+ghidra+symbols			3	3	test_objque		test_collision_bounds, test_effects_bounds, test_elementals_bounds and 8 more	c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::remove	0x0068ead0	99	yes		debug+ghidra+symbols			5	5	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::render	0x0068eb40	193	yes		debug+ghidra+symbols			1	1	test_objque		test_effects_bounds, test_mechrender_bounds, test_trains_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::update	0x0068ec10	231	yes		debug+ghidra+symbols			1	1	test_objque		test_effects_bounds, test_mechmove_bounds, test_trains_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::findObjectFromEvent	0x0068ed00	1447	yes		debug+ghidra+symbols			2	2	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::handleEvent	0x0068f2b0	38	yes		debug+ghidra+symbols			1	1	test_objque		test_iface_bounds, test_mechrender_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::findObject	0x0068f2e0	148	yes		debug+ghidra+symbols			1	1	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectQueueNode::makeObjDataBlock	0x0068f380	234	yes		debug+ghidra+symbols			0	0	test_objque			c43ce49 MC1-374	MC1-374
+Object	ObjectType::operator_new	0x0068f470	20	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c43ce49 MC1-374	MC1-374
+Object	ObjectType::operator_delete	0x0068f490	27	yes		debug+ghidra+symbols			23	23	objtypes		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c43ce49 MC1-374	MC1-374
+Object	ObjectType::createInstance	0x0068f4b0	72	yes		debug+ghidra+symbols	ObjectType[3]		0	0			test_hook_wiring, test_shots_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectType::destroy	0x0068f500	1	yes		debug+ghidra+symbols	ObjectType[2]		27	27			test_buildings_bounds, test_collision_bounds, test_effects_bounds and 13 more	c43ce49 MC1-374	MC1-374
+Object	ObjectType::init	0x0068f510	5	yes		debug+ghidra+symbols	ObjectType[0]		0	0			test_buildings_bounds, test_collision_bounds, test_effects_bounds and 14 more	c43ce49 MC1-374	MC1-374
+Object	ObjectType::init	0x0068f520	229	yes		debug+ghidra+symbols			22	22			test_buildings_bounds, test_collision_bounds, test_effects_bounds and 14 more	c43ce49 MC1-374	MC1-374
+Object	ObjectType::createExplosion	0x0068f610	130	yes		debug+ghidra+symbols			12	12		test_appearance_all, test_artlry, test_bridges and 15 more		c43ce49 MC1-374	MC1-374
+Object	ObjectType::handleCollision	0x0068f6a0	8	yes		debug+ghidra+symbols	ObjectType[4]		0	0			test_collision_bounds, test_gvnet_bounds, test_mechhits_bounds and 1 more	c43ce49 MC1-374	MC1-374
+Object	ObjectType::handleDestruction	0x0068f6b0	51	yes		debug+ghidra+symbols	ObjectType[5]		0	0	test_artlry		test_collision_bounds, test_effects_bounds, test_gvnet_bounds and 2 more	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::init	0x0068f6f0	344	yes		debug+ghidra+symbols			1	1	objtypes		test_collision_bounds, test_effects_bounds, test_elementals_bounds and 7 more	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::destroy	0x0068f850	118	yes		debug+ghidra+symbols			2	2	objtypes		test_collision_bounds, test_effects_bounds, test_elementals_bounds and 7 more	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::add	0x0068f8d0	67	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_collision_bounds, test_elementals_bounds, test_mechfire_bounds and 3 more	c43ce49 MC1-374	MC1-374
 (object only) Objtype.obj	ObjectTypeNode::`vector_deleting_destructor'	0x0068f920	35	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	ObjectTypeNode[0]		0	0					
 (object only) Objtype.obj	Link::`vector_deleting_destructor'	0x0068f950	35	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	Link[0]		0	0					
-Object	ObjectTypeManager::remove	0x0068f980	76	yes		debug+ghidra+symbols			0	0			test_teams_bounds		MC1-374
-Object	ObjectTypeManager::remove	0x0068f9d0	77	yes		debug+ghidra+symbols			1	1	objtypes		test_teams_bounds		MC1-374
-Object	ObjectTypeManager::remove	0x0068fa20	64	yes		debug+ghidra+symbols			2	2		objtypes, test_artlry, test_bridges and 10 more	test_teams_bounds		MC1-374
-Object	ObjectTypeManager::find	0x0068fa60	78	yes		debug+ghidra+symbols			2	2		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_collision_bounds, test_elementals_bounds, test_gvehicles_bounds and 4 more		MC1-374
-Object	ObjectTypeManager::element	0x0068fab0	78	yes		debug+ghidra+symbols			0	0					MC1-374
-Object	ObjectTypeManager::get	0x0068fb00	72	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 43 more			MC1-374
-Object	ObjectTypeManager::load	0x0068fb50	1941	yes		debug+ghidra+symbols			8	8	objtypes				MC1-374
+Object	ObjectTypeManager::remove	0x0068f980	76	yes		debug+ghidra+symbols			0	0			test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::remove	0x0068f9d0	77	yes		debug+ghidra+symbols			1	1	objtypes		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::remove	0x0068fa20	64	yes		debug+ghidra+symbols			2	2		objtypes, test_artlry, test_bridges and 10 more	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::find	0x0068fa60	78	yes		debug+ghidra+symbols			2	2		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_collision_bounds, test_elementals_bounds, test_gvehicles_bounds and 4 more	c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::element	0x0068fab0	78	yes		debug+ghidra+symbols			0	0				c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::get	0x0068fb00	72	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 43 more		c43ce49 MC1-374	MC1-374
+Object	ObjectTypeManager::load	0x0068fb50	1941	yes		debug+ghidra+symbols			8	8	objtypes			c43ce49 MC1-374	MC1-374
 object	ObjectType::init	0x00690350	30	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_buildings_bounds, test_collision_bounds, test_effects_bounds and 14 more	b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	ObjectType::`vector_deleting_destructor'	0x00690370	39	yes		debug+ghidra+symbols	ObjectType[1]		0	0					MC1-374
-(object only) Objtype.obj	BattleMechType::`vector_deleting_destructor'	0x006903a0	52	yes		debug+ghidra+symbols	BattleMechType[1]		0	0					MC1-374
+(object only) Objtype.obj	ObjectType::`vector_deleting_destructor'	0x00690370	39	yes		debug+ghidra+symbols	ObjectType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	BattleMechType::`vector_deleting_destructor'	0x006903a0	52	yes		debug+ghidra+symbols	BattleMechType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	LaserType::init	0x006903e0	81	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	LaserType::`vector_deleting_destructor'	0x00690440	52	yes		debug+ghidra+symbols	LaserType[1]		0	0					MC1-374
-(object only) Objtype.obj	ExplosionType::`vector_deleting_destructor'	0x00690480	52	yes		debug+ghidra+symbols	ExplosionType[1]		0	0					MC1-374
+(object only) Objtype.obj	LaserType::`vector_deleting_destructor'	0x00690440	52	yes		debug+ghidra+symbols	LaserType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	ExplosionType::`vector_deleting_destructor'	0x00690480	52	yes		debug+ghidra+symbols	ExplosionType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	BuildingType::init	0x006904c0	79	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	BuildingType::`vector_deleting_destructor'	0x00690510	52	yes		debug+ghidra+symbols	BuildingType[1]		0	0					MC1-374
+(object only) Objtype.obj	BuildingType::`vector_deleting_destructor'	0x00690510	52	yes		debug+ghidra+symbols	BuildingType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	TreeBuildingType::init	0x00690550	91	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	TreeBuildingType::`vector_deleting_destructor'	0x006905b0	52	yes		debug+ghidra+symbols	TreeBuildingType[1]		0	0					MC1-374
-(object only) Objtype.obj	SmokeType::`vector_deleting_destructor'	0x006905f0	52	yes		debug+ghidra+symbols	SmokeType[1]		0	0					MC1-374
+(object only) Objtype.obj	TreeBuildingType::`vector_deleting_destructor'	0x006905b0	52	yes		debug+ghidra+symbols	TreeBuildingType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	SmokeType::`vector_deleting_destructor'	0x006905f0	52	yes		debug+ghidra+symbols	SmokeType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	MiscTerrainObjectType::init	0x00690630	66	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	MiscTerrainObjectType::`vector_deleting_destructor'	0x00690680	52	yes		debug+ghidra+symbols	MiscTerrainObjectType[1]		0	0					MC1-374
-(object only) Objtype.obj	BulletType::`vector_deleting_destructor'	0x006906c0	52	yes		debug+ghidra+symbols	BulletType[1]		0	0					MC1-374
-(object only) Objtype.obj	GroundVehicleType::`vector_deleting_destructor'	0x00690700	52	yes		debug+ghidra+symbols	GroundVehicleType[1]		0	0					MC1-374
-(object only) Objtype.obj	DebrisType::`vector_deleting_destructor'	0x00690740	52	yes		debug+ghidra+symbols	DebrisType[1]		0	0					MC1-374
+(object only) Objtype.obj	MiscTerrainObjectType::`vector_deleting_destructor'	0x00690680	52	yes		debug+ghidra+symbols	MiscTerrainObjectType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	BulletType::`vector_deleting_destructor'	0x006906c0	52	yes		debug+ghidra+symbols	BulletType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	GroundVehicleType::`vector_deleting_destructor'	0x00690700	52	yes		debug+ghidra+symbols	GroundVehicleType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	DebrisType::`vector_deleting_destructor'	0x00690740	52	yes		debug+ghidra+symbols	DebrisType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	FireType::init	0x00690780	67	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	FireType::`vector_deleting_destructor'	0x006907d0	52	yes		debug+ghidra+symbols	FireType[1]		0	0					MC1-374
-(object only) Objtype.obj	TreeType::`vector_deleting_destructor'	0x00690810	52	yes		debug+ghidra+symbols	TreeType[1]		0	0					MC1-374
-(object only) Objtype.obj	ArtilleryType::`vector_deleting_destructor'	0x00690850	52	yes		debug+ghidra+symbols	ArtilleryType[1]		0	0					MC1-374
+(object only) Objtype.obj	FireType::`vector_deleting_destructor'	0x006907d0	52	yes		debug+ghidra+symbols	FireType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	TreeType::`vector_deleting_destructor'	0x00690810	52	yes		debug+ghidra+symbols	TreeType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	ArtilleryType::`vector_deleting_destructor'	0x00690850	52	yes		debug+ghidra+symbols	ArtilleryType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	CameraDroneType::handleCollision	0x00690890	5	yes		debug+ghidra+symbols	CameraDroneType[4]		0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 10 more	b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	CameraDroneType::`vector_deleting_destructor'	0x006908a0	52	yes		debug+ghidra+symbols	CameraDroneType[1]		0	0					MC1-374
+(object only) Objtype.obj	CameraDroneType::`vector_deleting_destructor'	0x006908a0	52	yes		debug+ghidra+symbols	CameraDroneType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	TerrainObjectType::init	0x006908e0	60	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	TerrainObjectType::`vector_deleting_destructor'	0x00690920	52	yes		debug+ghidra+symbols	TerrainObjectType[1]		0	0					MC1-374
-(object only) Objtype.obj	JetType::`vector_deleting_destructor'	0x00690960	52	yes		debug+ghidra+symbols	JetType[1]		0	0					MC1-374
-(object only) Objtype.obj	ProjectileLaserType::`vector_deleting_destructor'	0x006909a0	52	yes		debug+ghidra+symbols	ProjectileLaserType[1]		0	0					MC1-374
+(object only) Objtype.obj	TerrainObjectType::`vector_deleting_destructor'	0x00690920	52	yes		debug+ghidra+symbols	TerrainObjectType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	JetType::`vector_deleting_destructor'	0x00690960	52	yes		debug+ghidra+symbols	JetType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	ProjectileLaserType::`vector_deleting_destructor'	0x006909a0	52	yes		debug+ghidra+symbols	ProjectileLaserType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	ElementalType::init	0x006909e0	28	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	ElementalType::`vector_deleting_destructor'	0x00690a00	52	yes		debug+ghidra+symbols	ElementalType[1]		0	0					MC1-374
-(object only) Objtype.obj	TrainCarType::`vector_deleting_destructor'	0x00690a40	52	yes		debug+ghidra+symbols	TrainCarType[1]		0	0					MC1-374
+(object only) Objtype.obj	ElementalType::`vector_deleting_destructor'	0x00690a00	52	yes		debug+ghidra+symbols	ElementalType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	TrainCarType::`vector_deleting_destructor'	0x00690a40	52	yes		debug+ghidra+symbols	TrainCarType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	TurretType::init	0x00690a80	78	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	TurretType::`vector_deleting_destructor'	0x00690ad0	52	yes		debug+ghidra+symbols	TurretType[1]		0	0					MC1-374
+(object only) Objtype.obj	TurretType::`vector_deleting_destructor'	0x00690ad0	52	yes		debug+ghidra+symbols	TurretType[1]		0	0				c43ce49 MC1-374	MC1-374
 object	GateType::init	0x00690b10	54	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more		b60eccc MC1-367	MC1-367
-(object only) Objtype.obj	GateType::`vector_deleting_destructor'	0x00690b50	52	yes		debug+ghidra+symbols	GateType[1]		0	0					MC1-374
-(object only) Objtype.obj	LightType::`vector_deleting_destructor'	0x00690b90	52	yes		debug+ghidra+symbols	LightType[1]		0	0					MC1-374
-Object	ObjectWatcherList::init	0x00690bd0	33	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_artlry, test_effects and 9 more			MC1-374
-Object	ObjectWatcherList::free	0x00690c00	27	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_objque and 1 more			MC1-374
-Object	ObjectWatcherList::watch	0x00690c20	56	yes		debug+ghidra+symbols			1	1	test_gameobj				MC1-374
-Object	ObjectWatcherList::removeAnyWatches	0x00690c60	102	yes		debug+ghidra+symbols			1	1	test_gameobj				MC1-374
-Object	ObjectWatcherList::removeWatch	0x00690cd0	73	yes		debug+ghidra+symbols			1	1	test_gameobj				MC1-374
-Object	ObjectWatcherList::restart	0x00690d20	45	yes		debug+ghidra+symbols			0	0	test_gameobj				MC1-374
-Object	BaseObjectWatcher::free	0x00690d50	28	yes		debug+ghidra+symbols			3	3	test_gameobj				MC1-374
-Object	BaseObjectWatcher::setWatcher	0x00690d70	37	yes		debug+ghidra+symbols			10	10	test_elemshoot, test_gameobj, test_shots				MC1-374
+(object only) Objtype.obj	GateType::`vector_deleting_destructor'	0x00690b50	52	yes		debug+ghidra+symbols	GateType[1]		0	0				c43ce49 MC1-374	MC1-374
+(object only) Objtype.obj	LightType::`vector_deleting_destructor'	0x00690b90	52	yes		debug+ghidra+symbols	LightType[1]		0	0				c43ce49 MC1-374	MC1-374
+Object	ObjectWatcherList::init	0x00690bd0	33	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_artlry, test_effects and 9 more		c43ce49 MC1-374	MC1-374
+Object	ObjectWatcherList::free	0x00690c00	27	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_objque and 1 more		c43ce49 MC1-374	MC1-374
+Object	ObjectWatcherList::watch	0x00690c20	56	yes		debug+ghidra+symbols			1	1	test_gameobj			c43ce49 MC1-374	MC1-374
+Object	ObjectWatcherList::removeAnyWatches	0x00690c60	102	yes		debug+ghidra+symbols			1	1	test_gameobj			c43ce49 MC1-374	MC1-374
+Object	ObjectWatcherList::removeWatch	0x00690cd0	73	yes		debug+ghidra+symbols			1	1	test_gameobj			c43ce49 MC1-374	MC1-374
+Object	ObjectWatcherList::restart	0x00690d20	45	yes		debug+ghidra+symbols			0	0	test_gameobj			c43ce49 MC1-374	MC1-374
+Object	BaseObjectWatcher::free	0x00690d50	28	yes		debug+ghidra+symbols			3	3	test_gameobj			c43ce49 MC1-374	MC1-374
+Object	BaseObjectWatcher::setWatcher	0x00690d70	37	yes		debug+ghidra+symbols			10	10	test_elemshoot, test_gameobj, test_shots			c43ce49 MC1-374	MC1-374
 Object	PlayerControl::destroy	0x00690da0	1	yes		debug+ghidra+symbols	PlayerControl[1]		0	0				5ef23e3 MC1-369	MC1-369
 Object	PlayerControl::init	0x00690db0	22	yes		debug+ghidra+symbols	PlayerControl[0]		0	0				5ef23e3 MC1-369	MC1-369
 Object	PlayerControl::update	0x00690dd0	1727	yes		debug+ghidra+symbols	PlayerControl[2]		0	0				5ef23e3 MC1-369	MC1-369
@@ -2821,7 +2821,7 @@ Object	SmokeType::destroy	0x00693760	28	yes		debug+ghidra+symbols	SmokeType[2]		
 Object	SmokeType::init	0x00693780	931	yes		debug+ghidra+symbols	SmokeType[0]		0	0			test_turrets_bounds	c70a64c MC1-372	MC1-372
 Object	SmokeType::handleCollision	0x00693b30	5	yes		debug+ghidra+symbols	SmokeType[4]		0	0	test_effects		test_artlry_compares, test_bridges_bounds, test_building_compares and 10 more	c70a64c MC1-372	MC1-372
 Object	SmokeType::handleDestruction	0x00693b40	5	yes		debug+ghidra+symbols	SmokeType[5]		0	0	test_effects		test_collision_bounds, test_effects_bounds, test_gvdestroy_bounds and 3 more	c70a64c MC1-372	MC1-372
-Object	Smoke::operator_new	0x00693b50	44	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	c70a64c MC1-372	MC1-372
+Object	Smoke::operator_new	0x00693b50	44	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	c70a64c MC1-372	MC1-372
 Object	Smoke::operator_delete	0x00693b80	43	yes		debug+ghidra+symbols			1	1		test_effects	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	c70a64c MC1-372	MC1-372
 Object	Smoke::stopSmoking	0x00693bb0	17	yes		debug+ghidra+symbols			3	3	test_effects			c70a64c MC1-372	MC1-372
 Object	Smoke::startSmoking	0x00693bd0	44	yes		debug+ghidra+symbols			0	0	test_effects			c70a64c MC1-372	MC1-372
@@ -2834,10 +2834,10 @@ Object	Smoke::init	0x00694940	168	yes		debug+ghidra+symbols	Smoke[0]		0	0			test
 Object	Smoke::setOwner	0x006949f0	16	yes		debug+ghidra+symbols			4	4	test_effects			c70a64c MC1-372	MC1-372
 Object	Smoke::setOwnerPosition	0x00694a00	60	yes		debug+ghidra+symbols			8	8	test_effects			c70a64c MC1-372	MC1-372
 Object	Smoke::setOwnerVelocity	0x00694a40	60	yes		debug+ghidra+symbols			6	6	test_effects			c70a64c MC1-372	MC1-372
-Object	SmokeManager::init	0x00694a80	423	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds, test_shots_bounds, test_turrets_bounds		MC1-374
-Object	SmokeManager::destroy	0x00694c30	67	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds, test_shots_bounds, test_turrets_bounds		MC1-374
-Object	SmokeManager::getSpheres	0x00694c80	68	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds		MC1-374
-Object	SmokeManager::freeSpheres	0x00694cd0	36	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds		MC1-374
+Object	SmokeManager::init	0x00694a80	423	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds, test_shots_bounds, test_turrets_bounds	c43ce49 MC1-374	MC1-374
+Object	SmokeManager::destroy	0x00694c30	67	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds, test_shots_bounds, test_turrets_bounds	c43ce49 MC1-374	MC1-374
+Object	SmokeManager::getSpheres	0x00694c80	68	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds	c43ce49 MC1-374	MC1-374
+Object	SmokeManager::freeSpheres	0x00694cd0	36	yes		debug+ghidra+symbols			1	1	test_effects		test_effects_bounds	c43ce49 MC1-374	MC1-374
 iface	InfoWindow::init	0x00694d00	125	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-388
 iface	InfoWindow::display	0x00694d80	86	yes		debug+ghidra+symbols			0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-388
 iface	DrawMechInfo	0x00694de0	356	yes		debug+ghidra+symbols			0	0					MC1-388
@@ -2873,43 +2873,43 @@ Object	TreeBuilding::setSensorData	0x006966b0	113	yes		debug+ghidra+symbols	Tree
 Object	TreeBuilding::init	0x00696730	656	yes		debug+ghidra+symbols	TreeBuilding[0]		0	0			test_abl_pilots, test_buildings_bounds	8bb9144 MC1-373	MC1-373
 Object	TreeBuilding::createBuildingMarines	0x006969c0	1084	yes		debug+ghidra+symbols			1	1	test_buildings			8bb9144 MC1-373	MC1-373
 Object	TreeBuilding::handleWeaponHit	0x00696e00	577	yes		debug+ghidra+symbols	TreeBuilding[23]		0	0	test_buildings		test_buildings_bounds	8bb9144 MC1-373	MC1-373
-Object	Team::init	0x00697050	86	yes		debug+ghidra+symbols	Team[2]		1	1	sides, test_teams		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 22 more		MC1-374
-Object	Team::init	0x006970b0	53	yes		debug+ghidra+symbols	Team[1]		0	0	sides, test_teams		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 22 more		MC1-374
-Object	Team::buildRoster	0x006970f0	343	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Team::addSensor	0x00697250	74	yes		debug+ghidra+symbols	Team[6]		0	0	test_teams		test_teams_bounds		MC1-374
-Object	Team::removeSensor	0x006972a0	81	yes		debug+ghidra+symbols	Team[7]		0	0	test_teams		test_teams_bounds		MC1-374
-Object	Team::updateSensors	0x00697300	93	yes		debug+ghidra+symbols	Team[8]		0	0	test_teams				MC1-374
-Object	Team::getLOSContacts	0x00697360	65	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::getSensorContacts	0x006973b0	68	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::getContacts	0x00697400	577	yes		debug+ghidra+symbols	Team[9]		0	0	test_teams		test_mover_bounds, test_teams_bounds		MC1-374
-Object	Team::getContactType	0x00697650	24	yes		debug+ghidra+symbols	Team[10]		0	0	test_teams				MC1-374
-Object	Team::isContact	0x00697670	149	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::scanBattlefield	0x00697710	40	yes		debug+ghidra+symbols	Team[11]		0	0	test_teams				MC1-374
-Object	Team::incNumEnemyContacts	0x00697740	38	yes		debug+ghidra+symbols	Team[4]		0	0	test_teams				MC1-374
-Object	Team::decNumEnemyContacts	0x00697770	56	yes		debug+ghidra+symbols	Team[5]		0	0	test_teams				MC1-374
-Object	Team::addLOSContact	0x006977b0	59	yes		debug+ghidra+symbols			1	1		contacts, test_gvupdate, test_mission and 1 more	test_teams_bounds		MC1-374
-Object	Team::removeLOSContact	0x006977f0	104	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Team::removeLOSContact	0x00697860	35	yes		debug+ghidra+symbols			2	2		contacts, test_artlry, test_buildings and 12 more	test_teams_bounds		MC1-374
-Object	Team::addSensorContact	0x00697890	57	yes		debug+ghidra+symbols			1	1		contacts, test_gvupdate, test_mission and 1 more	test_teams_bounds		MC1-374
-Object	Team::removeSensorContact	0x006978d0	116	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Team::removeSensorContact	0x00697950	35	yes		debug+ghidra+symbols			2	2		contacts, test_artlry, test_buildings and 12 more	test_teams_bounds		MC1-374
-Object	Team::getRoster	0x00697980	73	yes		debug+ghidra+symbols	Team[3]		0	0	test_teams				MC1-374
-Object	Team::disableTargets	0x006979d0	117	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::destroyTargets	0x00697a50	260	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::isTargeting	0x00697b60	190	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::addJammer	0x00697c20	217	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Team::removeJammer	0x00697d00	65	yes		debug+ghidra+symbols			2	2	test_teams				MC1-374
-Object	Team::getJammerEffect	0x00697d50	39	yes		debug+ghidra+symbols			1	1	test_teams				MC1-374
-Object	Team::addECM	0x00697d80	217	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds		MC1-374
-Object	Team::removeECM	0x00697e60	65	yes		debug+ghidra+symbols			2	2	test_teams				MC1-374
-Object	Team::getECMEffect	0x00697eb0	155	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds		MC1-374
-Object	Team::calcEscapeVector	0x00697f50	529	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds, test_warrior_bounds		MC1-374
+Object	Team::init	0x00697050	86	yes		debug+ghidra+symbols	Team[2]		1	1	sides, test_teams		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 22 more	c43ce49 MC1-374	MC1-374
+Object	Team::init	0x006970b0	53	yes		debug+ghidra+symbols	Team[1]		0	0	sides, test_teams		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 22 more	c43ce49 MC1-374	MC1-374
+Object	Team::buildRoster	0x006970f0	343	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::addSensor	0x00697250	74	yes		debug+ghidra+symbols	Team[6]		0	0	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeSensor	0x006972a0	81	yes		debug+ghidra+symbols	Team[7]		0	0	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::updateSensors	0x00697300	93	yes		debug+ghidra+symbols	Team[8]		0	0	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::getLOSContacts	0x00697360	65	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::getSensorContacts	0x006973b0	68	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::getContacts	0x00697400	577	yes		debug+ghidra+symbols	Team[9]		0	0	test_teams		test_mover_bounds, test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::getContactType	0x00697650	24	yes		debug+ghidra+symbols	Team[10]		0	0	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::isContact	0x00697670	149	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::scanBattlefield	0x00697710	40	yes		debug+ghidra+symbols	Team[11]		0	0	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::incNumEnemyContacts	0x00697740	38	yes		debug+ghidra+symbols	Team[4]		0	0	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::decNumEnemyContacts	0x00697770	56	yes		debug+ghidra+symbols	Team[5]		0	0	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::addLOSContact	0x006977b0	59	yes		debug+ghidra+symbols			1	1		contacts, test_gvupdate, test_mission and 1 more	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeLOSContact	0x006977f0	104	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeLOSContact	0x00697860	35	yes		debug+ghidra+symbols			2	2		contacts, test_artlry, test_buildings and 12 more	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::addSensorContact	0x00697890	57	yes		debug+ghidra+symbols			1	1		contacts, test_gvupdate, test_mission and 1 more	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeSensorContact	0x006978d0	116	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeSensorContact	0x00697950	35	yes		debug+ghidra+symbols			2	2		contacts, test_artlry, test_buildings and 12 more	test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::getRoster	0x00697980	73	yes		debug+ghidra+symbols	Team[3]		0	0	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::disableTargets	0x006979d0	117	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::destroyTargets	0x00697a50	260	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::isTargeting	0x00697b60	190	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::addJammer	0x00697c20	217	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeJammer	0x00697d00	65	yes		debug+ghidra+symbols			2	2	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::getJammerEffect	0x00697d50	39	yes		debug+ghidra+symbols			1	1	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::addECM	0x00697d80	217	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::removeECM	0x00697e60	65	yes		debug+ghidra+symbols			2	2	test_teams			c43ce49 MC1-374	MC1-374
+Object	Team::getECMEffect	0x00697eb0	155	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds, test_team_compares	c43ce49 MC1-374	MC1-374
+Object	Team::calcEscapeVector	0x00697f50	529	yes		debug+ghidra+symbols			1	1	test_teams		test_team_compares, test_teams_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
 (object only) Team.obj	FUN_00698170	0x00698170	1	apart	a piece of Team::calcEscapeVector (Ghidra split it off; ported)	ghidra+symbols			0	0					
-Object	Team::statusCount	0x00698180	210	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds, test_teams_bounds		MC1-374
-Object	Team::destroy	0x00698260	135	yes		debug+ghidra+symbols	Team[12]		2	2	test_teams		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 18 more		MC1-374
-Object	Team::lineOfSight	0x006982f0	226	yes		debug+ghidra+symbols			6	6	test_teams		test_elementals_bounds, test_mechfire_bounds, test_mover_bounds		MC1-374
-Object	disableHomeTeamTargets	0x006983e0	11	yes		debug+ghidra+symbols			1	1	test_input				MC1-374
-Object	killHomeTeamTargets	0x006983f0	11	yes		debug+ghidra+symbols			1	1	test_input				MC1-374
+Object	Team::statusCount	0x00698180	210	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds, test_teams_bounds	c43ce49 MC1-374	MC1-374
+Object	Team::destroy	0x00698260	135	yes		debug+ghidra+symbols	Team[12]		2	2	test_teams		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 18 more	c43ce49 MC1-374	MC1-374
+Object	Team::lineOfSight	0x006982f0	226	yes		debug+ghidra+symbols			6	6	test_teams		test_elementals_bounds, test_mechfire_bounds, test_mover_bounds	c43ce49 MC1-374	MC1-374
+Object	disableHomeTeamTargets	0x006983e0	11	yes		debug+ghidra+symbols			1	1	test_input			c43ce49 MC1-374	MC1-374
+Object	killHomeTeamTargets	0x006983f0	11	yes		debug+ghidra+symbols			1	1	test_input			c43ce49 MC1-374	MC1-374
 Object	TerrainObjectType::createInstance	0x00698400	159	yes		debug+ghidra+symbols	TerrainObjectType[3]		0	0				8bb9144 MC1-373	MC1-373
 object	TerrainObject::init	0x006984a0	1	yes		debug+ghidra+symbols	TerrainObject[1]		0	0	test_terrobjs		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
 object	TerrainObject::killFireObject	0x006984b0	11	yes		debug+ghidra+symbols	TerrainObject[25]		0	0	test_terrobjs			b60eccc MC1-367	MC1-367
@@ -2931,7 +2931,7 @@ Object	TerrainObject::setDamage	0x00698f50	13	yes		debug+ghidra+symbols	TerrainO
 Object	TerrainObject::init	0x00698f60	276	yes		debug+ghidra+symbols	TerrainObject[0]		0	0			test_terrobj_bounds	8bb9144 MC1-373	MC1-373
 Object	TerrainObject::lightOnFire	0x00699080	132	yes		debug+ghidra+symbols			1	1	test_terrobjs		test_terrobj_bounds	8bb9144 MC1-373	MC1-373
 Object	TerrainObject::handleWeaponHit	0x00699110	148	yes		debug+ghidra+symbols	TerrainObject[23]		0	0	test_terrobjs		test_terrobj_bounds	8bb9144 MC1-373	MC1-373
-Object	Train::operator_new	0x006991b0	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	8bb9144 MC1-373	MC1-373
+Object	Train::operator_new	0x006991b0	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	8bb9144 MC1-373	MC1-373
 Object	Train::operator_delete	0x006991d0	20	yes		debug+ghidra+symbols			1	1	test_trains		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	8bb9144 MC1-373	MC1-373
 Object	Train::Train	0x006991f0	12	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more		8bb9144 MC1-373	MC1-373
 Object	Train::~Train	0x00699200	5	yes		debug+ghidra+symbols			1	1		test_trains		8bb9144 MC1-373	MC1-373
@@ -2969,11 +2969,11 @@ Object	TrainCar::relativePosition	0x0069be10	1279	yes		debug+ghidra+symbols	Trai
 Object	TrainCar::GetMaxAccel	0x0069c310	7	yes		debug+ghidra+symbols			1	1	test_trains			8bb9144 MC1-373	MC1-373
 Object	TrainCar::GetMaxDecel	0x0069c320	7	yes		debug+ghidra+symbols			1	1	test_trains			8bb9144 MC1-373	MC1-373
 Object	TrainCar::GetMaxSpeed	0x0069c330	7	yes		debug+ghidra+symbols			1	1	test_trains			8bb9144 MC1-373	MC1-373
-Object	TrainListEntry::operator_new	0x0069c340	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	8bb9144 MC1-373	MC1-373
+Object	TrainListEntry::operator_new	0x0069c340	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	8bb9144 MC1-373	MC1-373
 Object	TrainListEntry::operator_delete	0x0069c360	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts and 1 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	8bb9144 MC1-373	MC1-373
 Object	TrainListEntry::TrainListEntry	0x0069c380	12	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more		8bb9144 MC1-373	MC1-373
 Object	TrainListEntry::init	0x0069c390	11	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 7 more		8bb9144 MC1-373	MC1-373
-Object	TrainManager::operator_new	0x0069c3a0	20	yes		debug+ghidra+symbols			1	1	test_trains		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	8bb9144 MC1-373	MC1-373
+Object	TrainManager::operator_new	0x0069c3a0	20	yes		debug+ghidra+symbols			1	1	test_trains		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	8bb9144 MC1-373	MC1-373
 Object	TrainManager::operator_delete	0x0069c3c0	20	yes		debug+ghidra+symbols			1	1	test_trains		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	8bb9144 MC1-373	MC1-373
 Object	TrainManager::init	0x0069c3e0	22	yes		debug+ghidra+symbols			1	1	test_trains		test_trains_bounds	8bb9144 MC1-373	MC1-373
 Object	TrainManager::destroy	0x0069c400	51	yes		debug+ghidra+symbols			1	1	test_trains		test_trains_bounds	8bb9144 MC1-373	MC1-373
@@ -3044,7 +3044,7 @@ Object	Turret::init	0x006a1300	695	yes		debug+ghidra+symbols	Turret[0]		0	0			te
 Object	Turret::handleWeaponHit	0x006a15c0	495	yes		debug+ghidra+symbols	Turret[23]		0	0	test_turrets		test_multiplayer_bounds, test_turrets_bounds	8bb9144 MC1-373	MC1-373
 (object only) Warrior.obj	thunk_FUN_006a17c0	0x006a17b0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
 Object	FUN_006a17c0	0x006a17c0	1	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		Turret::handleWeaponHit (ported)	1	1					
-Object	MechWarrior::operator_new	0x006a17d0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	5ef23e3 MC1-369	MC1-369
+Object	MechWarrior::operator_new	0x006a17d0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	5ef23e3 MC1-369	MC1-369
 Object	MechWarrior::operator_delete	0x006a17f0	20	yes		debug+ghidra+symbols			2	2	test_abl_game, warrior		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
 Object	MechWarrior::lobotomy	0x006a1810	58	yes		debug+ghidra+symbols			3	3	test_mover_paths			5ef23e3 MC1-369	MC1-369
 Object	MechWarrior::init	0x006a1850	781	yes		debug+ghidra+symbols			1	1	test_abl_game, warrior		test_abl_pilots, test_buildings_bounds, test_elementals_bounds and 23 more	5ef23e3 MC1-369	MC1-369
@@ -3243,7 +3243,7 @@ Camera	aMainWindow::SetVertical	0x006add70	24	yes		debug+ghidra+symbols	aMainWin
 Camera	aMainWindow::SetTiled	0x006add90	112	yes		debug+ghidra+symbols	aMainWindow[77]		0	0	test_camera_windows				MC1-385
 Camera	aMainWindow::ZoomActivePane	0x006ade00	137	yes		debug+ghidra+symbols			2	2	test_camera_windows				MC1-385
 Camera	aMainWindow::SetActivePane	0x006ade90	30	yes		debug+ghidra+symbols	aMainWindow[88]		0	0	test_camera_windows		test_iface_bounds		MC1-385
-Camera	Camera::operator_new	0x006adeb0	23	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_camera_list, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-385
+Camera	Camera::operator_new	0x006adeb0	23	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_camera_list, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-385
 Camera	Camera::operator_delete	0x006aded0	23	yes		debug+ghidra+symbols			1	1		test_camera_list	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-385
 Camera	Camera::buildScaleTable	0x006adef0	33	yes		debug+ghidra+symbols			2	2	drawing				MC1-385
 (object only) Camera.obj	FUN_006adf11	0x006adf11	50	apart	a piece of Camera::buildScaleTable (Ghidra split it off; ported)	ghidra+symbols		Camera::buildScaleTable (ported)	1	1					
@@ -3267,7 +3267,7 @@ Camera	Camera::scrollCamera	0x006afd10	118	yes		debug+ghidra+symbols			1	1	drawi
 Camera	Camera::setPosition	0x006afd90	1065	yes		debug+ghidra+symbols			5	5	drawing		test_mover_bounds		MC1-385
 Camera	TerrainCamera::init	0x006b01c0	262	yes		debug+ghidra+symbols			0	0					MC1-385
 Camera	TerrainCamera::init	0x006b02d0	20	yes		debug+ghidra+symbols			0	0					MC1-385
-Camera	CameraList::operator_new	0x006b02f0	20	yes		debug+ghidra+symbols			1	1	test_camera_list		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-385
+Camera	CameraList::operator_new	0x006b02f0	20	yes		debug+ghidra+symbols			1	1	test_camera_list		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-385
 Camera	CameraList::operator_delete	0x006b0310	20	yes		debug+ghidra+symbols			1	1		test_camera_list	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-385
 Camera	CameraList::destroy	0x006b0330	132	yes		debug+ghidra+symbols			1	1	test_camera_list		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-385
 Camera	CameraList::init	0x006b03c0	1141	yes		debug+ghidra+symbols			1	1	test_camera_list		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-385
@@ -3295,7 +3295,7 @@ Camera	CameraList::findTopCameraWindow	0x006b13e0	139	yes		debug+ghidra+symbols	
 Engine	ElementGroup::draw	0x006b1470	50	yes		debug+ghidra+symbols			1	1		test_drawlist	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-384
 Engine	ElementGroup::sort	0x006b14b0	142	yes		debug+ghidra+symbols			3	3		test_artlry, test_bridges, test_buildings and 10 more	test_drawlist, test_win32file		MC1-384
 Engine	ElementGroup::reset	0x006b1540	39	yes		debug+ghidra+symbols			3	3		test_appearance_all, test_artlry, test_bridges and 19 more	test_drawlist, test_gui, test_input and 2 more		MC1-384
-Engine	ElementBuffer::operator_new	0x006b1570	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-384
+Engine	ElementBuffer::operator_new	0x006b1570	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-384
 Engine	ElementBuffer::operator_delete	0x006b1590	20	yes		debug+ghidra+symbols			1	1	test_scninit		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-384
 Engine	ElementBuffer::add	0x006b15b0	87	yes		debug+ghidra+symbols			36	36	test_drawlist		test_abl_debugger, test_collision_bounds, test_drawlist and 8 more		MC1-384
 Engine	ElementBuffer::draw	0x006b1610	42	yes		debug+ghidra+symbols			1	1	test_drawlist		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-384
@@ -3307,7 +3307,7 @@ Engine	ElementBuffer::openGroup	0x006b17f0	94	yes		debug+ghidra+symbols			0	0	te
 Engine	ElementBuffer::openGroup	0x006b1850	121	yes		debug+ghidra+symbols			35	35	test_drawlist		test_drawlist		MC1-384
 Engine	Element::Element	0x006b18d0	28	yes		debug+ghidra+symbols			7	7		drawing, test_appearance_render, test_artlry and 14 more			MC1-384
 Engine	Element::Element	0x006b18f0	60	yes		debug+ghidra+symbols			1	1	test_polygons				MC1-384
-Engine	Element::operator_new	0x006b1930	42	yes		debug+ghidra+symbols			36	36	test_drawlist		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-384
+Engine	Element::operator_new	0x006b1930	42	yes		debug+ghidra+symbols			36	36	test_drawlist		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-384
 Engine	ElementPool::addElement	0x006b1960	58	yes		debug+ghidra+symbols			1	1	test_drawlist		test_drawlist		MC1-384
 Engine	ElementPool::reset	0x006b19a0	21	yes		debug+ghidra+symbols			2	2	test_drawlist		test_drawlist, test_gui, test_input and 2 more		MC1-384
 Engine	ElementPool::init	0x006b19c0	107	yes		debug+ghidra+symbols			1	1	test_drawlist		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-384
@@ -3325,11 +3325,11 @@ Engine	PolygonElement::draw	0x006b1db0	299	yes		debug+ghidra+symbols	PolygonElem
 Engine	VFXElement::VFXElement	0x006b1ee0	96	yes		debug+ghidra+symbols			0	0	test_drawlist		test_drawlist		MC1-384
 Engine	VFXElement::VFXElement	0x006b1f40	137	yes		debug+ghidra+symbols			20	20	test_drawlist		test_drawlist		MC1-384
 Engine	VFXElement::draw	0x006b1fd0	343	yes		debug+ghidra+symbols	VFXElement[0]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-384
-Color	PaletteBlock::operator_new	0x006b2130	33	yes		debug+ghidra+symbols			2	2		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-386
+Color	PaletteBlock::operator_new	0x006b2130	33	yes		debug+ghidra+symbols			2	2		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-386
 Color	PaletteBlock::operator_delete	0x006b2160	31	yes		debug+ghidra+symbols			2	2	test_scninit		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-386
 Color	PaletteBlock::initRgbData	0x006b2180	100	yes		debug+ghidra+symbols			3	3		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
 Color	PaletteBlock::destroy	0x006b21f0	42	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-386
-Color	ColorRange::operator_new	0x006b2220	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-386
+Color	ColorRange::operator_new	0x006b2220	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-386
 Color	ColorRange::operator_delete	0x006b2240	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-386
 Color	ColorRange::ColorRange	0x006b2260	90	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
 Color	ColorRange::ColorRange	0x006b22c0	74	yes		debug+ghidra+symbols			0	0					MC1-386
@@ -3396,12 +3396,12 @@ Lib	HBDate::operator+=	0x006b4ae0	63	yes		debug+ghidra+symbols			0	0	test_hbdate
 Lib	HBDate::operator-=	0x006b4b20	84	yes		debug+ghidra+symbols			0	0	test_hbdate				MC1-384
 Lib	HBDate::operator-=	0x006b4b80	64	yes		debug+ghidra+symbols			0	0	test_hbdate				MC1-384
 Engine	scaleDraw	0x006b4bc0	457	yes		debug+ghidra+symbols			1	1	test_drawlist				MC1-384
-Object	SortList::init	0x006b4d90	64	yes		debug+ghidra+symbols			4	4	test_sort		test_elementals_bounds, test_elemmove_bounds, test_gvehicles_bounds and 10 more		MC1-374
-Object	SortList::clear	0x006b4dd0	80	yes		debug+ghidra+symbols			4	4	test_sort		test_elementals_bounds, test_gvehicles_bounds, test_gvfire_bounds and 5 more		MC1-374
-Object	descendingCompare	0x006b4e20	57	yes		debug+ghidra+symbols			0	0	test_sort				MC1-374
-Object	ascendingCompare	0x006b4e60	57	yes		debug+ghidra+symbols			0	0	test_sort				MC1-374
-Object	SortList::sort	0x006b4ea0	62	yes		debug+ghidra+symbols			4	4	test_sort				MC1-374
-Object	SortList::destroy	0x006b4ee0	25	yes		debug+ghidra+symbols			3	3	test_sort		test_elementals_bounds, test_elemmove_bounds, test_gvehicles_bounds and 10 more		MC1-374
+Object	SortList::init	0x006b4d90	64	yes		debug+ghidra+symbols			4	4	test_sort		test_elementals_bounds, test_elemmove_bounds, test_gvehicles_bounds and 10 more	c43ce49 MC1-374	MC1-374
+Object	SortList::clear	0x006b4dd0	80	yes		debug+ghidra+symbols			4	4	test_sort		test_elementals_bounds, test_gvehicles_bounds, test_gvfire_bounds and 5 more	c43ce49 MC1-374	MC1-374
+Object	descendingCompare	0x006b4e20	57	yes		debug+ghidra+symbols			0	0	test_sort			c43ce49 MC1-374	MC1-374
+Object	ascendingCompare	0x006b4e60	57	yes		debug+ghidra+symbols			0	0	test_sort			c43ce49 MC1-374	MC1-374
+Object	SortList::sort	0x006b4ea0	62	yes		debug+ghidra+symbols			4	4	test_sort			c43ce49 MC1-374	MC1-374
+Object	SortList::destroy	0x006b4ee0	25	yes		debug+ghidra+symbols			3	3	test_sort		test_elementals_bounds, test_elemmove_bounds, test_gvehicles_bounds and 10 more	c43ce49 MC1-374	MC1-374
 sprite	Shape::destroy	0x006b4f00	65	yes		debug+ghidra+symbols			2	2		appearance, test_abl_game, test_abl_run and 38 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-385
 sprite	Shape::init	0x006b4f50	132	yes		debug+ghidra+symbols			2	2	test_sprites		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-385
 Engine	writeTGA8Bit	0x006b4fe0	237	yes		debug+ghidra+symbols			1	1	test_screenshots		test_picture_bounds		MC1-384
@@ -3429,7 +3429,7 @@ Vfx	AG_shape_draw	0x006b7f00	1213	yes		debug+ghidra+symbols			17	17	test_sprites
 Vfx	AG_shape_lookaside	0x006b83c0	13	yes		debug+ghidra+symbols			5	5	test_drawlist, test_sprites		test_shape_bounds		MC1-386
 Vfx	AG_shape_translate_draw	0x006b83d0	1501	yes		debug+ghidra+symbols			5	5	test_sprites		test_shape_bounds		MC1-386
 Vfx	_VFX_nTile_draw	0x006b89b0	869	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds		MC1-386
-ai	GeneralOrder::operator_new	0x006b8d20	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	5ef23e3 MC1-369	MC1-369
+ai	GeneralOrder::operator_new	0x006b8d20	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::operator_delete	0x006b8d40	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::init	0x006b8d60	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::init	0x006b8d90	145	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ef23e3 MC1-369	MC1-369
@@ -3442,7 +3442,7 @@ ai	relativePositionToPoint	0x006b8fb0	1075	yes		debug+ghidra+symbols			2	2	test_
 ai	mapTileCellToWorldPos	0x006b93f0	72	yes		debug+ghidra+symbols			5	5	test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
 ai	mapCellToWorldPos	0x006b9440	52	yes		debug+ghidra+symbols			4	4	test_mechmove, test_move			bab68a1 MC1-370	MC1-370
 ai	DebugOpenList	0x006b9480	474	yes		debug+ghidra+symbols			5	5		test_globalmap, test_mission, test_movemap and 1 more		bab68a1 MC1-370	MC1-370
-ai	ScenarioMap::operator_new	0x006b9660	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::operator_new	0x006b9660	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	ScenarioMap::operator_delete	0x006b9680	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	ScenarioMap::init	0x006b96a0	413	yes		debug+ghidra+symbols			0	0	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 20 more	bab68a1 MC1-370	MC1-370
 ai	ScenarioMap::init	0x006b9840	565	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 20 more	bab68a1 MC1-370	MC1-370
@@ -3469,7 +3469,7 @@ ai	ScenarioMap::lineOfSensor	0x006baf30	668	yes		debug+ghidra+symbols			1	1	test
 ai	ScenarioMap::getOverlayWeight	0x006bb1d0	181	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	ScenarioMap::print	0x006bb290	349	yes		debug+ghidra+symbols			0	0			test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	ScenarioMap::destroy	0x006bb3f0	61	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more	bab68a1 MC1-370	MC1-370
-ai	ObjectMap::operator_new	0x006bb430	20	yes		debug+ghidra+symbols			1	1	test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::operator_new	0x006bb430	20	yes		debug+ghidra+symbols			1	1	test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	ObjectMap::operator_delete	0x006bb450	20	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	ObjectMap::init	0x006bb470	89	yes		debug+ghidra+symbols			1	1	test_move		test_collision_bounds, test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	ObjectMap::addObject	0x006bb4d0	276	yes		debug+ghidra+symbols			6	6	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
@@ -3480,14 +3480,14 @@ ai	ObjectMap::getNumSensorBlockingObjects	0x006bb9b0	82	yes		debug+ghidra+symbol
 ai	freeObjectList	0x006bba10	54	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_move and 1 more		bab68a1 MC1-370	MC1-370
 ai	ObjectMap::destroy	0x006bba50	70	yes		debug+ghidra+symbols			1	1	test_move		test_collision_bounds, test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	DebugMoveChunk	0x006bbaa0	1464	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
-ai	MoveChunk::operator_new	0x006bc060	38	yes		debug+ghidra+symbols			0	0	test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	MoveChunk::operator_new	0x006bc060	38	yes		debug+ghidra+symbols			0	0	test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	MoveChunk::operator_delete	0x006bc090	38	yes		debug+ghidra+symbols			0	0	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	MoveChunk::build	0x006bc0c0	1323	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	MoveChunk::build	0x006bc5f0	98	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	MoveChunk::pack	0x006bc660	173	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
 ai	MoveChunk::unpack	0x006bc710	438	yes		debug+ghidra+symbols			4	4	test_mechnet, test_move			bab68a1 MC1-370	MC1-370
 ai	MoveChunk::equalTo	0x006bc8d0	224	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
-ai	MovePath::operator_new	0x006bc9b0	38	yes		debug+ghidra+symbols			1	1	test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	MovePath::operator_new	0x006bc9b0	38	yes		debug+ghidra+symbols			1	1	test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	MovePath::operator_delete	0x006bc9e0	38	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	MovePath::init	0x006bca10	36	yes		debug+ghidra+symbols			2	2	test_move		test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 4 more	bab68a1 MC1-370	MC1-370
 ai	MovePath::clear	0x006bca40	55	yes		debug+ghidra+symbols			12	12	test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
@@ -3505,7 +3505,7 @@ ai	MovePath::crossesClosedISGate	0x006bcf50	6	yes		debug+ghidra+symbols			0	0	te
 ai	MovePath::crossesClosedGate	0x006bcf60	112	yes		debug+ghidra+symbols			3	3	test_move			bab68a1 MC1-370	MC1-370
 ai	MovePath::setMoveChunk	0x006bcfd0	247	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	MovePath::getMoveChunk	0x006bd0d0	3	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
-ai	MovePathManager::operator_new	0x006bd0e0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::operator_new	0x006bd0e0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	MovePathManager::operator_delete	0x006bd100	20	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	MovePathManager::init	0x006bd120	92	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
 ai	MovePathManager::destroy	0x006bd180	1	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
@@ -3514,7 +3514,7 @@ ai	MovePathManager::remove	0x006bd1f0	50	yes		debug+ghidra+symbols			6	6	test_mo
 ai	MovePathManager::request	0x006bd230	216	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	MovePathManager::calcPath	0x006bd310	56	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	MovePathManager::update	0x006bd350	32	yes		debug+ghidra+symbols			1	1	test_move			bab68a1 MC1-370	MC1-370
-ai	GlobalMap::operator_new	0x006bd370	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::operator_new	0x006bd370	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	GlobalMap::operator_delete	0x006bd390	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	GlobalMap::init	0x006bd3b0	202	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
 ai	GlobalMap::init	0x006bd480	983	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
@@ -3558,7 +3558,7 @@ ai	GlobalMap::closeDoor	0x006c0890	36	yes		debug+ghidra+symbols			1	1	test_globa
 ai	GlobalMap::closeArea	0x006c08c0	139	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	GlobalMap::print	0x006c0950	454	yes		debug+ghidra+symbols			0	0			test_move_bounds	bab68a1 MC1-370	MC1-370
 ai	GlobalMap::destroy	0x006c0b20	310	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
-ai	MoveMap::operator_new	0x006c0c60	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	bab68a1 MC1-370	MC1-370
+ai	MoveMap::operator_new	0x006c0c60	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	bab68a1 MC1-370	MC1-370
 ai	MoveMap::operator_delete	0x006c0c80	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
 ai	MoveMap::init	0x006c0ca0	97	yes		debug+ghidra+symbols			4	4	test_movemap		test_hook_wiring, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
 ai	MoveMap::clear	0x006c0d10	76	yes		debug+ghidra+symbols			3	3	test_movemap		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
@@ -3591,7 +3591,7 @@ Lib	PriorityQueue::remove	0x006c53b0	88	yes		debug+ghidra+symbols			3	3	test_pqu
 Lib	PriorityQueue::change	0x006c5410	56	yes		debug+ghidra+symbols			5	5	test_pqueue				MC1-384
 Lib	PriorityQueue::find	0x006c5450	40	yes		debug+ghidra+symbols			5	5	test_pqueue				MC1-384
 Lib	PriorityQueue::destroy	0x006c5480	29	yes		debug+ghidra+symbols			1	1	test_movemap, test_pqueue		test_pqueue_bounds		MC1-384
-ai	TacticalOrder::operator_new	0x006c54a0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more	5ef23e3 MC1-369	MC1-369
+ai	TacticalOrder::operator_new	0x006c54a0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	5ef23e3 MC1-369	MC1-369
 ai	TacticalOrder::operator_delete	0x006c54c0	20	yes		debug+ghidra+symbols			0	0	test_mover_paths		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
 ai	TacticalOrder::init	0x006c54e0	43	yes		debug+ghidra+symbols			40	40	test_iface, test_mover_paths		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ef23e3 MC1-369	MC1-369
 ai	TacticalOrder::init	0x006c5510	202	yes		debug+ghidra+symbols			27	27	test_abl_game, test_iface, test_mover_paths		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ef23e3 MC1-369	MC1-369
@@ -3675,7 +3675,7 @@ iface	LanceIcon::leave	0x006cb770	23	yes		debug+ghidra+symbols	LanceIcon[42]		0	
 iface	LanceIcon::ShowTest	0x006cb790	50	yes		debug+ghidra+symbols			2	2	test_iface				MC1-388
 iface	LanceIcon::getNumActiveMovers	0x006cb7d0	66	yes		debug+ghidra+symbols			5	5	test_iface				MC1-388
 iface	InterfaceObject::InterfaceObject	0x006cb820	181	yes		debug+ghidra+symbols			1	1	test_iface				MC1-388
-iface	InterfaceObject::operator_new	0x006cb8e0	20	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-388
+iface	InterfaceObject::operator_new	0x006cb8e0	20	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-388
 iface	InterfaceObject::operator_delete	0x006cb900	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-388
 iface	InterfaceObject::init	0x006cb920	2784	yes		debug+ghidra+symbols			1	1	test_iface		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-388
 gui	aFloatHelp::enter	0x006cc400	11	yes		debug+ghidra+symbols	aFloatHelp[41]		0	0			test_gui, test_iface_bounds		MC1-387
@@ -3785,7 +3785,7 @@ logistics	BriefingScreen::setUpOperation	0x006dcf30	857	yes		debug+ghidra+symbol
 logistics	BriefingScreen::setUpMission	0x006dd290	275	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen		test_gui		MC1-383
 logistics	BriefingScreen::StopSmackerMovies	0x006dd3b0	81	yes		debug+ghidra+symbols			7	7	test_logistics_briefscreen		test_gui		MC1-383
 logistics	BriefingScreen::setUpDeploy	0x006dd410	833	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_briefscreen		test_gui		MC1-383
-logistics	MechBriefBlock::MechBriefBlock	0x006dd760	32	yes		debug+ghidra+symbols			3	3	test_logistics_brief		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-383
+logistics	MechBriefBlock::MechBriefBlock	0x006dd760	32	yes		debug+ghidra+symbols			3	3	test_logistics_brief		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-383
 (object only) logbri.obj	MechBriefBlock::`vector_deleting_destructor'	0x006dd780	59	yes		debug+ghidra+symbols	MechBriefBlock[0]		0	0					MC1-383
 logistics	MechBriefBlock::init	0x006dd7c0	75	yes		debug+ghidra+symbols			3	3	test_logistics_brief		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
 logistics	MechBriefBlock::init	0x006dd810	75	yes		debug+ghidra+symbols			3	3	test_logistics_brief		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
@@ -3867,7 +3867,7 @@ logistics	lButton::setDownPicture	0x006e4870	186	yes		debug+ghidra+symbols			43	
 logistics	lButton::handleEvent	0x006e4930	152	yes		debug+ghidra+symbols	lButton[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
 logistics	lButton::draw	0x006e49d0	287	yes		debug+ghidra+symbols	lButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
 logistics	lButton::enter	0x006e4af0	58	yes		debug+ghidra+symbols	lDialogButton[41] lButton[41] lToolButton[41] and 1 more		0	0			test_gui, test_iface_bounds		MC1-381
-logistics	lCallback::operator_new	0x006e4b30	26	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-381
+logistics	lCallback::operator_new	0x006e4b30	26	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-381
 logistics	lCallback::operator_delete	0x006e4b50	26	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-381
 logistics	MCSplashScreen::MCSplashScreen	0x006e4b70	210	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-381
 (object only) loggen.obj	MCSplashScreen::`vector_deleting_destructor'	0x006e4c50	33	yes		debug+ghidra+symbols	MCSplashScreen[0]		0	0					MC1-379
@@ -3915,10 +3915,10 @@ logistics	lSlider::handleEvent	0x006e7800	262	yes		debug+ghidra+symbols	lSlider[
 (root)	InventoryList::createStat	0x006e7af0	129	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_gui, test_logmulti_bounds		MC1-379
 (root)	InventoryList::getItemInfo	0x006e7b80	37	yes		debug+ghidra+symbols			14	14	test_logistics_inventory				MC1-379
 (root)	InventoryList::addCountToItem	0x006e7bb0	67	yes		debug+ghidra+symbols			2	2	test_logistics_inventory				MC1-379
-(root)	InventoryList::operator_new	0x006e7c00	26	yes		debug+ghidra+symbols			10	10	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-379
+(root)	InventoryList::operator_new	0x006e7c00	26	yes		debug+ghidra+symbols			10	10	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
 (root)	InventoryList::operator_delete	0x006e7c20	26	yes		debug+ghidra+symbols			11	11	test_logistics_inventory		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
 (root)	InventoryList::destroy	0x006e7c40	156	yes		debug+ghidra+symbols			11	11	test_logistics_inventory		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	InventoryList::addItem	0x006e7ce0	894	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-379
+(root)	InventoryList::addItem	0x006e7ce0	894	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
 (object only) logistics.obj	CompPurchaseBlock::`vector_deleting_destructor'	0x006e8060	59	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	CompPurchaseBlock[0]		0	0					
 (root)	InventoryList::removeItem	0x006e80a0	296	yes		debug+ghidra+symbols			2	2	test_logistics_inventory				MC1-379
 (root)	InventoryList::getItemStatIndex	0x006e81d0	49	yes		debug+ghidra+symbols			1	1	test_logistics_inventory				MC1-379
@@ -3962,7 +3962,7 @@ logistics	lSlider::handleEvent	0x006e7800	262	yes		debug+ghidra+symbols	lSlider[
 (root)	LogWarriorList::setDeployed	0x006eac50	52	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
 (root)	LogWarriorList::reorder	0x006eac90	406	yes		debug+ghidra+symbols			0	0	test_logistics_pilots		test_gui		MC1-379
 (root)	LogMechList::LogMechList	0x006eae30	16	yes		debug+ghidra+symbols			2	2	test_logistics_mechs				MC1-379
-(root)	LogMechList::operator_new	0x006eae40	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-379
+(root)	LogMechList::operator_new	0x006eae40	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
 (root)	LogMechList::operator_delete	0x006eae60	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
 (root)	LogMechList::destroy	0x006eae80	34	yes		debug+ghidra+symbols			3	3	test_logistics_mechs		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
 (root)	LogMechList::getMechIndex	0x006eaeb0	41	yes		debug+ghidra+symbols			4	4	test_logistics_mechs		test_gui		MC1-379
@@ -4034,7 +4034,7 @@ logistics	Ticker::display	0x006f03e0	1	yes		debug+ghidra+symbols	Ticker[50]		0	0
 (root)	Logistics::shiftPilots	0x006fb3e0	55	yes		debug+ghidra+symbols			5	5	test_logistics_lab				MC1-379
 (root)	Logistics::requiredAssigned	0x006fb420	256	yes		debug+ghidra+symbols			2	2	test_logistics_lab				MC1-379
 (root)	LogVehicleList::LogVehicleList	0x006fb520	16	yes		debug+ghidra+symbols			2	2	test_logistics_pilots				MC1-379
-(root)	LogVehicleList::operator_new	0x006fb530	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-379
+(root)	LogVehicleList::operator_new	0x006fb530	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
 (root)	LogVehicleList::operator_delete	0x006fb550	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
 (root)	LogVehicleList::destroy	0x006fb570	34	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
 (root)	LogVehicleList::getVehicleIndex	0x006fb5a0	41	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_gui		MC1-379
@@ -4086,7 +4086,7 @@ K:	flush	0x006fd860	13	apart	inline, from a header (ostream.h): folded into its 
 (root)	LogisticsChatCallback	0x006fe650	27	yes		debug+ghidra+symbols			0	0	test_logistics_multi, test_logistics_session				MC1-379
 (root)	Logistics::handlePrepareScenarioMessage	0x006fe670	44	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen	test_logmulti_bounds		MC1-379
 (root)	Logistics::prepareMultiplayerScenario	0x006fe6a0	4972	yes		debug+ghidra+symbols			1	1	test_logistics_multi		test_logmulti_bounds		MC1-379
-(root)	DropSlot::operator_new	0x006ffa10	26	yes		debug+ghidra+symbols			1	1		test_logistics_force, test_logistics_multi, test_logistics_session	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-379
+(root)	DropSlot::operator_new	0x006ffa10	26	yes		debug+ghidra+symbols			1	1		test_logistics_force, test_logistics_multi, test_logistics_session	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
 (root)	DropSlot::operator_delete	0x006ffa30	26	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
 (root)	Logistics::processCheatCode	0x006ffa50	1526	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_logistics_menu				MC1-379
 (root)	MPPlayerLights::init	0x00700070	428	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-379
@@ -4287,7 +4287,7 @@ logistics	SessionScreen::setTeamTechBase	0x0070fec0	366	yes		debug+ghidra+symbol
 logistics	SessionScreen::controlsOn	0x00710030	335	yes		debug+ghidra+symbols			2	2	test_logistics_session		test_logsession_bounds		MC1-382
 logistics	SessionScreen::controlsOff	0x00710180	305	yes		debug+ghidra+symbols			1	1	test_logistics_session		test_logsession_bounds		MC1-382
 logistics	SessionScreen::lockControls	0x007102c0	688	yes		debug+ghidra+symbols			1	1			test_logsession_bounds		MC1-382
-logistics	lPort::operator_new	0x00710570	26	yes		debug+ghidra+symbols			97	97	test_logistics_dialogs, test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-383
+logistics	lPort::operator_new	0x00710570	26	yes		debug+ghidra+symbols			97	97	test_logistics_dialogs, test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-383
 logistics	lPort::operator_delete	0x00710590	26	yes		debug+ghidra+symbols			103	103	test_logistics_campaign, test_logistics_dialogs, test_logistics_switch and 1 more		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-383
 logistics	lPort::init	0x007105b0	281	yes		debug+ghidra+symbols			59	59	test_logistics_brief, test_logistics_dialogs, test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
 logistics	lPort::init	0x007106d0	445	yes		debug+ghidra+symbols			62	62	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
@@ -4296,7 +4296,7 @@ logistics	lPort::destroy	0x00710910	94	yes		debug+ghidra+symbols	lPort[1]		104	1
 logistics	lObject::init	0x00710970	416	yes		debug+ghidra+symbols			42	42	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
 logistics	lObject::destroy	0x00710b10	530	yes		debug+ghidra+symbols	lObject[2] DragIcon[2]		56	66		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 4 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-383
 logistics	lObject::lport	0x00710d30	7	yes		debug+ghidra+symbols			77	77	test_logistics_panes		test_gui, test_window		MC1-383
-logistics	lObject::operator_new	0x00710d40	26	yes		debug+ghidra+symbols			36	36	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-383
+logistics	lObject::operator_new	0x00710d40	26	yes		debug+ghidra+symbols			36	36	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-383
 logistics	lObject::operator_delete	0x00710d60	26	yes		debug+ghidra+symbols			28	38		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 1 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-383
 logistics	lObject::draw	0x00710d80	160	yes		debug+ghidra+symbols	CompInventoryBlock[16] lObject[16] InventoryBlock[16] and 13 more		6	6		test_logistics_session	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-383
 logistics	lObject::display	0x00710e20	439	yes		debug+ghidra+symbols	CompInventoryBlock[50] lObject[50] InventoryBlock[50] and 26 more		4	4		test_logistics_briefscreen, test_logistics_repscreen	test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-383
@@ -4427,7 +4427,7 @@ logistics	PurPilotData::calcRank	0x007271a0	163	yes		debug+ghidra+symbols			1	1	
 logistics	PurPilotData::loadDescription	0x00727250	373	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots				MC1-380
 logistics	PurVehicle::calcVehicleCost	0x007273d0	62	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles		test_gui		MC1-380
 logistics	PurVehicleData::loadDescription	0x00727410	364	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles				MC1-380
-gui	ScrollPane::operator_new	0x00727580	26	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-387
+gui	ScrollPane::operator_new	0x00727580	26	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
 gui	ScrollPane::operator_delete	0x007275a0	26	yes		debug+ghidra+symbols			2	2			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
 gui	ScrollPane::init	0x007275c0	90	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
 gui	ScrollPane::init	0x00727620	141	yes		debug+ghidra+symbols	ScrollPane[1] FileScrollPane[1]		1	1		test_logistics_init, test_logistics_screens, test_mission_flow	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
@@ -4608,7 +4608,7 @@ Terrain	Terrain::markSeen	0x0073c3d0	557	yes		debug+ghidra+symbols			5	5	drawing
 Terrain	Terrain::markRadiusSeen	0x0073c600	216	yes		debug+ghidra+symbols			9	9	terrain				MC1-378
 Terrain	Terrain::flipBuffers	0x0073c6e0	1	yes		debug+ghidra+symbols			0	0					MC1-378
 Terrain	Terrain::copyBuffers	0x0073c6f0	3	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	TerrainWindow::operator_new	0x0073c700	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-378
+Terrain	TerrainWindow::operator_new	0x0073c700	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
 Terrain	TerrainWindow::operator_delete	0x0073c720	20	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
 Terrain	TerrainWindow::init	0x0073c740	139	yes		debug+ghidra+symbols			1	1		drawing, test_camera_windows	test_iface_bounds		MC1-378
 Terrain	TerrainWindow::destroy	0x0073c7d0	15	yes		debug+ghidra+symbols			2	2			test_iface_bounds		MC1-378
@@ -4703,7 +4703,7 @@ Terrain	TerrainTiles::preload	0x00747a30	187	yes		debug+ghidra+symbols			1	1		te
 Terrain	TerrainTiles::destroy	0x00747af0	111	yes		debug+ghidra+symbols			1	1		terrain			MC1-378
 Terrain	TerrainTiles::dumpLRU	0x00747b60	83	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
 Terrain	TerrainTiles::readTile	0x00747bc0	294	yes		debug+ghidra+symbols			3	3	terrain				MC1-378
-Terrain	MapBlockManager::operator_new	0x00747cf0	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-378
+Terrain	MapBlockManager::operator_new	0x00747cf0	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
 Terrain	MapBlockManager::operator_delete	0x00747d10	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
 Terrain	MapBlockManager::destroy	0x00747d30	77	yes		debug+ghidra+symbols			1	1		terrain	test_tacmap_bounds		MC1-378
 Terrain	MapBlockManager::init	0x00747d80	487	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_tacmap_bounds		MC1-378
@@ -4721,9 +4721,9 @@ Terrain	MapBlockManager::terrainNormal	0x00748ae0	1174	yes		debug+ghidra+symbols
 Terrain	MapBlockManager::terrainElevation	0x00748f80	19	yes		debug+ghidra+symbols			2	2		drawing, terrain, test_abl_debug_callback and 54 more			MC1-378
 Terrain	newTerrainElevation	0x00748fa0	1376	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
 Terrain	MapBlockManager::generateRandomBlock	0x00749500	58	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	VertexManager::operator_new	0x00749540	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-378
+Terrain	VertexManager::operator_new	0x00749540	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
 Terrain	VertexManager::operator_delete	0x00749560	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
-Terrain	TerrainTileManager::operator_new	0x00749580	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-378
+Terrain	TerrainTileManager::operator_new	0x00749580	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
 Terrain	TerrainTileManager::operator_delete	0x007495a0	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
 Terrain	TerrainBlock::init	0x007495c0	32	yes		debug+ghidra+symbols			1	1		drawing, test_camera_follow, test_camera_windows			MC1-378
 Terrain	TerrainBlock::draw	0x007495e0	633	yes		debug+ghidra+symbols			1	1					MC1-378
@@ -4739,7 +4739,7 @@ LinkUp	EnableDlgButton	0x0074a400	30	yes		debug+ghidra+symbols			1	1					MC1-389
 Linkup	FLinkedList<FIDPNetworkProtocol>::Head	0x0074a420	45	yes		debug+ghidra+symbols			1	1			test_dpobject		MC1-389
 Linkup	FLinkedList<FIDPNetworkProtocol>::Size	0x0074a450	17	yes		debug+ghidra+symbols			1	1					MC1-389
 Linkup	FLinkedList<FIDPNetworkProtocol>::ReadAndNext	0x0074a470	53	yes		debug+ghidra+symbols			1	1					MC1-389
-LinkUp	FIDPMessage::operator_new	0x0074a4b0	20	yes		debug+ghidra+symbols			2	2		test_abl_game, test_abl_run, test_abl_run_cases and 36 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-389
+LinkUp	FIDPMessage::operator_new	0x0074a4b0	20	yes		debug+ghidra+symbols			2	2		test_abl_game, test_abl_run, test_abl_run_cases and 36 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-389
 LinkUp	FIDPMessage::operator_delete	0x0074a4d0	20	yes		debug+ghidra+symbols			0	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-389
 LinkUp	FIDPMessage::FIDPMessage	0x0074a4f0	162	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 37 more	test_linkup_bounds, test_multiplayer_bounds		MC1-389
 (object only) DPMessage.obj	FIDPMessage::`vector_deleting_destructor'	0x0074a5a0	46	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	FIDPMessage[0]		0	0					
@@ -4747,7 +4747,7 @@ LinkUp	FIDPMessage::~FIDPMessage	0x0074a5d0	47	yes		debug+ghidra+symbols			1	2		
 LinkUp	FIDPMessage::SetMessageBuffer	0x0074a600	84	yes		debug+ghidra+symbols			5	5		test_abl_debug_callback, test_abl_game, test_abl_run and 45 more	test_linkup_bounds, test_multiplayer_bounds		MC1-389
 LinkUp	FIDPMessage::Clear	0x0074a660	51	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 37 more			MC1-389
 LinkUp	FIDPMessage::ReceiveMessage	0x0074a6a0	126	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 34 more			MC1-389
-LinkUp	FIDPPlayer::operator_new	0x0074a720	20	yes		debug+ghidra+symbols			2	2		test_abl_game, test_abl_run, test_abl_run_cases and 34 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-389
+LinkUp	FIDPPlayer::operator_new	0x0074a720	20	yes		debug+ghidra+symbols			2	2		test_abl_game, test_abl_run, test_abl_run_cases and 34 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-389
 LinkUp	FIDPPlayer::operator_delete	0x0074a740	20	yes		debug+ghidra+symbols			0	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-389
 LinkUp	FIDPPlayer::FIDPPlayer	0x0074a760	426	yes		debug+ghidra+symbols			0	0			test_linkup_bounds		MC1-389
 (object only) DPPlayer.obj	FIDPPlayer::`vector_deleting_destructor'	0x0074a910	46	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	FIDPPlayer[0]		0	0					
@@ -4767,7 +4767,7 @@ LinkUp	FIDPPlayer::ClearList	0x0074ba00	489	yes		debug+ghidra+symbols			1	1		tes
 LinkUp	FIDPPlayer::IsInGroup	0x0074bbf0	149	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_mission			MC1-389
 (object only) DPPlayer.obj	FLink<FIDPMessage>::`vector_deleting_destructor'	0x0074bc90	57	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	::::VFIDPMessage::?$FLink[0]		0	0					
 (object only) DPPlayer.obj	FLink<unsigned_long>::`vector_deleting_destructor'	0x0074bcd0	57	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	K::?$FLink[0]		0	0					
-LinkUp	FIDPGroup::operator_new	0x0074bd10	20	yes		debug+ghidra+symbols			3	3		test_abl_game, test_abl_run, test_abl_run_cases and 37 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-389
+LinkUp	FIDPGroup::operator_new	0x0074bd10	20	yes		debug+ghidra+symbols			3	3		test_abl_game, test_abl_run, test_abl_run_cases and 37 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-389
 LinkUp	FIDPGroup::operator_delete	0x0074bd30	20	yes		debug+ghidra+symbols			0	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-389
 LinkUp	FIDPGroup::FIDPGroup	0x0074bd50	78	yes		debug+ghidra+symbols			0	0			test_linkup_bounds		MC1-389
 (object only) FIDPGroup.obj	FIDPGroup::`vector_deleting_destructor'	0x0074bda0	46	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	FIDPGroup[0]		0	0					
@@ -4821,7 +4821,7 @@ LinkUp	FIDPNetworkProtocol::ClearList	0x0074db20	476	yes		debug+ghidra+symbols		
 LinkUp	EnumPlayersCallback	0x0074dd00	41	yes		debug+ghidra+symbols			0	0					MC1-389
 LinkUp	EnumGroupsCallback	0x0074dd30	42	yes		debug+ghidra+symbols			0	0					MC1-389
 LinkUp	SessionManagerReceiveThread	0x0074dd60	15	yes		debug+ghidra+symbols			0	0					MC1-389
-LinkUp	SessionManager::operator_new	0x0074dd70	20	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens	test_artlry_compares, test_bridges_bounds, test_building_compares and 29 more		MC1-389
+LinkUp	SessionManager::operator_new	0x0074dd70	20	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-389
 LinkUp	SessionManager::operator_delete	0x0074dd90	20	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-389
 LinkUp	SessionManager::SessionManager	0x0074ddb0	1545	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens	test_dpobject, test_linkup_bounds		MC1-389
 (object only) SessionManager.obj	SessionManager::`vector_deleting_destructor'	0x0074e3c0	46	yes		debug+ghidra+symbols	SessionManager[0]		0	0					MC1-389

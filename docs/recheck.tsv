@@ -1749,3 +1749,60 @@ address	commit	story	found
 0x006b4e60	c43ce49	MC1-374	ok: the 0x41 greater and C0 less tests (NaN equal) as the port
 0x006b4ea0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
 0x006b4ee0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00729ae0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00729b40	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00729b90	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072a7a0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072ab70	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072ac20	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072ac80	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072af00	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072b720	210abe2	MC1-375	ok: the calls in order (CD check, Betty 0x13, results screen, logistics deleted, the logistics time through logisticsSeconds with its two _ftol at 0x72b8e4 and 0x72b8f5 as crt_ftol, palette, callbacks, the scenario's inline constructor +0x1b0 -1, +0x21c 2, +0x290 -1, init), as the port
+0x0072bc20	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072c170	210abe2	MC1-375	ok: windows.tmp opened (create), Info, MainZoomed only with a pane and camera (scale +0xe0 not 100), TacHidden (vt +0x10c), ShowPalette (vt +0x104), close, remove and rename, as the port (FIX (A) the write folder)
+0x0072c290	210abe2	MC1-375	ok: untiled (+0x134), the panel shown (+0xfc), the pane zoomed, the panel unhidden (+0x108), then windows.fit's Info ShowPalette (1 when missing) to the palette (+0xfc), as the port
+0x0072c360	210abe2	MC1-375	ok: +0x4c0 = 0, the application's +0xaf4 = this, then aSmackerWindow::init, as the port
+0x0072c390	210abe2	MC1-375	ok: showing (+0x54), hidden (vt +0x10c) unless sliding (+0x60); the movie until slid (+0x4c0), else the pane copied at the slide and +0x14; past height + 0x14 destroyed and deleted, as the port
+0x0072c420	210abe2	MC1-375	ok: SmackClose, +0x4ac cleared, +0x4c0 counted, the application's +0xaf4 cleared, as the port
+0x0072c460	210abe2	MC1-375	ok: +0x4c0 += height (vt +0x10), endSmackerMovie (vt +0x134), the application's smacker window (+0xaec) destroyed, deleted and cleared, as the port
+0x0072c4c0	210abe2	MC1-375	ok: both compares are of integers (fild): equal 0, else the 0x41 order, as the port
+0x0072c500	210abe2	MC1-375	ok: both compares are of integers (fild): equal 0, else the C0 order, as the port
+0x0072c540	210abe2	MC1-375	ok: on a left-up (4), the mission's results screen (+8) destroyed (vt +8), deleted and cleared, as closeResultsScreen
+0x0072c580	210abe2	MC1-375	ok: on a left-down (1), drawMPPilots(the switch's +0x4c8 is 0), as the port (FIX (A) no screen)
+0x0072c5b0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072ca00	210abe2	MC1-375	ok: the flag cleared, pilots (+0x4d0) freed, the two ports (+0x4bc, +0x4c0) destroyed and deleted, the four children (+0x4c8, +0x520, +0x524, +0x4cc) removed, destroyed, deleted, the text (+0x4b8) removed, aObject::destroy, +0xae0 0; once (+0x558) with a scenario: EndScenario, then the game state by segment, gameOver and InDemo, as the port
+0x0072cc10	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072cf00	210abe2	MC1-375	ok: the hazed screen (the four corners at width-1 and height-1), then solo: the stages while the tick is due or skipping (0: RPs on a win not solo, else stage 1; 1 stats; 2, 3 objectives; 4 pilots; 5 the text, string 0x361 when empty, sample 0x32 unless skipping), the port copied and the children displayed, as the port
+0x0072d140	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072d280	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072d450	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072d900	210abe2	MC1-375	fixed: the wounds test (0x72d9c2, 0x41) shows a NaN-wounded pilot as 0x358, and the five skill-bar casts go through _ftol (0x72dbb3 to 0x72dc02); no test: the string and bar ends drawn, the casts differing only past 2^31
+0x0072e190	210abe2	MC1-375	fixed: the three skill-bar casts go through _ftol (0x72e489, 0x72e49a, 0x72e4bc); no test: they differ only past 2^31, in the bars drawn
+0x0072e820	210abe2	MC1-375	fixed: the record's skill goes through _ftol (0x72ecb6, wraps past 2^31); the skill-raise loop takes the original's NaN senses: C3 level (0x72eccc, 0x72ed11), C0 points (0x72ecdf: NaN points stop it, where the port looped forever), C0 top skill (0x72ecf2); the armor and structure scores (0x72f136, 0x72f18b) and the minutes and seconds (0x72f5e2, 0x72f5d6) through _ftol; port tests missionres_activate_skill_ftol_and_nan_top, missionres_activate_nan_skill_stops (the C3 level sense is masked by the C0 points test: no break of its own)
+0x0072f800	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0072fa10	210abe2	MC1-375	ok: the 0x41 frame-length tests (0x72fa27, 0x72fa3e), the 0x41 ten-second test (0x72fabb) and the C0 120 and 30 second warnings (0x72fb1c, 0x72fb5a) as the port
+0x0072fc30	210abe2	MC1-375	ok: past turn 1 the camera list's view rendered, 0, as the port (FIX (A) no list)
+0x0072fc60	210abe2	MC1-375	ok: the percent by side and difficulty (0 and 2), over 100, times the skill; its fst leaves the product unrounded on the stack, and its one caller (0x68c842) stores it to a float at once, as the port's one rounding
+0x0072fd00	210abe2	MC1-375	ok: the C3 quarter test (0x72fdac), C0 floor (0x72fdd5) and 0x41 ceiling (0x72fdec) as the port's helpers, both _ftol calls as crt_ftol
+0x0072fe10	210abe2	MC1-375	ok: the DifficultySettings block and the five two-long arrays, each asserted with its own message (0x7a1dcc to 0x7a1c74), as the port
+0x0072ff50	210abe2	MC1-375	ok: the C0 train-speed clamp (0x73519a, NaN clamped), the 0x41 sign test (0x7351a9, NaN backward) and the four C3 rotation tests (0x735214..0x73524d: 45, -45, 135, -135; NaN passes) as the port
+0x00736820	210abe2	MC1-375	ok: compiler-made (the deleting destructor), as the port
+0x007368b0	210abe2	MC1-375	ok: a network game not yet held only reads its messages; paused, the cameras updated and the result returned; else the update, cameras, land (vt +0x18), craters, paths, trains, objects, the three teams' sensors (vt +0x20), contacts, collisions when on, the objective timers to turn 1, the mission script and its result (the server's sent, a client's from the network), as the port (FIX (A) missing globals)
+0x00736a50	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x007370f0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x007371b0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x007379d0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00737bf0	210abe2	MC1-375	ok: with an object, its type's handleDestruction (vt +0x14), off the first list that holds it, +0x14 1, +0xc and +0x10 0, as the port
+0x00737c60	210abe2	MC1-375	ok: the C0 circle test (0x737cd9, sqrt of the three squares against the unset slot, 0 here), the C0 (0x737d0c, 0x737d2c) and 0x41 (0x737d1b, 0x737d3c) box tests with their operands (position at ebp-0xc, area at ebp-0x20) as the port
+0x00737d60	210abe2	MC1-375	ok: the 0x41 timer test (0x737d7d) skips a NaN timer, as the port
+0x00737dc0	210abe2	MC1-375	ok: in range, timer id objective + 0x49f1 removed and added again with the milliseconds through _ftol, 0x1405, 0, 1; else -0x550fff4, as the port
+0x00737e20	210abe2	MC1-375	ok: in range, the timer's due time (+4 + +0, as an unsigned 64-bit fild) less the scenario time in ms through _ftol, times 0.001 from an unsigned fild; the original returns it unrounded, and its two callers store it to a float (0x632b38) or test it against 0 (0x743a1c), where a float rounding of a non-negative ms count can't change the sign
+0x00737eb0	210abe2	MC1-375	ok: in range, +0x58 set, 0; else -0x550fff4, as the port
+0x00737ef0	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00737f30	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00737f70	210abe2	MC1-375	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00737fb0	210abe2	MC1-375	ok: in range, +0x5c, +0x60, +0x64 set, as the port
+0x00737ff0	210abe2	MC1-375	ok: on a win (above 3), each of the nine objectives' resource (+0x68) when done (+0x58 is 1) or the mission over (+0x44), as the port
+0x00738030	210abe2	MC1-375	ok: no float compares or casts; the first free objective (-9999) of nine, the bonus (status 1, type 3, the tons left over the divisor times the resources per ton) and its text, as the port; its differential test passes on it
+0x00738100	210abe2	MC1-375	ok: with a handler (+0x1bc), the code and param set, the handler run, both cleared, as the port
+0x00738150	210abe2	MC1-375	ok: warriors 1 to the count: a ready pilot (+0x34 0) whose last target is of another side (vt +0x174 against the byte +0x68, movsx at 0x73819b), not neutral, and not disabled (vt +0xb8) sets inCombat; else 0, as the port
