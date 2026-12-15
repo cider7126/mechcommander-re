@@ -75,7 +75,7 @@ SIGNATURES = {
     'probe_ter_normal': ([F, F, F, ctypes.POINTER(F)], None), 'probe_ter_get_tile': ([I32, I32, I32], I32),
     'probe_ter_set_tile': ([I32, I32, I32, I32], None), 'probe_ter_block_ptr': ([I32], U32),
     'probe_ter_mark': ([I32, F, F, F, F, F, I32], None), 'probe_ter_reveal_all': ([], None),
-    'probe_ter_list': ([I32, I32], None), 'probe_ter_clear_lists': ([], None), 'probe_ter_lists': ([I32], P),
+    'probe_ter_list': ([I32, I32], None), 'probe_ter_block_mem': ([U32], None), 'probe_ter_clear_lists': ([], None), 'probe_ter_lists': ([I32], P),
     'probe_ter_visual_range': ([], P), 'probe_smap_init': ([S], I32), 'probe_smap_destroy': ([], None),
     'probe_smap_fields': ([ctypes.POINTER(U32)], None), 'probe_smap_globals': ([ctypes.POINTER(U32)], None),
     'probe_smap_elevation': ([F, F, F], F), 'probe_ter_new_elevation': ([F, F, F], F),
@@ -582,14 +582,22 @@ class Terrains(Fits):
 
     def lists(self, name, rng):
         o, p = self.o, self.probe
-        for step in range(2):
-            self.call(CLEAR_LIST)
-            self.call(CLEAR_MOVERS)
+        for step in range(3):
+            if step == 2:  # every slot used (0x144), two blocks past them; the movers' clear with a size of 0 (0x73b2f8)
+                o.u32(BLOCK_MEM_SIZE, 0)
+                p.probe_ter_block_mem(0)
+            for addr in ((CLEAR_MOVERS, CLEAR_LIST) if step == 2 else (CLEAR_LIST, CLEAR_MOVERS)):
+                self.call(addr)
             p.probe_ter_clear_lists()
-            for _ in range(rng.choice((50, 400))):
+            for _ in range(rng.choice((50, 400)) if step < 2 else 0):
                 mover, b = rng.randrange(2), rng.randrange(-2, 200)
                 self.call(ADD_MOVER if mover else ADD_BLOCK, args=(b & 0xffffffff,))
                 p.probe_ter_list(mover, b)
+            if step == 2:
+                for mover in (0, 1):
+                    for b in range(0x144 + 2):
+                        self.call(ADD_MOVER if mover else ADD_BLOCK, args=(b,))
+                        p.probe_ter_list(mover, b)
             for mover, addr in ((0, USED_BLOCKS), (1, MOVER_BLOCKS)):
                 self.check(f'{name}: list {mover}', o.read(addr, 0x510),
                            ctypes.string_at(p.probe_ter_lists(mover), 0x510))
@@ -616,9 +624,13 @@ class Terrains(Fits):
         self.compare_heaps(f'{name}: after reading tiles')
 
 
-def run_maps(names, rng, points, tiles, marks, reads, extra=None):
-    b = Terrains()
+def run_maps(names, rng, points, tiles, marks, reads, extra=None, made=None, terrains=None):
+    b = terrains or Terrains()
     done = 0
+    for name, text in (made or {}).items():  # the test's own .fit files, on disk in the folder both sides read
+        if text is not None:
+            (b.folder / 'data' / 'terrain').mkdir(exist_ok=True)
+            (b.folder / 'data' / 'terrain' / f'{name}.fit').write_bytes(text)
     try:
         for name in names:
             r = b.load(name)

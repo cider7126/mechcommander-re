@@ -869,6 +869,9 @@ def step_call(t, rng, fn):
             return
         t.call(DESTROY, ecx=t.map)
         p.probe_tmap_call(18, 0, 0, out)
+        if rng.random() < 0.5:  # again, on a map whose parts are gone (the null tests of 0x742120)
+            t.call(DESTROY, ecx=t.map)
+            p.probe_tmap_call(18, 0, 0, out)
     elif fn == 'setid':
         setid_round(t, rng)
         return

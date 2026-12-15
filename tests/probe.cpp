@@ -2905,6 +2905,7 @@ PROBE void probe_ter_clear_lists() {
   clearMoverList();
 }
 PROBE const int32_t* probe_ter_lists(int32_t mover) { return mover ? moverBlockList : usedBlockList; }
+PROBE void probe_ter_block_mem(uint32_t size) { blockMemSize = size; }
 PROBE int32_t* probe_ter_visual_range() { return visualRangeTable; }
 // The scenario map: GameMap read from terrainPath + name + ".dat", as Scenario::init reads it.
 PROBE int32_t probe_smap_init(const char* name) {

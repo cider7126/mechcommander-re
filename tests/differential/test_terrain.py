@@ -22,15 +22,49 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from original import finish  # noqa: E402
-from terrain import run_maps  # noqa: E402
+from terrain import Terrains, run_maps  # noqa: E402
 
 MAPS = ('Achilles', 'Bakwoods', 'm0506')
+
+# Terrain::init on .fit files of the test's own, each failing at one step (0x73b3e0 to 0x73b501, and the steps after:
+# the tile file 0x73b68d, the elevation file 0x73b9bf), and the destroy of what a failed init left (0x73bdbf to
+# 0x73bf65). Values from Achilles.fit. 'nomap' has no file.
+KEYS = [('l', 'VerticesBlockSide', 20), ('l', 'BlocksMapSide', 6), ('f', 'MetersPerElevLevel', '22.000000'),
+        ('f', 'MetersPerVertex', '128.000000'), ('l', 'VisibleVerticesPerSide', 30), ('l', 'NumberOfWindows', 4),
+        ('ul', 'TerrainHeapSize', 1023999)]
+TILES = [('ul', 'TerrainTileHeapSize', 3072000), ('st', 'TerrainTileFile', '"GTiles"')]
+
+
+def fit(*blocks):
+    out = 'FITini \r\n'
+    for name, lines in blocks:
+        out += f'[{name}]\r\n' + ''.join(f'{t} {i}={v}\r\n' for t, i, v in lines) + '\r\n'
+    return (out + 'FITend \r\n').encode('latin-1')
+
+
+MADE = {'nomap': None, 'nodata': fit(('Other', [('l', 'X', 1)])),
+        'notiles': fit(('TerrainData', KEYS)), 'noheap': fit(('TerrainData', KEYS), ('TileData', TILES[1:])),
+        'nofile': fit(('TerrainData', KEYS), ('TileData', TILES[:1])),
+        'badtiles': fit(('TerrainData', KEYS), ('TileData', [TILES[0], ('st', 'TerrainTileFile', '"NoSuchTiles"')])),
+        'noelv': fit(('TerrainData', KEYS), ('TileData', TILES))}
+for i in range(len(KEYS)):
+    MADE[f'nokey{i}'] = fit(('TerrainData', KEYS[:i] + KEYS[i + 1:]), ('TileData', TILES))
 
 
 def main():
     rng = random.Random(4301)
-    b, done = run_maps(MAPS, rng, points=1500, tiles=600, marks=300, reads=3000)
-    finish(True, f'{done} maps, {b.calls} calls into the original: the port matched the original')
+    b, done = run_maps(MAPS + tuple(MADE), rng, points=1500, tiles=600, marks=300, reads=3000, made=MADE)
+    b.o.u32(0x00809f64, 0)  # RevealAll with no land (0x73b1fe): the port's is null after its destroy
+    b.call(0x0073b1f0)
+    b.probe.probe_ter_reveal_all()
+    calls = b.calls
+    # The world's parts refusing: the object blocks' init (0x73bbc7), then the tactical map's (0x73bbf7).
+    for kind in ('object_result', 'tactical_result'):
+        t = Terrains(**{kind: 7})
+        _, n = run_maps(('Achilles',), rng, points=20, tiles=20, marks=20, reads=40, terrains=t)
+        done += n
+        calls += t.calls
+    finish(True, f'{done} maps, {calls} calls into the original: the port matched the original')
 
 
 if __name__ == '__main__':
