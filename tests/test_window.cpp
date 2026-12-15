@@ -4,6 +4,7 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -1022,6 +1023,9 @@ aSmackerWindow* movieWindow() {
   return movieRun.inWindow ? static_cast<aSmackerWindow*>(smackWindowPointer) : application->smackerWindow;
 }
 uint32_t fastClock = 0;
+double movieClockSkew = 1.0;  // the movies' clock runs at this many times the real one (1: not set)
+size_t movieWindowFrames = 12;  // a movie in a window is let go at this frame
+std::chrono::steady_clock::time_point movieClockStart;
 
 // The debug start playing `name` (the screen's movie, or in a window over the picture), the screen and the sound
 // captured. `fast`: the movies' clock moves a frame on at each look, so every frame shows at once.
@@ -1049,6 +1053,13 @@ void playMovie(const char* name, bool inWindow, bool fast, std::vector<int16_t>*
   sdlfe::captureAudio(heard);
   fastClock = 0;
   if (fast) smk::clock = [] { return fastClock += 70; };
+  if (!fast && movieClockSkew != 1.0) {
+    movieClockStart = std::chrono::steady_clock::now();
+    smk::clock = [] {
+      return uint32_t(double(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - movieClockStart).count()) *
+                      movieClockSkew);
+    };
+  }
   static void (*sdlPresent)(const uint8_t*, int32_t, int32_t, const uint8_t*) = nullptr;
   sdlPresent = display.present;
   display.present = [](const uint8_t* pixels, int32_t w, int32_t h, const uint8_t* c) {
@@ -1108,7 +1119,7 @@ void playMovie(const char* name, bool inWindow, bool fast, std::vector<int16_t>*
       movieRun.childrenAfter = events.screenWindow->numberOfChildren();
       display.postQuit();
     }
-    if (w && w->smack && w->smack->FrameNum >= 12) display.postQuit();  // in a window: a dozen frames
+    if (w && w->smack && w->smack->FrameNum >= movieWindowFrames) display.postQuit();  // in a window: a dozen frames
     if (frame > 200000) display.postQuit();
   };
   installDebugStart(d);
@@ -1263,6 +1274,95 @@ TEST(mcg_plays_a_movie_in_a_window) {
   for (size_t i = 0; i < movieRun.shown.size() && i < want.size(); ++i)
     inOrder = inOrder && movieRun.shown[i].pixels == want[i].pixels && movieRun.shown[i].colors == movieRun.shown[0].colors;
   EXPECT(inOrder);
+}
+
+// MC1-330: what a movie's sound does on its way out. The movie plays through the shell with its sound captured after the
+// game's mixing (what SDL is handed), and the track as the decoder gives it, frame by frame, is looked for in it: heard
+// whole, in order and centered, with nothing dropped, repeated or cut up, whatever the movies' clock does against the
+// sound's (`skew`: the clock at that many times the real one).
+struct Heard {
+  bool found = false;      // the track's first stretch is in what was captured
+  bool centered = true;    // both channels equal, throughout
+  size_t compared = 0;     // samples of the track checked against what was heard
+  size_t wrong = 0;        // of those, the ones that differ
+};
+
+Heard heardAgainstDecoded(const char* name, bool inWindow, size_t frames, double skew) {
+  std::vector<int16_t> heard;
+  movieClockSkew = skew;
+  movieWindowFrames = frames;
+  playMovie(name, inWindow, false, &heard, inWindow ? 0 : frames);
+  movieClockSkew = 1.0;
+  movieWindowFrames = 12;
+  Heard out;
+  std::vector<int16_t> want;
+  const fs::path before = fs::current_path();
+  fs::current_path(install());
+  Smack* s = SmackOpen(name, SMACKTRACK1, SMACKAUTOEXTRA);
+  EXPECT(s != nullptr);
+  size_t samplesPerFrame = 0;
+  if (s) {
+    const bool wide = (s->TrackType[0] & 0x20000000) != 0;
+    samplesPerFrame = size_t(s->TrackType[0] & 0xffffff) * size_t(-s->MSPerFrame) / 100000;
+    for (size_t i = 0; i < frames + 8; ++i) {
+      uint32_t bytes = 0;
+      const uint8_t* d = smk::trackData(s, 0, &bytes);
+      for (uint32_t k = 0; d && k < bytes; k += wide ? 2 : 1) {
+        int16_t v = wide ? int16_t(d[k] | d[k + 1] << 8) : int16_t((int(d[k]) - 128) << 8);
+        want.push_back(v);
+      }
+      SmackNextFrame(s);
+    }
+    SmackClose(s);
+  }
+  fs::current_path(before);
+  for (size_t i = 0; i + 1 < heard.size(); i += 2) out.centered = out.centered && heard[i] == heard[i + 1];
+  std::vector<int16_t> mono;
+  for (size_t i = 0; i + 1 < heard.size(); i += 2) mono.push_back(heard[i]);
+  size_t first = 0;
+  while (first < want.size() && want[first] == 0) ++first;
+  constexpr size_t kKey = 64;
+  if (first + kKey > want.size()) return out;
+  size_t lead = 0;
+  for (; lead + kKey <= mono.size(); ++lead)
+    if (std::equal(want.begin() + long(first), want.begin() + long(first + kKey), mono.begin() + long(lead))) break;
+  if (lead + kKey > mono.size()) return out;
+  out.found = true;
+  lead -= first;
+  out.compared = frames > 8 ? (frames - 8) * samplesPerFrame : 0;
+  for (size_t i = 0; i < out.compared && i < want.size(); ++i)
+    out.wrong += lead + i >= mono.size() || mono[lead + i] != want[i];
+  return out;
+}
+
+void expectWholeSound(const Heard& h) {
+  EXPECT(h.found);
+  EXPECT(h.centered);
+  EXPECT(h.compared > 100000);
+  EXPECT(h.wrong == 0);
+  if (h.wrong != 0) std::printf("  %zu of %zu samples are not the track's\n", h.wrong, h.compared);
+}
+
+// The opening (16-bit, the CD's), its first ten seconds.
+TEST(mcg_opening_sound_is_centered_and_whole) {
+  headless();
+  const std::string opening = std::string(MCG_GAME_DIR) + "/disc/DATA/MOVIES/OPENING.SMK";
+  expectWholeSound(heardAgainstDecoded(opening.c_str(), false, 150, 1.0));
+}
+
+// A clock that runs slow or fast against the sound (the way the real one drifts on a machine under load) breaks neither
+// the sound nor the order of the frames: the movie follows the sound.
+TEST(mcg_movie_sound_keeps_up_with_a_drifting_clock) {
+  headless();
+  expectWholeSound(heardAgainstDecoded(kMovie, false, 120, 0.8));
+  expectWholeSound(heardAgainstDecoded(kMovie, false, 120, 1.3));
+}
+
+// The briefing's way (a window over the picture): an operation video (8-bit) and a mission video (16-bit).
+TEST(mcg_movie_sound_in_a_window_is_whole) {
+  headless();
+  expectWholeSound(heardAgainstDecoded(kMovie, true, 120, 1.0));
+  expectWholeSound(heardAgainstDecoded("data\\movies\\mcxvid1.smk", true, 120, 1.0));
 }
 
 // The debug start's map (MC1-46): a map shown with no units fills the screen with its ground, and the cursor at an

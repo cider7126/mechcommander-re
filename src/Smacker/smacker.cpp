@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 
@@ -168,6 +170,15 @@ struct Decoder {
   uint32_t soundBytes[7] = {};
   uint32_t soundAt[7] = {};
   uint8_t silence[7] = {};
+  // FIX (A): docs/fixes.md (SmackWait): where the sound has played to and where the frames' sound has been written to, in
+  // bytes since the start, so the movie can follow the sound.
+  uint32_t lastPlay[7] = {};
+  uint64_t played[7] = {};
+  uint64_t written[7] = {};
+  bool started[7] = {};
+  uint32_t startFrame[7] = {};
+  uint32_t curFrame = 0;
+  uint32_t advancedAt[7] = {};
 };
 
 namespace {
@@ -245,15 +256,31 @@ void readSound(Decoder* d, int k, uint32_t rate, const uint8_t* p, size_t size) 
   }
 }
 
+uint32_t lead(Decoder* d, int k) {
+  return d->soundBytes[k] / 24;
+}
+
+// How far the sound has played since the last look (the ring is two seconds, and a look comes far oftener).
+void poll(Decoder* d, int k) {
+  dsound::Buffer* b = d->sound[k];
+  uint32_t at = 0, ahead = 0;
+  if (!d->started[k] || b->GetCurrentPosition(&at, &ahead) != dsound::DS_OK) return;
+  const uint32_t ring = d->soundBytes[k];
+  const uint32_t moved = (at + ring - d->lastPlay[k]) % ring;
+  if (moved != 0) d->advancedAt[k] = now();
+  d->played[k] += moved;
+  d->lastPlay[k] = at;
+}
+
 void play(Decoder* d, int k) {
   dsound::Buffer* b = d->sound[k];
   const std::vector<uint8_t>& t = d->track[k];
   if (!b || t.empty()) return;
   const uint32_t ring = d->soundBytes[k];
-  auto put = [&](const uint8_t* src, uint8_t fill, uint32_t n) {
+  auto put = [&](uint32_t from, const uint8_t* src, uint8_t fill, uint32_t n) {
     void *p1, *p2;
     uint32_t n1 = 0, n2 = 0;
-    if (b->Lock(d->soundAt[k], n, &p1, &n1, &p2, &n2, 0) != dsound::DS_OK) return;
+    if (b->Lock(from, n, &p1, &n1, &p2, &n2, 0) != dsound::DS_OK) return;
     if (src) {
       std::memcpy(p1, src, n1);
       if (n2) std::memcpy(p2, src + n1, n2);
@@ -263,17 +290,37 @@ void play(Decoder* d, int k) {
     }
     b->Unlock(p1, n1, p2, n2);
   };
-  const uint32_t n = std::min<uint32_t>(uint32_t(t.size()), ring / 2);
-  put(t.data(), 0, n);
+  poll(d, k);
+  const uint32_t n = std::min<uint32_t>(uint32_t(t.size()), ring / 4 * 3);  // FIX (A): docs/fixes.md (SmackWait): the first frame's sound is more than half the ring.
+  if (d->started[k] && d->written[k] < d->played[k]) {
+    // FIX (A): the sound ran past what was written (a late frame): the next frames go just ahead of where it is now, so
+    // they aren't played a ring late. docs/fixes.md (SmackWait).
+    const uint32_t gap = ring / 50;
+    const uint32_t from = d->lastPlay[k];
+    put(from, nullptr, d->silence[k], std::min<uint32_t>(gap + n, ring / 2));
+    d->soundAt[k] = (from + gap) % ring;
+    d->written[k] = d->played[k] + gap;
+  }
+  put(d->soundAt[k], t.data(), 0, n);
   d->soundAt[k] = (d->soundAt[k] + n) % ring;
-  put(nullptr, d->silence[k], ring / 4);
+  d->written[k] += n;
+  put(d->soundAt[k], nullptr, d->silence[k], ring / 4);
   uint32_t status = 0;
   b->GetStatus(&status);
-  if (!(status & dsound::DSBSTATUS_PLAYING)) b->Play(0, 0, dsound::DSBPLAY_LOOPING);
+  if (!(status & dsound::DSBSTATUS_PLAYING) && d->written[k] >= lead(d, k)) {
+    d->started[k] = true;
+    d->startFrame[k] = d->curFrame;
+    d->lastPlay[k] = 0;
+    d->played[k] = 0;
+    d->advancedAt[k] = now();
+    b->SetCurrentPosition(0);
+    b->Play(0, 0, dsound::DSBPLAY_LOOPING);
+  }
 }
 
 bool readFrame(Smack* s, uint32_t n) {
   Decoder* d = of(s);
+  d->curFrame = n;
   const uint32_t size = d->sizes[n] & ~3u;
   d->frame.assign(size, 0);
   uint32_t got = 0;
@@ -522,6 +569,23 @@ uint32_t SmackWait(Smack* s) {
   if (d->due == 0xffffffff) {
     d->due = t + d->period;
     return 1;
+  }
+  // FIX (A): docs/fixes.md (SmackWait): with sound playing, the next frame is due when the sound has played to within
+  // a lead of what is written, as the library had it; with the sound stalled for a second, or none, the clock.
+  for (int k = 0; k < 7; ++k) {
+    if (!d->started[k] || !d->sound[k]) continue;
+    smk::poll(d, k);
+    if (smk::now() - d->advancedAt[k] > 1000) break;
+    // The next frame is due when the sound has played as far as that frame's place in it (the frames' sound counted from
+    // the one it started at), a little short of it when the sound written ahead is less than the lead.
+    const int64_t n = int64_t(s->FrameNum) + 1 - int64_t(d->startFrame[k]);
+    const uint64_t frameBytes = uint64_t(d->soundBytes[k] / 2) * d->period / 100000;
+    const int64_t after = int64_t(d->written[k]) + int64_t(frameBytes) - n * int64_t(frameBytes);
+    const int64_t shortBy = std::max<int64_t>(0, int64_t(smk::lead(d, k)) - after);
+    if (int64_t(d->played[k]) + shortBy < n * int64_t(frameBytes)) return 1;
+    d->due = t + d->period;
+    d->go = true;
+    return 0;
   }
   if (t < d->due) return 1;
   d->due += d->period;

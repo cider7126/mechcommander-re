@@ -114,8 +114,11 @@ one, starts it, puts it on the screen at depth 100, and for `fullScreen` 1 holds
 
 `docs/fixes.md` lists them:
 
-- The library is the port's own decoder; its sound goes into looping buffers of the port's DirectSound;
-  `SmackWait` keeps time by the clock (with sound, the library watched the sound's play position).
+- The library is the port's own decoder; its sound goes into looping buffers of the port's DirectSound; with sound,
+  `SmackWait` follows the sound's play position (the next frame is due when the sound has played as far as that frame's
+  place in it), and the clock when there is none or the sound has stood still for a second (MC1-330, docs/fixes.md). The
+  sound's writes: the first frame's sound whole (a second of it), the start a tenth of a second in, a late frame picked
+  up just ahead of the sound.
 - The screen's movie: the port has one 8-bit screen in a window and full screen, so it always takes the original's
   full-screen way (straight onto the screen, no remap), with its colors put up as each frame is decoded, as the
   library's 16-bit drawing had them. Its wipes of the screen at 2 bytes a pixel wipe 1.
@@ -208,6 +211,14 @@ The decoder (`src/Smacker/smacker.cpp`) reads the format from its public descrip
   middle of a black screen, in the movie's colors, its sound out through SDL, then the game's frames again with the
   movie let go. The closing (17 sets of colors, on a clock that moves a frame at each look): each frame in its own
   colors. In a window over a picture: the frames in order, remapped to the picture's colors, which stay.
+- **`mcg_opening_sound_is_centered_and_whole`**, **`mcg_movie_sound_keeps_up_with_a_drifting_clock`** and
+  **`mcg_movie_sound_in_a_window_is_whole`** (MC1-330, `tests/test_window.cpp`, in `mcgsdltests`): a movie plays through
+  the shell with its sound captured after the game's mixing (what SDL is handed), and the track as the decoder gives it,
+  frame by frame, is looked for in it: both channels equal throughout, and from where the track begins every sample of
+  the first frames (all but the last eight) the one decoded, so nothing dropped, repeated or cut up. The opening's first
+  150 frames (16-bit); an operation video (8-bit) with the movies' clock at 0.8 and 1.3 times the real one; a window's
+  operation video and a mission video (16-bit). Before the change, 60 to 90% of the samples were wrong in each. The 22 kHz
+  mono sound is centered at the mixer's output (`dsound::mix`), 8-bit and 16-bit alike.
 - **`mcg_escape_ends_a_movie`** (MC1-45): Escape pressed (an SDL key event) after the tenth frame of the screen's
   movie: `WndProc` ends it, the next `UpdateDisplay` lets it go, no frame of it after, and the game's frames go on
   with the debug screen alone.
