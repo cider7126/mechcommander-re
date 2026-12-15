@@ -19,6 +19,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 #include "Camera/camera.h"
@@ -4026,6 +4027,7 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
     SDL_DestroySurface(loaded);
     EXPECT(shot != nullptr && shot->w == outW && shot->h == outH);
     if (shot == nullptr || shot->w != outW || shot->h != outH) {
+      std::printf("  %s: the output shot is %dx%d, not %dx%d\n", what, shot ? shot->w : 0, shot ? shot->h : 0, outW, outH);
       if (shot) SDL_DestroySurface(shot);
       return;
     }
@@ -4080,6 +4082,16 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
     check(2, 3440, 1440, movieFill.taken[1], "the opening");
     const ws::Fit f = ws::fit(3440, 1440, movieFill.taken[1].w, movieFill.taken[1].h);
     EXPECT(f.y == 0 && f.h == 1440 && f.x > 0 && f.x * 2 + f.w == 3440);
+  }
+  // MC1-358: the opening centered at the window sizes players use: 1280x720 and 16:10 (a 768x480 frame).
+  for (const auto& [resolution, w, h] : {std::tuple{"1280x720", 1280, 720}, std::tuple{"1920x1200", 1920, 1200}}) {
+    run(resolution, 2, "movie_fill_more");
+    if (movieFill.taken.size() >= 2) {
+      const MovieFill::Taken& t = movieFill.taken[1];
+      check(2, w, h, t, "the opening");
+      const ws::Fit f = ws::fit(w, h, t.w, t.h);
+      EXPECT(t.x * 2 + t.w == t.fw && f.x * 2 + f.w == w && f.y * 2 + f.h == h);
+    }
   }
   run("off", 2, "movie_fill_off");
   if (movieFill.taken.size() >= 2) {

@@ -232,7 +232,7 @@ output window at the resolution under test (SDL's dummy desktop is 1024 x 768, a
 movies), and tells movies apart by window, Smack, height and the frame number going back (a new movie can reuse the
 last one's window). At the first present with 30% of the movie's rectangle lit (by frame 20 for LOGOS1, which goes
 dark, 60 for the others) it keeps the frame and its colors as presented and takes the output's shot, then presses
-Escape and clears `escapedSmackerMovie` so the next movie plays. The closing is started the way a won campaign starts
+Escape and clears `escapedSmackerMovie` so the next movie plays. MC1-358 adds the opening at 1280 x 720 and 16:10 (a 768 x 480 frame): centered in the frame and in the output, as at 1920 x 1080. (Owen's off-center opening on 12-14 came from a build before MC1-331.) The closing is started the way a won campaign starts
 it (Mission +0x14 = 3, state 10). The setup kit's corner hint draws over movies (MC1-325, which has its own test), so
 the test sets `RE_KIT_TEST=1` itself before each of its runs and puts the variable back after: a run without it in
 the environment showed the hint in the bars of the first movie shot at each resolution. It sets both the process's
