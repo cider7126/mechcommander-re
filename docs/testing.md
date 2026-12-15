@@ -176,6 +176,19 @@ The `_all` sweeps aren't run on Windows: their quick twins run the same code.
 
 On every platform, a probe's string hash multiplies in 64 bits: `h * 31` overflows `int32_t`, which is undefined, and clang dropped the `& 0x7fffffff` after it (`probe_menu.cpp`'s `sum`, a negative hash against the test's; MC1-323).
 
+### Whole-number overflow (MC1-410)
+
+The original wraps a signed overflow (`price * count` in the purchase callbacks); a C++ compiler may assume it never
+happens. The build passes `-fwrapv` to GCC and Clang (`CMakeLists.txt`, FIX (A) in `docs/fixes.md`).
+
+- **Clang, Release (`-O2`), without `-fwrapv`:** `diff_logistics_unitcb` passes unchanged, so no optimizer difference
+  shows on the ported products; the test's calls with `price` 0x7fffffff, -0x80000000, 0x40000001 and 0x10000 (the
+  products wrap) stay as the guard, and no break could be shown on this compiler.
+- **MSVC 19.50 (Visual Studio 18) at `/O2`:** a small program (`x + 1 > x`, `a * b / b == a`, `(a * b) < a * b + 1` and
+  `0x7fffffff * 3`, each in a function the optimizer can't inline) gave the wrapped answers: 0, 0, 1 and 2147483645.
+  It doesn't fold on signed overflow, so no flag or `uint32_t` change is needed there. A new site that overflows
+  and sits next to a compare may still be worth a second look on the PC's build.
+
 ### Hook defaults (MC1-332)
 
 A hooks struct's member left empty where the original calls a ported function drops that call without a sound: MC1-326's

@@ -179,6 +179,9 @@ class UC(bl.Blocks):
                 for off, n in zip((0x1c4, 0x1cc, 0x1c8, 0x1d0), self.counts):
                     self.o.u32(self.o.r32(self.logistics + off) + 4, n)
                 self.probe.probe_uc_counts(*self.counts)
+        for price in (0x7fffffff, -0x80000000, 0x40000001, 0x10000):  # price * count wraps (docs/testing.md, Whole-number overflow)
+            for which, count in ((2, 3), (3, 3), (2, 2), (3, 2)):
+                self.unit_call(which, 1, count, price, 3000 * (count & 1))
         self.compare_heap(self.lheap, 'logisticsHeap', f'round {rnd}: the end')
         self.seen['heaps'] += 1
         self.seen['rounds'] += 1

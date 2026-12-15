@@ -105,6 +105,8 @@ else()
   # The x87 never fuses a multiply and an add; clang does by default on arm64, which rounds differently from the
   # original (docs/testing.md, The FPU). MSVC's default /fp:precise doesn't fuse.
   add_compile_options(-ffp-contract=off)
+  # VC6 wraps whole-number overflow (price * amount); here it would be undefined (docs/testing.md, Whole-number overflow).
+  add_compile_options(-fwrapv)
 endif()
 
 # The rebuilt game: plain C++, no SDL, no platform types. The front end talks to it through src/gui/display.h.
