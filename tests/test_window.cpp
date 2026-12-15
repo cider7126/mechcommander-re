@@ -2659,6 +2659,136 @@ TEST(mcg_widescreen_crest_is_round_on_the_logistics_screens) {
   }
 }
 
+// MC1-341: the menu and logistics screens at 16:9 (1920x1080), 16:10 (1920x1200), 21:9 (2560x1080) and 4:3 (1280x960),
+// reached by clicking through the real flow: the main menu, preferences, the multiplayer access, network, session-host and
+// ready-room screens, then the briefing, purchasing (two tabs) and mech bay. Each is the screen it should be (its class and
+// controls), every object is inside it, the menu screens are 640 wide with the painted margin beside them (dim, only
+// where the shape shows a margin) and black beyond what is shown, the logistics screens fill the shown width; the output
+// is the window's size. (The lobby is checked in logsession_widescreen_places and live in MC1-348; load, save, modem and
+// serial are disabled at the start of a campaign.)
+TEST(mcg_widescreen_screens_at_each_shape) {
+  namespace ws = upgrades::widescreen;
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  struct Shape {
+    const char* resolution;
+    int32_t w, h;
+  };
+  struct Rect {
+    std::string name;
+    int32_t x, y, w, h;
+  };
+  const char* menuScript =
+      "700 shot\n701 rects\n800 click 480 306\n1500 shot\n1501 rects\n1600 click 570 117\n2200 click 480 218\n2900 shot\n2901 rects\n"
+      "3000 click 480 228\n3700 click 367 268\n4400 shot\n4401 rects\n4500 click 558 325\n5200 shot\n5201 rects\n5300 click 558 315\n"
+      "6200 shot\n6201 rects\n6300 click 580 116\n7000 shot\n7001 rects\n7100 quit\n";
+  const char* logisticsScript =
+      "700 click 480 160\n1300 shot\n1301 rects\n1400 click 60 61\n1900 shot\n1901 rects\n2000 click 203 285\n2500 shot\n2501 rects\n"
+      "2600 click 60 79\n3100 shot\n3101 rects\n3200 quit\n";
+  int32_t outsideAt43[2][8] = {};  // objects the original itself leaves past the screen (the purchasing lists' rows)
+  for (const Shape& shape : {Shape{"1280x960", 1280, 960}, Shape{"1920x1080", 1920, 1080}, Shape{"1920x1200", 1920, 1200},
+                             Shape{"2560x1080", 2560, 1080}}) {
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::Settings{shape.w, shape.h}, &fw, &fh);
+    const int32_t shown = std::min(fw, ws::kScreenColumns), margin = (shown - 640) / 2, extra = (shown - 640) & ~1;
+    for (const int32_t logistics : {0, 1}) {
+      const fs::path write = fs::path(MCG_TEST_TMP) / (std::string("mcg_widescreen_shapes_") + shape.resolution + (logistics ? "_l" : "_m"));
+      fs::remove_all(write);
+      fs::create_directories(write);
+      std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()), std::streamsize(prefs.size()));
+      std::ofstream(write / "s.txt") << (logistics ? logisticsScript : menuScript);
+      int status = 0;
+      const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
+                                             (write / "s.txt").string() + "' --resolution " + shape.resolution,
+                                         status);
+      EXPECT(status == 0);
+      EXPECT(out.find("SSERT") == std::string::npos && out.find("ssert") == std::string::npos);
+      std::vector<std::vector<Rect>> blocks;
+      std::istringstream lines(out);
+      for (std::string text; std::getline(lines, text);) {
+        if (text.compare(0, 5, "rect ") != 0) continue;
+        std::istringstream line(text);
+        std::string tag;
+        Rect r;
+        line >> tag >> r.name >> r.x >> r.y >> r.w >> r.h;
+        if (!line) continue;
+        if (text[5] != ' ') blocks.emplace_back();  // a depth-0 line starts the next dump
+        if (!blocks.empty()) blocks.back().push_back(r);
+      }
+      const size_t want = logistics ? 4 : 7;
+      EXPECT(blocks.size() == want);
+      if (blocks.size() != want) {
+        std::printf("  %s %s: %zu dumps, wanted %zu\n", shape.resolution, logistics ? "logistics" : "menus", blocks.size(), want);
+        continue;
+      }
+      const auto count = [&](size_t block, const char* cls) {
+        int32_t n = 0;
+        for (const Rect& r : blocks[block]) n += r.name.find(cls) != std::string::npos;
+        return n;
+      };
+      for (size_t b = 0; b < blocks.size(); ++b) {
+        const int32_t screenW = logistics ? 640 + extra : 640;
+        EXPECT(blocks[b][0].x == 0 && blocks[b][0].y == 0 && blocks[b][0].w == screenW && blocks[b][0].h == 480);
+        int32_t outside = 0;
+        for (const Rect& r : blocks[b]) outside += r.x < 0 || r.y < 0 || r.x + r.w > screenW || r.y + r.h > 480;
+        if (shape.w == 1280) outsideAt43[logistics][b] = outside;
+        EXPECT(outside == outsideAt43[logistics][b]);
+        if (outside != outsideAt43[logistics][b] || blocks[b][0].w != screenW) std::printf("  %s %s dump %zu: %d outside, screen %dx%d\n", shape.resolution, logistics ? "l" : "m", b, outside, blocks[b][0].w, blocks[b][0].h);
+      }
+      if (logistics) {
+        EXPECT(blocks[0][0].name.find("BriefingScreen") != std::string::npos);
+        EXPECT(blocks[1][0].name.find("PurchaseScreen") != std::string::npos && blocks[2][0].name.find("PurchaseScreen") != std::string::npos);
+        EXPECT(blocks[3][0].name.find("RepairScreen") != std::string::npos);
+        EXPECT(count(1, "MechPurchaseBlock") >= 4 && count(3, "MechRepairBlock") >= 3);
+      } else {
+        EXPECT(count(0, "lButton") == 10);   // the main menu
+        EXPECT(count(1, "lSlider") == 4);    // preferences
+        EXPECT(count(2, "lButton") == 5);    // the multiplayer access
+        EXPECT(count(3, "GameList") == 1);   // the network connection
+        EXPECT(count(4, "lTextObject") >= 2);  // hosting a session
+        EXPECT(count(5, "ScrollTextObject") == 1);  // the ready room
+        EXPECT(count(6, "GameList") == 1 || count(6, "lButton") >= 3);  // cancelled back to the network screens
+      }
+      const ws::Fit f = ws::fit(shape.w, shape.h, shown, 480);
+      for (size_t b = 0; b < blocks.size(); ++b) {
+        char name[32];
+        std::snprintf(name, sizeof name, "out%04zu.bmp", b + 1);
+        SDL_Surface* loaded = SDL_LoadBMP((write / name).string().c_str());
+        EXPECT(loaded != nullptr);
+        if (loaded == nullptr) continue;
+        SDL_Surface* shot = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_XRGB8888);
+        SDL_DestroySurface(loaded);
+        EXPECT(shot != nullptr && shot->w == shape.w && shot->h == shape.h);
+        if (shot == nullptr || shot->w != shape.w || shot->h != shape.h) {
+          if (shot) SDL_DestroySurface(shot);
+          continue;
+        }
+        const auto at = [&](int32_t x, int32_t y) {
+          return reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(shot->pixels) + size_t(y) * shot->pitch)[x] & 0xffffffu;
+        };
+        const auto dim = [](uint32_t c) { return ((c >> 16) & 255) <= 120 && ((c >> 8) & 255) <= 120 && (c & 255) <= 120; };
+        const int32_t row = shape.h / 2;
+        for (int32_t x = 0; x < f.x - 1; x += 11) EXPECT(at(x, row) == 0);                      // beyond what is shown
+        for (int32_t x = f.x + f.w + 2; x < shape.w; x += 11) EXPECT(at(x, row) == 0);
+        if (!logistics && margin > 0) {  // the painted margin beside the menu screen
+          const int32_t edge = f.x + int32_t(margin * f.w / double(shown));
+          int32_t painted = 0;
+          for (int32_t x = f.x; x < edge - 1; x += 7) {
+            EXPECT(dim(at(x, row)));
+            painted += at(x, row) != 0;
+          }
+          EXPECT(painted > 0);
+        }
+        if (logistics) {  // the screen fills the shown width: its far column is lit
+          int32_t lit = 0;
+          for (int32_t y = 40; y < shape.h - 40; y += 9) lit += at(f.x + f.w - 4, y) != 0;
+          EXPECT(lit > 3);
+        }
+        SDL_DestroySurface(shot);
+      }
+    }
+  }
+}
+
 // MC1-314: the first campaign's script (MC1-295's, main menu to mission 3) at 1920x1080 with the upgrade on: the
 // menus, the briefing and deployment and the results show the frame's 640x480 centered at the sharp scale with black
 // bars (out NNNN.bmp against the frame's scrnNNNN.tga), the missions the whole 854x480 frame; the orders land and every

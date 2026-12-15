@@ -211,3 +211,14 @@ room: the network ones stop at the TCP/IP notice), or the background alone (sess
   (offset 107) or to copy it there at present time is story A's first decision; copying leaves the game's coordinates
   untouched.
 - The 21:9 frame is 1138 wide; the menus show 854 of it. The rest could one day carry more filler; it does not here.
+
+## Checked at four window shapes (MC1-341)
+
+`mcg_widescreen_screens_at_each_shape` runs the game headless at 1920x1080 (16:9), 1920x1200 (16:10), 2560x1080 (21:9)
+and 1280x960 (4:3) and clicks through the real flow: the main menu, preferences, the multiplayer access, the network
+connection, hosting a session and the ready room, then the briefing, purchasing (mechs, then the components tab) and the mech
+bay. Each screen is the one expected (its class and its controls found by `rects`), every object is inside it (the purchasing
+list rows that the original leaves past the edge count the same as at 4:3), the menu screens are 640 wide with the painted
+margin dim and present wherever the shape shows one, the logistics screens fill the shown width, nothing is drawn beyond what is
+shown, and the run has no assertion. The lobby is checked in `logsession_widescreen_places` and live in MC1-348. Load, save,
+modem and serial are greyed at the start of a campaign, so they are not reachable by clicks.
