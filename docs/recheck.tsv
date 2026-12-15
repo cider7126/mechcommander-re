@@ -1451,3 +1451,301 @@ address	commit	story	found
 0x006a1290	8bb9144	MC1-373	ok: the appearance, the fire (its contact and owner cleared; only a fire is kept there) and the name let go as the original
 0x006a1300	8bb9144	MC1-373	ok: the C3 attack-radius and 0x41 extent tests as the port
 0x006a15c0	8bb9144	MC1-373	fixed: the 0x41 smoke-time test compares the unrounded difference (0x6a16a5), as the original; port test turrets_smoke_time_unrounded; the 0x41 level test was right
+0x0064dae0	c43ce49	MC1-374	ok: Control::init(owner, 0), the pilot (vt +0x110) to +0xc, the type's +0x58 dynamics to +0x10, 0, as the port
+0x0064db20	c43ce49	MC1-374	ok: its C0 wounds test (0x64db90) is pilotThink's !(wounds >= 6)
+0x0064dbf0	c43ce49	MC1-374	ok: Control::init(owner, 0), the pilot (vt +0x110) to +0xc, the type's +0x5c dynamics to +0x10, 0, as the port
+0x0064dc30	c43ce49	MC1-374	ok: its C0 wounds test (0x64dc7f) is pilotThink's !(wounds >= 6)
+0x0064dcd0	c43ce49	MC1-374	ok: Control::init(owner, 0), the pilot (vt +0x110) to +0xc, the type's +0x44 dynamics to +0x10, 0, as the port
+0x0064dd10	c43ce49	MC1-374	ok: its C0 wounds test (0x64dd4b) is pilotThink's !(wounds >= 6)
+0x006519b0	c43ce49	MC1-374	ok: from objectCache, Fatal 0xeeeffeee " Too many Objects in World " when full, as the port
+0x006519f0	c43ce49	MC1-374	ok: freed to objectCache, as the port
+0x00651a10	c43ce49	MC1-374	ok: every watch on it let go, as the port (FIX (A) no list)
+0x00655d80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00655da0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00655dc0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00655dd0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656760	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656780	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006567a0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656810	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656a80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656ad0	c43ce49	MC1-374	ok: +4 = the count, 16 bytes each from systemHeap (0xccef000a none), then purgeRecords, as the port
+0x00656b10	c43ce49	MC1-374	ok: the alerts (+0) freed to systemHeap, +0, +8, +4 zeroed, as the port (FIX (A) no heap)
+0x00656b30	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656b90	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656c00	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656c30	c43ce49	MC1-374	ok: from collisionHeap while it runs, else none, as the port
+0x00656c60	c43ce49	MC1-374	ok: freed to collisionHeap while it runs, as the port
+0x00656c80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656dd0	c43ce49	MC1-374	ok: with its tables made (+0x2c), nodes (+0x18) and squares (+0x14) freed while the heap runs, then +0 to +0x2c zeroed, as the port
+0x00656e30	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00656e90	c43ce49	MC1-374	ok: the 0x41 extent test and the C0 low clamps as the port; the C0 high clamps differ only on a NaN, which the low clamp already made 0
+0x00656fc0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006570f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657190	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006571c0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006571e0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657430	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657530	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657680	c43ce49	MC1-374	ok: the 0x41 overlap test (0x6577a8) skips on a NaN, as reach2 > d
+0x006577e0	c43ce49	MC1-374	ok: the 0x41 overlap test (0x657855) stops on a NaN, as !(reach2 > d)
+0x00657910	c43ce49	MC1-374	fixed: the C0 warning-distance (0x657a27) and overlap (0x657d10) tests go on with a NaN, as the original; the C3 speed, C0 time and 0x41 stop tests were right; port test collision_compares_nan_alerts
+0x00657d50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657e00	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657f10	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657f40	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657f50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00657f60	c43ce49	MC1-374	fixed: the C0 touching test (0x658019) answers 0 on a NaN distance, as the original; the C0 closing, 0x41 frame and C0 nearest tests were right; port test collision_compares_nan_time_to_impact
+0x00658290	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658300	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658320	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658340	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658430	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658470	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658520	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658560	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658590	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006585c0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006585f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658620	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658650	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006586a0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658780	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006587a0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006587c0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658900	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658970	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658a80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658b50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658bb0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658c30	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658c60	c43ce49	MC1-374	ok: from objectCache, as the port (FIX (A) no heap)
+0x00658c80	c43ce49	MC1-374	ok: freed to objectCache, as the port
+0x00658ca0	c43ce49	MC1-374	ok: slot and index -1, owner and team 0, range -1, multipliers 1, scan times (next numSensors * 0.1 + 0.25, frequency ContactUpdateFrequency), counts 0, id numSensors++, the 200-entry sort list made once, as the port
+0x00658d60	c43ce49	MC1-374	ok: numSensors counted down; at 0 the sort list destroyed, deleted and cleared, as the port
+0x00658da0	c43ce49	MC1-374	ok: the C0 skill-band test compares integers (no NaN)
+0x00658e70	c43ce49	MC1-374	fixed: the C3 range-change test (0x658ea9) leaves a NaN range unchanged, as the original; diff_teams with NaN ranges
+0x00658f10	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00658fa0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659010	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659030	c43ce49	MC1-374	fixed: the C0 lesser test (0x659072) takes a NaN jamming, as the original; port test contact_compares_nan_team_effect
+0x00659090	c43ce49	MC1-374	fixed: the C3 time test (0x65909e) keeps the multipliers on a NaN time and the C0 lesser test (0x659171) takes a NaN, as the original; port test contact_compares_nan_team_effect
+0x006591b0	c43ce49	MC1-374	ok: under 200 and not yet held (+0x11 + id), the contact's index into the list (+0x4c), its slot noted, the team count (+0xb + slot) raised, as the port
+0x00659200	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659270	c43ce49	MC1-374	ok: a held contact (its +0x11 + id under 0xff) removed by its place, as the port
+0x006592a0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006592d0	c43ce49	MC1-374	fixed: the C3 range (0x6592e6) and scan-time (0x659333) tests stop on a NaN, as the original; diff_teams with NaN ranges, port test contact_compares_nan_updates
+0x006593c0	c43ce49	MC1-374	fixed: the C3 range test (0x6593dc) stops on a NaN, as the original; the C0 scan-time test was right; diff_teams with NaN ranges, port test contact_compares_nan_updates
+0x006594c0	c43ce49	MC1-374	fixed: the C3 range test (0x6594ec) stops on a NaN, as the original; diff_teams with NaN ranges
+0x00659590	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659600	c43ce49	MC1-374	fixed: the 0x41 range test (0x65961b), the 0x41 ECM test (0x65974c, no ECM as -1) and the 0x41 sight test (0x659790) take the original's NaN senses; port tests contact_compares_nan_on_sensors(_mover)
+0x006597b0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006597d0	c43ce49	MC1-374	ok: freed to objectCache, as the port
+0x006597f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006598e0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659930	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659960	c43ce49	MC1-374	ok: each slot cleared before it's tested (its inner loop starts at itself, 0x65997d), so no sensor is destroyed (docs/teams.md); the table freed, +4, +0, +8 zeroed, as the port
+0x006599e0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659a10	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659a30	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659a40	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659a50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659a60	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659a90	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00659ab0	c43ce49	MC1-374	ok: empty, as the port
+0x00659ac0	c43ce49	MC1-374	ok: owner to +4, 0, as the port
+0x00659ad0	c43ce49	MC1-374	ok: returns 0, as the port
+0x0065a390	c43ce49	MC1-374	ok: from objectTypeCache while it runs (+0x28), else none, as the port
+0x0065a3c0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0065a3e0	c43ce49	MC1-374	ok: empty, as the port
+0x0065a3f0	c43ce49	MC1-374	ok: a 0xc-byte Dynamics made, as the port
+0x0065a440	c43ce49	MC1-374	ok: returns 0, as the port
+0x0065a450	c43ce49	MC1-374	ok: from objectCache while it runs (+0x28), else none, as the port
+0x0065a480	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0065a4a0	c43ce49	MC1-374	ok: empty, as the port
+0x0065a4b0	c43ce49	MC1-374	ok: type (+4) and owner (+8) set, 0 returned, as the port
+0x0065a4d0	c43ce49	MC1-374	ok: returns 0, as the port
+0x0065a4e0	c43ce49	MC1-374	ok: returns 0, as the port
+0x0065a4f0	c43ce49	MC1-374	ok: empty, as the port
+0x0065a500	c43ce49	MC1-374	ok: +4 = -1, +0x11 = 0, +8 = 0, as the port
+0x0065a510	c43ce49	MC1-374	ok: empty, as the port
+0x0065a520	c43ce49	MC1-374	ok: the ElementalDynamics block, maxElementalYawRate (long, +4), maxAccel (+8), maxVelocity (+0xc), stopping at the first error, as the port
+0x0065a580	c43ce49	MC1-374	ok: a 0x18-byte ElementalDynamics, +0xc, +0x10, +0x14 zeroed, as the port
+0x0065a5d0	c43ce49	MC1-374	ok: empty, as the port
+0x0065a5e0	c43ce49	MC1-374	ok: the base init, then +0x10 from the type's +8 (maxAccel), its result returned, as the port
+0x0065a610	c43ce49	MC1-374	ok: the C3 throttle tests on an integer, the C3 share test, and stepVelocity's C0 unrounded-gap, 0x41 accel, 0x41 rounded-gap, C0 accel and C0 step tests (0x65a834 to 0x65a88b) as the port
+0x006676d0	c43ce49	MC1-374	ok: from systemHeap, as the port (FIX (A) no heap)
+0x006676f0	c43ce49	MC1-374	ok: freed to systemHeap, as the port
+0x00667710	c43ce49	MC1-374	ok: empty, as the port
+0x00667720	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00667770	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006677f0	c43ce49	MC1-374	ok: 1 for a mover in +0xc's list, else 0, as the port
+0x00667820	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00667870	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006678c0	c43ce49	MC1-374	ok: the C0 wounds test as x87Below
+0x00667940	c43ce49	MC1-374	ok: its movers copied, the count returned, as the port (FIX (A) at 12)
+0x00667960	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00667980	c43ce49	MC1-374	ok: per mover: not existing (vt +0x12c) [8], asleep (vt +0x128) [7], its pilot's +0x34 at 2 [6], else [status +0x30], as the port
+0x00667a10	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00667a60	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00667f10	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00667f40	c43ce49	MC1-374	ok: the 0x41 jump-goal test (0x668268) takes -2 on NaN, as x87BelowOrEqual
+0x006686f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00668770	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006687f0	c43ce49	MC1-374	ok: each mover asserted, its pilot (vt +0x110) given orderTraversePath(1, 1, origin, way, flags), the last result returned, as eachPilot
+0x00668870	c43ce49	MC1-374	ok: each mover asserted, its pilot (vt +0x110) given orderPatrolPath(1, 1, origin, way), the last result returned, as eachPilot
+0x006688f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00668960	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006689d0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00668a70	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00668af0	c43ce49	MC1-374	ok: each mover asserted (orderWithdraw's message), its pilot (vt +0x110) given orderEject(1, 1, origin), the last result returned, as eachPilot
+0x00668b60	c43ce49	MC1-374	ok: each mover's pilot (vt +0x110) given triggerAlarm(alarm, cause), as the port
+0x00668ba0	c43ce49	MC1-374	ok: triggerAlarm(4, cause), 0, as the port
+0x00668bc0	c43ce49	MC1-374	ok: returns 0, as the port
+0x00668bd0	c43ce49	MC1-374	ok: triggerAlarm(3, cause), 0, as the port
+0x00668bf0	c43ce49	MC1-374	ok: returns 0, as the port
+0x00668c00	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00668c20	c43ce49	MC1-374	ok: returns 0, as the port
+0x00668c30	c43ce49	MC1-374	ok: empty, as the port
+0x00668c40	c43ce49	MC1-374	ok: +0xc = -1, +4's low three bits cleared, +8, +0xa, +0x10 zeroed, as the port
+0x00668c60	c43ce49	MC1-374	ok: throttle (+9) 0, returns 0, as the port
+0x00674600	c43ce49	MC1-374	ok: a 0x90-byte light, the bases' init, appearance 0 and +0x88 = 1, init(type) (none on failure), then the next id, as the port
+0x006746d0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00674720	c43ce49	MC1-374	ok: empty, as the port
+0x00674730	c43ce49	MC1-374	ok: the LightData block, OneShotFlag (+0x30), AltitudeOffset (+0x34), then ObjectType::init, stopping at the first error, as the port
+0x00674810	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00674820	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00674830	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006748e0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00674950	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006749a0	c43ce49	MC1-374	ok: the appearance (+0x84) deleted (vt +8 with 1) and cleared, as the port
+0x006749c0	c43ce49	MC1-374	ok: GameObject::init, +0x88 = 1, +0x24 = 0, the appearance type (0xdcdc0003 none, 0xdcdc0005 not a VFX), a VFXAppearance (0xdcdc0004 none) and its init, then class 0x20 and +0x8c = 0, as the port
+0x0068cef0	c43ce49	MC1-374	ok: Control::init(owner, 0), the pilot (vt +0x110) to +0xc, the type's +0x58 dynamics to +0x10, 0, as the port
+0x0068cf30	c43ce49	MC1-374	ok: its C0 wounds test (0x68cfba) is pilotThink's !(wounds >= 6)
+0x0068d020	c43ce49	MC1-374	ok: Control::init(owner, 0), the pilot (vt +0x110) to +0xc, the type's +0x5c dynamics to +0x10, 0, as the port
+0x0068d060	c43ce49	MC1-374	ok: its C0 wounds test (0x68d0cd) is pilotThink's !(wounds >= 6)
+0x0068dea0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068dec0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068df00	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e180	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, the base list's Kill, then delete, as the port)
+0x0068e320	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e3e0	c43ce49	MC1-374	ok: from systemHeap, as the port (FIX (A) block of the original's size)
+0x0068e400	c43ce49	MC1-374	ok: freed to systemHeap, as the port
+0x0068e420	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e480	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e4c0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e4f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e520	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e550	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e580	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e5f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e620	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e650	c43ce49	MC1-374	ok: the C0 nearest test as lessOrNan
+0x0068e6c0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e720	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068e890	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068ea80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068ea90	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068ead0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068eb40	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068ec10	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068ed00	c43ce49	MC1-374	ok: every bounds test (0x68ee68 to 0x68f28e: 0x41 and C0 in turn, a bridge's and a terrain piece's, the left edge unrounded) as the port's NaN-sense helpers
+0x0068f2b0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068f2e0	c43ce49	MC1-374	ok: the two C0 reach tests as lessOrNan
+0x0068f380	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068f470	c43ce49	MC1-374	ok: from objectTypeCache, as the port
+0x0068f490	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068f4b0	c43ce49	MC1-374	ok: a 0x14-byte BaseObject (+4, +8, +0x10 zeroed, part -1), init(type), the next id, as objectTypeCreateBaseObject
+0x0068f500	c43ce49	MC1-374	ok: empty, as the port
+0x0068f510	c43ce49	MC1-374	ok: returns 0, as the port
+0x0068f520	c43ce49	MC1-374	ok: the ObjectType block, +8 = 0, Type (+0xc), Appearance (+0x1c), ExplosionObject (+0x14), DestroyedObject (+0x10), ExtentRadius (+0x20), then KeepMe 0, IconNumber -1, Alignment 0 when missing, as the port
+0x0068f610	c43ce49	MC1-374	ok: the C3 radius test (0x68f639) differs only on a NaN radius; its 10 callers pass 0 or a type file's ExplosionRadius/MineSplashRange (readIdFloat, crtAtof: never NaN)
+0x0068f6a0	c43ce49	MC1-374	ok: returns 1, as the port
+0x0068f6b0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068f6f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068f850	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068f8d0	c43ce49	MC1-374	ok: a 0xc-byte node holding the type (+8) added at the tail, as the port
+0x0068f980	c43ce49	MC1-374	ok: the index-th node (or the last one reached) removed, as the port
+0x0068f9d0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x0068fa20	c43ce49	MC1-374	ok: users (+8) counted down; under 1 and not kept (+0x24), the type deleted and the node destroyed, as the port
+0x0068fa60	c43ce49	MC1-374	ok: the first type whose +4 is the number, none past the end, as the port
+0x0068fab0	c43ce49	MC1-374	ok: the index-th node's type (+8), none past the end, as the port
+0x0068fb00	c43ce49	MC1-374	ok: found or loaded, its instance (vt +0xc), the type's users (+8) counted, none when either fails, as the port
+0x0068fb50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00690370	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006903a0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690440	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690480	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690510	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006905b0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006905f0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690680	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006906c0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690700	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690740	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006907d0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690810	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690850	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006908a0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690920	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690960	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x006909a0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690a00	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690a40	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690ad0	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690b50	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690b90	c43ce49	MC1-374	ok: compiler-made (the deleting destructor; destroy, then the bases', as the port's destructor)
+0x00690bd0	c43ce49	MC1-374	ok: +4 = 200, an 800-byte block from systemHeap to +8, as the port
+0x00690c00	c43ce49	MC1-374	ok: the watchers (+8) freed to systemHeap and cleared, as the port
+0x00690c20	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00690c60	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00690cd0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00690d20	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00690d50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00690d70	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00694a80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00694c30	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00694c80	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00694cd0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697050	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006970b0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006970f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697250	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006972a0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697300	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697360	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006973b0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697400	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697650	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697670	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697710	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697740	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697770	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006977b0	c43ce49	MC1-374	ok: under 500 sensor contacts (+0x7fc, the original's test), the index into the LOS list (+0x28), its place at the contact's +0x52 + 2 * team, as the port
+0x006977f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697860	c43ce49	MC1-374	ok: a held contact (+0x52 + 2 * team under 0xffff) removed from the LOS list by its place, as the port
+0x00697890	c43ce49	MC1-374	ok: under 500 (+0x7fc), the index into the sensor list (+0x414), its place at the contact's +0x52 + 2 * team, as the port
+0x006978d0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697950	c43ce49	MC1-374	ok: a held contact (+0x52 + 2 * team under 0xffff) removed from the sensor list by its place, as the port
+0x00697980	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006979d0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697a50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697b60	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697c20	c43ce49	MC1-374	ok: the inlined C0 order test (0x697c8b) moves on with a NaN, as insertTracker's <=
+0x00697d00	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697d50	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697d80	c43ce49	MC1-374	ok: the inlined C0 order test (0x697deb) moves on with a NaN, as insertTracker's <=
+0x00697e60	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00697eb0	c43ce49	MC1-374	fixed: the 0x41 reach test (0x697efe) takes a carrier a NaN away, as the original; port test team_compares_nan_ecm
+0x00697f50	c43ce49	MC1-374	fixed: the 0x41 range test (0x698005), C0 farthest test (0x698056), C0 skip test (0x6980c4) and C3 length test (0x698127) take the original's NaN senses; the 0x41 nearest test was right; port test team_compares_nan_escape
+0x00698180	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x00698260	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006982f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006983e0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006983f0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006b4d90	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006b4dd0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006b4e20	c43ce49	MC1-374	ok: the 0x41 greater and C0 less tests (NaN equal) as the port
+0x006b4e60	c43ce49	MC1-374	ok: the 0x41 greater and C0 less tests (NaN equal) as the port
+0x006b4ea0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it
+0x006b4ee0	c43ce49	MC1-374	ok: no float compares; its differential test passes on it

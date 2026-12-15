@@ -15,6 +15,7 @@
 #include "Object/objtype.h"
 #include "ai/move.h"
 #include "crt/ftol.h"
+#include "crt/x87cmp.h"
 #include "fixes/fixes.h"
 #include "gui/asystem.h"
 
@@ -559,7 +560,7 @@ float CollisionSystem::checkCollisionAlerts(GameObject* obj1, GameObject* obj2, 
   if (obj2->objectClass != 2 && obj2->objectClass != 3) return -1.0f;
   if (obj1->getAlignment() != obj2->getAlignment() && obj1->objectClass != 3 && obj2->objectClass != 3)
     return -1.0f;
-  if (!(groundDistance < warningDist)) return -1.0f;
+  if (!x87Below(double(groundDistance), double(warningDist))) return -1.0f;  // 0x657a27
   const vector_3d v1 = obj1->getVelocity();
   const vector_3d v2 = obj2->getVelocity();
   const vector_3d closing = less(scaled(v2, worldUnitsPerMeter), scaled(v1, worldUnitsPerMeter));
@@ -582,7 +583,7 @@ float CollisionSystem::checkCollisionAlerts(GameObject* obj1, GameObject* obj2, 
   const float distance = float(double(gap.y) * gap.y + double(gap.x) * gap.x);
   const float r1 = obj1->getExtentRadius();
   const double reach = double(obj2->getExtentRadius()) + r1;
-  if (!(double(distance) < reach * reach)) return -1.0f;
+  if (!x87Below(double(distance), reach * reach)) return -1.0f;  // 0x657d10
   if (addAlert != 0) globalCollisionAlert->addRecord(obj1, obj2, distance, time);
   return time;
 }
@@ -663,7 +664,7 @@ float CollisionSystem::timeToImpact(GameObject* obj1, GameObject* obj2) {
   const float r1 = obj1->getExtentRadius();
   const double reach = double(obj2->getExtentRadius()) + r1;
   const float reach2 = float(reach * reach);
-  if (groundDistance < reach2) return 0.0f;
+  if (x87Below(double(groundDistance), double(reach2))) return 0.0f;  // 0x658019
   const vector_3d v1 = obj1->getVelocity();
   const vector_3d v2 = obj2->getVelocity();
   const float frame = shell.frameLength;

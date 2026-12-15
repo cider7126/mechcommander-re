@@ -13,6 +13,7 @@
 #include "Object/mover.h"
 #include "Object/team.h"
 #include "Object/warrior.h"
+#include "crt/x87cmp.h"
 #include "gui/events.h"
 
 ContactHooks contactHooks;
@@ -63,7 +64,7 @@ double skilledRange(SensorSystem* s) {
   if (i < 0 || i > 2) i = 0;  // FIX (A): the original reads its other fields as a range
   const double f = double(s->skillRanges[i]) * double(s->multiplier);
   const int32_t turn = events.turn;
-  if (f != double(s->currentRange) && s->targetTurn == -1) s->targetTurn = turn + 6;
+  if (!x87Equal(f, double(s->currentRange)) && s->targetTurn == -1) s->targetTurn = turn + 6;  // 0x658ea9
   if (s->targetTurn == -1) return f;
   if (s->targetTurn <= turn) {
     s->currentRange = float(f);
@@ -449,12 +450,12 @@ void SensorSystem::disable() {
 float SensorSystem::calcTeamEffect(Team* jammer) {
   const float jamming = jammer->getJammerEffect();
   const float ecm = jammer->getECMEffect(owner->getPosition());
-  return jamming < ecm ? jamming : ecm;
+  return x87Below(double(jamming), double(ecm)) ? jamming : ecm;  // 0x659072
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00659090 ?calcTeamMultipliers@SensorSystem@@QAEXXZ (SensorSystem::calcTeamMultipliers)
 void SensorSystem::calcTeamMultipliers() {
-  if (events.scenarioTime == multiplierTime) return;
+  if (x87Equal(double(events.scenarioTime), double(multiplierTime))) return;  // 0x65909e
   multiplierTime = events.scenarioTime;
   teamMultipliers[0] = teamMultipliers[1] = teamMultipliers[2] = 1.0f;
   Team* const innerSphere = innerSphereTeam;
@@ -464,7 +465,7 @@ void SensorSystem::calcTeamMultipliers() {
   if (alignment == -1) {
     const float a = innerSphere != nullptr ? calcTeamEffect(innerSphere) : 1.0f;
     const float b = allied != nullptr ? calcTeamEffect(allied) : 1.0f;
-    teamMultipliers[0] = teamMultipliers[2] = a < b ? a : b;
+    teamMultipliers[0] = teamMultipliers[2] = x87Below(double(a), double(b)) ? a : b;  // 0x659171
   } else if (alignment == 0) {
     if (innerSphere != nullptr) teamMultipliers[0] = calcTeamEffect(innerSphere);
     if (clan != nullptr) teamMultipliers[1] = calcTeamEffect(clan);
@@ -523,10 +524,10 @@ void SensorSystem::clearSensorContacts() {
 
 // MCX.EXE 2.99.7.2601 @ 0x006592d0 ?updateContacts@SensorSystem@@QAEXXZ (SensorSystem::updateContacts)
 void SensorSystem::updateContacts() {
-  if (teamIndex == -1 || range == -1.0f) return;
+  if (teamIndex == -1 || x87Equal(double(range), -1.0)) return;  // 0x6592e6
   // FIX (A): a sensor with no owner (given none) is as one shut down; the original calls through address 0.
   if (owner != nullptr && owner->getAwake() != 0 && owner->getExists() != 0 && enabled() != 0) {
-    if (events.scenarioTime == lastScanTime) return;
+    if (x87Equal(double(events.scenarioTime), double(lastScanTime))) return;  // 0x659333
     calcTeamMultipliers();
     for (int32_t i = 0; i < numContacts;) {
       _PotentialContact* c = potentialContactManager != nullptr ? potentialContactManager->byIndex(contacts[i]) : nullptr;
@@ -547,7 +548,7 @@ void SensorSystem::updateContacts() {
 
 // MCX.EXE 2.99.7.2601 @ 0x006593c0 ?updateScan@SensorSystem@@QAEXH@Z (SensorSystem::updateScan)
 void SensorSystem::updateScan(int32_t forceScan) {
-  if (forceScan == 0 && (teamIndex == -1 || range == -1.0f || events.turn <= 1)) return;
+  if (forceScan == 0 && (teamIndex == -1 || x87Equal(double(range), -1.0) || events.turn <= 1)) return;  // 0x6593dc
   if (owner != nullptr && owner->getAwake() != 0 && owner->getExists() != 0 && enabled() != 0) {
     if (events.scenarioTime <= nextScanTime && forceScan == 0) return;
     owner->getAlignment();
@@ -567,7 +568,7 @@ void SensorSystem::updateScan(int32_t forceScan) {
 // MCX.EXE 2.99.7.2601 @ 0x006594c0 ?scanBattlefield@SensorSystem@@QAEJW4PotentialContactType@@@Z (SensorSystem::scanBattlefield)
 int32_t SensorSystem::scanBattlefield(int32_t side) {
   if (team == nullptr) Fatal(0, " Sensor Owner has no team ");
-  if (teamIndex == -1 || range == -1.0f) return 0;
+  if (teamIndex == -1 || x87Equal(double(range), -1.0)) return 0;  // 0x6594ec
   // FIX (A): no manager, or a side outside 0 to 2 (the manager's next fields), has nothing to scan.
   if (potentialContactManager == nullptr || side < 0 || side > 2 || !teamIdOk(teamSlot)) return 0;
   int32_t found = 0;
@@ -609,7 +610,7 @@ int32_t SensorSystem::scanBattlefield() {
 // MCX.EXE 2.99.7.2601 @ 0x00659600 ?onSensors@SensorSystem@@QAEHPAVGameObject@@@Z (SensorSystem::onSensors)
 int32_t SensorSystem::onSensors(GameObject* target) {
   if (teamIndex == -1) return 0;
-  if (range <= 0.0f) return 0;
+  if (!(range > 0.0f)) return 0;  // 0x65961b
   if (SensorAutomaticSuccess != 0) return 1;
   if (_PotentialContact* c = target->getPotentialContact()) {
     if (c->level == 2) return 0;
@@ -631,13 +632,13 @@ int32_t SensorSystem::onSensors(GameObject* target) {
       if (MasterComponentList != nullptr && master < NumMasterComponents)
         ecm = double(MasterComponentList[master].sensor.range) * skilled;
     }
-    if (double(distance) <= ecm) return double(distance) <= skilled;
+    if (!(double(distance) > ecm)) return !(double(distance) > skilled);  // 0x65974c, 0x659790
   } else {
     distance = owner->distanceFrom(target->getPosition());
     skilled = skilledRange(this);
   }
   if (int8_t(target->status) == 5) return 0;
-  return double(distance) <= skilled;
+  return !(double(distance) > skilled);  // 0x659790
 }
 
 // ---- SensorSystemManager

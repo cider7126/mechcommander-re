@@ -17,6 +17,7 @@
 #include "Object/wchunk.h"
 #include "Sound/soundsys.h"
 #include "ai/move.h"
+#include "crt/x87cmp.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
 
@@ -527,7 +528,7 @@ float Team::getECMEffect(vector_3d position) {
     GameObject* o = t->object;
     if (o == nullptr) continue;
     const float reach = componentFigure(comp, false);
-    if (!(o->distanceFrom(position) <= reach)) continue;
+    if (o->distanceFrom(position) > reach) continue;  // 0x697efe
     if (o->getExistsAndAwake() == 0) continue;
     if (int8_t(o->status) != 0) continue;
     return componentFigure(comp, true);
@@ -547,7 +548,7 @@ vector_3d Team::calcEscapeVector(GameObject* mover, float range) {
       continue;
     }
     const float d = mover->distanceFrom(m->getPosition());
-    if (!(d <= range)) {
+    if (d > range) {  // 0x698005
       escapeDistances[i] = -999.0f;
       continue;
     }
@@ -555,12 +556,12 @@ vector_3d Team::calcEscapeVector(GameObject* mover, float range) {
     const vector_3d me = mover->getPosition();
     escapeDistances[i] = d;
     escapeVectors[i] = {me.x - them.x, me.y - them.y, me.z - them.z};
-    if (float(farthest) < d) farthest = i;
+    if (x87Below(double(float(farthest)), double(d))) farthest = i;  // 0x698056
     if (d < float(nearest)) nearest = i;
   }
   double x = 0, y = 0, z = 0;
   for (int32_t i = 0; i < count; i++) {
-    if (escapeDistances[i] < 0.0f) continue;
+    if (x87Below(double(escapeDistances[i]), 0.0)) continue;  // 0x6980c4
     const double f = double(escapeDistances[farthest]) / double(escapeDistances[i]);
     vector_3d& v = escapeVectors[i];
     v.x = float(f * v.x);
@@ -571,7 +572,7 @@ vector_3d Team::calcEscapeVector(GameObject* mover, float range) {
     z += v.z;
   }
   const double length = std::sqrt((y * y + z * z) + x * x);
-  if (length != 0.0) {
+  if (!x87Equal(length, 0.0)) {  // 0x698127
     x /= length;
     y /= length;
     z /= length;

@@ -72,6 +72,7 @@ GROUP_ADD, GROUP_REMOVE, GROUP_DISBAND, GROUP_SET_POINT, GROUP_ADD_GUI = (
     0x00667720, 0x00667770, 0x00667820, 0x00667870, 0x00667a10)
 GET_MOVER, GET_CHALLENGER, GET_LAST_TARGET, RADIO = 0x00684880, 0x00688060, 0x006a3180, 0x006a2280
 USE_SOUND = 0x007a5460
+NAN_RNG = random.Random(374)  # the NaN draws, apart from the rounds' sequence
 ATEXIT = 0x007619c8  # the CRT's, which calcEscapeVector's static tables register with on first use
 LASTING, LASTING_SIZE = 0x16000000, 0x100000  # the original's operator new (test_teams.py's own, past terrain.py's room)
 # Globals.
@@ -197,6 +198,10 @@ class Teams(Objects):
         effects = [f32(rng.choice((1.0, rng.uniform(0.1, 1.0), rng.uniform(1, 2)))) for _ in range(COMPONENT_COUNT)]
         # The two ECMs (getECMEffect's 0x26 and 0x2a): a reach and an effect.
         ranges[0x26], effects[0x26], ranges[0x2a], effects[0x2a] = 300.0, f32(0.5), 650.0, f32(0.75)
+        # Some NaN jammer reaches and effects (the x87 senses in calcTeamEffect, calcTeamMultipliers, onSensors).
+        for i in range(COMPONENT_COUNT):
+            if i not in (0x26, 0x2a) and NAN_RNG.random() < 0.08:
+                ranges[i] = float('nan')
         table = o.alloc(0x84 * COMPONENT_COUNT)
         o.write(table, bytes(0x84 * COMPONENT_COUNT))
         for i in range(COMPONENT_COUNT):
@@ -877,6 +882,8 @@ class Teams(Objects):
         team = s32(o.r32(s + 8))
         if fn == 2:
             r = f32(rng.choice((-1.0, 0.0, rng.uniform(50, 1500), rng.uniform(200, 900))))
+            if NAN_RNG.random() < 0.08:
+                r = float('nan')  # the C3 range tests in updateScan, updateContacts, scanBattlefield
             self.sensor_call(what, s, 2, SS_SET_RANGE, (bits(r),), (bits(r),), ret=None)
         elif fn == 3:
             self.sensor_call(what, s, 3, SS_SKILLED, ret='f')

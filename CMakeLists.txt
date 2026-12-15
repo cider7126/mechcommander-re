@@ -385,6 +385,9 @@ add_executable(mcgtests
   tests/test_artlry_compares.cpp
   tests/test_train_compares.cpp
   tests/test_building_compares.cpp
+  tests/test_collision_compares.cpp
+  tests/test_team_compares.cpp
+  tests/test_contact_compares.cpp
   tests/test_explode_compares.cpp
   tests/test_vfx_font_bounds.cpp
   tests/test_picture_bounds.cpp
