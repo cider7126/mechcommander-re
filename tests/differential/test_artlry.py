@@ -578,6 +578,7 @@ class Artillery(ObjectTypes):
 
 
 NAN = float('nan')  # (the timers' x87 senses: update's NaN branches, MC1-372)
+SHIFTED = len(sys.argv) > 2 and sys.argv[2] == 'shifted'
 NAN_RNG = random.Random(372)  # (its own draws: the rounds' sequence kept)
 
 
@@ -589,8 +590,9 @@ def random_image(rng, kind, base):
     if rng.random() < 0.3:  # on a vertex, or a block's edge
         pos = (f32(MPV * rng.randrange(-VERTICES // 2, VERTICES // 2)), f32(MPV * rng.randrange(-VERTICES // 2,
                                                                                                VERTICES // 2)), 0.0)
-    if kind == DRONE and NAN_RNG.random() < 0.05:  # (the drone's x87 senses on a NaN position, MC1-372)
-        nan_at = NAN_RNG.randrange(2)
+    nan_rng = rng if SHIFTED else NAN_RNG  # ("shifted": the NaN draws in the rounds' sequence, which MC1-392 crashed on)
+    if kind == DRONE and nan_rng.random() < 0.05:  # (the drone's x87 senses on a NaN position, MC1-372)
+        nan_at = nan_rng.randrange(2)
         pos = tuple(NAN if k == nan_at else v for k, v in enumerate(pos))
     struct.pack_into('<3f', img, 0x18, *pos)
     struct.pack_into('<i', img, 0x24, rng.choice((0, 1)))
@@ -861,6 +863,11 @@ def main():
                     # A mover's class on a drone or strike (its own vtable: hit location and facing are
                     # BigGameObject's), or a turret's or gate's type and class.
                     cls = rng.choice((2, 3, 4, 8, 0x1e, 0x1f) if buildings else (2, 3, 4, 8))
+                    if cls in (0x1e, 0x1f) and collider == addr:
+                        # (swapping the receiver itself makes a strike or drone of a turret's or gate's type, which
+                        # the game never builds and whose handleCollision reads the Turret's fields past its 0xd8 or
+                        # 0xc4 bytes: MC1-392; the original reads whatever lies there, the port a pointer of its own)
+                        cls = rng.choice((2, 3, 4, 8))
                     saved = (collider, o.r32(collider + 4), o.r32(collider + 0x14), t.port_type(collider))
                     o.u32(collider + 4, cls)
                     if cls in (0x1e, 0x1f):

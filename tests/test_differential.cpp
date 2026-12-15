@@ -207,6 +207,7 @@ TEST(diff_refit_direct) { EXPECT(run_script("test_refit_direct.py")); }
 TEST(diff_multiplayer_hits) { EXPECT(run_script("test_multiplayer_hits.py")); }
 TEST(diff_wchunk) { EXPECT(run_script("test_wchunk.py")); }
 TEST(diff_artlry) { EXPECT(run_script("test_artlry.py")); }
+TEST(diff_artlry_shifted) { EXPECT(run_script("test_artlry.py", "3000 shifted")); }
 TEST(diff_effects) { EXPECT(run_script("test_effects.py")); }
 TEST(diff_library_last) { EXPECT(run_script("test_library_last.py")); }
 TEST(diff_shots) { EXPECT(run_script("test_shots.py")); }

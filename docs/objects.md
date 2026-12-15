@@ -485,6 +485,14 @@ its block's list to the one after. About 17 seconds.
 The test keeps to what play can reach: a sensor strike's sensor made at its first update (the original's update,
 `setSensorData` and `handleWeaponHit` read through a missing sensor or appearance; guarded here, `docs/fixes.md`).
 
+A strike or drone is never given a turret's or gate's type and class (MC1-392): `TurretType::handleCollision` (`0x0069de70`)
+reads the Turret's target at +0x104 and its flag at +0x118, past the strike's 0xd8 bytes and the drone's 0xc4. The original
+reads whatever its heap holds there (0 in the test's run); the port reads its own next block, took it for a pointer and
+crashed in `getPosition` (found once, when the NaN drone draws came from the rounds' sequence, which made a strike its own
+collider with a turret's type). The game dispatches `handleCollision` on the collidee's own type, so no turret-typed
+strike exists. The test swaps a collider to a turret or gate only when it is another object. `diff_artlry_shifted` runs
+the sequence that crashed (the NaN draws from the rounds' random sequence, argument `shifted`).
+
 A dump's tile listing (a target not found) starts, in the fire dump, at the first chunk's id less its own item number and, for
 the second chunk, at its own id less the *first* chunk's item number (0x66276d). The status dump's second listing starts at the
 first chunk's id less the second's item number (0x685070). With no first chunk the port uses the second's own (docs/fixes.md).
