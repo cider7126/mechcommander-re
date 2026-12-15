@@ -609,182 +609,182 @@ gui	EraseMouseInBuffer	0x0061f080	128	yes		debug+ghidra+symbols			0	0	test_input
 gui	DrawMouse	0x0061f100	492	yes		debug+ghidra+symbols			1	1			test_input		MC1-387
 gui	LockScreen	0x0061f2f0	245	yes		debug+ghidra+symbols			2	2			test_input		MC1-387
 gui	UnLockScreen	0x0061f3f0	60	yes		debug+ghidra+symbols			1	1					MC1-387
-abl	WatchManager::operator_new	0x0061f430	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-377
-abl	WatchManager::operator_delete	0x0061f450	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds		MC1-377
-abl	WatchManager::init	0x0061f470	51	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger		MC1-377
-abl	WatchManager::destroy	0x0061f4b0	44	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger		MC1-377
-abl	WatchManager::add	0x0061f4e0	140	yes		debug+ghidra+symbols			2	2	test_abl_debugger		test_abl_debugger		MC1-377
-abl	WatchManager::remove	0x0061f570	146	yes		debug+ghidra+symbols			2	2	test_abl_debugger		test_abl_debugger		MC1-377
-abl	WatchManager::removeAll	0x0061f610	49	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger		MC1-377
-abl	WatchManager::setStore	0x0061f650	120	yes		debug+ghidra+symbols			2	2	test_abl_debugger				MC1-377
-abl	WatchManager::setFetch	0x0061f6d0	120	yes		debug+ghidra+symbols			2	2	test_abl_debugger				MC1-377
-abl	WatchManager::getStore	0x0061f750	24	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	WatchManager::getFetch	0x0061f770	24	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	WatchManager::print	0x0061f790	1	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger		MC1-377
-abl	BreakPointManager::operator_new	0x0061f7a0	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-377
-abl	BreakPointManager::operator_delete	0x0061f7c0	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds		MC1-377
-abl	BreakPointManager::init	0x0061f7e0	48	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	BreakPointManager::destroy	0x0061f810	44	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	BreakPointManager::add	0x0061f840	118	yes		debug+ghidra+symbols			2	2	test_abl_debugger				MC1-377
-abl	BreakPointManager::remove	0x0061f8c0	67	yes		debug+ghidra+symbols			2	2	test_abl_debugger				MC1-377
-abl	BreakPointManager::removeAll	0x0061f910	11	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	BreakPointManager::isBreakPoint	0x0061f920	52	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	BreakPointManager::print	0x0061f960	1	yes		debug+ghidra+symbols			1	1	test_abl_debugger				MC1-377
-abl	Debugger::operator_new	0x0061f970	20	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-377
-abl	Debugger::operator_delete	0x0061f990	20	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more	test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds		MC1-377
-abl	Debugger::init	0x0061f9b0	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_multiplayer_bounds		MC1-377
-abl	Debugger::destroy	0x0061f9e0	1	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more			MC1-377
-abl	Debugger::print	0x0061f9f0	25	yes		debug+ghidra+symbols			19	19		test_abl_game, test_abl_run, test_abl_run_cases and 36 more			MC1-377
-abl	Debugger::setModule	0x0061fa10	42	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::setWatch	0x0061fa40	193	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	Debugger::addBreakPoint	0x0061fb10	79	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	Debugger::removeBreakPoint	0x0061fb60	67	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	Debugger::sprintStatement	0x0061fbb0	301	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 35 more			MC1-377
-abl	Debugger::sprintLineNumber	0x0061fd80	24	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	Debugger::sprintDataValue	0x0061fda0	241	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::sprintSimpleValue	0x0061fea0	385	yes		debug+ghidra+symbols			1	1					MC1-377
-abl	Debugger::sprintArrayValue	0x00620030	410	yes		debug+ghidra+symbols			1	1					MC1-377
-abl	Debugger::sprintValue	0x006201d0	278	yes		debug+ghidra+symbols			1	1					MC1-377
-abl	Debugger::traceStatementExecution	0x006202f0	103	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::traceRoutineEntry	0x00620360	66	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::traceRoutineExit	0x006203b0	66	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::traceDataStore	0x00620400	153	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::traceDataFetch	0x006204a0	153	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	Debugger::showValue	0x00620540	222	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	Debugger::assignVariable	0x00620620	5	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	Debugger::displayModuleInstanceRegistry	0x00620630	226	yes		debug+ghidra+symbols			1	1					MC1-377
-abl	Debugger::processCommand	0x00620720	1275	yes		debug+ghidra+symbols			1	1					MC1-377
-abl	Debugger::debugMode	0x00620c50	310	yes		debug+ghidra+symbols			8	8		test_abl_game, test_abl_run, test_abl_run_cases and 35 more			MC1-377
-abl	ABLi_getDebugger	0x00620d90	6	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	DebuggerWindow::init	0x00620da0	336	yes		debug+ghidra+symbols	DebuggerWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-377
-(object only) ABLDBUG.OBJ	ScrollingTextWindow::`vector_deleting_destructor'	0x00620ef0	46	yes		debug+ghidra+symbols	ScrollingTextWindow[0]		0	0					MC1-377
-abl	DebuggerWindow::destroy	0x00620f20	94	yes		debug+ghidra+symbols	DebuggerWindow[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-377
-abl	DebuggerWindow::resize	0x00620f80	86	yes		debug+ghidra+symbols	DebuggerWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-377
-abl	ScrollingTextWindow::init	0x00620fe0	15	yes		debug+ghidra+symbols	ScrollingTextWindow[77]		2	2	test_widget_boxes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-377
-abl	ScrollingTextWindow::init	0x00620ff0	133	yes		debug+ghidra+symbols	ScrollingTextWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-377
-abl	ScrollingTextWindow::handleEvent	0x00621080	16	yes		debug+ghidra+symbols	ScrollingTextWindow[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-377
-abl	ScrollingTextWindow::resize	0x00621090	105	yes		debug+ghidra+symbols	ScrollingTextWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-377
-abl	ScrollingTextWindow::print	0x00621100	90	yes		debug+ghidra+symbols	ScrollingTextWindow[78]		0	0	test_widget_boxes		test_abl_debugger, test_gui, test_move_bounds		MC1-377
-abl	ScrollingTextWindow::draw	0x00621160	5	yes		debug+ghidra+symbols	ScrollingTextWindow[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-377
-abl	ifTokenGet	0x00621170	22	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	ifTokenGetElseError	0x00621190	36	yes		debug+ghidra+symbols			185	185		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	declarations	0x006211c0	204	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	constDefinitions	0x00621290	173	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	makeStringType	0x00621340	77	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	doConst	0x00621390	840	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	typeDefinitions	0x006216e0	192	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	doType	0x006217a0	459	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	identifierType	0x00621990	16	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	enumerationType	0x006219a0	193	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	subrangeType	0x00621a70	3	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	getSubrangeLimit	0x00621a80	1	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	arraySize	0x00621a90	63	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	varDeclarations	0x00621ad0	26	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	varOrFieldDeclarations	0x00621af0	887	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	DumpProfileLog	0x00621e70	71	yes		debug+ghidra+symbols			2	2		test_abl, test_abl_debug_callback, test_abl_game and 38 more			MC1-377
-abl	ABL_CloseProfileLog	0x00621ec0	140	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 8 more			MC1-377
-abl	ABL_OpenProfileLog	0x00621f50	122	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	ABL_AddToProfileLog	0x00621fd0	84	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	initModuleRegistry	0x00622030	158	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	destroyModuleRegistry	0x006220d0	205	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more			MC1-377
-abl	initLibraryRegistry	0x006221a0	73	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	destroyLibraryRegistry	0x006221f0	105	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more			MC1-377
-abl	ABLModule::operator_new	0x00622260	33	yes		debug+ghidra+symbols			4	4	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-377
-abl	ABLModule::operator_delete	0x00622290	45	yes		debug+ghidra+symbols			7	7		test_abl, test_abl_game, test_appearance_all and 13 more	test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds		MC1-377
-abl	ABLModule::init	0x006222c0	465	yes		debug+ghidra+symbols			4	4	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 3 more		MC1-377
-abl	ABLModule::setName	0x006224a0	33	yes		debug+ghidra+symbols			3	3	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots		MC1-377
-abl	ABLModule::execute	0x006224d0	535	yes		debug+ghidra+symbols			3	3	test_abl_run		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 1 more		MC1-377
-abl	ABLModule::execute	0x006226f0	544	yes		debug+ghidra+symbols			3	3	test_abl_run		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 1 more		MC1-377
-abl	ABLModule::findSymbol	0x00622910	175	yes		debug+ghidra+symbols			6	6	test_abl_run_cases		test_abl_debugger, test_warrior_bounds		MC1-377
-abl	ABLModule::findFunction	0x006229c0	130	yes		debug+ghidra+symbols			2	2	test_abl_run				MC1-377
-abl	ABLModule::setStaticInteger	0x00622a50	107	yes		debug+ghidra+symbols			1	1	test_abl_run_cases				MC1-377
-abl	ABLModule::setStaticReal	0x00622ac0	107	yes		debug+ghidra+symbols			1	1	test_abl_run_cases				MC1-377
-abl	ABLModule::setStaticIntegerArray	0x00622b30	75	yes		debug+ghidra+symbols			1	1	test_abl_run_cases				MC1-377
-abl	ABLModule::setStaticRealArray	0x00622b80	75	yes		debug+ghidra+symbols			1	1	test_abl_run_cases				MC1-377
-abl	ABLModule::getSourceFile	0x00622bd0	29	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	ABLModule::getSourceDirectory	0x00622bf0	118	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	ABLModule::getInfo	0x00622c70	60	yes		debug+ghidra+symbols			1	1					MC1-377
-abl	ABLModule::destroy	0x00622cb0	155	yes		debug+ghidra+symbols			7	7		test_abl, test_abl_game, test_appearance_all and 13 more	test_abl_debugger, test_scninit_bounds, test_warrior_bounds		MC1-377
-abl	syntaxError	0x00622d50	142	yes		debug+ghidra+symbols			230	230		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	runtimeError	0x00622de0	345	yes		debug+ghidra+symbols			13	13		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	crunchToken	0x00622f40	65	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	crunchSymTableNodePtr	0x00622f90	68	yes		debug+ghidra+symbols			5	5		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	crunchStatementMarker	0x00622fe0	97	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	uncrunchStatementMarker	0x00623050	32	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	crunchAddressMarker	0x00623070	89	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	fixupAddressMarker	0x006230d0	33	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	crunchInteger	0x00623100	68	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	crunchOffset	0x00623150	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	createCodeSegment	0x006231a0	144	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getCodeSymTableNodePtr	0x00623230	18	yes		debug+ghidra+symbols			28	28		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	getCodeStatementMarker	0x00623250	52	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	getCodeAddressMarker	0x00623290	35	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	getCodeInteger	0x006232c0	18	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	getCodeAddress	0x006232e0	22	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	pop	0x00623300	8	yes		debug+ghidra+symbols			100	100	test_abl_run				MC1-377
-abl	getCodeToken	0x00623310	21	yes		debug+ghidra+symbols			178	178	test_abl_run				MC1-377
-abl	pushInteger	0x00623330	59	yes		debug+ghidra+symbols			23	23	test_abl_run				MC1-377
-abl	pushReal	0x00623370	59	yes		debug+ghidra+symbols			10	10		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	pushByte	0x006233b0	59	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	pushAddress	0x006233f0	59	yes		debug+ghidra+symbols			8	8		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	pushStackFrameHeader	0x00623430	103	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	allocLocal	0x006234a0	148	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	freeLocal	0x00623540	71	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	routineEntry	0x00623590	77	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	routineExit	0x006235e0	135	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execute	0x00623670	159	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-377
-abl	executeChild	0x00623710	149	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	baseType	0x006237b0	8	yes		debug+ghidra+symbols			212	212		test_abl, test_abl_debug_callback, test_abl_game and 37 more			MC1-377
-abl	checkRelationalOpTypes	0x006237c0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	isAssignTypeCompatible	0x00623840	121	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	variable	0x006238c0	137	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	arraySubscriptList	0x00623960	139	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	factor	0x006239f0	519	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	term	0x00623c50	306	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	simpleExpression	0x00623dd0	280	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	expression	0x00623ef0	70	yes		debug+ghidra+symbols			176	176		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	ABLi_init	0x00623f40	1098	yes		debug+ghidra+symbols			1	1	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more		MC1-377
-abl	ABLi_preProcess	0x00624390	1386	yes		debug+ghidra+symbols			2	2	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 1 more		MC1-377
-abl	ABLi_execute	0x00624900	415	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	ABLi_deleteModule	0x00624aa0	3	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	ABLi_close	0x00624ab0	237	yes		debug+ghidra+symbols			1	1	test_abl, test_scninit		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 3 more		MC1-377
-abl	ABLi_loadLibrary	0x00624ba0	221	yes		debug+ghidra+symbols			1	1	test_abl				MC1-377
-abl	ABLi_createParamList	0x00624c80	84	yes		debug+ghidra+symbols			1	1	test_abl_run_cases				MC1-377
-abl	ABLi_setIntegerParam	0x00624ce0	30	yes		debug+ghidra+symbols			0	0	test_abl_run_cases				MC1-377
-abl	ABLi_setRealParam	0x00624d00	30	yes		debug+ghidra+symbols			0	0	test_abl_run_cases				MC1-377
-abl	ABLi_deleteParamList	0x00624d20	24	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	ABLi_getModule	0x00624d40	33	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback			MC1-377
-abl	ABLi_enabled	0x00624d70	6	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	moduleHeader	0x00624d80	359	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	routine	0x00624ef0	395	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_linkup_bounds		MC1-377
-abl	functionHeader	0x00625080	435	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	formalParamList	0x00625240	304	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	routineCall	0x00625370	69	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	declaredRoutineCall	0x006253c0	26	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	actualParamList	0x006253e0	248	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	isReservedWord	0x006254e0	134	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	initScanner	0x00625570	184	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	quitScanner	0x00625630	50	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	skipLineComment	0x00625670	16	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	skipBlockComment	0x00625680	103	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	skipBlanks	0x006256f0	24	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	languageDirective	0x00625710	1065	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getChar	0x00625b40	199	yes		debug+ghidra+symbols			10	10		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	downShiftWord	0x00625c50	109	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getToken	0x00625cc0	94	yes		debug+ghidra+symbols			201	201		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getWord	0x00625d40	250	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	accumulateValue	0x00625e40	154	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getNumber	0x00625ee0	425	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getString	0x00626090	105	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getSpecial	0x00626100	687	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	tokenIn	0x00626440	47	yes		debug+ghidra+symbols			19	19		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	synchronize	0x00626470	149	yes		debug+ghidra+symbols			14	14		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	getSourceLine	0x00626510	126	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	openSourceFile	0x00626590	350	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	closeSourceFile	0x006266f0	152	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	printLine	0x00626790	97	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	initPageHeader	0x00626800	89	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	printPageHeader	0x00626860	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
+abl	WatchManager::operator_new	0x0061f430	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
+abl	WatchManager::operator_delete	0x0061f450	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds	1519319 MC1-377	MC1-377
+abl	WatchManager::init	0x0061f470	51	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
+abl	WatchManager::destroy	0x0061f4b0	44	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
+abl	WatchManager::add	0x0061f4e0	140	yes		debug+ghidra+symbols			2	2	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
+abl	WatchManager::remove	0x0061f570	146	yes		debug+ghidra+symbols			2	2	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
+abl	WatchManager::removeAll	0x0061f610	49	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
+abl	WatchManager::setStore	0x0061f650	120	yes		debug+ghidra+symbols			2	2	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	WatchManager::setFetch	0x0061f6d0	120	yes		debug+ghidra+symbols			2	2	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	WatchManager::getStore	0x0061f750	24	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	WatchManager::getFetch	0x0061f770	24	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	WatchManager::print	0x0061f790	1	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
+abl	BreakPointManager::operator_new	0x0061f7a0	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
+abl	BreakPointManager::operator_delete	0x0061f7c0	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds	1519319 MC1-377	MC1-377
+abl	BreakPointManager::init	0x0061f7e0	48	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	BreakPointManager::destroy	0x0061f810	44	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	BreakPointManager::add	0x0061f840	118	yes		debug+ghidra+symbols			2	2	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	BreakPointManager::remove	0x0061f8c0	67	yes		debug+ghidra+symbols			2	2	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	BreakPointManager::removeAll	0x0061f910	11	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	BreakPointManager::isBreakPoint	0x0061f920	52	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	BreakPointManager::print	0x0061f960	1	yes		debug+ghidra+symbols			1	1	test_abl_debugger			1519319 MC1-377	MC1-377
+abl	Debugger::operator_new	0x0061f970	20	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
+abl	Debugger::operator_delete	0x0061f990	20	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more	test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds	1519319 MC1-377	MC1-377
+abl	Debugger::init	0x0061f9b0	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_multiplayer_bounds	1519319 MC1-377	MC1-377
+abl	Debugger::destroy	0x0061f9e0	1	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more		1519319 MC1-377	MC1-377
+abl	Debugger::print	0x0061f9f0	25	yes		debug+ghidra+symbols			19	19		test_abl_game, test_abl_run, test_abl_run_cases and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::setModule	0x0061fa10	42	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::setWatch	0x0061fa40	193	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	Debugger::addBreakPoint	0x0061fb10	79	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	Debugger::removeBreakPoint	0x0061fb60	67	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	Debugger::sprintStatement	0x0061fbb0	301	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 35 more		1519319 MC1-377	MC1-377
+abl	Debugger::sprintLineNumber	0x0061fd80	24	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	Debugger::sprintDataValue	0x0061fda0	241	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::sprintSimpleValue	0x0061fea0	385	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
+abl	Debugger::sprintArrayValue	0x00620030	410	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
+abl	Debugger::sprintValue	0x006201d0	278	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
+abl	Debugger::traceStatementExecution	0x006202f0	103	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::traceRoutineEntry	0x00620360	66	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::traceRoutineExit	0x006203b0	66	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::traceDataStore	0x00620400	153	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::traceDataFetch	0x006204a0	153	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	Debugger::showValue	0x00620540	222	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	Debugger::assignVariable	0x00620620	5	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	Debugger::displayModuleInstanceRegistry	0x00620630	226	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
+abl	Debugger::processCommand	0x00620720	1275	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
+abl	Debugger::debugMode	0x00620c50	310	yes		debug+ghidra+symbols			8	8		test_abl_game, test_abl_run, test_abl_run_cases and 35 more		1519319 MC1-377	MC1-377
+abl	ABLi_getDebugger	0x00620d90	6	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	DebuggerWindow::init	0x00620da0	336	yes		debug+ghidra+symbols	DebuggerWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1519319 MC1-377	MC1-377
+(object only) ABLDBUG.OBJ	ScrollingTextWindow::`vector_deleting_destructor'	0x00620ef0	46	yes		debug+ghidra+symbols	ScrollingTextWindow[0]		0	0				1519319 MC1-377	MC1-377
+abl	DebuggerWindow::destroy	0x00620f20	94	yes		debug+ghidra+symbols	DebuggerWindow[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1519319 MC1-377	MC1-377
+abl	DebuggerWindow::resize	0x00620f80	86	yes		debug+ghidra+symbols	DebuggerWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	1519319 MC1-377	MC1-377
+abl	ScrollingTextWindow::init	0x00620fe0	15	yes		debug+ghidra+symbols	ScrollingTextWindow[77]		2	2	test_widget_boxes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1519319 MC1-377	MC1-377
+abl	ScrollingTextWindow::init	0x00620ff0	133	yes		debug+ghidra+symbols	ScrollingTextWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1519319 MC1-377	MC1-377
+abl	ScrollingTextWindow::handleEvent	0x00621080	16	yes		debug+ghidra+symbols	ScrollingTextWindow[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1519319 MC1-377	MC1-377
+abl	ScrollingTextWindow::resize	0x00621090	105	yes		debug+ghidra+symbols	ScrollingTextWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	1519319 MC1-377	MC1-377
+abl	ScrollingTextWindow::print	0x00621100	90	yes		debug+ghidra+symbols	ScrollingTextWindow[78]		0	0	test_widget_boxes		test_abl_debugger, test_gui, test_move_bounds	1519319 MC1-377	MC1-377
+abl	ScrollingTextWindow::draw	0x00621160	5	yes		debug+ghidra+symbols	ScrollingTextWindow[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1519319 MC1-377	MC1-377
+abl	ifTokenGet	0x00621170	22	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	ifTokenGetElseError	0x00621190	36	yes		debug+ghidra+symbols			185	185		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	declarations	0x006211c0	204	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	constDefinitions	0x00621290	173	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	makeStringType	0x00621340	77	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	doConst	0x00621390	840	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	typeDefinitions	0x006216e0	192	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	doType	0x006217a0	459	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	identifierType	0x00621990	16	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	enumerationType	0x006219a0	193	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	subrangeType	0x00621a70	3	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	getSubrangeLimit	0x00621a80	1	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	arraySize	0x00621a90	63	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	varDeclarations	0x00621ad0	26	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	varOrFieldDeclarations	0x00621af0	887	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	DumpProfileLog	0x00621e70	71	yes		debug+ghidra+symbols			2	2		test_abl, test_abl_debug_callback, test_abl_game and 38 more		1519319 MC1-377	MC1-377
+abl	ABL_CloseProfileLog	0x00621ec0	140	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 8 more		1519319 MC1-377	MC1-377
+abl	ABL_OpenProfileLog	0x00621f50	122	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	ABL_AddToProfileLog	0x00621fd0	84	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	initModuleRegistry	0x00622030	158	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	destroyModuleRegistry	0x006220d0	205	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more		1519319 MC1-377	MC1-377
+abl	initLibraryRegistry	0x006221a0	73	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	destroyLibraryRegistry	0x006221f0	105	yes		debug+ghidra+symbols			1	1		test_abl, test_mission, test_mission_flow and 2 more		1519319 MC1-377	MC1-377
+abl	ABLModule::operator_new	0x00622260	33	yes		debug+ghidra+symbols			4	4	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
+abl	ABLModule::operator_delete	0x00622290	45	yes		debug+ghidra+symbols			7	7		test_abl, test_abl_game, test_appearance_all and 13 more	test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds	1519319 MC1-377	MC1-377
+abl	ABLModule::init	0x006222c0	465	yes		debug+ghidra+symbols			4	4	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 3 more	1519319 MC1-377	MC1-377
+abl	ABLModule::setName	0x006224a0	33	yes		debug+ghidra+symbols			3	3	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots	1519319 MC1-377	MC1-377
+abl	ABLModule::execute	0x006224d0	535	yes		debug+ghidra+symbols			3	3	test_abl_run		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 1 more	1519319 MC1-377	MC1-377
+abl	ABLModule::execute	0x006226f0	544	yes		debug+ghidra+symbols			3	3	test_abl_run		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 1 more	1519319 MC1-377	MC1-377
+abl	ABLModule::findSymbol	0x00622910	175	yes		debug+ghidra+symbols			6	6	test_abl_run_cases		test_abl_debugger, test_warrior_bounds	1519319 MC1-377	MC1-377
+abl	ABLModule::findFunction	0x006229c0	130	yes		debug+ghidra+symbols			2	2	test_abl_run			1519319 MC1-377	MC1-377
+abl	ABLModule::setStaticInteger	0x00622a50	107	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLModule::setStaticReal	0x00622ac0	107	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLModule::setStaticIntegerArray	0x00622b30	75	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLModule::setStaticRealArray	0x00622b80	75	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLModule::getSourceFile	0x00622bd0	29	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	ABLModule::getSourceDirectory	0x00622bf0	118	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	ABLModule::getInfo	0x00622c70	60	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
+abl	ABLModule::destroy	0x00622cb0	155	yes		debug+ghidra+symbols			7	7		test_abl, test_abl_game, test_appearance_all and 13 more	test_abl_debugger, test_scninit_bounds, test_warrior_bounds	1519319 MC1-377	MC1-377
+abl	syntaxError	0x00622d50	142	yes		debug+ghidra+symbols			230	230		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	runtimeError	0x00622de0	345	yes		debug+ghidra+symbols			13	13		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	crunchToken	0x00622f40	65	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	crunchSymTableNodePtr	0x00622f90	68	yes		debug+ghidra+symbols			5	5		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	crunchStatementMarker	0x00622fe0	97	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	uncrunchStatementMarker	0x00623050	32	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	crunchAddressMarker	0x00623070	89	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	fixupAddressMarker	0x006230d0	33	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	crunchInteger	0x00623100	68	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	crunchOffset	0x00623150	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	createCodeSegment	0x006231a0	144	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getCodeSymTableNodePtr	0x00623230	18	yes		debug+ghidra+symbols			28	28		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	getCodeStatementMarker	0x00623250	52	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	getCodeAddressMarker	0x00623290	35	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	getCodeInteger	0x006232c0	18	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	getCodeAddress	0x006232e0	22	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	pop	0x00623300	8	yes		debug+ghidra+symbols			100	100	test_abl_run			1519319 MC1-377	MC1-377
+abl	getCodeToken	0x00623310	21	yes		debug+ghidra+symbols			178	178	test_abl_run			1519319 MC1-377	MC1-377
+abl	pushInteger	0x00623330	59	yes		debug+ghidra+symbols			23	23	test_abl_run			1519319 MC1-377	MC1-377
+abl	pushReal	0x00623370	59	yes		debug+ghidra+symbols			10	10		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	pushByte	0x006233b0	59	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	pushAddress	0x006233f0	59	yes		debug+ghidra+symbols			8	8		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	pushStackFrameHeader	0x00623430	103	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	allocLocal	0x006234a0	148	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	freeLocal	0x00623540	71	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	routineEntry	0x00623590	77	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	routineExit	0x006235e0	135	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execute	0x00623670	159	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
+abl	executeChild	0x00623710	149	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	baseType	0x006237b0	8	yes		debug+ghidra+symbols			212	212		test_abl, test_abl_debug_callback, test_abl_game and 37 more		1519319 MC1-377	MC1-377
+abl	checkRelationalOpTypes	0x006237c0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	isAssignTypeCompatible	0x00623840	121	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	variable	0x006238c0	137	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	arraySubscriptList	0x00623960	139	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	factor	0x006239f0	519	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	term	0x00623c50	306	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	simpleExpression	0x00623dd0	280	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	expression	0x00623ef0	70	yes		debug+ghidra+symbols			176	176		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	ABLi_init	0x00623f40	1098	yes		debug+ghidra+symbols			1	1	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
+abl	ABLi_preProcess	0x00624390	1386	yes		debug+ghidra+symbols			2	2	test_abl		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 1 more	1519319 MC1-377	MC1-377
+abl	ABLi_execute	0x00624900	415	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	ABLi_deleteModule	0x00624aa0	3	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	ABLi_close	0x00624ab0	237	yes		debug+ghidra+symbols			1	1	test_abl, test_scninit		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 3 more	1519319 MC1-377	MC1-377
+abl	ABLi_loadLibrary	0x00624ba0	221	yes		debug+ghidra+symbols			1	1	test_abl			1519319 MC1-377	MC1-377
+abl	ABLi_createParamList	0x00624c80	84	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLi_setIntegerParam	0x00624ce0	30	yes		debug+ghidra+symbols			0	0	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLi_setRealParam	0x00624d00	30	yes		debug+ghidra+symbols			0	0	test_abl_run_cases			1519319 MC1-377	MC1-377
+abl	ABLi_deleteParamList	0x00624d20	24	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	ABLi_getModule	0x00624d40	33	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback		1519319 MC1-377	MC1-377
+abl	ABLi_enabled	0x00624d70	6	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	moduleHeader	0x00624d80	359	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	routine	0x00624ef0	395	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_linkup_bounds	1519319 MC1-377	MC1-377
+abl	functionHeader	0x00625080	435	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	formalParamList	0x00625240	304	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	routineCall	0x00625370	69	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	declaredRoutineCall	0x006253c0	26	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	actualParamList	0x006253e0	248	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	isReservedWord	0x006254e0	134	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	initScanner	0x00625570	184	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	quitScanner	0x00625630	50	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	skipLineComment	0x00625670	16	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	skipBlockComment	0x00625680	103	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	skipBlanks	0x006256f0	24	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	languageDirective	0x00625710	1065	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getChar	0x00625b40	199	yes		debug+ghidra+symbols			10	10		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	downShiftWord	0x00625c50	109	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getToken	0x00625cc0	94	yes		debug+ghidra+symbols			201	201		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getWord	0x00625d40	250	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	accumulateValue	0x00625e40	154	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getNumber	0x00625ee0	425	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getString	0x00626090	105	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getSpecial	0x00626100	687	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	tokenIn	0x00626440	47	yes		debug+ghidra+symbols			19	19		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	synchronize	0x00626470	149	yes		debug+ghidra+symbols			14	14		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	getSourceLine	0x00626510	126	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	openSourceFile	0x00626590	350	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	closeSourceFile	0x006266f0	152	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	printLine	0x00626790	97	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	initPageHeader	0x00626800	89	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	printPageHeader	0x00626860	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
 abl	stdReturn	0x00626890	95	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
 abl	stdPrint	0x006268f0	99	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
 abl	stdConcat	0x00626960	169	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
@@ -973,45 +973,45 @@ abl	hbSetStrikes	0x0062bba0	160	yes		debug+ghidra+symbols			1	1		test_abl, test_
 abl	hbAddStrikes	0x0062bc40	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
 abl	hbIsServer	0x0062bce0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
 abl	standardRoutineCall	0x0062bd00	1362	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
-abl	assignmentStatement	0x0062c570	58	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	repeatStatement	0x0062c5b0	100	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	whileStatement	0x0062c620	135	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	ifStatement	0x0062c6b0	246	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	forStatement	0x0062c7b0	334	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	caseLabel	0x0062c900	435	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	caseBranch	0x0062cac0	250	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	switchStatement	0x0062cbc0	273	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	statement	0x0062cce0	297	yes		debug+ghidra+symbols			7	7		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchLocalSymTable	0x0062ce70	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchAllSymTables	0x0062cea0	23	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	enterLocalSymTable	0x0062cec0	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchAndFindAllSymTables	0x0062cef0	78	yes		debug+ghidra+symbols			8	8		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchAndEnterLocalSymTable	0x0062cf40	84	yes		debug+ghidra+symbols			6	6		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchAndEnterThisTable	0x0062cfa0	65	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	createType	0x0062cff0	66	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	setType	0x0062d040	14	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	clearType	0x0062d050	41	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	recordLibraryUsed	0x0062d080	84	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchSymTable	0x0062d0e0	93	yes		debug+ghidra+symbols			11	11		test_abl, test_abl_debug_callback, test_abl_game and 37 more			MC1-377
-abl	searchLibrarySymTable	0x0062d140	142	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchLibrarySymTableDisplay	0x0062d1d0	23	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	searchSymTableDisplay	0x0062d1f0	161	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	enterSymTable	0x0062d2a0	251	yes		debug+ghidra+symbols			8	8		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	insertSymTable	0x0062d3a0	102	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	extractSymTable	0x0062d410	170	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	enterStandardRoutine	0x0062d4c0	56	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	enterScope	0x0062d500	48	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	exitScope	0x0062d530	21	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	initSymTable	0x0062d550	3962	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	freeSymTable	0x0062e4d0	1	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	execField	0x0062e4e0	37	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	execSubscripts	0x0062e510	134	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execConstant	0x0062e5a0	135	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execVariable	0x0062e630	336	yes		debug+ghidra+symbols			27	27	test_abl_game				MC1-377
-abl	execFactor	0x0062e780	354	yes		debug+ghidra+symbols			1	1	test_abl_game				MC1-377
-abl	execTerm	0x0062e930	449	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execSimpleExpression	0x0062eb40	315	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execExpression	0x0062ec80	580	yes		debug+ghidra+symbols			150	150	test_abl_run				MC1-377
+abl	assignmentStatement	0x0062c570	58	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	repeatStatement	0x0062c5b0	100	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	whileStatement	0x0062c620	135	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	ifStatement	0x0062c6b0	246	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	forStatement	0x0062c7b0	334	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	caseLabel	0x0062c900	435	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	caseBranch	0x0062cac0	250	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	switchStatement	0x0062cbc0	273	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	statement	0x0062cce0	297	yes		debug+ghidra+symbols			7	7		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchLocalSymTable	0x0062ce70	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchAllSymTables	0x0062cea0	23	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	enterLocalSymTable	0x0062cec0	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchAndFindAllSymTables	0x0062cef0	78	yes		debug+ghidra+symbols			8	8		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchAndEnterLocalSymTable	0x0062cf40	84	yes		debug+ghidra+symbols			6	6		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchAndEnterThisTable	0x0062cfa0	65	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	createType	0x0062cff0	66	yes		debug+ghidra+symbols			4	4		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	setType	0x0062d040	14	yes		debug+ghidra+symbols			3	3		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	clearType	0x0062d050	41	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	recordLibraryUsed	0x0062d080	84	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchSymTable	0x0062d0e0	93	yes		debug+ghidra+symbols			11	11		test_abl, test_abl_debug_callback, test_abl_game and 37 more		1519319 MC1-377	MC1-377
+abl	searchLibrarySymTable	0x0062d140	142	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchLibrarySymTableDisplay	0x0062d1d0	23	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	searchSymTableDisplay	0x0062d1f0	161	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	enterSymTable	0x0062d2a0	251	yes		debug+ghidra+symbols			8	8		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	insertSymTable	0x0062d3a0	102	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	extractSymTable	0x0062d410	170	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	enterStandardRoutine	0x0062d4c0	56	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	enterScope	0x0062d500	48	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	exitScope	0x0062d530	21	yes		debug+ghidra+symbols			2	2		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	initSymTable	0x0062d550	3962	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
+abl	freeSymTable	0x0062e4d0	1	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	execField	0x0062e4e0	37	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	execSubscripts	0x0062e510	134	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execConstant	0x0062e5a0	135	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execVariable	0x0062e630	336	yes		debug+ghidra+symbols			27	27	test_abl_game			1519319 MC1-377	MC1-377
+abl	execFactor	0x0062e780	354	yes		debug+ghidra+symbols			1	1	test_abl_game			1519319 MC1-377	MC1-377
+abl	execTerm	0x0062e930	449	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execSimpleExpression	0x0062eb40	315	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execExpression	0x0062ec80	580	yes		debug+ghidra+symbols			150	150	test_abl_run			1519319 MC1-377	MC1-377
 abl	execOrderReturn	0x0062ef30	111	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
 abl	execStdReturn	0x0062efa0	283	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
 abl	execStdPrint	0x0062f0c0	429	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
@@ -1176,17 +1176,17 @@ abl	execHbAddStrikes	0x00636780	243	yes		debug+ghidra+symbols			1	1	test_abl_gam
 abl	execHbIsServer	0x00636890	61	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
 abl	execHbGetHomeTeam	0x006368d0	34	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
 abl	execStandardRoutineCall	0x00636900	2212	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
-abl	execStatement	0x006374c0	300	yes		debug+ghidra+symbols			7	7		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execAssignmentStatement	0x00637650	232	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execRoutineCall	0x00637740	34	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execDeclaredRoutineCall	0x00637770	583	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	setOpenArray	0x006379c0	51	yes		debug+ghidra+symbols			0	0					MC1-377
-abl	execActualParams	0x00637a00	240	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execSwitchStatement	0x00637af0	217	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execForStatement	0x00637bd0	437	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execIfStatement	0x00637d90	239	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execRepeatStatement	0x00637e80	114	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
-abl	execWhileStatement	0x00637f00	152	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
+abl	execStatement	0x006374c0	300	yes		debug+ghidra+symbols			7	7		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execAssignmentStatement	0x00637650	232	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execRoutineCall	0x00637740	34	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execDeclaredRoutineCall	0x00637770	583	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	setOpenArray	0x006379c0	51	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
+abl	execActualParams	0x00637a00	240	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execSwitchStatement	0x00637af0	217	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execForStatement	0x00637bd0	437	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execIfStatement	0x00637d90	239	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execRepeatStatement	0x00637e80	114	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
+abl	execWhileStatement	0x00637f00	152	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		1519319 MC1-377	MC1-377
 sprite	VFXAppearanceType::init	0x00637fa0	156	yes		debug+ghidra+symbols	VFXAppearanceType[0]		0	0			test_appearance_teardown		MC1-385
 sprite	VFXAppearanceType::removeShape	0x00638040	67	yes		debug+ghidra+symbols	VFXAppearanceType[3]		0	0					MC1-385
 sprite	VFXAppearanceType::loadIniFile	0x00638090	1098	yes		debug+ghidra+symbols			1	1					MC1-385

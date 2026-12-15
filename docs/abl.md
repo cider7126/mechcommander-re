@@ -257,7 +257,8 @@ Expressions work on the stack's top two items as the compiler typed them:
 - `not` is `1 - x` (so `not 3` is -2); `and` and `or` give 1 or 0 by whether the words are 0.
 
 Statements: an `if` runs its `then` only when the condition is exactly 1. A `for` counts up (its interpreter would
-count down for a token other than `to`, but the compiler takes only `to`). `for`, `while` and `repeat` stop with
+count down for a token other than `to`, but the compiler takes only `to`). Its control is an integer or an enum; an
+enum's is read and written as its low byte only (the upper three are always 0, so it changes nothing). `for`, `while` and `repeat` stop with
 runtime error 1 ("Infinite Loop") on the pass that reaches the loop limit (`setmaxloops(n)` allows n passes;
 `ABLi_init` sets 100,001, for every module after). A `switch` searches its table of labels and jumps; no match runs
 nothing. A function call builds a frame (its return value, the caller's frame, the static link, the return address),

@@ -109,6 +109,9 @@ differential test, 213 KB reached through one, 138 KB named only by the port's o
    - float math done in the original's precision and order (doubles where it keeps `st0`, floats where it stores);
    - the quirks kept (`docs/discoveries.md`) and each `FIX` justified in `docs/fixes.md`.
 3. Where a differential test calls it, check that its cases take every branch; add the case that's missing.
+   `tools/branch_coverage.py` measures it on the original: `run` records the jumps the emulator takes in an
+   address range during one test (about five times the test's time, so only on a run that has to happen anyway),
+   and `report` lists each function's conditional jumps taken both ways, one way or never.
 4. Where none does, and the function is self-contained, add one when it's cheap (the rules in `CLAUDE.md`).
 5. Record it in `docs/recheck.tsv`: the address, the commit read, the story, and `ok`, `fixed` (with the test and
    its break) or the story filed for what's too big to fix on the spot.
@@ -139,7 +142,7 @@ VC6's (`crt_ftol`, `crt_rand`, `crt_qsort`, `crt_strcmpi`, `crt_strnicmp`, `crt_
 
 <!-- port_inventory -->
 
-At 92e8252: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At 1ad1866: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
@@ -147,7 +150,7 @@ At 92e8252: 5935 functions known (symbols.csv, the debug information and Ghidra 
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
 - vtables: 228, 10318 slots; slots whose function is not ported: 0; ported but not seen as virtual in the port: 18 (1 of them overridden elsewhere)
-- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 2159 of 5031 functions
+- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 2385 of 5031 functions
 
 ### Re-check stories
 
@@ -165,7 +168,7 @@ KB of the original's code. Differential: a differential test calls it; reached: 
 | MC1-374 | The object system | 298 | 37.9 | 31.2 | 1.9 | 0.7 | 4.2 | 298 |
 | MC1-375 | Missions and scenarios | 57 | 56.8 | 53.8 | 1.5 | 1.2 | 0.3 | 57 |
 | MC1-376 | ABL's library | 352 | 51.6 | 25.0 | 25.8 | 0.0 | 0.8 | 352 |
-| MC1-377 | ABL: the language | 226 | 39.4 | 7.8 | 26.4 | 0.8 | 4.5 | 0 |
+| MC1-377 | ABL: the language | 226 | 39.4 | 7.8 | 26.4 | 0.8 | 4.5 | 226 |
 | MC1-378 | Terrain | 151 | 57.9 | 35.2 | 11.1 | 0.2 | 11.4 | 0 |
 | MC1-379 | The campaign (logistics.cpp) | 189 | 98.0 | 79.2 | 14.8 | 3.0 | 1.0 | 0 |
 | MC1-380 | Purchasing and the mech bay | 112 | 72.4 | 67.9 | 3.9 | 0.5 | 0.1 | 0 |

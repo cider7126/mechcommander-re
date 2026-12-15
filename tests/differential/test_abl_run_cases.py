@@ -361,10 +361,19 @@ CASES = [
      [('brain', brain_fit(0, [(0, 0, 7)], [(0, 'runs', 12)]), 0, False)], 'NULL brain'),
     ('module_params', module('    return(k + trunc(m) + j + trunc(l));\n',
                              head='module Cases (integer k, real m, @integer j, @real l) : integer;\n'),
-     [('run', [5, 2.5, 7, 1.5]), ('run', [5, 3, 7, 1.0]), ('run', [5, 2.5, 7, 1.5]), ('run', [2.5, 1, 1, 1.0])], None),
+     [('run', [5, 2.5, 7, 1.5]), ('run', [5, 3, 7, 1.0]), ('run', [5, 2.5, 7, 1.5]), ('run', [2.5, 1, 1, 1.0]),
+      ('child', 'twice', [5, 2.5, 7, 1.5], [21]), ('child', 'twice', [5, 3, 7, 1.0], [4]),
+      ('child', 'twice', [2.5, 1, 1, 1.0], [3])], None),
     ('function_params', module('    x = 1;\n'),
      [('run', None), ('child', 'onalarm', [1], [3, 1.5]), ('child', 'onalarm', None, [2, 2]),
       ('child', 'twice', None, [21]), ('child', 'onalarm', None, [1.5, 2.0])], None),
+    ('enum_loop_and_constants', module('    x = 0;\n    k = blue;\n    for k = red to blue do\n'
+                                       '        x = x * 10 + 1;\n    endfor;\n    if (k == green) then\n        x = x + 5;\n    endif;\n    c = LETTER;\n'
+                                       '    s = "w:";\n    concat(s, WORD);\n    print(s);\n    return(x);\n',
+                                       decls='const\n    LETTER = "q";\n    WORD = "hello";\n' +
+                                       VARS[6:].replace('type\n', 'type\n    color = (red, green, blue);\n')
+                                       .replace('var\n', 'var\n    color k;\n') + FUNCTIONS),
+     [('run', None), ('run', None)], None),
     ('sqrt_negative', module('    r = sqrt(-1.0);\n'), [('run', None)], '(type 6)'),
     ('sqrt_nan', module('    r = 1000000.0;\n    r = r * r * r * r * r * r * r;\n    r = sqrt(r - r);\n'),
      [('run', None)], '(type 6)'),
