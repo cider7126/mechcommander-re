@@ -37,11 +37,11 @@ It needs `analysis-output/` (`tools/analysis/README.md`) and `game/disc/MCX.EXE`
   symbol. Every slot's function is checked for an address line, then for whether the port's C++ dispatch reaches it:
   its declaration says `virtual` or `override`, or its method's name is declared virtual somewhere in `src/`.
 
-## What it found (at f8eae6e)
+## What it found
 
-- **Not ported: one function, and it is ported.** `orderUseOrbitRange` (`0x006a9a00`, 6 bytes, `return 1`, never
-  called) is in `src/Object/warrior.h:580`, but its address sits in a comment shared with `orderOrbitObject` ("and
-  0x006a9a00") instead of an address line of its own.
+- **Not ported: none.** At f8eae6e one showed, `orderUseOrbitRange` (`0x006a9a00`, 6 bytes, `return 1`, never
+  called: `mcx.asm` names its address only in its own header, and it appears nowhere in the exe as a pointer). It was
+  ported, but its address sat in a comment shared with `orderOrbitObject`; it has its own address line since MC1-365.
 - **Every vtable slot's function is ported.** 18 slots are not seen as virtual in the port; each was looked at:
   - `MoverGroup`'s 13 and `StatusChunk`'s 3: classes no other class derives from, so nothing overrides their slots;
     the port's plain functions behave the same;
@@ -65,10 +65,10 @@ It needs `analysis-output/` (`tools/analysis/README.md`) and `game/disc/MCX.EXE`
 
 <!-- port_inventory -->
 
-At f8eae6e: 5935 functions known (symbols.csv, the debug information and Ghidra together).
-- ported: 5020 (1371.6 KB)
+At 7045d4c: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+- ported: 5021 (1371.6 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 914 (72.5 KB)
-- not ported: 1 (0.0 KB)
+- not ported: 0 (0.0 KB)
 - address lines in src/ at a place inside a function (call-site traces): 55
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
@@ -78,13 +78,11 @@ At f8eae6e: 5935 functions known (symbols.csv, the debug information and Ghidra 
 
 | Area | Functions | KB |
 |---|--:|--:|
-| Object | 1 | 0.0 |
 
 ### Not ported, each
 
 | Area | Function | Address | Bytes | Callers (ported of all) | In vtables |
 |---|---|---|--:|---|---|
-| Object | `orderUseOrbitRange` | `0x006a9a00` | 6 | 0 of 0 |  |
 
 ### Vtable slots whose function is not ported
 

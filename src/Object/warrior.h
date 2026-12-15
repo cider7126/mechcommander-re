@@ -573,10 +573,9 @@ class WarriorStatusWindow : public aTitleWindow {
   MechWarrior* warrior = nullptr;  // +0x4c0
 };
 
-// MCX.EXE 2.99.7.2601 @ 0x006a99f0 ?orderOrbitObject@@YAJPAVGameObject@@@Z (orderOrbitObject) and 0x006a9a00
-// ?orderUseOrbitRange@@YAJJM@Z (orderUseOrbitRange): empty, each answers 1; never called, preserved (free functions
-// in the exe, beside MechWarrior::orderOrbitPoint).
+// MCX.EXE 2.99.7.2601 @ 0x006a99f0 ?orderOrbitObject@@YAJPAVGameObject@@@Z (orderOrbitObject): never called; preserved
 inline int32_t orderOrbitObject(GameObject*) { return 1; }
+// MCX.EXE 2.99.7.2601 @ 0x006a9a00 ?orderUseOrbitRange@@YAJJM@Z (orderUseOrbitRange): never called; preserved
 inline int32_t orderUseOrbitRange(int32_t, float) { return 1; }
 
 // Every pilot in the mission (MechWarriorManager, 8 bytes).

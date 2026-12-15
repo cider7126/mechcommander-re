@@ -3145,7 +3145,7 @@ Object	MechWarrior::orderPowerDown	0x006a97f0	416	yes		debug+ghidra+symbols			4	
 Object	MechWarrior::orderUseSpeed	0x006a9990	71	yes		debug+ghidra+symbols			0	0
 Object	MechWarrior::orderOrbitPoint	0x006a99e0	8	yes		debug+ghidra+symbols			0	0
 Object	orderOrbitObject	0x006a99f0	6	yes		debug+ghidra+symbols			0	0
-Object	orderUseOrbitRange	0x006a9a00	6	no		debug+ghidra+symbols			0	0
+Object	orderUseOrbitRange	0x006a9a00	6	yes		debug+ghidra+symbols			0	0
 Object	MechWarrior::orderAttackObject	0x006a9a10	891	yes		debug+ghidra+symbols			4	4
 Object	MechWarrior::orderAttackPoint	0x006a9d90	821	yes		debug+ghidra+symbols			1	1
 object	MechWarrior::setAttackTargetPoint	0x006aa0d0	34	yes		debug+ghidra+symbols			1	1
