@@ -117,6 +117,42 @@ TEST(scenario_bonus_last_slot) {
   EXPECT(objectives[9].status == 0);
 }
 
+// setupBonus with all nine objectives in use: no bonus, nothing past the ninth touched (0x738056, 0x7380a3).
+TEST(scenario_bonus_all_nine_in_use) {
+  Saved saved;
+  static ScenarioObjective objectives[10];
+  std::memset(objectives, 0, sizeof objectives);
+  for (auto& o : objectives) o.status = 2, o.type = 1;
+  objectives[9].status = 0x1234, objectives[9].type = 0x5678;
+  Scenario s;
+  s.numObjectives = 9;
+  s.objectives = objectives;
+  maxDeployTonnage = 900000;
+  curDeployTonnage = 872480;
+  const AssertHooks hooks = assertHooks;
+  static int32_t asserts = 0;
+  asserts = 0;
+  assertHooks.stopMovies = [] {};
+  assertHooks.symbolFromAddress = [](uint32_t) { return ""; };
+  assertHooks.locationFromAddress = [](uint32_t) { return ""; };
+  assertHooks.captureAddress = []() -> uint32_t { return 0; };
+  assertHooks.initStackWalk = [] {};
+  assertHooks.walkStack = []() -> uint32_t { return 0; };
+  assertHooks.processorDetails = [](FixedLengthString&) {};
+  assertHooks.machineDetails = [](FixedLengthString&) {};
+  assertHooks.gameDetails = [](FixedLengthString&) {};
+  assertHooks.hideCursor = [] {};
+  assertHooks.showDialog = [](const char*, uint32_t) {
+    asserts++;
+    assertState.errorReturn = ERROR_RETURN_IGNORE;
+  };
+  s.setupBonus();
+  assertHooks = hooks;
+  EXPECT(asserts == 1);
+  for (int32_t i = 0; i < 9; ++i) EXPECT(objectives[i].status == 2 && objectives[i].type == 1);
+  EXPECT(objectives[9].status == 0x1234 && objectives[9].type == 0x5678 && objectives[9].name[0] == 0);
+}
+
 // checkAnyoneInCombat: no pilots array with a count; then a pilot fighting a unit of another side, one that is down.
 TEST(scenario_combat_with_no_pilots_array) {
   Saved saved;

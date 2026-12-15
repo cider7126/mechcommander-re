@@ -139,7 +139,7 @@ VC6's (`crt_ftol`, `crt_rand`, `crt_qsort`, `crt_strcmpi`, `crt_strnicmp`, `crt_
 
 <!-- port_inventory -->
 
-At 210abe2: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At 05b67e4: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
@@ -147,7 +147,7 @@ At 210abe2: 5935 functions known (symbols.csv, the debug information and Ghidra 
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
 - vtables: 228, 10318 slots; slots whose function is not ported: 0; ported but not seen as virtual in the port: 18 (1 of them overridden elsewhere)
-- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 1750 of 5031 functions
+- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 1807 of 5031 functions
 
 ### Re-check stories
 
@@ -163,7 +163,7 @@ KB of the original's code. Differential: a differential test calls it; reached: 
 | MC1-372 | Weapons, shots and effects | 158 | 42.7 | 27.4 | 0.6 | 11.1 | 3.5 | 158 |
 | MC1-373 | The map's objects | 191 | 65.4 | 52.0 | 3.1 | 8.3 | 2.0 | 191 |
 | MC1-374 | The object system | 298 | 37.9 | 31.2 | 1.9 | 0.7 | 4.2 | 298 |
-| MC1-375 | Missions and scenarios | 57 | 56.8 | 53.8 | 1.5 | 1.2 | 0.3 | 0 |
+| MC1-375 | Missions and scenarios | 57 | 56.8 | 53.8 | 1.5 | 1.2 | 0.3 | 57 |
 | MC1-376 | ABL's library | 352 | 51.6 | 25.0 | 25.8 | 0.0 | 0.8 | 0 |
 | MC1-377 | ABL: the language | 226 | 39.4 | 7.8 | 26.4 | 0.8 | 4.5 | 0 |
 | MC1-378 | Terrain | 151 | 57.9 | 35.2 | 11.1 | 0.2 | 11.4 | 0 |

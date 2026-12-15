@@ -292,14 +292,11 @@ int32_t Scenario::getResourcePoints() {
 // MCX.EXE 2.99.7.2601 @ 0x00738030 ?setupBonus@Scenario@@QAEXXZ (Scenario::setupBonus)
 void Scenario::setupBonus() {
   int32_t slot = 0;
-  if (objectives[0].status != SCENARIO_FREE_OBJECTIVE) {  // 0x738046
-    while (slot < SCENARIO_MAX_OBJECTIVES) {
-      const uint32_t status = objectives[slot + 1].status;
-      ++slot;
-      if (status == SCENARIO_FREE_OBJECTIVE) break;
-    }
-  }
+  // FIX (A): the search stops at the ninth objective (the original reads +0x58 of a tenth, 0x738056). docs/fixes.md.
+  while (slot < SCENARIO_MAX_OBJECTIVES && objectives[slot].status != SCENARIO_FREE_OBJECTIVE) ++slot;  // 0x738046
   Assert(slot < SCENARIO_MAX_OBJECTIVES, uint32_t(slot), " Too Many objectives in use ", nullptr);
+  // FIX (A): all nine in use, no bonus (the original writes it past the table, 0x7380a3). docs/fixes.md.
+  if (slot >= SCENARIO_MAX_OBJECTIVES) return;
   ScenarioObjective& bonus = objectives[slot];
   const int32_t tons = int32_t(uint32_t(maxDeployTonnage) - uint32_t(curDeployTonnage));
   const int32_t whole = tons / tonnageDivisor;  // 0x73809d

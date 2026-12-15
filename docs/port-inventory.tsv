@@ -4459,74 +4459,74 @@ logistics	Ticker::setPos	0x00729980	25	yes		debug+ghidra+symbols			5	5	test_tick
 logistics	Ticker::setMaxWidth	0x007299a0	141	yes		debug+ghidra+symbols			1	1	test_ticker		test_gui		MC1-381
 logistics	Ticker::setPort	0x00729a30	16	yes		debug+ghidra+symbols			4	4	test_ticker		test_gui		MC1-381
 logistics	Ticker::setBackPane	0x00729a40	154	yes		debug+ghidra+symbols			1	1	test_ticker		test_gui		MC1-381
-mission	playScenario	0x00729ae0	88	yes		debug+ghidra+symbols			0	0	test_mission				MC1-375
-mission	RunMission	0x00729b40	77	yes		debug+ghidra+symbols			0	0	test_mission				MC1-375
-mission	Mission::init	0x00729b90	3074	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-375
-mission	Mission::initAgain	0x0072a7a0	962	yes		debug+ghidra+symbols			3	3	test_mission		test_missionres_bounds		MC1-375
-mission	Mission::SetupNextSegment	0x0072ab70	173	yes		debug+ghidra+symbols			1	1	test_mission				MC1-375
-mission	Mission::init	0x0072ac20	85	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-375
-mission	Mission::destroy	0x0072ac80	629	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-375
-mission	Mission::run	0x0072af00	2003	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more		MC1-375
-mission	Mission::StartScenario	0x0072b720	1230	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_mission_flow		test_iface_bounds		MC1-375
+mission	playScenario	0x00729ae0	88	yes		debug+ghidra+symbols			0	0	test_mission			210abe2 MC1-375	MC1-375
+mission	RunMission	0x00729b40	77	yes		debug+ghidra+symbols			0	0	test_mission			210abe2 MC1-375	MC1-375
+mission	Mission::init	0x00729b90	3074	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	210abe2 MC1-375	MC1-375
+mission	Mission::initAgain	0x0072a7a0	962	yes		debug+ghidra+symbols			3	3	test_mission		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	Mission::SetupNextSegment	0x0072ab70	173	yes		debug+ghidra+symbols			1	1	test_mission			210abe2 MC1-375	MC1-375
+mission	Mission::init	0x0072ac20	85	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	210abe2 MC1-375	MC1-375
+mission	Mission::destroy	0x0072ac80	629	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	210abe2 MC1-375	MC1-375
+mission	Mission::run	0x0072af00	2003	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more	210abe2 MC1-375	MC1-375
+mission	Mission::StartScenario	0x0072b720	1230	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_mission_flow		test_iface_bounds	210abe2 MC1-375	MC1-375
 (object only) mission.obj	MissionResultsScreen::`vector_deleting_destructor'	0x0072bbf0	46	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	MissionResultsScreen[0]		0	0					
-mission	Mission::EndScenario	0x0072bc20	1356	yes		debug+ghidra+symbols			2	2	test_mission_flow		test_iface_bounds, test_missionres_bounds		MC1-375
-mission	Mission::saveWindowStatus	0x0072c170	278	yes		debug+ghidra+symbols			1	1		test_mission	test_missionres_bounds		MC1-375
-mission	Mission::loadWindowStatus	0x0072c290	200	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_mission, test_mission_flow	test_missionres_bounds		MC1-375
-mission	aOpeningSmackerWindow::init	0x0072c360	41	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-375
-mission	aOpeningSmackerWindow::display	0x0072c390	136	yes		debug+ghidra+symbols			0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-375
-mission	aOpeningSmackerWindow::endSmackerMovie	0x0072c420	51	yes		debug+ghidra+symbols			0	0					MC1-375
-mission	aOpeningSmackerWindow::escapeSmackerMovie	0x0072c460	93	yes		debug+ghidra+symbols			0	0					MC1-375
-mission	ComparePilots	0x0072c4c0	59	yes		debug+ghidra+symbols			0	0	test_missionres				MC1-375
-mission	CompareCommanders	0x0072c500	59	yes		debug+ghidra+symbols			0	0	test_missionres				MC1-375
-mission	moveOnButtonHandleEvent	0x0072c540	56	yes		debug+ghidra+symbols			0	0					MC1-375
-mission	PilotSwitchHandleEvent	0x0072c580	43	yes		debug+ghidra+symbols			0	0					MC1-375
-mission	MissionResultsScreen::init	0x0072c5b0	1103	yes		debug+ghidra+symbols			1	1	test_missionres		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-375
-mission	MissionResultsScreen::destroy	0x0072ca00	513	yes		debug+ghidra+symbols	MissionResultsScreen[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-375
-mission	MissionResultsScreen::handleEvent	0x0072cc10	699	yes		debug+ghidra+symbols	MissionResultsScreen[21]		0	0	test_mission_flow		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-375
-mission	MissionResultsScreen::display	0x0072cf00	543	yes		debug+ghidra+symbols	MissionResultsScreen[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-375
-mission	MissionResultsScreen::drawRPs	0x0072d140	306	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds		MC1-375
-mission	MissionResultsScreen::drawStats	0x0072d280	429	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds		MC1-375
-mission	MissionResultsScreen::drawObjectives	0x0072d450	1197	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds		MC1-375
-mission	MissionResultsScreen::drawPilots	0x0072d900	2162	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds		MC1-375
-mission	MissionResultsScreen::drawMPPilots	0x0072e190	1674	yes		debug+ghidra+symbols			2	2	test_missionres		test_missionres_bounds		MC1-375
-mission	MissionResultsScreen::activate	0x0072e820	4062	yes		debug+ghidra+symbols			1	1	test_missionres		test_gui, test_logsession_bounds, test_missionres_bounds		MC1-375
-mission	MissionResultsScreen::drawMPObjectives	0x0072f800	515	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds		MC1-375
-mission	Scenario::update	0x0072fa10	542	yes		debug+ghidra+symbols			1	1	test_scenario		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more		MC1-375
-mission	Scenario::render	0x0072fc30	33	yes		debug+ghidra+symbols			1	1	test_scenario		test_artlry_compares, test_bridges_bounds, test_buildings_bounds and 9 more		MC1-375
-mission	applyDifficultySkill	0x0072fc60	157	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-375
-mission	applyDifficultyWeapon	0x0072fd00	263	yes		debug+ghidra+symbols			1	1	original		test_scninit_bounds		MC1-375
-mission	InitDifficultySettings	0x0072fe10	313	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-375
-mission	Scenario::init	0x0072ff50	26714	yes		debug+ghidra+symbols			1	1	test_appearance_all, test_scninit, test_scninit_finish and 3 more		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-375
+mission	Mission::EndScenario	0x0072bc20	1356	yes		debug+ghidra+symbols			2	2	test_mission_flow		test_iface_bounds, test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	Mission::saveWindowStatus	0x0072c170	278	yes		debug+ghidra+symbols			1	1		test_mission	test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	Mission::loadWindowStatus	0x0072c290	200	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_mission, test_mission_flow	test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	aOpeningSmackerWindow::init	0x0072c360	41	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	210abe2 MC1-375	MC1-375
+mission	aOpeningSmackerWindow::display	0x0072c390	136	yes		debug+ghidra+symbols			0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	210abe2 MC1-375	MC1-375
+mission	aOpeningSmackerWindow::endSmackerMovie	0x0072c420	51	yes		debug+ghidra+symbols			0	0				210abe2 MC1-375	MC1-375
+mission	aOpeningSmackerWindow::escapeSmackerMovie	0x0072c460	93	yes		debug+ghidra+symbols			0	0				210abe2 MC1-375	MC1-375
+mission	ComparePilots	0x0072c4c0	59	yes		debug+ghidra+symbols			0	0	test_missionres			210abe2 MC1-375	MC1-375
+mission	CompareCommanders	0x0072c500	59	yes		debug+ghidra+symbols			0	0	test_missionres			210abe2 MC1-375	MC1-375
+mission	moveOnButtonHandleEvent	0x0072c540	56	yes		debug+ghidra+symbols			0	0				210abe2 MC1-375	MC1-375
+mission	PilotSwitchHandleEvent	0x0072c580	43	yes		debug+ghidra+symbols			0	0				210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::init	0x0072c5b0	1103	yes		debug+ghidra+symbols			1	1	test_missionres		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::destroy	0x0072ca00	513	yes		debug+ghidra+symbols	MissionResultsScreen[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::handleEvent	0x0072cc10	699	yes		debug+ghidra+symbols	MissionResultsScreen[21]		0	0	test_mission_flow		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::display	0x0072cf00	543	yes		debug+ghidra+symbols	MissionResultsScreen[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::drawRPs	0x0072d140	306	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::drawStats	0x0072d280	429	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::drawObjectives	0x0072d450	1197	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::drawPilots	0x0072d900	2162	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::drawMPPilots	0x0072e190	1674	yes		debug+ghidra+symbols			2	2	test_missionres		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::activate	0x0072e820	4062	yes		debug+ghidra+symbols			1	1	test_missionres		test_gui, test_logsession_bounds, test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	MissionResultsScreen::drawMPObjectives	0x0072f800	515	yes		debug+ghidra+symbols			1	1	test_missionres		test_missionres_bounds	210abe2 MC1-375	MC1-375
+mission	Scenario::update	0x0072fa10	542	yes		debug+ghidra+symbols			1	1	test_scenario		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more	210abe2 MC1-375	MC1-375
+mission	Scenario::render	0x0072fc30	33	yes		debug+ghidra+symbols			1	1	test_scenario		test_artlry_compares, test_bridges_bounds, test_buildings_bounds and 9 more	210abe2 MC1-375	MC1-375
+mission	applyDifficultySkill	0x0072fc60	157	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		210abe2 MC1-375	MC1-375
+mission	applyDifficultyWeapon	0x0072fd00	263	yes		debug+ghidra+symbols			1	1	original		test_scninit_bounds	210abe2 MC1-375	MC1-375
+mission	InitDifficultySettings	0x0072fe10	313	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		210abe2 MC1-375	MC1-375
+mission	Scenario::init	0x0072ff50	26714	yes		debug+ghidra+symbols			1	1	test_appearance_all, test_scninit, test_scninit_finish and 3 more		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	210abe2 MC1-375	MC1-375
 lib	IDString::init	0x007367b0	30	yes		debug+ghidra+symbols			1	1	test_objque		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-384
 object	Team::init	0x007367d0	5	yes		debug+ghidra+symbols	Team[0]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	b60eccc MC1-367	MC1-367
 (object only) Scenario.obj	Terrain::`vector_deleting_destructor'	0x007367e0	52	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	Terrain[3]		0	0					
-(object only) Scenario.obj	CameraList::`vector_deleting_destructor'	0x00736820	52	yes		debug+ghidra+symbols	CameraList[0]		0	0	test_camera_list				MC1-375
+(object only) Scenario.obj	CameraList::`vector_deleting_destructor'	0x00736820	52	yes		debug+ghidra+symbols	CameraList[0]		0	0	test_camera_list			210abe2 MC1-375	MC1-375
 object	Commander::getId	0x00736860	4	yes		debug+ghidra+symbols	Commander[2]		0	0	test_iface			b60eccc MC1-367	MC1-367
 object	Commander::setId	0x00736870	13	yes		debug+ghidra+symbols	Commander[3]		0	0				b60eccc MC1-367	MC1-367
 object	Commander::getTeam	0x00736880	4	yes		debug+ghidra+symbols	Commander[4]		0	0	test_iface		test_abl_pilots, test_mechrender_bounds	b60eccc MC1-367	MC1-367
 object	Commander::setTeam	0x00736890	13	yes		debug+ghidra+symbols	Commander[5]		0	0			test_mover_bounds, test_warrior_bounds	b60eccc MC1-367	MC1-367
 object	Commander::getGroup	0x007368a0	14	yes		debug+ghidra+symbols	Commander[6]		0	0	test_iface		test_teams_bounds, test_warrior_bounds	b60eccc MC1-367	MC1-367
-mission	Scenario::run	0x007368b0	401	yes		debug+ghidra+symbols			1	1		test_mission	test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more		MC1-375
-mission	Scenario::destroy	0x00736a50	1687	yes		debug+ghidra+symbols			2	2	test_scenario_parts		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-375
-mission	Scenario::destroyWarriors	0x007370f0	188	yes		debug+ghidra+symbols			1	1	test_scenario_parts		test_scenario_parts_bounds, test_scninit_bounds		MC1-375
-mission	Scenario::createPartObject	0x007371b0	2070	yes		debug+ghidra+symbols			2	2	test_scenario_parts		test_scenario_parts_bounds		MC1-375
-mission	Scenario::createScenarioObject	0x007379d0	379	yes		debug+ghidra+symbols			1	1	test_scenario_parts				MC1-375
+mission	Scenario::run	0x007368b0	401	yes		debug+ghidra+symbols			1	1		test_mission	test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more	210abe2 MC1-375	MC1-375
+mission	Scenario::destroy	0x00736a50	1687	yes		debug+ghidra+symbols			2	2	test_scenario_parts		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	210abe2 MC1-375	MC1-375
+mission	Scenario::destroyWarriors	0x007370f0	188	yes		debug+ghidra+symbols			1	1	test_scenario_parts		test_scenario_parts_bounds, test_scninit_bounds	210abe2 MC1-375	MC1-375
+mission	Scenario::createPartObject	0x007371b0	2070	yes		debug+ghidra+symbols			2	2	test_scenario_parts		test_scenario_parts_bounds	210abe2 MC1-375	MC1-375
+mission	Scenario::createScenarioObject	0x007379d0	379	yes		debug+ghidra+symbols			1	1	test_scenario_parts			210abe2 MC1-375	MC1-375
 object	ObjectQueueNode::removeNode	0x00737b50	60	yes		debug+ghidra+symbols			1	1	test_objque			b60eccc MC1-367	MC1-367
 object	ObjectQueue::traverse	0x00737b90	81	yes		debug+ghidra+symbols			1	1	test_objque		test_window	b60eccc MC1-367	MC1-367
-mission	Scenario::destroyPartObject	0x00737bf0	100	yes		debug+ghidra+symbols			1	1	test_scenario_parts		test_mechhits_bounds, test_scenario_parts_bounds		MC1-375
-mission	Scenario::objectInArea	0x00737c60	251	yes		debug+ghidra+symbols			0	0	test_scenario		test_scenario_bounds		MC1-375
-mission	Scenario::startObjectiveTimers	0x00737d60	84	yes		debug+ghidra+symbols			1	1	test_scenario				MC1-375
-mission	Scenario::setObjectiveTimer	0x00737dc0	85	yes		debug+ghidra+symbols			2	2	test_scenario				MC1-375
-mission	Scenario::checkObjectiveTimer	0x00737e20	129	yes		debug+ghidra+symbols			2	2	test_abl_game, test_scenario				MC1-375
-mission	Scenario::setObjectiveStatus	0x00737eb0	58	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario				MC1-375
-mission	Scenario::checkObjectiveStatus	0x00737ef0	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario				MC1-375
-mission	Scenario::setObjectiveType	0x00737f30	58	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario				MC1-375
-mission	Scenario::checkObjectiveType	0x00737f70	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario				MC1-375
-mission	Scenario::setObjectivePos	0x00737fb0	61	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario		test_window		MC1-375
-mission	Scenario::getResourcePoints	0x00737ff0	62	yes		debug+ghidra+symbols			2	2	test_scenario				MC1-375
-mission	Scenario::setupBonus	0x00738030	199	yes		debug+ghidra+symbols			1	1	test_scenario		test_scenario_bounds		MC1-375
-mission	Scenario::handleMultiplayMessage	0x00738100	71	yes		debug+ghidra+symbols			1	1					MC1-375
-mission	Scenario::checkAnyoneInCombat	0x00738150	162	yes		debug+ghidra+symbols			1	1		test_mission	test_scenario_bounds		MC1-375
+mission	Scenario::destroyPartObject	0x00737bf0	100	yes		debug+ghidra+symbols			1	1	test_scenario_parts		test_mechhits_bounds, test_scenario_parts_bounds	210abe2 MC1-375	MC1-375
+mission	Scenario::objectInArea	0x00737c60	251	yes		debug+ghidra+symbols			0	0	test_scenario		test_scenario_bounds	210abe2 MC1-375	MC1-375
+mission	Scenario::startObjectiveTimers	0x00737d60	84	yes		debug+ghidra+symbols			1	1	test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::setObjectiveTimer	0x00737dc0	85	yes		debug+ghidra+symbols			2	2	test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::checkObjectiveTimer	0x00737e20	129	yes		debug+ghidra+symbols			2	2	test_abl_game, test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::setObjectiveStatus	0x00737eb0	58	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::checkObjectiveStatus	0x00737ef0	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::setObjectiveType	0x00737f30	58	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::checkObjectiveType	0x00737f70	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::setObjectivePos	0x00737fb0	61	yes		debug+ghidra+symbols			1	1	test_abl_game, test_scenario		test_window	210abe2 MC1-375	MC1-375
+mission	Scenario::getResourcePoints	0x00737ff0	62	yes		debug+ghidra+symbols			2	2	test_scenario			210abe2 MC1-375	MC1-375
+mission	Scenario::setupBonus	0x00738030	199	yes		debug+ghidra+symbols			1	1	test_scenario		test_scenario_bounds	210abe2 MC1-375	MC1-375
+mission	Scenario::handleMultiplayMessage	0x00738100	71	yes		debug+ghidra+symbols			1	1				210abe2 MC1-375	MC1-375
+mission	Scenario::checkAnyoneInCombat	0x00738150	162	yes		debug+ghidra+symbols			1	1		test_mission	test_scenario_bounds	210abe2 MC1-375	MC1-375
 Sound	SoundSystem::SoundSystem	0x00738200	3	yes		debug+ghidra+symbols			1	1					MC1-388
 Sound	WaveDataOK	0x00738210	34	yes		debug+ghidra+symbols			2	2		sound, test_abl_debug_callback, test_abl_game and 62 more			MC1-388
 Sound	SoundSystem::~SoundSystem	0x00738240	5	yes		debug+ghidra+symbols			1	1					MC1-388
