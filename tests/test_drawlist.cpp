@@ -1,7 +1,9 @@
 // The draw list where the port leaves the original (FIX (A), docs/drawlist.md), run under the address sanitizer
 // too: the pool, list and window are each their own allocation of exactly their size.
 #include <cstdint>
+#include <cmath>
 #include <cstring>
+#include <limits>
 #include <random>
 #include <vector>
 
@@ -119,5 +121,37 @@ TEST(drawlist_names_unterminated) {
   e->draw();
   EXPECT(std::memcmp(CurrentVFX(), "ABCDEFGHIJKLMNOP", 17) == 0);
   EXPECT(uint8_t(CurrentVFXNames[17]) == 0xee);
+  ElementPool::free();
+}
+
+// 0x006b14f8, 0x006b15f2, 0x006b1727: the sorts and the group's first depth take a NaN depth as below (C0 set on
+// unordered).
+TEST(drawlist_nan_depths) {
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  EXPECT(ElementPool::init(0x400) == 0);
+  ElementBuffer list;
+  EXPECT(list.init(8, 0, 4) == 0);
+  ElementPool::reset();
+  list.reset();
+  list.current->first = 5.0f;
+  list.current->last = 5.0f;
+  EllipseElement* unknown = ellipse(10.0f, 20.0f, 0);
+  unknown->depth = nan;
+  list.add(unknown);
+  EXPECT(std::isnan(list.current->first) && list.current->last == 5.0f);
+  list.add(ellipse(12.0f, 20.0f, 1));
+  list.current->sort();
+  EXPECT(list.elements[0]->depth == 1.0f && std::isnan(list.elements[1]->depth));
+  EXPECT(list.current->first == 1.0f && std::isnan(list.current->last));
+
+  ElementPool::reset();
+  list.reset();
+  list.openGroup(1, 1);
+  list.openGroup(2, 1);
+  list.groups[0].depth = 1.0f;
+  list.groups[1].depth = nan;
+  list.sort();
+  EXPECT(list.order()[0] == &list.groups[2] && list.order()[1] == &list.groups[1] && list.order()[2] == &list.groups[0]);
+  list.free();
   ElementPool::free();
 }

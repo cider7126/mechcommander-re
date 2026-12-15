@@ -584,6 +584,7 @@ int WINSTUB_STDCALL ErrorDialogProc(HWND dialog, UINT message, WPARAM wParam, LP
     if (notes != nullptr) {
       size_t length = 0;
       while (notes[length] != 0 && notes[length] != '\r' && notes[length] != '\n') ++length;
+      // FIX (A): docs/fixes.md (ErrorDialogProc).
       if (length > size_t(0x80 - 1 - position)) length = size_t(0x80 - 1 - position);
       std::strncat(subject, notes, length);
     } else {

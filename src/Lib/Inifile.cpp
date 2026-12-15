@@ -2,6 +2,7 @@
 
 #include "crt/atol.h"
 #include "crt/fixed.h"
+#include "crt/x87cmp.h"
 
 #include <cstdio>
 #include <cmath>
@@ -165,7 +166,7 @@ void FitIniFile::atClose() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00649490 ?textToFloat@FitIniFile@@IAEMPAD@Z (FitIniFile::textToFloat)
-float FitIniFile::textToFloat(char* num) { return float(crtAtof(num)); }
+double FitIniFile::textToFloat(char* num) { return crtAtof(num); }  // 0x0064949f: atof's st0, not rounded to float
 
 // MCX.EXE 2.99.7.2601 @ 0x006494b0 ?textToLong@FitIniFile@@IAEJPAD@Z (FitIniFile::textToLong)
 int32_t FitIniFile::textToLong(char* num) { return int32_t(numberValue(num)); }
@@ -306,8 +307,9 @@ int32_t FitIniFile::readId(const char* prefix, const char* varName, T& value, Te
   }
   char* eq = std::strstr(line, "=");
   if (!eq) return FIT_SYNTAX;
-  value = convert(eq + 1);
-  if (value == 0) value = 0;
+  const auto v = convert(eq + 1);
+  value = T(v);
+  if (x87Equal(double(v), 0.0)) value = 0;  // 0x0064a157: the unrounded value, C3
   return 0;
 }
 
@@ -418,9 +420,9 @@ int32_t FitIniFile::readArray(const char* prefix, const char* varName, T* result
     } else if (r != 0) {
       return r;
     } else {
-      T v = convert(word);
-      result[got] = v;
-      if (v == 0) result[got] = 0;
+      const auto v = convert(word);
+      result[got] = T(v);
+      if (x87Equal(double(v), 0.0)) result[got] = 0;  // 0x0064ade0: the unrounded value, C3
       got++;
     }
   }

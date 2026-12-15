@@ -160,6 +160,33 @@ def main():
     b.call(FIT_CLOSE, ecx=f)
     p.probe_fit_close(pf)
 
+    # Floats whose text is not 0 but rounds to a float 0 (the zero test is on atof's double, 0x64a157, 0x64ade0: -0.0
+    # stays), and texts that are 0.
+    tiny = [b'-1e-50', b'1e-50', b'-0', b'0', b'-1e-46', b'-0.0000000000000000000000000000000000000000000001']
+    body = b'FITini \r\n\r\n[Tiny]\r\n' + b''.join(b'f Tiny%d=%s\r\n' % (i, t) for i, t in enumerate(tiny))
+    body += b'f[%d] TinyArray=%s\r\nFITend \r\n' % (len(tiny), b','.join(tiny))
+    for side in ('orig', 'port'):
+        (folder / side / 'tiny.fit').write_bytes(body)
+    f = o.alloc(0x60)
+    b.call(FIT_CTOR, ecx=f)
+    pf = p.probe_fit_new()
+    both('open tiny', b.call(FIT_OPEN, ecx=f, args=(b.cstr('orig/tiny.fit'), READ, 50)),
+         p.probe_fit_open(pf, b'port/tiny.fit', READ))
+    both('seekBlock Tiny', b.call(FIT_SEEK_BLOCK, ecx=f, args=(b.cstr('Tiny'),)), p.probe_fit_seek_block(pf, b'Tiny'))
+    for i in range(len(tiny)):
+        o.write(out, b'\x55' * 4)
+        ctypes.memmove(pout, b'\x55' * 4, 4)
+        both(f'read Tiny{i}', b.call(FIT_READ_ID[0], ecx=f, args=(b.cstr(f'Tiny{i}'), out)),
+             p.probe_fit_read_id(pf, 0, f'Tiny{i}'.encode(), pout))
+        both(f'read Tiny{i}: the value', o.read(out, 4), pout.raw[:4])
+    o.write(out, b'\x55' * 0x100)
+    ctypes.memmove(pout, b'\x55' * 0x100, 0x100)
+    both('read TinyArray', b.call(FIT_READ_ARRAY[0], ecx=f, args=(b.cstr('TinyArray'), out, len(tiny))),
+         p.probe_fit_read_array(pf, 0, b'TinyArray', pout, len(tiny)))
+    both('read TinyArray: the values', o.read(out, 4 * len(tiny)), pout.raw[:4 * len(tiny)])
+    b.call(FIT_CLOSE, ecx=f)
+    p.probe_fit_close(pf)
+
     # The conversions on their own (members that use no field: any this will do).
     this = o.alloc(0x60)
     text = o.alloc(0x200)

@@ -1,6 +1,7 @@
 #include "Engine/ceglist.h"
 
 #include "Lib/Heap.h"
+#include "crt/x87cmp.h"
 
 ElementBuffer* ElementList = nullptr;
 Element** ElementBuffer::sortQueue = nullptr;
@@ -28,7 +29,7 @@ void ElementGroup::sort() {
     for (Element** i = list; i != end; ++i)
       for (Element** j = i; j != end; ++j) {
         Element* a = *i;
-        if (a->depth < (*j)->depth) {
+        if (x87Below(a->depth, (*j)->depth)) {  // 0x006b14f8
           *i = *j;
           *j = a;
         }
@@ -69,7 +70,7 @@ void ElementBuffer::add(Element* element) {
     g->last = element->depth;
     return;
   }
-  if (element->depth < g->first) g->first = element->depth;
+  if (x87Below(element->depth, g->first)) g->first = element->depth;  // 0x006b15f2
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x006b1610 ?draw@ElementBuffer@@QAEXXZ (ElementBuffer::draw)
@@ -113,7 +114,7 @@ void ElementBuffer::sort() {
   while (begin != end) {
     bool swapped = false;
     for (ElementGroup** p = begin; p != end; ++p) {
-      if (p[0]->depth < p[1]->depth) {
+      if (x87Below(p[0]->depth, p[1]->depth)) {  // 0x006b1727
         swapped = true;
         ElementGroup* a = p[0];
         p[0] = p[1];

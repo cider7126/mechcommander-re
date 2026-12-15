@@ -672,6 +672,7 @@ void userDestroy() {
     delete ABLDebuggerWindow;
     ABLDebuggerWindow = nullptr;
   }
+  // 0x0075a8ae to 0x0075a8e1: the three timeouts back (SystemParametersInfoA). FIX (A): docs/fixes.md (userDestroy).
   if (events.mission != nullptr) {
     events.mission->destroy();
     if (events.mission != nullptr) {

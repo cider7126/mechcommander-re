@@ -96,7 +96,7 @@ class FitIniFile : public File {
   int32_t getNextWord(char*& line, char* buffer, uint32_t bufLen);
   int32_t afterOpen();
   void atClose();
-  float textToFloat(char* num);
+  double textToFloat(char* num);
   int32_t textToLong(char* num);
   int16_t textToShort(char* num);
   char textToChar(char* num);
