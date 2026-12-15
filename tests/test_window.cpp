@@ -1959,6 +1959,12 @@ TEST(mcg_mission_main_view_shows_terrain) {
 // them, turns the briefing to its mission page and back to the operation's (MC1-298: the chat window and the lobby
 // timers) and deploys; both play the mission until the joiner leaves it (Escape, Enter), which ends it for both; both
 // pass the results to the main menu and quit there. The scripts' waits keep the two in step.
+const char* kNetLogistics =
+    "2500 wait screen 3\n2700 click 105 61\n2900 drag 300 60 100 200\n3000 click 316 299\n3150 click 200 190\n"
+    "3300 drag 300 50 100 200\n3450 click 316 299\n3600 click 105 79\n3750 click 200 125\n"
+    "3850 drag 60 122 420 240\n4000 click 200 190\n4100 drag 60 122 265 65\n4250 click 105 43\n"
+    "4320 click 201 280\n4360 click 201 160\n4400 drag 36 375 260 60\n4550 click 570 337\n4600 wait mission 7\n";
+
 std::string lastLine(const std::string& out, const std::string& prefix) {
   const size_t at = out.rfind(prefix);
   return at == std::string::npos ? std::string() : out.substr(at, out.find('\n', at) - at);
@@ -1970,11 +1976,7 @@ TEST(mcg_network_game_two_rebuilds) {
   fs::remove_all(join);
   fs::create_directories(host);
   fs::create_directories(join);
-  const char* logistics =
-      "2500 wait screen 3\n2700 click 105 61\n2900 drag 300 60 100 200\n3000 click 316 299\n3150 click 200 190\n"
-      "3300 drag 300 50 100 200\n3450 click 316 299\n3600 click 105 79\n3750 click 200 125\n"
-      "3850 drag 60 122 420 240\n4000 click 200 190\n4100 drag 60 122 265 65\n4250 click 105 43\n"
-      "4320 click 201 280\n4360 click 201 160\n4400 drag 36 375 260 60\n4550 click 570 337\n4600 wait mission 7\n";
+  const char* logistics = kNetLogistics;
   const char* hostMission = "4700 chat Mission hello from the host\n5000 chatlog\n";
   const char* ending = "5500 wait mission 6\n5600 click 537 30\n5800 wait mission 3\n5900 wait screen 1\n6000 click 480 393\n";
   {
@@ -2032,6 +2034,150 @@ TEST(mcg_network_game_two_rebuilds) {
   EXPECT(hostOut.find(": Lobby reply from the joiner\n") != std::string::npos);
   EXPECT(joinOut.find(": Mission hello from the host\n") != std::string::npos);
   EXPECT(hostOut.find(": Mission reply from the joiner\n") != std::string::npos);
+}
+
+// MC1-299: two rebuilds see the same battle. The same lobby and logistics as above on their own ports (--net-port, so this
+// can run beside the other), then in the mission each side orders its own mech to move (the script's `move PART X Y`, the
+// order a click on the ground sends) and, once both have stopped, to attack the other's (`attack PART TARGET`, the order a
+// click on an enemy sends); the mechs walk to each other and fight until one is disabled, which ends the mission. Each
+// process prints both mechs' places (`world`) and what each has lost (`damage`). Checked in both outputs: the places agree
+// within a few meters (the start, after the moves) and every mech has moved by about what was ordered; both mechs have lost
+// armor, the two processes agreeing on how much; no assert, error or timed-out wait; both reach the results and the main menu.
+struct NetMover {
+  int part = 0;
+  double x = 0, y = 0;
+};
+struct NetLoss {
+  double armor = 0, structure = 0;
+};
+
+TEST(mcg_network_battle_two_rebuilds) {
+  const fs::path host = fs::path(MCG_TEST_TMP) / "mcg_battle_host", join = fs::path(MCG_TEST_TMP) / "mcg_battle_join";
+  fs::remove_all(host);
+  fs::remove_all(join);
+  fs::create_directories(host);
+  fs::create_directories(join);
+  const char* logistics = kNetLogistics;
+  const auto both = [&](const char* hostOrder, const char* joinOrder, int frame, std::ostringstream& h, std::ostringstream& j) {
+    h << frame << ' ' << hostOrder << '\n';
+    j << frame << ' ' << joinOrder << '\n';
+  };
+  std::ostringstream hostMission, joinMission;
+  hostMission << "4700 world\n";
+  joinMission << "4700 world\n";
+  both("move 512 -1100 -1100", "move 896 1500 800", 4720, hostMission, joinMission);
+  hostMission << "5700 world\n";
+  joinMission << "5700 world\n";
+  both("attack 512 896", "attack 896 512", 5720, hostMission, joinMission);
+  for (int frame = 6000; frame <= 9800; frame += 200) {
+    hostMission << frame << " damage\n";
+    joinMission << frame << " damage\n";
+  }
+  const char* ending = "10000 wait mission 6\n10100 click 537 30\n10300 wait mission 3\n10400 wait screen 1\n10500 click 480 393\n";
+  const int port = 28100;
+  {
+    std::ofstream h(host / "host.txt");
+    h << "600 click 480 218\n750 click 477 228\n900 click 366 268\n1050 click 557 325\n1200 click 557 315\n"
+         "1300 wait players 2\n1400 click 560 253\n1500 wait screen 8\n"
+         "1700 drag 60 361 340 315\n1800 drag 60 361 535 315\n"
+         "1900 click 310 218\n2100 click 375 177\n2200 click 568 397\n2400 click 540 445\n"
+      << logistics << hostMission.str() << ending;
+    std::ofstream j(join / "join.txt");
+    j << "600 click 480 218\n750 click 477 228\n900 click 366 268\n1100 wait games 1\n1150 click 400 176\n"
+         "1300 click 557 303\n1400 wait players 2\n1500 wait screen 8\n"
+      << logistics << joinMission.str() << ending;
+  }
+  const auto args = [&](const fs::path& write, const char* script, const std::string& net) {
+    return "--game '" + install() + "' --write-dir '" + write.string() + "' --script '" + (write / script).string() +
+           "' --frames 20000 --net-port " + std::to_string(port) + " " + net;
+  };
+  int hostStatus = 0, joinStatus = 0;
+  std::string hostOut;
+  std::thread hosting([&] { hostOut = runProgram(args(host, "host.txt", "--host"), hostStatus); });
+  SDL_Delay(3000);
+  const std::string joinOut = runProgram(args(join, "join.txt", "--join 127.0.0.1:" + std::to_string(port)), joinStatus);
+  hosting.join();
+  struct Report {
+    const std::string &hostOut, &joinOut;
+    const decltype(check::failures) before = check::failures;
+    ~Report() {
+      if (check::failures == before) return;
+      std::printf("  host's run ends: %s\n  joiner's run ends: %s\n",
+                  hostOut.substr(hostOut.size() > 2500 ? hostOut.size() - 2500 : 0).c_str(),
+                  joinOut.substr(joinOut.size() > 2500 ? joinOut.size() - 2500 : 0).c_str());
+    }
+  } report{hostOut, joinOut};
+  EXPECT(hostStatus == 0);
+  EXPECT(joinStatus == 0);
+  std::map<int, std::vector<NetMover>> worlds[2];             // frame -> the movers each `world` listed
+  std::map<int, std::map<int, NetLoss>> losses[2];            // frame -> part -> what was lost
+  int side = 0;
+  for (const std::string* out : {static_cast<const std::string*>(&hostOut), &joinOut}) {
+    EXPECT(out->find("ssert") == std::string::npos && out->find("SSERT") == std::string::npos);
+    EXPECT(out->find("Fatal") == std::string::npos);
+    EXPECT(out->find("wait timed out") == std::string::npos);
+    EXPECT(lastLine(*out, "mcg script: step").find("mission 3, screen 1, games 0, players 0") != std::string::npos);
+    std::istringstream lines(*out);
+    std::vector<NetMover> pending;
+    for (std::string text; std::getline(lines, text);) {
+      std::istringstream line(text);
+      std::string word;
+      line >> word;
+      if (word == "mover") {
+        NetMover m;
+        std::string at;
+        line >> m.part >> word >> word >> at >> m.x >> m.y;  // "mover P class C at X Y Z ..."
+        pending.push_back(m);
+      } else if (word == "world") {
+        int frame = 0;
+        line >> frame;  // "world F:"
+        worlds[side][frame] = pending;
+        pending.clear();
+      } else if (word == "damage") {
+        int frame = 0, part = 0;
+        std::string w;
+        NetLoss loss;
+        line >> frame >> w >> w >> part >> w >> w >> loss.armor >> w >> w >> loss.structure;  // "damage F: part P armor lost A structure lost S"
+        losses[side][frame][part] = loss;
+      }
+    }
+    ++side;
+  }
+  const auto place = [&](int s, int frame, int part, NetMover* out) {
+    const auto at = worlds[s].find(frame);
+    if (at == worlds[s].end()) return false;
+    for (const NetMover& m : at->second)
+      if (m.part == part) return *out = m, true;
+    return false;
+  };
+  const double starts[2][2] = {{-1250, -1250}, {1625, 925}};
+  const int parts[2] = {512, 896};
+  const double moved[2][2] = {{-1100, -1100}, {1500, 800}};
+  for (int k = 0; k < 2; ++k) {
+    NetMover a0, b0, a1, b1;
+    const bool found = place(0, 4700, parts[k], &a0) && place(1, 4700, parts[k], &b0) && place(0, 5700, parts[k], &a1) &&
+                       place(1, 5700, parts[k], &b1);
+    EXPECT(found);
+    if (!found) continue;
+    EXPECT(std::fabs(a0.x - starts[k][0]) < 1 && std::fabs(a0.y - starts[k][1]) < 1 && std::fabs(b0.x - a0.x) < 1 && std::fabs(b0.y - a0.y) < 1);
+    EXPECT(std::hypot(a1.x - starts[k][0], a1.y - starts[k][1]) > 100);                     // it moved
+    EXPECT(std::hypot(a1.x - moved[k][0], a1.y - moved[k][1]) < 60);                        // to about where it was sent
+    EXPECT(std::hypot(a1.x - b1.x, a1.y - b1.y) < 8);                                       // and the other process sees it there
+    if (std::hypot(a1.x - b1.x, a1.y - b1.y) >= 8)
+      std::printf("  part %d at %.1f %.1f on the host, %.1f %.1f on the joiner\n", parts[k], a1.x, a1.y, b1.x, b1.y);
+  }
+  for (int s = 0; s < 2; ++s) EXPECT(!losses[s].empty());
+  if (losses[0].empty() || losses[1].empty()) return;
+  for (int k = 0; k < 2; ++k) {
+    NetLoss last[2];
+    for (int s = 0; s < 2; ++s)
+      for (const auto& [frame, byPart] : losses[s])
+        if (byPart.count(parts[k])) last[s] = byPart.at(parts[k]);  // the last print: the most it lost
+    EXPECT(last[0].armor > 5 && last[1].armor > 5);                                          // the hits landed on both sides
+    EXPECT(std::fabs(last[0].armor - last[1].armor) <= std::max(10.0, 0.2 * last[0].armor));  // and both count the same
+    if (std::fabs(last[0].armor - last[1].armor) > std::max(10.0, 0.2 * last[0].armor))
+      std::printf("  part %d lost %.1f armor on the host, %.1f on the joiner\n", parts[k], last[0].armor, last[1].armor);
+  }
 }
 
 // MC1-297: the SDL front end installs multiPlayerHooks.asyncKeyState (the stand-in for GetAsyncKeyState 0x0077a21c) for

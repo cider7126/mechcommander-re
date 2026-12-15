@@ -250,6 +250,15 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
   observers, null in play, called with each line `processChatString` draws (the chat windows keep only pixels).
   `STEP lobbygame` sets `isMPlayerGame` as a DirectPlay lobby's launch does, so a mission's end reaches `killTheGame`
   (it ends the process with status 1). `mcg_network_game_two_rebuilds` uses all three.
+- `STEP move PART X Y` and `STEP attack PART TARGET` (MC1-299) give the unit PART the order a click sends: `move` the one a click
+  on the ground sends (a way point at world X, Y, walking), `attack` the one a click on an enemy sends (target the part TARGET,
+  with the unit selected and the order sent through the parser, so a client's goes to the server). They need no picture of
+  where a unit stands, which differs by the run: the parts come from the `world` list (the host's mech is 512 and the joiner's
+  896 in Arena). `STEP damage` prints `damage F: part P armor lost A structure lost S status T` for each mover, what the
+  armor and the body locations have lost, which is what two processes compare for hits landing.
+- `--net-port N` (MC1-299, `AppOptions::netPort`) puts a network game on port N and its LAN search on N + 1, in place of
+  27940 and 27941, for both a host and a joiner (`--join 127.0.0.1:N`): two test runs on different ports go at once.
+  `mcg_network_game_two_rebuilds` stays on the defaults and `mcg_network_battle_two_rebuilds` uses 28100.
 - `STEP steady` (MC1-312) puts the clocks play reads on the frame count: the scenario's `timeGetTime` and the
   display's tick count, 100/3 ms a frame. `STEP seed N` sets the game's random seed. With the sound off as well (a
   write folder's `system.cfg` without `[UseSound]` and `[UseMusic]`: the music and the radio draw random numbers at

@@ -34,6 +34,7 @@ void usage() {
       "                         write folder)\n"
       "  --host                 host network games on the default port\n"
       "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
+      "  --net-port N           network games on port N (the search on N + 1) instead of 27940 and 27941 (tests)\n"
       "  --frames N             quit by itself after N steps of 1/30 s (tests)\n"
       "  --script FILE          the real start, driven by FILE: lines 'FRAME click X Y', 'FRAME drag X1 Y1 X2 Y2', 'FRAME rclick X Y',\n"
       "                         'FRAME key VK', 'FRAME state', 'FRAME wait WHAT N' (mission, screen, games or players),\n"
@@ -180,6 +181,15 @@ int main(int argc, char** argv) {
         return 2;
       }
       options.screenshotEvery = v;
+      continue;
+    }
+    if (std::strcmp(a, "--net-port") == 0) {
+      const int v = number(argc, argv, i, 1);
+      if (v < 1 || v > 65534) {
+        std::fprintf(stderr, "mcg: --net-port takes a port from 1 to 65534 (mcg --help)\n");
+        return 2;
+      }
+      options.netPort = v;
       continue;
     }
     if (std::strcmp(a, "--frames") == 0 || std::strcmp(a, "--screenshot-frame") == 0) {

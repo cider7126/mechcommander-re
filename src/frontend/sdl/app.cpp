@@ -40,6 +40,7 @@
 #include "logistics/logbri.h"
 #include "logistics/logpur.h"
 #include "iface/iface.h"
+#include "iface/parser.h"
 #include "mission/mission.h"
 #include "mission/scenario.h"
 #include "Object/mover.h"
@@ -208,6 +209,50 @@ void runScript(int32_t frame) {
             std::fprintf(stderr, "  part %d at %.1f %.1f %.1f\n", int(in->selected[i]), double(p.x), double(p.y), double(p.z));
           }
       }
+    } else if ((s.command == "move" || s.command == "attack") && events.theInterface != nullptr && events.theInterface->parser != nullptr) {
+      // MC1-350 / MC1-299: docs/testing.md: the order a click on the ground (case 7) or on an enemy (case 1) sends, for one unit
+      InterfaceObject* const in = events.theInterface;
+      auto* const unit = static_cast<GameObject*>(objectList != nullptr ? objectList->findObjectFromPart(s.a) : nullptr);
+      auto* const target = s.command == "attack" && objectList != nullptr ? static_cast<GameObject*>(objectList->findObjectFromPart(s.b)) : nullptr;
+      if (unit != nullptr && (s.command == "move" || target != nullptr)) {
+        in->ClearMechSelection();
+        in->DeselectEnemy();
+        in->parser->ClearSubjects();
+        in->SelectMech(unit->partId);
+        in->parser->AddSubject(unit->partId, 0);
+        TacticalOrder o;
+        LocationNode node;
+        if (s.command == "move") {
+          node.pos = vector_3d{float(s.b), float(s.c), 0.0f};
+          node.runFlag = 0;
+          node.nextNode = nullptr;
+          o.init(0, 2, 0);
+          o.initWayPath(&node);
+          o.fieldec = 0;
+          o.fieldd8 = 0;
+        } else {
+          o.init(0, 0x10, 0);
+          o.target = target;
+          o.fieldf8 = 1;
+          o.attackKind = 0;
+          o.attackRange = -4;
+          o.field108 = 1;
+          o.fieldec = 0;
+          o.fieldd8 = 0;
+        }
+        in->parser->SendTacOrder(o, 1);
+      }
+    } else if (s.command == "damage") {  // MC1-299: docs/testing.md
+      for (ObjectQueueNode* list = objectList != nullptr ? objectList->head : nullptr; list != nullptr; list = list->next)
+        for (BaseObject* at = list->head; at != nullptr; at = at->queueNext)
+          if (auto* m = dynamic_cast<Mover*>(at)) {
+            float armorLost = 0, structureLost = 0;
+            const auto* armors = static_cast<const MoverArmorLocation*>(m->armor);
+            for (int32_t i = 0; armors != nullptr && i < int8_t(m->numArmorLocations); ++i) armorLost += float(armors[i].max) - armors[i].cur;
+            for (int32_t i = 0; i < m->numBodyLocations; ++i) structureLost += float(m->body[i].maxStructure) - m->body[i].curStructure;
+            std::fprintf(stderr, "damage %d: part %d armor lost %.1f structure lost %.1f status %d\n", frame, int(m->partId),
+                         double(armorLost), double(structureLost), int(m->status));
+          }
     } else if (s.command == "lobbygame") {  // MC1-350: docs/testing.md
       isMPlayerGame = 1;
     } else if (s.command == "chatlog") {  // MC1-350: docs/testing.md
@@ -367,12 +412,18 @@ uint32_t sdlTotalPhysical() {
 }
 }  // namespace
 
-void useNetDirectPlay() {
+int netTestPort = 0;  // FIX (A): docs/fixes.md (AppOptions::netPort)
+
+void useNetDirectPlay(int port) {
+  netTestPort = port;
   sessionManagerHooks.createDirectPlay = []() -> IDirectPlay3* {
     return new DirectPlay3([](bool hosting) {
       sdlfe::NetOptions o;
-      if (hosting) o.port = sdlfe::kDefaultPort;
-      return std::unique_ptr<net::Transport>(new sdlfe::EnetTransport(o));
+      if (hosting) o.port = netTestPort != 0 ? uint16_t(netTestPort) : sdlfe::kDefaultPort;
+      if (netTestPort != 0) o.discovery_port = netTestPort + 1;
+      auto* transport = new sdlfe::EnetTransport(o);
+      if (netTestPort != 0) transport->search_port = uint16_t(netTestPort + 1);
+      return std::unique_ptr<net::Transport>(transport);
     });
   };
 }
@@ -423,7 +474,7 @@ int run_app(const AppOptions& options) {
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
   useSdlDisplay();
   useSdlAudio();
-  useNetDirectPlay();
+  useNetDirectPlay(options.netPort);
   const CrashHooks savedCrashHooks = crashHooks;
   const LogNetHooks savedNetHooks = logNetHooks;
   const MultiPlayerHooks savedMultiPlayerHooks = multiPlayerHooks;

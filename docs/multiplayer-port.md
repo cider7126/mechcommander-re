@@ -837,7 +837,8 @@ a struct onto a buffer.
   delay and reordering. Checks: every guaranteed message arrives once and in order, a full verify list removes the
   player, the server moves when it leaves.
 - **Two processes on this Mac's loopback**, headless and silent: one hosts, one finds it on the LAN and joins, both
-  reach the session screen, launch a small mission, and end the game (N12; moving and firing aren't covered).
+  reach the session screen, launch a small mission, and end the game (N12). MC1-299 adds the battle: each side orders its mech to move, then to attack the other's, and both processes
+  report the same places and the same armor lost (`mcg_network_battle_two_rebuilds`, on its own port).
 - **The receive path fuzzed**: random and truncated messages never crash (N12).
 
 ## 7. The split

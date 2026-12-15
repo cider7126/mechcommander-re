@@ -10,6 +10,7 @@ struct AppOptions {
   bool original = false;    // FIX (bug): docs/fixes.md (AppOptions::original).
   std::string commandLine;
   int frames = 0;
+  int netPort = 0;          // FIX (A): docs/fixes.md (AppOptions::netPort): the network game port for tests, 0 the default
   std::string showGif;
   int screenshotFrame = 0;
   int screenshotEvery = 0;
@@ -34,6 +35,6 @@ struct AppOptions {
 
 int run_app(const AppOptions& options);
 // DirectPlay3 over ENet for LinkUp's SessionManager (docs/multiplayer-port.md section 4).
-void useNetDirectPlay();
+void useNetDirectPlay(int port = 0);
 
 }
