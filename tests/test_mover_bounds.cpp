@@ -3,6 +3,7 @@
 // take out of bounds; under the address sanitizer, a read or write past our memory fails the run.
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <filesystem>
 #include <string>
 #include <new>
@@ -16,11 +17,14 @@
 #include "Object/mover.h"
 #include "Object/objevnt.h"
 #include "Object/objque.h"
+#include "Object/objtype.h"
 #include "Object/team.h"
 #include "Object/warrior.h"
 #include "Object/wchunk.h"
 #include "Object/gameobj.h"
 #include "Object/Sortlist.h"
+#include "Camera/camera.h"
+#include "Camera/camlist.h"
 #include "Terrain/terrain.h"
 #include "ai/move.h"
 #include "celltables.h"
@@ -244,6 +248,31 @@ TEST(mover_with_none_of_its_parts) {
 }
 
 namespace {
+struct DestructionCount : ObjectType {
+  int32_t told = 0;
+  int32_t handleDestruction(GameObject*, GameObject*) override { return ++told, 0; }
+};
+}  // namespace
+
+// The original's edge compares take a NaN as off the map: a NaN y is put on the far edge, a NaN x fails the diamond.
+TEST(mover_nan_position_is_off_the_map) {
+  World world;
+  Mover* m = newMover();
+  DestructionCount type;
+  m->objectType = &type;
+  m->checkMapEdge = 1;
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  vector_3d p{nan, 0.0f, 0.0f};
+  m->setPosition(p);
+  EXPECT(type.told == 1);
+  vector_3d q{0.0f, nan, 0.0f};
+  m->setPosition(q);
+  EXPECT(type.told == 2 && q.y == float(double(Terrain::metersMapSide) * 0.5) && m->position.y == q.y);
+  m->objectType = nullptr;
+  deleteMover(m);
+}
+
+namespace {
 
 // A 20 by 20 map in the world's systemHeap, every cell free; the move hooks cleared.
 struct MapWorld : World {
@@ -286,6 +315,103 @@ TEST(mover_adjacent_cell_outside_the_table) {
     EXPECT(m->getAdjacentCellPathLocked(5, 5, bad / 3, bad % 3, 0) == 0);
   }
   for (int32_t dir : {8, -1, 1000}) EXPECT(m->getAdjacentCellPathLocked(5, 5, 1, 1, dir) == 0);
+  deleteMover(m);
+}
+
+namespace {
+// A 20 by 20 tile map at 128 meters a vertex (the map's middle at 0, 0; a tile's 3 cells 42.67 apart).
+struct TerrainWorld {
+  float savedMeters = Terrain::metersPerVertex, savedOver = Terrain::OneOvermetersPerVertex,
+        savedCell = Terrain::metersPerVertexDivMAPCELL_DIM, savedSide = Terrain::metersMapSide;
+  int32_t savedBlockSide = Terrain::verticesBlockSide, savedBlocks = Terrain::blocksMapSide;
+  TerrainWorld() {
+    Terrain::metersPerVertex = 128.0f, Terrain::OneOvermetersPerVertex = 1.0f / 128.0f;
+    Terrain::metersPerVertexDivMAPCELL_DIM = 128.0f / 3.0f, Terrain::metersMapSide = 2560.0f;
+    Terrain::verticesBlockSide = 20, Terrain::blocksMapSide = 1;
+  }
+  ~TerrainWorld() {
+    Terrain::metersPerVertex = savedMeters, Terrain::OneOvermetersPerVertex = savedOver;
+    Terrain::metersPerVertexDivMAPCELL_DIM = savedCell, Terrain::metersMapSide = savedSide;
+    Terrain::verticesBlockSide = savedBlockSide, Terrain::blocksMapSide = savedBlocks;
+  }
+};
+}  // namespace
+
+// The original's zero tests (C3) take a NaN as zero: a NaN start gives start back. Its walk goes on while the
+// distance compare is below or unordered (C0): with a NaN height it walks from an impassable goal to a crossable cell.
+TEST(mover_offset_goal_nan_senses) {
+  TerrainWorld terrain;
+  MapWorld world;
+  QuietAsserts quiet;
+  Mover* m = newMover();
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  vector_3d result{};
+  EXPECT(m->calcOffsetMoveGoal(vector_3d{nan, 0.0f, 0.0f}, vector_3d{100.0f, 100.0f, 0.0f}, result) == 0);
+  EXPECT(std::isnan(result.x) && result.y == 0.0f && result.z == 0.0f);
+  world.map->map[9 * MapWorld::N + 12].word0 = 0;  // (the tile under x 256 to 384, y 0 to 128)
+  m->calcOffsetMoveGoal(vector_3d{0.0f, 64.0f, nan}, vector_3d{300.0f, 64.0f, 0.0f}, result);
+  EXPECT(result.x > 200.0f && result.x < 256.0f && result.y == 64.0f);
+  deleteMover(m);
+}
+
+namespace {
+class JumpingElemental : public Mover {
+ public:
+  float getJumpRange(int32_t* numOffsets, int32_t* jumpCost) override {
+    if (numOffsets != nullptr) *numOffsets = 24;
+    if (jumpCost != nullptr) *jumpCost = 7;
+    return 100.0f;
+  }
+};
+}  // namespace
+
+// An elemental's path search: its target nearer than NoJumpRange takes the jump away. The original's compare (C0)
+// counts a NaN distance as near: no jump (cost 0, 8 offsets), as the port's.
+TEST(elemental_path_nan_target_distance_no_jump) {
+  TerrainWorld terrain;
+  MapWorld world;
+  QuietAsserts quiet;
+  int32_t notHome = 0;
+  homeTeam = reinterpret_cast<Team*>(&notHome);  // (only compared: the pilot's team, none, isn't it)
+  auto* findMap = new MoveMap;  // (in the system heap: its stores mirror it there)
+  findMap->init(15, 15);
+  MoveMap* const savedFind = PathFindMap;
+  PathFindMap = findMap;
+  auto* m = ::new JumpingElemental;
+  m->objectClass = 4, m->maxMoveSpeed = 10.0f;
+  MechWarrior pilot;
+  BigGameObject target;
+  target.alignment = 1;
+  target.position = {std::numeric_limits<float>::quiet_NaN(), 0.0f, 0.0f};
+  pilot.targetObject = &target;
+  m->pilot = &pilot;
+  auto* path = ::new MovePath;
+  vector_3d escape{};
+  m->calcEscapePath(path, vector_3d{0.0f, 0.0f, 0.0f}, vector_3d{100.0f, 0.0f, 0.0f}, nullptr, 0, escape);
+  EXPECT(findMap->jumpCost == 0 && findMap->numOffsets == 8);
+  ::delete path;
+  m->pilot = nullptr;
+  deleteMover(m);
+  PathFindMap = savedFind;
+  findMap->destroy();
+  delete findMap;
+}
+
+// relativePosition's zero step test (C3) takes a NaN step as zero: a NaN distance gives the object's own x and y,
+// height 0, as the original's (Mover's and GameObject's walks).
+TEST(relative_position_nan_distance_is_the_object) {
+  TerrainWorld terrain;
+  MapWorld world;
+  QuietAsserts quiet;
+  Mover* m = newMover();
+  m->position = {10.0f, 20.0f, 5.0f};
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  for (uint32_t flags : {1u, 3u}) {
+    const vector_3d a = m->relativePosition(0.5f, nan, flags);
+    EXPECT(a.x == 10.0f && a.y == 20.0f && a.z == 0.0f);
+    const vector_3d b = m->GameObject::relativePosition(0.5f, nan, flags);
+    EXPECT(b.x == 10.0f && b.y == 20.0f && b.z == 0.0f);
+  }
   deleteMover(m);
 }
 
@@ -646,6 +772,37 @@ TEST(mover_weapon_summaries_without_what_they_read) {
   ::operator delete(static_cast<void*>(m));
 }
 
+namespace {
+class HugeChanceMover : public Mover {
+ public:
+  float calcAttackChance(GameObject*, int32_t, float, int32_t, float, int32_t*, vector_3d*) override { return 3.0e9f; }
+};
+}  // namespace
+
+// sortWeapons' chances go through __ftol: 3e9 wraps to its low 32 bits.
+TEST(mover_sort_weapons_chance_wraps) {
+  World world;
+  QuietAsserts quiet;
+  static SortList* list = nullptr;
+  if (list == nullptr) {
+    list = new (std::nothrow) SortList;
+    list->init(0x64);
+  }
+  Mover::sortList = list;
+  auto* m = ::new HugeChanceMover;
+  MechWarrior pilot;
+  BigGameObject target;
+  target.alignment = 1;
+  pilot.targetObject = &target;
+  m->pilot = &pilot;
+  int32_t weapons[1] = {1}, chances[1] = {};
+  EXPECT(m->sortWeapons(weapons, chances, 1, 0, 1) == 0 && weapons[0] == 1 && chances[0] == int32_t(0xb2d05e00u));
+  m->pilot = nullptr;
+  m->~HugeChanceMover();
+  Mover::numMovers = 1;
+  ::operator delete(static_cast<void*>(m));
+}
+
 // MoverGroup with its twelve places full, a null among its movers and a mover whose status the counts have no slot
 // for: the original's Fatal (ignored here) and then a write past the group's movers; a null mover's call through
 // address 0; a count past a table of nine.
@@ -714,6 +871,25 @@ TEST(mover_handle_event_codes) {
   deleteMover(m);
 }
 
+// The codes' range checks are unsigned (ja): a negative interface or combat code stops it too.
+TEST(mover_negative_event_code_is_fatal) {
+  World world;
+  QuietAsserts quiet;
+  static int32_t dialogs = 0;
+  assertHooks.showDialog = [](const char*, uint32_t) {
+    ++dialogs;
+    assertState.errorReturn = ERROR_RETURN_IGNORE;
+  };
+  Mover* m = newMover();
+  ObjectEvent event;
+  for (int32_t type : {0, 2}) {
+    dialogs = 0;
+    event.type = type, event.value = -1;
+    EXPECT(m->handleEvent(&event) == 0 && dialogs == 1);
+  }
+  deleteMover(m);
+}
+
 namespace {
 class SleepyMover : public Mover {
  public:
@@ -769,6 +945,35 @@ TEST(mover_tactical_order_with_no_pilot_target_or_map) {
     order.code = code;
     EXPECT(m->handleTacticalOrder(order, 0, 0) == 1);
   }
+  deleteMover(m);
+  GameMap = savedMap;
+}
+
+namespace {
+class NanJumpMover : public LiveMover {
+ public:
+  float getJumpRange(int32_t*, int32_t*) override { return std::numeric_limits<float>::quiet_NaN(); }
+};
+}  // namespace
+
+// A jump order to a point at a NaN jump range: the original's compare (0x41) drops the jump only past the range, so a
+// NaN keeps it and the order goes to the pilot.
+TEST(mover_jump_order_nan_range_is_carried_out) {
+  World world;
+  QuietAsserts quiet;
+  ScenarioMap* const savedMap = GameMap;
+  GameMap = nullptr;
+  auto* m = ::new NanJumpMover;
+  m->objectClass = 2;
+  MechWarrior pilot;
+  m->pilot = &pilot;
+  TacticalOrder order;
+  order.init();
+  order.code = 4, order.origin = 1;
+  order.setWayPoint(0, vector_3d{10.0f, 20.0f, 0.0f});
+  EXPECT(m->handleTacticalOrder(order, 0, 0) == 0);
+  EXPECT(pilot.field460 == 1 && pilot.tacOrder[0].code == 4);
+  m->pilot = nullptr;
   deleteMover(m);
   GameMap = savedMap;
 }
@@ -902,4 +1107,85 @@ TEST(mover_globals_start_as_the_original) {
   EXPECT(NULL_frame_of_ref.j.x == 0.0f && NULL_frame_of_ref.j.y == 1.0f && NULL_frame_of_ref.j.z == 0.0f);
   EXPECT(NULL_frame_of_ref.k.x == 0.0f && NULL_frame_of_ref.k.y == 0.0f && NULL_frame_of_ref.k.z == 1.0f);
   EXPECT(NULL_vector_3d.x == 0.0f && NULL_vector_3d.y == 0.0f && NULL_vector_3d.z == 0.0f);
+}
+
+// 0x0064e310 (docs/port-inventory.md, "Re-check")
+TEST(baseobject_block_and_vertex_are_none) {
+  BaseObject object;
+  int32_t block = 7, vertex = 9;
+  object.getBlockAndVertexNumber(block, vertex);
+  EXPECT(block == -1 && vertex == -1);
+}
+
+// 0x006654e0 (docs/port-inventory.md, "Re-check"): a NaN tonnage takes the first branch, as the x87 compare's C0 does.
+TEST(mech_class_of_a_nan_tonnage_is_light) {
+  BigGameObject object;
+  object.objectClass = 2;
+  object.tonnage = std::numeric_limits<float>::quiet_NaN();
+  EXPECT(object.getMechClass() == MECH_CLASS_LIGHT);
+  object.tonnage = 100.0f;
+  EXPECT(object.getMechClass() == MECH_CLASS_ASSAULT);
+}
+
+// 3.34 * 10 rounded to a float first gives 33.699997 here; the original's 80-bit lift gives 33.7.
+TEST(gameobject_line_lift_is_not_rounded) {
+  const float savedUnits = worldUnitsPerMeter;
+  const GameObjectHooks savedHooks = gameObjectHooks;
+  static vector_3d seen[2];
+  gameObjectHooks.mapLineOfSight = [](vector_3d f, vector_3d t) { seen[0] = f, seen[1] = t; return 1; };
+  gameObjectHooks.mapLineOfFire = gameObjectHooks.mapLineOfSight;
+  worldUnitsPerMeter = 3.34f;
+  BigGameObject a, b;
+  a.position = {0.0f, 0.0f, 0.3f};
+  b.position = {0.0f, 0.0f, 0.1f};
+  const float liftedA = float(double(3.34f) * 10.0 + double(0.3f));
+  const float liftedB = float(double(3.34f) * 10.0 + double(0.1f));
+  a.lineOfSight(&b);
+  EXPECT(seen[0].z == liftedA && seen[1].z == liftedB && liftedA == 33.7f);
+  a.lineOfFire(&b);
+  EXPECT(seen[0].z == liftedA && seen[1].z == liftedB);
+  worldUnitsPerMeter = savedUnits;
+  gameObjectHooks = savedHooks;
+}
+
+// 25 * float(1 / 25) is 0.99999998: the original floors it to 0; rounded to a float first, it is 1.
+TEST(gameobject_block_number_product_is_not_rounded) {
+  const float savedMeters = Terrain::metersPerVertex, savedOver = Terrain::OneOververticesBlockSide;
+  const int32_t savedSide = Terrain::verticesBlockSide, savedBlocks = Terrain::blocksMapSide,
+                savedMap = Terrain::verticesMapSide;
+  Terrain::metersPerVertex = 128.0f;
+  Terrain::verticesBlockSide = 25;
+  Terrain::OneOververticesBlockSide = 1.0f / 25.0f;
+  Terrain::verticesMapSide = 25;
+  Terrain::blocksMapSide = 2;
+  BigGameObject object;
+  object.position = {0.0f, -128.0f, 0.0f};
+  int32_t block = -1, vertex = -1;
+  object.getBlockAndVertexNumber(block, vertex);
+  EXPECT(block == 0 && vertex == 650);
+  Terrain::metersPerVertex = savedMeters, Terrain::OneOververticesBlockSide = savedOver;
+  Terrain::verticesBlockSide = savedSide, Terrain::blocksMapSide = savedBlocks, Terrain::verticesMapSide = savedMap;
+}
+
+// The height less the camera's is stored as a float (0x665424): 1 - 2^-30 is 1, so a half height of 1 puts it at 0.
+TEST(onscreen_height_difference_is_a_float) {
+  CameraList* const savedList = cameraList;
+  static CameraList* list = nullptr;
+  static Camera* camera = nullptr;
+  if (list == nullptr) {
+    list = ::new CameraList;  // (the class allocators take systemHeap)
+    camera = ::new Camera;
+    list->add(camera);
+  }
+  cameraList = list;
+  camera->id = 1;
+  camera->active = 1;
+  camera->cameraScale = 0;
+  camera->projSin = 0.0f, camera->projCos = 0.0f;
+  camera->width = 100.0f, camera->height = 100.0f, camera->halfWidth = 1.0f, camera->halfHeight = 1.0f;
+  camera->position = {0.0f, 0.0f, 1.0f / 1073741824.0f};
+  BigGameObject object;
+  object.position = {0.0f, 0.0f, 1.0f};
+  EXPECT(object.onScreen() == 1 && object.screenPos.y == 0.0f);
+  cameraList = savedList;
 }

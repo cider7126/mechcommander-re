@@ -1,1 +1,574 @@
 address	commit	story	found
+0x00685dc0	b60eccc	MC1-367	ok: a NaN first angle takes the original's negative branch (0x685e15, C0 set when unordered), the port's other; both answer the NaN
+0x00686060	b60eccc	MC1-367	ok: the dot product summed in double where the original keeps 80 bits (the last bit, docs/port-inventory.md "The C runtime")
+0x0064e230	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e240	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e250	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e260	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e270	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e280	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e2b0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e2c0	b60eccc	MC1-367	ok: returns -1, the same instructions as the original
+0x0064e2d0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e2e0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e2f0	b60eccc	MC1-367	ok: sets its +0xc, the same instructions as the original
+0x0064e300	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e3a0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e3b0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e3c0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e3d0	b60eccc	MC1-367	ok: returns its +0x14, the same instructions as the original
+0x0064e3e0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e3f0	b60eccc	MC1-367	ok: returns -1, the same instructions as the original
+0x0064e400	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e430	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e440	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e450	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e460	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e470	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e4e0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e4f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e500	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e510	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e520	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e530	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e540	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e550	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e560	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e570	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e5d0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e670	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e680	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e6c0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0064e6d0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e6e0	b60eccc	MC1-367	ok: sets its +0x34, the same instructions as the original
+0x0064e6f0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e700	b60eccc	MC1-367	ok: returns -1, the same instructions as the original
+0x0064e710	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e750	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e760	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e770	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e780	b60eccc	MC1-367	ok: sets its +0x28, the same instructions as the original
+0x0064e790	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e7a0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e7b0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e7c0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e7d0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e7e0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e7f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e800	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e810	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0064e820	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0064e830	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0064e840	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e850	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e860	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e870	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e880	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e890	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e8a0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e8b0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0064e8c0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e8d0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0064e8e0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e8f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e900	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e910	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0064e920	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e930	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e940	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e950	b60eccc	MC1-367	ok: returns its +0x34, the same instructions as the original
+0x0064e960	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e970	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e980	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0064e990	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064e9a0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e9b0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e9c0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e9d0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e9e0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064e9f0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064ea00	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064ea10	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0064ea20	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064ea30	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064ea40	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064ea50	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064eb10	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064eb20	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064eb50	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064eb60	b60eccc	MC1-367	ok: returns its +0x60, the same instructions as the original
+0x0064eb70	b60eccc	MC1-367	ok: sets its +0x38, the same instructions as the original
+0x0064eb80	b60eccc	MC1-367	ok: returns its +0x38, the same instructions as the original
+0x0064eb90	b60eccc	MC1-367	ok: sets its +0x4c, the same instructions as the original
+0x0064eba0	b60eccc	MC1-367	ok: returns its +0x4c, the same instructions as the original
+0x0064ebb0	b60eccc	MC1-367	ok: sets its +0x50, the same instructions as the original
+0x0064ebc0	b60eccc	MC1-367	ok: returns its +0x50, the same instructions as the original
+0x0064ebd0	b60eccc	MC1-367	ok: sets its +0x3c, the same instructions as the original
+0x0064ebe0	b60eccc	MC1-367	ok: returns its +0x3c, the same instructions as the original
+0x0064ec00	b60eccc	MC1-367	ok: returns its +0x44, the same instructions as the original
+0x0064ec10	b60eccc	MC1-367	ok: returns its +0x40, the same instructions as the original
+0x0064ec30	b60eccc	MC1-367	ok: sets its +0x6c, the same instructions as the original
+0x0064ec40	b60eccc	MC1-367	ok: returns its +0x6c, the same instructions as the original
+0x0064ec50	b60eccc	MC1-367	ok: returns its +0x48, the same instructions as the original
+0x0064ec60	b60eccc	MC1-367	ok: sets its +0x48, the same instructions as the original
+0x0064ec80	b60eccc	MC1-367	ok: sets its +0x68, the same instructions as the original
+0x0064ec90	b60eccc	MC1-367	ok: sets its +0x64, the same instructions as the original
+0x0064eca0	b60eccc	MC1-367	ok: returns its +0x68, the same instructions as the original
+0x0064ed00	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064ed10	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064ed20	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0064ed30	b60eccc	MC1-367	ok: returns -1, the same instructions as the original
+0x0064ed40	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0064edf0	b60eccc	MC1-367	ok: returns its +0x74, the same instructions as the original
+0x0064ee00	b60eccc	MC1-367	ok: returns its +0x70, the same instructions as the original
+0x0064ee10	b60eccc	MC1-367	ok: sets its +0x74, the same instructions as the original
+0x0064ee60	b60eccc	MC1-367	ok: returns its +0x80, the same instructions as the original
+0x0064eec0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00650d00	b60eccc	MC1-367	ok: returns its +0xc0, the same instructions as the original
+0x00650d10	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00651c00	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x00651c10	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00651c20	b60eccc	MC1-367	ok: returns its +0xe8, the same instructions as the original
+0x006537d0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x006537f0	b60eccc	MC1-367	ok: returns its +0x48, the same instructions as the original
+0x00653800	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00653810	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00653820	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x00655260	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x00655270	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00655280	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006583e0	b60eccc	MC1-367	ok: returns its +0x4, the same instructions as the original
+0x006583f0	b60eccc	MC1-367	ok: sets its +0x4, the same instructions as the original
+0x00658400	b60eccc	MC1-367	ok: returns its +0x3c, the same instructions as the original
+0x00658410	b60eccc	MC1-367	ok: sets its +0x40, the same instructions as the original
+0x00658420	b60eccc	MC1-367	ok: returns its +0x40, the same instructions as the original
+0x00659bc0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x00659d00	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x00659d10	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065a410	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065a420	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065a430	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065a5b0	b60eccc	MC1-367	ok: returns its +0x14, the same instructions as the original
+0x0065a5c0	b60eccc	MC1-367	ok: returns 3, the same instructions as the original
+0x0065a970	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065abf0	b60eccc	MC1-367	ok: returns 3, the same instructions as the original
+0x0065b6c0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b7a0	b60eccc	MC1-367	ok: returns its +0x1c4, the same instructions as the original
+0x0065b7d0	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0065b7e0	b60eccc	MC1-367	ok: returns 4, the same instructions as the original
+0x0065b7f0	b60eccc	MC1-367	ok: sets its +0x888, the same instructions as the original
+0x0065b800	b60eccc	MC1-367	ok: returns its +0x888, the same instructions as the original
+0x0065b810	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0065b820	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b830	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0065b840	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0065b880	b60eccc	MC1-367	ok: returns its +0x194, the same instructions as the original
+0x0065b890	b60eccc	MC1-367	ok: returns its +0x124, the same instructions as the original
+0x0065b8a0	b60eccc	MC1-367	ok: returns &+0x1e0, the same instructions as the original
+0x0065b8b0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b8c0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b8d0	b60eccc	MC1-367	ok: returns &+0x210, the same instructions as the original
+0x0065b8e0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b8f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b900	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b910	b60eccc	MC1-367	ok: returns -1, the same instructions as the original
+0x0065b920	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065b930	b60eccc	MC1-367	ok: returns its +0x120, the same instructions as the original
+0x0065b9a0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065b9b0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b9c0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0065b9d0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0065b9e0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065b9f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065ba00	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065ba40	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0065ba50	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0065ba60	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065baa0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065bab0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065bac0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065bad0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065bb20	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065bb30	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065bb40	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0065bb50	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x0065bbd0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0065c060	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065c070	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065c080	b60eccc	MC1-367	ok: returns 3, the same instructions as the original
+0x0065c090	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x0065c0a0	b60eccc	MC1-367	ok: returns 2, the same instructions as the original
+0x0065f850	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0065f860	b60eccc	MC1-367	ok: returns its +0x64, the same instructions as the original
+0x0065f870	b60eccc	MC1-367	ok: sets its +0x64, the same instructions as the original
+0x0065f880	b60eccc	MC1-367	ok: returns its +0x84, the same instructions as the original
+0x006605b0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006605d0	b60eccc	MC1-367	ok: returns its +0x98, the same instructions as the original
+0x006605e0	b60eccc	MC1-367	ok: sets its +0x98, the same instructions as the original
+0x00662c80	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x006658d0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x00665960	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x00665970	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00665980	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x00668d80	b60eccc	MC1-367	ok: returns its +0x18, the same instructions as the original
+0x00668d90	b60eccc	MC1-367	ok: returns 2, the same instructions as the original
+0x00669850	b60eccc	MC1-367	ok: returns 2, the same instructions as the original
+0x0066a320	b60eccc	MC1-367	ok: returns its +0x8a4, the same instructions as the original
+0x0066a380	b60eccc	MC1-367	ok: returns its +0xc4, the same instructions as the original
+0x0066ab50	b60eccc	MC1-367	ok: returns 2, the same instructions as the original
+0x0066ab60	b60eccc	MC1-367	ok: returns 2, the same instructions as the original
+0x0066ab70	b60eccc	MC1-367	ok: returns 3, the same instructions as the original
+0x00672470	b60eccc	MC1-367	ok: returns its +0x4c0, the same instructions as the original
+0x00672900	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x00672910	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00672920	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00673150	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006746a0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006746b0	b60eccc	MC1-367	ok: returns 0.0, the same instructions as the original
+0x006746c0	b60eccc	MC1-367	ok: returns its +0x84, the same instructions as the original
+0x00675320	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x00676960	b60eccc	MC1-367	ok: returns its +0x938, the same instructions as the original
+0x00677090	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x006770a0	b60eccc	MC1-367	ok: returns 2, the same instructions as the original
+0x006770b0	b60eccc	MC1-367	ok: returns 3, the same instructions as the original
+0x006829e0	b60eccc	MC1-367	ok: returns its +0x4c0, the same instructions as the original
+0x00683940	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x00688050	b60eccc	MC1-367	ok: sets its +0x1bc, the same instructions as the original
+0x00690890	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006915b0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x00691680	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00691690	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006936e0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x006936f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00693700	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006950c0	b60eccc	MC1-367	ok: returns its +0x114, the same instructions as the original
+0x006951e0	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x006951f0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x006984a0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x00698530	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x00698540	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0069a2f0	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x0069a300	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0069c5f0	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0069c720	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x0069c730	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0069da60	b60eccc	MC1-367	ok: empty, the same instructions as the original
+0x0069dad0	b60eccc	MC1-367	ok: returns its +0x88, the same instructions as the original
+0x0069dae0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x0069daf0	b60eccc	MC1-367	ok: returns 1, the same instructions as the original
+0x006a36d0	b60eccc	MC1-367	ok: returns its +0x64, the same instructions as the original
+0x006a85d0	b60eccc	MC1-367	ok: returns its +0x4c0, the same instructions as the original
+0x007367d0	b60eccc	MC1-367	ok: returns 0, the same instructions as the original
+0x00736860	b60eccc	MC1-367	ok: returns its +0x4, the same instructions as the original
+0x00736870	b60eccc	MC1-367	ok: sets its +0x4, the same instructions as the original
+0x00736880	b60eccc	MC1-367	ok: returns its +0x8, the same instructions as the original
+0x00736890	b60eccc	MC1-367	ok: sets its +0x8, the same instructions as the original
+0x0064e200	b60eccc	MC1-367	ok: read against the instructions
+0x0064e220	b60eccc	MC1-367	ok: read against the instructions
+0x0064e290	b60eccc	MC1-367	ok: read against the instructions
+0x0064e410	b60eccc	MC1-367	ok: read against the instructions
+0x0064e580	b60eccc	MC1-367	ok: read against the instructions
+0x0064e690	b60eccc	MC1-367	ok: read against the instructions
+0x0064e6b0	b60eccc	MC1-367	ok: read against the instructions
+0x0064eb30	b60eccc	MC1-367	ok: read against the instructions
+0x0064ebf0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ec20	b60eccc	MC1-367	ok: read against the instructions
+0x0064ec70	b60eccc	MC1-367	ok: read against the instructions
+0x0064ecb0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ecc0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ecd0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ece0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ed70	b60eccc	MC1-367	ok: read against the instructions
+0x0064eda0	b60eccc	MC1-367	ok: read against the instructions
+0x0064edb0	b60eccc	MC1-367	ok: read against the instructions
+0x0064edc0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ee20	b60eccc	MC1-367	ok: read against the instructions
+0x00651b80	b60eccc	MC1-367	ok: read against the instructions
+0x006537e0	b60eccc	MC1-367	ok: read against the instructions
+0x00653830	b60eccc	MC1-367	ok: read against the instructions
+0x006583c0	b60eccc	MC1-367	ok: read against the instructions
+0x0065b7b0	b60eccc	MC1-367	ok: read against the instructions
+0x0065b940	b60eccc	MC1-367	ok: ammoWord guards the index
+0x0065b960	b60eccc	MC1-367	ok: ammoWord guards the index
+0x0065b980	b60eccc	MC1-367	ok: ammoWord guards the index
+0x0065bb00	b60eccc	MC1-367	ok: read against the instructions
+0x0065bb60	b60eccc	MC1-367	ok: read against the instructions
+0x0065bbe0	b60eccc	MC1-367	ok: FIX (A) guard on no orders
+0x0065bbf0	b60eccc	MC1-367	ok: read against the instructions
+0x0065bc00	b60eccc	MC1-367	ok: read against the instructions
+0x0065bc30	b60eccc	MC1-367	ok: read against the instructions
+0x006605c0	b60eccc	MC1-367	ok: read against the instructions
+0x00662c90	b60eccc	MC1-367	ok: read against the instructions
+0x00664670	b60eccc	MC1-367	ok: read against the instructions
+0x00665090	b60eccc	MC1-367	ok: FIX (A) guard on no manager
+0x00665200	b60eccc	MC1-367	ok: read against the instructions
+0x006654c0	b60eccc	MC1-367	ok: read against the instructions
+0x006654d0	b60eccc	MC1-367	ok: read against the instructions
+0x006658e0	b60eccc	MC1-367	ok: read against the instructions
+0x0066a310	b60eccc	MC1-367	ok: FIX (A) guard on no appearance
+0x0066a330	b60eccc	MC1-367	ok: FIX (A) guard on no orders
+0x00674680	b60eccc	MC1-367	ok: read against the instructions
+0x006768c0	b60eccc	MC1-367	ok: read against the instructions
+0x00676940	b60eccc	MC1-367	ok: read against the instructions
+0x00676950	b60eccc	MC1-367	ok: read against the instructions
+0x006854c0	b60eccc	MC1-367	ok: read against the instructions
+0x00685be0	b60eccc	MC1-367	ok: FIX (A) roster write only inside the roster
+0x00686040	b60eccc	MC1-367	ok: the original returns st0 unrounded (80 bits), the port rounds to float: the last bit
+0x006873c0	b60eccc	MC1-367	ok: read against the instructions
+0x00687570	b60eccc	MC1-367	ok: read against the instructions
+0x00687580	b60eccc	MC1-367	ok: read against the instructions
+0x00687b70	b60eccc	MC1-367	ok: read against the instructions
+0x00688040	b60eccc	MC1-367	ok: the original returns st0 unrounded (80 bits), the port rounds to float: the last bit
+0x0068c150	b60eccc	MC1-367	ok: virtual getFireRange(-2) through slot 0x2c0 (mcx.asm lacks this function; bytes 8b016afeff90c0020000c3)
+0x0068cde0	b60eccc	MC1-367	ok: FIX (A) guard on no pilot
+0x0068ce00	b60eccc	MC1-367	ok: read against the instructions
+0x00695090	b60eccc	MC1-367	ok: read against the instructions
+0x006950b0	b60eccc	MC1-367	ok: read against the instructions
+0x006984b0	b60eccc	MC1-367	ok: read against the instructions
+0x0069c600	b60eccc	MC1-367	ok: read against the instructions
+0x0069da70	b60eccc	MC1-367	ok: read against the instructions
+0x006d3ff0	b60eccc	MC1-367	ok: read against the instructions
+0x007368a0	b60eccc	MC1-367	ok: FIX (A) group index past 32
+0x0064e310	b60eccc	MC1-367	fixed: the original sets both to -1, the port left them; baseobject_block_and_vertex_are_none, its break the old empty body
+0x0064e480	b60eccc	MC1-367	ok: read against the instructions
+0x0064e4a0	b60eccc	MC1-367	ok: read against the instructions
+0x0064e4c0	b60eccc	MC1-367	ok: read against the instructions
+0x0064e5a0	b60eccc	MC1-367	ok: read against the instructions
+0x0064e720	b60eccc	MC1-367	ok: read against the instructions
+0x0064ed50	b60eccc	MC1-367	ok: read against the instructions
+0x0064ed80	b60eccc	MC1-367	ok: read against the instructions
+0x0064edd0	b60eccc	MC1-367	ok: read against the instructions
+0x0064ee30	b60eccc	MC1-367	ok: read against the instructions
+0x00651b60	b60eccc	MC1-367	ok: read against the instructions
+0x00651c30	b60eccc	MC1-367	ok: read against the instructions
+0x00651c50	b60eccc	MC1-367	ok: read against the instructions
+0x00659c10	b60eccc	MC1-367	ok: read against the instructions
+0x0065b5d0	b60eccc	MC1-367	ok: read against the instructions
+0x0065b600	b60eccc	MC1-367	ok: read against the instructions
+0x0065b630	b60eccc	MC1-367	ok: the quirk kept (it copies the velocity into its argument)
+0x0065b770	b60eccc	MC1-367	ok: FIX (A) guard on no team
+0x0065b850	b60eccc	MC1-367	ok: read against the instructions
+0x0065ba10	b60eccc	MC1-367	ok: read against the instructions
+0x0065ba70	b60eccc	MC1-367	ok: read against the instructions
+0x0065bae0	b60eccc	MC1-367	ok: read against the instructions
+0x0065bc10	b60eccc	MC1-367	ok: read against the instructions
+0x0065f820	b60eccc	MC1-367	ok: read against the instructions
+0x00661e80	b60eccc	MC1-367	ok: chunkNew is the heap-or-malloc
+0x00661eb0	b60eccc	MC1-367	ok
+0x00663d50	b60eccc	MC1-367	ok
+0x00663d80	b60eccc	MC1-367	ok
+0x00664560	b60eccc	MC1-367	ok: read against the instructions
+0x00664e70	b60eccc	MC1-367	ok: the root and the scale in double where the original keeps 80 bits: the last bit
+0x00665160	b60eccc	MC1-367	ok: read against the instructions
+0x00665530	b60eccc	MC1-367	ok: read against the instructions
+0x00665990	b60eccc	MC1-367	ok: read against the instructions
+0x0066a2e0	b60eccc	MC1-367	ok: read against the instructions
+0x0066a390	b60eccc	MC1-367	ok: FIX (A) guard on no armor
+0x0066dee0	b60eccc	MC1-367	ok: read against the instructions
+0x00673120	b60eccc	MC1-367	ok: read against the instructions
+0x00674550	b60eccc	MC1-367	ok: read against the instructions
+0x006768e0	b60eccc	MC1-367	ok: read against the instructions
+0x00676910	b60eccc	MC1-367	ok: read against the instructions
+0x00684880	b60eccc	MC1-367	ok: FIX (A) ids under 0x200 none
+0x00685460	b60eccc	MC1-367	ok
+0x00685490	b60eccc	MC1-367	ok
+0x00685c00	b60eccc	MC1-367	ok: read against the instructions
+0x006861b0	b60eccc	MC1-367	ok: read against the instructions
+0x006875a0	b60eccc	MC1-367	ok: FIX (A) list index
+0x00687a30	b60eccc	MC1-367	ok: FIX (A) list index
+0x00687b90	b60eccc	MC1-367	ok: FIX (A) list index
+0x00687d20	b60eccc	MC1-367	ok: read against the instructions
+0x00688060	b60eccc	MC1-367	ok: read against the instructions
+0x0068abc0	b60eccc	MC1-367	ok: read against the instructions
+0x0068aea0	b60eccc	MC1-367	ok: read against the instructions
+0x0068b340	b60eccc	MC1-367	ok: FIX (A) guard on no team
+0x0068b360	b60eccc	MC1-367	ok: read against the instructions
+0x0068cd80	b60eccc	MC1-367	ok: read against the instructions
+0x0068cdb0	b60eccc	MC1-367	ok: read against the instructions
+0x0068e1f0	b60eccc	MC1-367	ok: read against the instructions
+0x0068e260	b60eccc	MC1-367	ok: read against the instructions
+0x00690350	b60eccc	MC1-367	ok: read against the instructions
+0x006909e0	b60eccc	MC1-367	ok: init is the constructor's only; the port's member values (+0x40, +0x44 also 0, which init leaves)
+0x00695200	b60eccc	MC1-367	ok: read against the instructions
+0x00695220	b60eccc	MC1-367	ok: read against the instructions
+0x00695240	b60eccc	MC1-367	ok: read against the instructions
+0x00698550	b60eccc	MC1-367	ok: read against the instructions
+0x0069c740	b60eccc	MC1-367	ok: read against the instructions
+0x0069db00	b60eccc	MC1-367	ok: read against the instructions
+0x006a85e0	b60eccc	MC1-367	ok: read against the instructions
+0x006aa0d0	b60eccc	MC1-367	ok: read against the instructions
+0x006c2ae0	b60eccc	MC1-367	ok: read against the instructions
+0x0064e360	b60eccc	MC1-367	ok: read against the instructions
+0x00650cc0	b60eccc	MC1-367	ok: read against the instructions
+0x00650d20	b60eccc	MC1-367	ok: read against the instructions
+0x00651b20	b60eccc	MC1-367	ok: the constructor's stores are GameObject::init's
+0x00659bd0	b60eccc	MC1-367	ok: read against the instructions
+0x00659c40	b60eccc	MC1-367	ok: read against the instructions
+0x00659ca0	b60eccc	MC1-367	ok: read against the instructions
+0x0065b660	b60eccc	MC1-367	ok: read against the instructions
+0x0065b6d0	b60eccc	MC1-367	ok: read against the instructions
+0x0065b730	b60eccc	MC1-367	ok: FIX (A) guard on no team
+0x0065f6e0	b60eccc	MC1-367	ok: read against the instructions
+0x00660560	b60eccc	MC1-367	ok: read against the instructions
+0x00661d80	b60eccc	MC1-367	ok: read against the instructions
+0x006650a0	b60eccc	MC1-367	ok: FIX (A) guard on no contact manager; the object map through its hook
+0x00665220	b60eccc	MC1-367	ok: read against the instructions
+0x00665260	b60eccc	MC1-367	ok: read against the instructions
+0x006652b0	b60eccc	MC1-367	ok: read against the instructions
+0x006652f0	b60eccc	MC1-367	ok: read against the instructions
+0x00665340	b60eccc	MC1-367	ok: read against the instructions
+0x006654e0	b60eccc	MC1-367	fixed: a NaN tonnage is light, as the x87 compare (C0 set when unordered); the port said assault; mech_class_of_a_nan_tonnage_is_light, its break the old compare
+0x0066a340	b60eccc	MC1-367	ok: read against the instructions
+0x0066a3b0	b60eccc	MC1-367	ok: FIX (A) no armor; a NaN cost spends, as the original
+0x00671960	b60eccc	MC1-367	ok: read against the instructions
+0x00683d80	b60eccc	MC1-367	ok: MC1-364
+0x00685d80	b60eccc	MC1-367	ok: read against the instructions
+0x00687290	b60eccc	MC1-367	ok: read against the instructions
+0x006873d0	b60eccc	MC1-367	ok: the compare's NaN sense kept (!(>=)); FIX (A) no pilot
+0x006874f0	b60eccc	MC1-367	ok: read against the instructions
+0x00687530	b60eccc	MC1-367	ok: FIX (A) no pilot
+0x00687710	b60eccc	MC1-367	ok: FIX (A) list index; the copy capped at the list's 0x80
+0x00687a50	b60eccc	MC1-367	ok: FIX (A) returns after the Fatal
+0x00687b30	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687bb0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687c00	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687c50	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687fa0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687ff0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x0068aed0	b60eccc	MC1-367	ok: FIX (A) no position; the switch's cases match its byte table at 0x68af20
+0x0068b7d0	b60eccc	MC1-367	ok: read against the instructions
+0x0068c160	b60eccc	MC1-367	ok: read against the instructions
+0x0068c1a0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x0068c1e0	b60eccc	MC1-367	ok: x87BelowOrEqual is the compare (test ah, 0x41)
+0x0068c230	b60eccc	MC1-367	ok: read against the instructions
+0x0068c270	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x0068c4f0	b60eccc	MC1-367	ok: read against the instructions
+0x0068ceb0	b60eccc	MC1-367	ok: read against the instructions
+0x0068e220	b60eccc	MC1-367	ok: read against the instructions
+0x006903e0	b60eccc	MC1-367	ok: read against the instructions
+0x006904c0	b60eccc	MC1-367	ok: read against the instructions
+0x00690630	b60eccc	MC1-367	ok: read against the instructions
+0x00690780	b60eccc	MC1-367	ok: every store matches the port's member value (compared field by field); the fields init leaves are 0 in the port and set by the type's file
+0x006908e0	b60eccc	MC1-367	ok: every store matches the port's member value (compared field by field); the fields init leaves are 0 in the port and set by the type's file
+0x00690a80	b60eccc	MC1-367	ok: every store matches the port's member value (compared field by field); the fields init leaves are 0 in the port and set by the type's file
+0x00690b10	b60eccc	MC1-367	ok: every store matches the port's member value (compared field by field); the fields init leaves are 0 in the port and set by the type's file
+0x006915c0	b60eccc	MC1-367	ok: read against the instructions
+0x00691620	b60eccc	MC1-367	ok: read against the instructions
+0x006916a0	b60eccc	MC1-367	ok: compiler-made (the deleting destructor; destroy, then the bases')
+0x006950d0	b60eccc	MC1-367	ok: read against the instructions
+0x00695120	b60eccc	MC1-367	ok: read against the instructions
+0x00695180	b60eccc	MC1-367	ok: read against the instructions
+0x006952d0	b60eccc	MC1-367	ok: compiler-made
+0x00698570	b60eccc	MC1-367	ok: compiler-made
+0x0069a1e0	b60eccc	MC1-367	ok: read against the instructions
+0x0069a230	b60eccc	MC1-367	ok: read against the instructions
+0x0069a290	b60eccc	MC1-367	ok: read against the instructions
+0x0069c610	b60eccc	MC1-367	ok: read against the instructions
+0x0069c660	b60eccc	MC1-367	ok: read against the instructions
+0x0069c6c0	b60eccc	MC1-367	ok: read against the instructions
+0x0069da80	b60eccc	MC1-367	ok: read against the instructions
+0x0069db20	b60eccc	MC1-367	ok: compiler-made
+0x006a8130	b60eccc	MC1-367	ok: read against the instructions
+0x00737b50	b60eccc	MC1-367	ok: read against the instructions
+0x00737b90	b60eccc	MC1-367	ok: read against the instructions
+0x0064e5e0	b60eccc	MC1-367	ok: read against the instructions
+0x0064eaa0	b60eccc	MC1-367	ok: read against the instructions
+0x00651b90	b60eccc	MC1-367	ok: read against the instructions
+0x0065f5e0	b60eccc	MC1-367	ok: read against the instructions
+0x0065f660	b60eccc	MC1-367	ok: read against the instructions
+0x00662e60	b60eccc	MC1-367	ok: read against the instructions
+0x006630e0	b60eccc	MC1-367	ok: read against the instructions
+0x00663e80	b60eccc	MC1-367	ok: read against the instructions
+0x00664ea0	b60eccc	MC1-367	ok: read against the instructions
+0x006650f0	b60eccc	MC1-367	ok: read against the instructions
+0x00665190	b60eccc	MC1-367	ok: FIX (A) no contact manager
+0x006656c0	b60eccc	MC1-367	ok: 9 cells (0x7dd0dc to 0x7dd100); FIX (A) off the map
+0x00665760	b60eccc	MC1-367	ok: as clearLineOfFire
+0x006658f0	b60eccc	MC1-367	ok: read against the instructions
+0x00673160	b60eccc	MC1-367	ok: compiler-made, destroy inlined (+0xa4 freed), then the two watchers
+0x00686940	b60eccc	MC1-367	ok: read against the instructions
+0x006869e0	b60eccc	MC1-367	ok: read against the instructions
+0x006875c0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687ab0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x00687c90	b60eccc	MC1-367	ok: read against the instructions
+0x00687ea0	b60eccc	MC1-367	ok: the NaN and the 80-bit first compare kept (test ah, 0x41: a NaN is class 4); last bit
+0x00687f40	b60eccc	MC1-367	ok: read against the instructions
+0x006895e0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x0068ae10	b60eccc	MC1-367	ok: the yield compare's NaN sense kept; BattleMech::isJumping(nullptr) is +0x8b4; FIX (A) no pilot
+0x0068b390	b60eccc	MC1-367	ok: the four compares as test ah, 0x1
+0x0068b760	b60eccc	MC1-367	ok: read against the instructions
+0x0068c2b0	b60eccc	MC1-367	ok: FIX (A) guards; the rest as the original
+0x0068ce20	b60eccc	MC1-367	ok: the name's length less 1 plus the interface name's plus 1, as the port's sum; 8 locations; FIX (A) no interface name
+0x0068e290	b60eccc	MC1-367	ok: read against the instructions
+0x00690550	b60eccc	MC1-367	ok: every store matches the port's member value (compared field by field)
+0x00695260	b60eccc	MC1-367	ok: test ah, 0x41 as the port's >
+0x006984c0	b60eccc	MC1-367	ok: read against the instructions
+0x0068c090	b60eccc	MC1-367	ok: FIX (A) guards on -2
+0x00687d40	b60eccc	MC1-367	ok: FIX (A) guards
+0x00687df0	b60eccc	MC1-367	ok: FIX (A) guards; the other side's flags
+0x00673070	b60eccc	MC1-367	ok: GameObject::init's stores (class 9) and the shot's fields at +0xa8
+0x00661dd0	b60eccc	MC1-367	ok: snapAngle as the compares; isServer is MPlayer's +0x2e8
+0x00686a50	b60eccc	MC1-367	ok: the lift unrounded (double), as the original
+0x00663fd0	b60eccc	MC1-367	ok: angleQuarter as the compares
+0x00687430	b60eccc	MC1-367	ok: FIX (A) no team
+0x006641e0	b60eccc	MC1-367	ok: the fields and shifts as the original
+0x00664f10	b60eccc	MC1-367	fixed: the 10-meter lift rounded to a float before the add (the original keeps it 80-bit: 1 ulp off at 3.34 units a meter); gameobject_line_lift_is_not_rounded, its break the float lift
+0x00664fd0	b60eccc	MC1-367	fixed: as lineOfSight (0x00664f10)
+0x0068b420	b60eccc	MC1-367	ok: the null-list guard now marked FIX (A) and listed in docs/fixes.md
+0x00663db0	b60eccc	MC1-367	ok: angleQuarter as the compares
+0x00664490	b60eccc	MC1-367	ok: the fields in the original's order; a NaN damage is equal, as test C3
+0x00687630	b60eccc	MC1-367	ok: FIX (A) guards; the chunk's defaults (+0x20 -1) as the original's
+0x00663ef0	b60eccc	MC1-367	ok
+0x006872e0	b60eccc	MC1-367	ok
+0x00663000	b60eccc	MC1-367	ok: angleQuarter as the compares
+0x0068c310	b60eccc	MC1-367	ok: movsx counts; a destroyed arm skips its armor too; NaN senses kept
+0x00663140	b60eccc	MC1-367	ok: each case's shifts; the default skips the shift
+0x006857e0	b60eccc	MC1-367	ok: DebugStatusChunk through its hook
+0x00664580	b60eccc	MC1-367	fixed: the block's product rounded to a float before the floor (the original keeps it 80-bit: a 25-vertex block's 25 * float(1/25) floors to 0, not 1); gameobject_block_number_product_is_not_rounded, its break the float product
+0x0068c3f0	b60eccc	MC1-367	ok
+0x00662f00	b60eccc	MC1-367	ok: angleQuarter as the compares
+0x0068b660	b60eccc	MC1-367	ok: its null guards now marked FIX (A) and listed in docs/fixes.md
+0x0068b950	b60eccc	MC1-367	ok: FIX (A) guards; the compares' NaN senses kept; last bit
+0x0068bf70	b60eccc	MC1-367	ok: the three compares' NaN senses (0x41, 0x1, 0x41) kept
+0x0068b820	b60eccc	MC1-367	ok: the sum's adds exact in double; the half compare's NaN sense kept; FIX (A) no pilot
+0x006854d0	b60eccc	MC1-367	ok: the shifts as the original; the target checks in checkChunkTarget
+0x00664090	b60eccc	MC1-367	ok: the round-error Assert passes a NaN; form 10 is -4; FIX (A) master list
+0x00686b10	b60eccc	MC1-367	fixed: the interface and combat codes' range checks were signed; the original's (ja) are unsigned, so a negative code is Fatal too; mover_negative_event_code_is_fatal, its break the signed check
+0x00664690	b60eccc	MC1-367	ok: FIX (A) no type, a null object
+0x00665380	b60eccc	MC1-367	fixed: the height less the camera's left unrounded; the original stores it as a float (0x665424); onscreen_height_difference_is_a_float, its break the unrounded term
+0x00663400	b60eccc	MC1-367	ok: the fields in the original's order
+0x00685c30	b60eccc	MC1-367	fixed: a NaN x or y passed as on the map; the original's compares (C0) put a NaN y on the far edge and fail a NaN x on the diamond, both telling the type; mover_nan_position_is_off_the_map, its breaks the y compare and the two lower diamond compares
+0x0068cc30	b60eccc	MC1-367	ok: FIX (A) no home team; the salvage through its hooks
+0x0068b4f0	b60eccc	MC1-367	ok: the arc compares' NaN senses kept; the angle's last bit; null guards now marked FIX (A)
+0x00665550	b60eccc	MC1-367	ok: the two lists, Marines skipped on the Clan's; the distance's last bit
+0x0068cab0	b60eccc	MC1-367	ok: FIX (A) guards; the blast's int product exact
+0x00685630	b60eccc	MC1-367	ok: the fields and the part numbers as the original
+0x00661be0	b60eccc	MC1-367	ok: the difficulty's two cases; the range Assert fails a NaN (C0), as the port's
+0x00685e80	b60eccc	MC1-367	ok: the magnitude unrounded (C3 skip, a NaN too), the cross's z a float, C0 for the sign; last bit
+0x00662ca0	b60eccc	MC1-367	ok: the quarters' compares (a NaN is 1) and the six Assert strings as the exe's
+0x00663230	b60eccc	MC1-367	ok: each type's fields and missile counts as the original
+0x006642a0	b60eccc	MC1-367	ok: the fields and Asserts as the original; FIX (A) roster bound
+0x0068af40	b60eccc	MC1-367	ok: the cell tests, the placement (exact in double) and the lock around it; FIX (A) guards
+0x0068ba50	b60eccc	MC1-367	ok: the 100-type table; FIX (A) guards
+0x006647d0	b60eccc	MC1-367	ok: as Mover::relFacingTo from the world's axes; last bit
+0x0068abf0	b60eccc	MC1-367	ok: FIX (A) the ten records; the rest as the original
+0x0068b110	b60eccc	MC1-367	fixed: its elemental jump test (pathJump, shared with calcEscapePath and the other calcMovePath) let a NaN target distance jump; the original (C0) counts it near; elemental_path_nan_target_distance_no_jump, its break the plain <
+0x0068c540	b60eccc	MC1-367	fixed: the chances cast with int32_t(), not __ftol (3e9 saturates instead of wrapping); mover_sort_weapons_chance_wraps, its break the plain cast
+0x006861e0	b60eccc	MC1-367	ok: the frees in the original's order; FIX (A) guards and the old teams' trackers
+0x00689360	b60eccc	MC1-367	fixed: pathJump's elemental compare (C0: a NaN distance counts as near); elemental_path_nan_target_distance_no_jump
+0x00688090	b60eccc	MC1-367	fixed: the zero tests (C3) and the walk's compare (C0) took a NaN the other way; with a NaN height the walk now goes on, FIX (A) stops one with no end off the map; mover_offset_goal_nan_senses, its breaks the step test and the walk compare (the length test is masked by the step test)
+0x00687760	b60eccc	MC1-367	ok: the chunk fields, the four target kinds and the entry angles as the original; FIX (A) guards
+0x006858c0	b60eccc	MC1-367	ok: every store's value matches (the status and move chunks' inits cover 0x1e4 to 0x264)
+0x0068c770	b60eccc	MC1-367	ok: every compare's NaN sense through the x87 helpers; the aim switch's fall-throughs; FIX (A) no pilot, home team or target
+0x0068bc40	b60eccc	MC1-367	ok: the compares' NaN senses, the two rating passes and the tie walk; FIX (A) guards
+0x00686430	b60eccc	MC1-367	fixed: the zero tests (C3) and the walk's compare (C0) took a NaN the other way (a NaN distance walked to the far end instead of answering the mover's own x and y at height 0); relative_position_nan_distance_is_the_object, its break the step test (the walk then never ends: killed); the length test and the walk compare are masked
+0x00664a60	b60eccc	MC1-367	fixed: as Mover::relativePosition (the same three compares); relative_position_nan_distance_is_the_object, its break the step test (never ends: killed)
+0x00686ca0	b60eccc	MC1-367	fixed: the jump-range compare (0x41) dropped the jump on a NaN; the original keeps it; mover_jump_order_nan_range_is_carried_out, its break the old compare
+0x0068a170	b60eccc	MC1-367	ok: the nine cells as the original's written-out cases (a row or column other than 0 or 1 as 2)
+0x00689650	b60eccc	MC1-367	ok: the nine cells as the original's written-out cases; radius 1's bit as getCellPathLocked
+0x00688310	b60eccc	MC1-367	ok: the four compares' NaN senses (len <= 0 or NaN returns; -1 or NaN radius 2), the boxes, the diamond and the picks
+0x00688f60	b60eccc	MC1-367	fixed: pathJump's elemental compare (C0), as 0x0068b110; the rest ok (both branches reset cost and offsets; type 1's goal cell to a local)
+0x00683e00	b60eccc	MC1-367	ok: the reads in the original's order and their fallbacks (the trail length read twice, the cluster sizes overwritten), the refit table's layout
+0x006848a0	b60eccc	MC1-367	ok: read against the decompile; diff_wchunk compares the dump's text; FIX (A) no first chunk
+0x00661ee0	b60eccc	MC1-367	ok: read against the decompile; diff_wchunk compares the dump's text; FIX (A) no first chunk
+0x00663550	b60eccc	MC1-367	ok: read against the decompile; diff_wchunk compares the dump's text

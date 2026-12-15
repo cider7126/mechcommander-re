@@ -428,11 +428,8 @@ void Mover::setPosition(const vector_3d& newPosition) {
   bool outside = false;
   if (p.x < -half) p.x = float(-half), outside = true;
   if (p.x > half) p.x = float(half), outside = true;
-  if (p.y < -half) {
-    p.y = float(-half), outside = true;
-  } else if (p.y > half) {
-    p.y = float(half), outside = true;
-  }
+  if (p.y < -half) p.y = float(-half), outside = true;
+  if (!(p.y <= half)) p.y = float(half), outside = true;  // 0x685c8c (x87 C0: a NaN too)
   if (!outside) {
     const double lim = double(Terrain::verticesBlockSide * Terrain::blocksMapSide) *
                            double(Terrain::metersPerVertex) * double(0.5f) -
@@ -440,7 +437,7 @@ void Mover::setPosition(const vector_3d& newPosition) {
     const double diff = double(p.y) - double(p.x);
     const float sum = float(double(p.x) + double(p.y));
     const float negLim = float(-lim);
-    outside = diff > lim || diff < negLim || sum > lim || sum < negLim;
+    outside = diff > lim || !(diff >= negLim) || sum > lim || !(sum >= negLim);  // 0x685ced, 0x685d1a: C0
   }
   if (outside && checkMapEdge != 0) {
     // FIX (A): no type to tell (the original reads its vtable through null).
@@ -740,7 +737,7 @@ void StatusChunk::operator delete(void* p) noexcept { chunkBlockDelete(p); }
 int32_t Mover::handleEvent(ObjectEvent* event) {
   switch (event->type) {
     case 0:  // 0x686bb6
-      if (event->value > 0x1f) {
+      if (uint32_t(event->value) > 0x1f) {  // 0x686bbc: ja
         Fatal(2, " Bad ObjectEvent GUI Code ", nullptr);  // 0x686c25
         return 0;
       }
@@ -766,7 +763,7 @@ int32_t Mover::handleEvent(ObjectEvent* event) {
       if (event->value != 6 && event->value != 7) Fatal(0, " Bad ObjectEvent Message Code ", nullptr);
       return 0;
     case 2:  // 0x686b60
-      if (event->value > 8) Fatal(3, " Bad ObjectEvent Combat Code ", nullptr);
+      if (uint32_t(event->value) > 8) Fatal(3, " Bad ObjectEvent Combat Code ", nullptr);
       return 0;
     default: {
       char message[0x100];
@@ -859,7 +856,7 @@ int32_t Mover::getWeaponsReady(int32_t* list, int32_t count) {
     }
     return found;
   }
-  if (count <= 0 || list == nullptr) return 0;
+  if (count <= 0 || list == nullptr) return 0;  // FIX (A): no list (the original reads through null)
   for (int32_t i = 0; i < count; ++i) {  // 0x68b499
     const int32_t weapon = list[i];
     if (isWeaponReady(weapon) != 0) list[found++] = weapon;
@@ -870,6 +867,7 @@ int32_t Mover::getWeaponsReady(int32_t* list, int32_t count) {
 // MCX.EXE 2.99.7.2601 @ 0x0068b4f0 ?getWeaponsLocked@Mover@@UAEJPAJJ@Z (Mover::getWeaponsLocked)
 // A weapon is locked when its lock angle lies within the fire arc, either side.
 int32_t Mover::getWeaponsLocked(int32_t* list, int32_t count) {
+  // FIX (A): no pilot, or no list: docs/fixes.md (getWeaponsReady).
   GameObject* const target = pilot != nullptr ? pilot->getLastTarget() : nullptr;  // 0x68b501
   if (target == nullptr) return -2;
   const vector_3d goal = target->getPosition();  // 0x68b520
@@ -901,6 +899,7 @@ int32_t Mover::getWeaponsLocked(int32_t* list, int32_t count) {
 // MCX.EXE 2.99.7.2601 @ 0x0068b660 ?getWeaponsInRange@Mover@@UAEJPAJJM@Z (Mover::getWeaponsInRange)
 // The distance argument isn't read: the last target's own (distanceFrom, +0xd8).
 int32_t Mover::getWeaponsInRange(int32_t* list, int32_t count, float) {
+  // FIX (A): no pilot, or no list (the original reads and writes through null): docs/fixes.md (getWeaponsReady).
   GameObject* const target = pilot != nullptr ? pilot->getLastTarget() : nullptr;  // 0x68b66f
   if (target == nullptr) return -2;
   const vector_3d where = target->getPosition();  // 0x68b690
@@ -977,7 +976,7 @@ int32_t Mover::sortWeapons(int32_t* list, int32_t* chances, int32_t count, int32
   }
   for (int32_t i = 0; i < used && i < sortList->maxSize; ++i) {  // 0x68c660
     list[i] = sortList->list[i].id;
-    chances[i] = int32_t(sortList->list[i].value);  // 0x760258 __ftol
+    chances[i] = crt_ftol(sortList->list[i].value);  // 0x760258 __ftol
   }
   return 0;
 }
@@ -1026,14 +1025,15 @@ vector_3d Mover::relativePosition(float angle, float distance, uint32_t flags) {
   float dirY = float(double(start.y) - double(goal.y));
   const float length = float(std::sqrt(double(dirY) * dirY + double(dirX) * dirX));
   double unitX = dirX;  // x's quotient stays on the x87 stack, unrounded
-  if (length != 0.0f) {
+  if (length < 0.0f || length > 0.0f) {  // 0x6865ed: C3 skips it, a NaN too
     unitX = double(dirX) / length;
     dirY = float(double(dirY) / length);
   }
   const float step = float(double(Terrain::metersPerVertex) * double(0.33333334f) * 0.5);
   const float stepX = float(unitX * step);
   const float stepY = float(double(dirY) * step);
-  if (std::sqrt(double(stepY) * stepY + double(stepX) * stepX) == 0.0) return {x0, y0, 0.0f};
+  const double stepLength = std::sqrt(double(stepY) * stepY + double(stepX) * stepX);
+  if (!(stepLength < 0.0 || stepLength > 0.0)) return {x0, y0, 0.0f};  // 0x68663c: C3, a NaN too
   const float totalX = start.x - goal.x, totalY = start.y - goal.y;
   const float total = float(std::sqrt(double(totalY) * totalY + double(totalX) * totalX));
   vector_2d cur = goal, prev = goal;
@@ -1044,7 +1044,7 @@ vector_3d Mover::relativePosition(float angle, float distance, uint32_t flags) {
     return GameMap->cellAt(tileRow, tileCol).getCellPassable(cellRow, cellCol);
   };
   uint32_t set = lineBit(cur);
-  while ((toward ? set != 0 : set == 0) && walked < total) {
+  while ((toward ? set != 0 : set == 0) && !(walked >= total)) {  // 0x686721, 0x6867fa: C0
     prev = cur;
     cur = {float(double(stepX) + cur.x), float(double(stepY) + cur.y)};
     const double dx = double(cur.x) - goal.x, dy = double(cur.y) - goal.y;
@@ -1890,7 +1890,7 @@ int32_t Mover::handleTacticalOrder(TacticalOrder order, int32_t priority, int32_
         if (target->getTeam() == getTeam()) canJump = 0;  // vt +0x68, 0x686dd0
       }
       const float range = getJumpRange(nullptr, nullptr);  // vt +0x340, 0x686de3
-      if (x87Below(double(range), double(distanceFrom(order.getWayPoint(0))))) canJump = 0;  // vt +0xd8, 0x686e05
+      if (double(distanceFrom(order.getWayPoint(0))) > double(range)) canJump = 0;  // vt +0xd8, 0x686e0a: 0x41, a NaN keeps it
       bool blocked = false;
       if (objectClass == 2 && GameMap != nullptr) {  // 0x686e16. FIX (A): no map
         int32_t tileRow, tileCol, cellRow, cellCol;
@@ -2199,14 +2199,15 @@ int32_t Mover::calcOffsetMoveGoal(vector_3d start, vector_3d goal, vector_3d& re
   const double len = std::sqrt(double(dy) * double(dy) + double(dx) * double(dx));
   float ux = dx;
   double uy = dy;
-  if (len != 0.0) {
+  if (len < 0.0 || len > 0.0) {  // 0x6880e1: C3 skips it, a NaN too
     ux = float(double(dx) / len);
     uy = double(dy) / len;  // (left on the x87 stack, unrounded)
   }
   const double half = double(Terrain::metersPerVertexDivMAPCELL_DIM) * 0.5;
   const float stepX = float(double(ux) * half);
   const float stepY = float(uy * half);
-  if (std::sqrt(double(stepY) * double(stepY) + double(stepX) * double(stepX)) == 0.0) {
+  const double stepLength = std::sqrt(double(stepY) * double(stepY) + double(stepX) * double(stepX));
+  if (!(stepLength < 0.0 || stepLength > 0.0)) {  // 0x68812d: C3, a NaN too
     result = start;
     return 0;
   }
@@ -2214,15 +2215,21 @@ int32_t Mover::calcOffsetMoveGoal(vector_3d start, vector_3d goal, vector_3d& re
                       float(double(goal.z) - double(start.z))};
   const float maxDist = float(magnitude(way));
   float curX = goal.x, curY = goal.y;
-  auto passableAt = [](float x, float y) {
+  bool offMap = false;
+  auto passableAt = [&offMap](float x, float y) {
     int32_t row = 0, col = 0, cellRow = 0, cellCol = 0;
     GameMap->worldToMapPos(vector_3d{x, y, 0.0f}, row, col, cellRow, cellCol);
+    const int64_t at = int64_t(GameMap->width) * row + col;
+    offMap = at < 0 || at >= int64_t(GameMap->width) * GameMap->height;
     return GameMap->cellAt(row, col).getCellPassable(cellRow, cellCol);  // FIX (A) off the map's memory
   };
   double dist = 0.0;
   if (passableAt(curX, curY) == 0) {
-    while (dist < double(maxDist)) {
+    while (!(dist >= double(maxDist))) {  // 0x68820a: C0, a NaN too
       const uint32_t passable = passableAt(curX, curY);
+      // FIX (A): with no end to the walk (a NaN or infinite distance), off the map: stop (the original reads on
+      // past the map's memory until a word there says passable).
+      if (offMap && !std::isfinite(maxDist)) break;
       curX = float(double(stepX) + double(curX));
       curY = float(double(stepY) + double(curY));
       const double ex = double(curX) - double(start.x), ey = double(curY) - double(start.y);
@@ -2437,7 +2444,8 @@ void pathJump(Mover* m, int32_t& jumpCost, int32_t& offsets) {
   if (m->objectClass != 4) return;
   GameObject* target =
       m->pilot != nullptr ? m->pilot->getLastTarget() : nullptr;
-  if (target != nullptr && m->distanceFrom(target->getPosition()) < ElementalTargetNoJumpDistance) {
+  // 0x6890c1, 0x68925c, 0x6894c9, 0x68b241: C0, a NaN distance counts as near
+  if (target != nullptr && x87Below(double(m->distanceFrom(target->getPosition())), double(ElementalTargetNoJumpDistance))) {
     jumpCost = 0, offsets = 8;
     return;
   }

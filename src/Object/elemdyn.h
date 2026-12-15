@@ -12,8 +12,8 @@ class ElementalDynamicsType : public DynamicsType {
   int32_t init(FitIniFile* dynamicsFile) override;
   // MCX.EXE 2.99.7.2601 @ 0x0065a510 ?destroy@ElementalDynamicsType@@UAEXXZ (ElementalDynamicsType::destroy)
   void destroy() override {}
-  // MCX.EXE 2.99.7.2601 @ 0x0065abf0 ?getDynamicsTypeClass@ElementalDynamicsType@@UAEKXZ (ElementalDynamicsType::getDynamicsTypeClass)
   Dynamics* createInstance() override;
+  // MCX.EXE 2.99.7.2601 @ 0x0065abf0 ?getDynamicsTypeClass@ElementalDynamicsType@@UAEKXZ (ElementalDynamicsType::getDynamicsTypeClass)
   uint32_t getDynamicsTypeClass() override { return 3; }
 };
 

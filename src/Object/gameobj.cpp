@@ -102,7 +102,10 @@ void BaseObject::setPartId(int32_t id) { partId = id; }
 // MCX.EXE 2.99.7.2601 @ 0x0064e300 ?handleStaticCollision@BaseObject@@UAEXXZ (BaseObject::handleStaticCollision)
 void BaseObject::handleStaticCollision() {}
 // MCX.EXE 2.99.7.2601 @ 0x0064e310 ?getBlockAndVertexNumber@BaseObject@@UAEXAAJ0@Z (BaseObject::getBlockAndVertexNumber)
-void BaseObject::getBlockAndVertexNumber(int32_t&, int32_t&) {}
+void BaseObject::getBlockAndVertexNumber(int32_t& block, int32_t& vertex) {
+  block = -1;
+  vertex = -1;
+}
 
 // ---- GameObject
 
@@ -160,10 +163,10 @@ int32_t GameObject::getUseMe() { return 0; }
 void GameObject::getBlockAndVertexNumber(int32_t& block, int32_t& vertex) {
   Assert(Terrain::metersPerVertex == 128.0f, 0, " Optimizations now broken ");
   const int32_t col = (int32_t(int16_t(crt_ftol(std::floor(double(position.x))))) >> 7) + Terrain::verticesMapSide;
-  const int32_t blockCol = int16_t(crt_ftol(std::floor(double(float(col) * Terrain::OneOververticesBlockSide))));
+  const int32_t blockCol = int16_t(crt_ftol(std::floor(double(col) * double(Terrain::OneOververticesBlockSide))));  // 0x6645db: not rounded
   const int32_t row =
       Terrain::verticesMapSide - (int32_t(int16_t(crt_ftol(std::floor(double(position.y))))) >> 7) - 1;
-  const int32_t blockRow = int16_t(crt_ftol(std::floor(double(float(row) * Terrain::OneOververticesBlockSide))));
+  const int32_t blockRow = int16_t(crt_ftol(std::floor(double(row) * double(Terrain::OneOververticesBlockSide))));
   block = Terrain::blocksMapSide * blockRow + blockCol;
   vertex = (row - Terrain::verticesBlockSide * blockRow - blockCol) * Terrain::verticesBlockSide + col;
 }
@@ -212,14 +215,15 @@ vector_3d GameObject::relativePosition(float angle, float distance, uint32_t fla
   float dirX = start.x - goal.x;
   float dirY = start.y - goal.y;
   const float length = float(std::sqrt(double(dirY) * dirY + double(dirX) * dirX));
-  if (length != 0.0f) {
+  if (length < 0.0f || length > 0.0f) {  // 0x664b21: C3 skips it, a NaN too
     dirX = float(double(dirX) / length);
     dirY = float(double(dirY) / length);
   }
   const float step = float(double(float(double(Terrain::metersPerVertex) * double(0.33333334f))) * 0.5);
   const float stepX = float(double(dirX) * step);
   const float stepY = float(double(dirY) * step);
-  if (std::sqrt(double(stepY) * stepY + double(stepX) * stepX) == 0.0) return {x0, y0, 0.0f};
+  const double stepLength = std::sqrt(double(stepY) * stepY + double(stepX) * stepX);
+  if (!(stepLength < 0.0 || stepLength > 0.0)) return {x0, y0, 0.0f};  // 0x664b70: C3, a NaN too
   const float totalX = start.x - goal.x, totalY = start.y - goal.y;
   const float total = float(std::sqrt(double(totalY) * totalY + double(totalX) * totalX));
   vector_2d cur = goal, prev = goal;
@@ -231,7 +235,7 @@ vector_3d GameObject::relativePosition(float angle, float distance, uint32_t fla
     return (GameMap->cellAt(tileRow, tileCol).word0 & (0x4000u << (bit & 31))) >> ((bit + 0xe) & 31);
   };
   uint32_t set = lineBit(cur);
-  while ((toward ? set != 0 : set == 0) && walked < total) {
+  while ((toward ? set != 0 : set == 0) && !(walked >= total)) {  // 0x664c68, 0x664d3b: C0
     prev = cur;
     cur = {float(double(stepX) + cur.x), float(double(stepY) + cur.y)};
     const double dx = double(cur.x) - goal.x, dy = double(cur.y) - goal.y;
@@ -314,10 +318,10 @@ int32_t scenarioMapLineOfFire(vector_3d from, vector_3d to) {
 // MCX.EXE 2.99.7.2601 @ 0x00664f10 ?lineOfSight@GameObject@@UAEHPAV1@@Z (GameObject::lineOfSight)
 // From 10 meters above this object to 10 meters above the target, both out of the way (setUseMe 0) meanwhile.
 int32_t GameObject::lineOfSight(GameObject* target) {
-  const float lift = float(double(worldUnitsPerMeter) * 10.0);
-  const vector_3d from{position.x, position.y, float(double(lift) + position.z)};
+  const double lift = double(worldUnitsPerMeter) * 10.0;  // 0x664f1c: not rounded
+  const vector_3d from{position.x, position.y, float(lift + position.z)};
   const vector_3d there = target->getPosition();
-  const vector_3d to{there.x, there.y, float(double(lift) + there.z)};
+  const vector_3d to{there.x, there.y, float(double(worldUnitsPerMeter) * 10.0 + there.z)};
   setUseMe(0);
   target->setUseMe(0);
   const int32_t clear = gameObjectHooks.mapLineOfSight ? gameObjectHooks.mapLineOfSight(from, to) : 1;
@@ -338,10 +342,10 @@ int32_t GameObject::lineOfSight(vector_3d target) {
 
 // MCX.EXE 2.99.7.2601 @ 0x00664fd0 ?lineOfFire@GameObject@@UAEHPAV1@@Z (GameObject::lineOfFire)
 int32_t GameObject::lineOfFire(GameObject* target) {
-  const float lift = float(double(worldUnitsPerMeter) * 10.0);
-  const vector_3d from{position.x, position.y, float(double(lift) + position.z)};
+  const double lift = double(worldUnitsPerMeter) * 10.0;  // 0x664fdc: not rounded
+  const vector_3d from{position.x, position.y, float(lift + position.z)};
   const vector_3d there = target->getPosition();
-  const vector_3d to{there.x, there.y, float(double(lift) + there.z)};
+  const vector_3d to{there.x, there.y, float(double(worldUnitsPerMeter) * 10.0 + there.z)};
   setUseMe(0);
   target->setUseMe(0);
   const int32_t clear = gameObjectHooks.mapLineOfFire ? gameObjectHooks.mapLineOfFire(from, to) : 1;
@@ -466,9 +470,8 @@ int32_t GameObject::isRevealed() { return 0; }
 
 // MCX.EXE 2.99.7.2601 @ 0x00665550 ?getCaptureBlocker@GameObject@@UAEPAV1@J@Z (GameObject::getCaptureBlocker)
 // The first mech or vehicle (classes 2, 3, 4, 8) of the other side within BlockCaptureRange of this object that
-// can block (a mover's +0x119), isn't destroyed or disabled and is awake; for alignment 1 the Inner Sphere's are
-// looked through... no: alignment 1 looks through the Clan's list, and skips Marines (isMarine); any other looks
-// through the Inner Sphere's, Marines included.
+// has weapons (a mover's +0x119), isn't destroyed or disabled and is awake: alignment 1 looks through the Clan's list
+// and skips Marines (isMarine); any other looks through the Inner Sphere's, Marines included.
 GameObject* GameObject::getCaptureBlocker(int32_t forAlignment) {
   ObjectQueueNode* list = forAlignment == 1 ? clanMechList : innerSphereMechList;
   for (BaseObject* b = list->head; b != nullptr; b = b->queueNext) {
@@ -659,7 +662,7 @@ int32_t BigGameObject::onScreen() {
   const float x = float(double(dx) * camera->projCos + double(dy) * camera->projCos + camera->halfWidth);
   screenPos.x = x;
   const float y = float(double(dx) * camera->projSin + camera->halfHeight - double(dy) * camera->projSin -
-                        double(scale) * (double(zScale) * position.z - camera->position.z));
+                        double(scale) * double(float(zScale * position.z - camera->position.z)));  // 0x665424
   screenPos.y = y;
   if (x >= 0.0f && y >= 0.0f && x <= camera->width && y <= camera->height) {
     windowsVisible = events.turn;
@@ -765,9 +768,9 @@ int32_t BigGameObject::isBuilding() { return objectClass == 0x10 || objectClass 
 // assault.
 MechClass BigGameObject::getMechClass() {
   if (objectClass != 2) return MECH_CLASS_NONE;
-  if (tonnage < MechClassWeights[1]) return MECH_CLASS_LIGHT;
-  if (tonnage < MechClassWeights[2]) return MECH_CLASS_MEDIUM;
-  return tonnage < MechClassWeights[3] ? MECH_CLASS_HEAVY : MECH_CLASS_ASSAULT;
+  if (!(tonnage >= MechClassWeights[1])) return MECH_CLASS_LIGHT;  // 0x6654f2 (x87 C0)
+  if (!(tonnage >= MechClassWeights[2])) return MECH_CLASS_MEDIUM;
+  return !(tonnage >= MechClassWeights[3]) ? MECH_CLASS_HEAVY : MECH_CLASS_ASSAULT;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0064ed00 ?inTransport@BigGameObject@@UAEHXZ (BigGameObject::inTransport)
