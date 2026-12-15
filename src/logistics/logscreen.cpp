@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "Lib/Cident.h"
+#include "crt/x87cmp.h"
 #include "Lib/Heap.h"
 #include "Lib/Inifile.h"
 #include "Lib/aError.h"
@@ -135,6 +136,7 @@ void Logistics::transition(lPort* from, lPort* to, int32_t direction) {
   const uint32_t frequency = logScreenHooks.frequency();
   float elapsed = 0.0f;
   if (direction == 0) {
+    double sum = 0.0;
     do {
       const uint32_t start = logScreenHooks.counter();
       from->copyTo(port->frame(), 0, 0, 1);
@@ -142,9 +144,11 @@ void Logistics::transition(lPort* from, lPort* to, int32_t direction) {
       VFX_pane_copy(to->frame(), from->width() - offset, 0, port->frame(), 0, 0, -1);  // UPGRADE (widescreen): docs/widescreen-screens.md
       logGenHooks.updateDisplay();
       const uint32_t end = logScreenHooks.counter();
-      elapsed = float(double(end - start) / double(int32_t(frequency)) + double(elapsed));
-    } while (elapsed < 0.25);
+      sum = double(end - start) / double(int32_t(frequency)) + double(elapsed);
+      elapsed = float(sum);
+    } while (x87Below(sum, 0.25));  // 0x6fcfb2 (C0)
   } else {
+    double sum = 0.0;
     do {
       const uint32_t start = logScreenHooks.counter();
       to->copyTo(port->frame(), 0, 0, 1);
@@ -152,8 +156,9 @@ void Logistics::transition(lPort* from, lPort* to, int32_t direction) {
       VFX_pane_copy(from->frame(), offset, 0, port->frame(), 0, 0, -1);
       logGenHooks.updateDisplay();
       const uint32_t end = logScreenHooks.counter();
-      elapsed = float(double(end - start) / double(int32_t(frequency)) + double(elapsed));
-    } while (elapsed < 0.25);
+      sum = double(end - start) / double(int32_t(frequency)) + double(elapsed);
+      elapsed = float(sum);
+    } while (x87Below(sum, 0.25));  // 0x6fd062 (C0)
   }
   layer->destroy();
   delete layer;

@@ -3844,7 +3844,7 @@ logistics	FileScrollPane::destroy	0x006e1e10	449	yes		debug+ghidra+symbols	FileS
 logistics	FileScrollPane::draw	0x006e1fe0	563	yes		debug+ghidra+symbols	FileScrollPane[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
 logistics	FileScrollPane::display	0x006e2220	239	yes		debug+ghidra+symbols	FileScrollPane[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-381
 logistics	FileScrollPane::handleEvent	0x006e2310	754	yes		debug+ghidra+symbols	FileScrollPane[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-(object only) loggen.obj	lTextObject::`vector_deleting_destructor'	0x006e2640	59	yes		debug+ghidra+symbols	lTextObject[0]		0	0					MC1-379
+(object only) loggen.obj	lTextObject::`vector_deleting_destructor'	0x006e2640	59	yes		debug+ghidra+symbols	lTextObject[0]		0	0				896c952 MC1-379	MC1-379
 logistics	FileScrollPane::setUpSlider	0x006e2680	321	yes		debug+ghidra+symbols	FileScrollPane[77]		0	0					MC1-381
 logistics	FileScrollPane::getFileAtPosition	0x006e27d0	144	yes		debug+ghidra+symbols			1	1	test_logistics_screens		test_gui		MC1-381
 logistics	FileScrollPane::setStartDirectory	0x006e2860	110	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_gui		MC1-381
@@ -3855,7 +3855,7 @@ logistics	FileScrollPane::setMultiplayer	0x006e3510	46	yes		debug+ghidra+symbols
 logistics	GenericScreen::ShowGUIWindow	0x006e3540	759	yes		debug+ghidra+symbols	GenericScreen[63]		1	1			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-381
 logistics	GenericScreen::getPaletteFromArt	0x006e3840	453	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_gui		MC1-381
 logistics	GenericScreen::init	0x006e3a10	2143	yes		debug+ghidra+symbols			0	0	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-(object only) loggen.obj	FileScrollPane::`vector_deleting_destructor'	0x006e42c0	72	yes		debug+ghidra+symbols	FileScrollPane[0]		0	0					MC1-379
+(object only) loggen.obj	FileScrollPane::`vector_deleting_destructor'	0x006e42c0	72	yes		debug+ghidra+symbols	FileScrollPane[0]		0	0				896c952 MC1-379	MC1-379
 logistics	GenericScreen::destroy	0x006e4310	197	yes		debug+ghidra+symbols	GenericScreen[2]		3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
 logistics	GenericScreen::handleEvent	0x006e43e0	49	yes		debug+ghidra+symbols	MCSplashScreen[21] GenericScreen[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
 logistics	lButton::init	0x006e4420	183	yes		debug+ghidra+symbols	lButton[1]		2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
@@ -3870,12 +3870,12 @@ logistics	lButton::enter	0x006e4af0	58	yes		debug+ghidra+symbols	lDialogButton[4
 logistics	lCallback::operator_new	0x006e4b30	26	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-381
 logistics	lCallback::operator_delete	0x006e4b50	26	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-381
 logistics	MCSplashScreen::MCSplashScreen	0x006e4b70	210	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-381
-(object only) loggen.obj	MCSplashScreen::`vector_deleting_destructor'	0x006e4c50	33	yes		debug+ghidra+symbols	MCSplashScreen[0]		0	0					MC1-379
+(object only) loggen.obj	MCSplashScreen::`vector_deleting_destructor'	0x006e4c50	33	yes		debug+ghidra+symbols	MCSplashScreen[0]		0	0				896c952 MC1-379	MC1-379
 logistics	MCSplashScreen::~MCSplashScreen	0x006e4c80	203	yes		debug+ghidra+symbols			1	1					MC1-381
-(object only) loggen.obj	GenericScreen::`vector_deleting_destructor'	0x006e4d50	59	yes		debug+ghidra+symbols	GenericScreen[0]		0	0					MC1-379
+(object only) loggen.obj	GenericScreen::`vector_deleting_destructor'	0x006e4d50	59	yes		debug+ghidra+symbols	GenericScreen[0]		0	0				896c952 MC1-379	MC1-379
 logistics	MCSplashScreen::init	0x006e4d90	4449	yes		debug+ghidra+symbols			1	1	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-(object only) loggen.obj	lScrollTextObject::`vector_deleting_destructor'	0x006e5fe0	59	yes		debug+ghidra+symbols	lScrollTextObject[0]		0	0					MC1-379
-(object only) loggen.obj	GameList::`vector_deleting_destructor'	0x006e6020	59	yes		debug+ghidra+symbols	GameList[0]		0	0					MC1-379
+(object only) loggen.obj	lScrollTextObject::`vector_deleting_destructor'	0x006e5fe0	59	yes		debug+ghidra+symbols	lScrollTextObject[0]		0	0				896c952 MC1-379	MC1-379
+(object only) loggen.obj	GameList::`vector_deleting_destructor'	0x006e6020	59	yes		debug+ghidra+symbols	GameList[0]		0	0				896c952 MC1-379	MC1-379
 (object only) loggen.obj	lToolButton::`vector_deleting_destructor'	0x006e6060	59	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	lToolButton[0]		0	0					
 logistics	MCSplashScreen::destroy	0x006e60a0	116	yes		debug+ghidra+symbols	MCSplashScreen[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
 logistics	MCSplashScreen::ShowGUIWindow	0x006e6120	166	yes		debug+ghidra+symbols	MCSplashScreen[63]		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-381
@@ -3901,202 +3901,202 @@ logistics	IsSessionDeleted	0x006e7270	76	yes		debug+ghidra+symbols			1	1					MC1
 logistics	GameList::handleEvent	0x006e72c0	683	yes		debug+ghidra+symbols	GameList[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
 logistics	GameList::getSelectedGame	0x006e7570	83	yes		debug+ghidra+symbols			3	3	test_logistics_controls		test_gui		MC1-381
 logistics	lSlider::lSlider	0x006e75d0	144	yes		debug+ghidra+symbols			1	1	test_logistics_controls				MC1-381
-(object only) loggen.obj	lSlider::`vector_deleting_destructor'	0x006e7660	59	yes		debug+ghidra+symbols	lSlider[0]		0	0					MC1-379
+(object only) loggen.obj	lSlider::`vector_deleting_destructor'	0x006e7660	59	yes		debug+ghidra+symbols	lSlider[0]		0	0				896c952 MC1-379	MC1-379
 logistics	lSlider::init	0x006e76a0	58	yes		debug+ghidra+symbols	lSlider[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
 logistics	lSlider::destroy	0x006e76e0	63	yes		debug+ghidra+symbols	lSlider[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
 logistics	lSlider::draw	0x006e7720	142	yes		debug+ghidra+symbols	lSlider[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
 logistics	lSlider::setCurrentValue	0x006e77b0	68	yes		debug+ghidra+symbols			2	2	test_logistics_controls		test_gui		MC1-381
 logistics	lSlider::handleEvent	0x006e7800	262	yes		debug+ghidra+symbols	lSlider[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-(root)	logisticsCallback	0x006e7910	1	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	CompareLogMechIDs	0x006e7920	39	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	CompareLogVehicleIDs	0x006e7950	39	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	InventoryList::InventoryList	0x006e7980	13	yes		debug+ghidra+symbols			10	10	test_logistics_inventory				MC1-379
-(root)	InventoryList::loadDescription	0x006e7990	338	yes		debug+ghidra+symbols			6	6	test_logistics_inventory				MC1-379
-(root)	InventoryList::createStat	0x006e7af0	129	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_gui, test_logmulti_bounds		MC1-379
-(root)	InventoryList::getItemInfo	0x006e7b80	37	yes		debug+ghidra+symbols			14	14	test_logistics_inventory				MC1-379
-(root)	InventoryList::addCountToItem	0x006e7bb0	67	yes		debug+ghidra+symbols			2	2	test_logistics_inventory				MC1-379
-(root)	InventoryList::operator_new	0x006e7c00	26	yes		debug+ghidra+symbols			10	10	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
-(root)	InventoryList::operator_delete	0x006e7c20	26	yes		debug+ghidra+symbols			11	11	test_logistics_inventory		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
-(root)	InventoryList::destroy	0x006e7c40	156	yes		debug+ghidra+symbols			11	11	test_logistics_inventory		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	InventoryList::addItem	0x006e7ce0	894	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
+(root)	logisticsCallback	0x006e7910	1	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	CompareLogMechIDs	0x006e7920	39	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	CompareLogVehicleIDs	0x006e7950	39	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	InventoryList::InventoryList	0x006e7980	13	yes		debug+ghidra+symbols			10	10	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::loadDescription	0x006e7990	338	yes		debug+ghidra+symbols			6	6	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::createStat	0x006e7af0	129	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_gui, test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	InventoryList::getItemInfo	0x006e7b80	37	yes		debug+ghidra+symbols			14	14	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::addCountToItem	0x006e7bb0	67	yes		debug+ghidra+symbols			2	2	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::operator_new	0x006e7c00	26	yes		debug+ghidra+symbols			10	10	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	896c952 MC1-379	MC1-379
+(root)	InventoryList::operator_delete	0x006e7c20	26	yes		debug+ghidra+symbols			11	11	test_logistics_inventory		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	896c952 MC1-379	MC1-379
+(root)	InventoryList::destroy	0x006e7c40	156	yes		debug+ghidra+symbols			11	11	test_logistics_inventory		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	896c952 MC1-379	MC1-379
+(root)	InventoryList::addItem	0x006e7ce0	894	yes		debug+ghidra+symbols			13	13	test_logistics_inventory		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	896c952 MC1-379	MC1-379
 (object only) logistics.obj	CompPurchaseBlock::`vector_deleting_destructor'	0x006e8060	59	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	CompPurchaseBlock[0]		0	0					
-(root)	InventoryList::removeItem	0x006e80a0	296	yes		debug+ghidra+symbols			2	2	test_logistics_inventory				MC1-379
-(root)	InventoryList::getItemStatIndex	0x006e81d0	49	yes		debug+ghidra+symbols			1	1	test_logistics_inventory				MC1-379
-(root)	InventoryList::getItemStatID	0x006e8210	71	yes		debug+ghidra+symbols			0	0	test_logistics_inventory				MC1-379
-(root)	InventoryList::getIndexFromMasterID	0x006e8260	38	yes		debug+ghidra+symbols			7	7	test_logistics_inventory				MC1-379
-(root)	InventoryList::getMasterIDFromIndex	0x006e8290	44	yes		debug+ghidra+symbols			5	5	test_logistics_inventory		test_gui		MC1-379
-(root)	InventoryList::getMasterID	0x006e82c0	93	yes		debug+ghidra+symbols			0	0	test_logistics_inventory		test_gui		MC1-379
-(root)	InventoryList::getFacing	0x006e8320	94	yes		debug+ghidra+symbols			1	1	test_logistics_inventory				MC1-379
-(root)	InventoryList::getAmount	0x006e8380	98	yes		debug+ghidra+symbols			0	0	test_logistics_inventory				MC1-379
-(root)	InventoryList::getItemName	0x006e83f0	44	yes		debug+ghidra+symbols			0	0	test_logistics_inventory				MC1-379
-(root)	InventoryList::getItemCount	0x006e8420	44	yes		debug+ghidra+symbols			2	2	test_logistics_inventory				MC1-379
-(root)	InventoryList::hitItem	0x006e8450	100	yes		debug+ghidra+symbols			2	2	test_logistics_inventory, test_logistics_mechs				MC1-379
-(root)	InventoryList::setStatLoc	0x006e84c0	100	yes		debug+ghidra+symbols			1	1	test_logistics_inventory				MC1-379
-(root)	InventoryList::getBinaryData	0x006e8530	167	yes		debug+ghidra+symbols			4	4	test_logistics_inventory		test_gui		MC1-379
-(root)	InventoryList::sortRange	0x006e85e0	1126	yes		debug+ghidra+symbols			0	0	test_logistics_inventory				MC1-379
-(root)	InventoryList::sortName	0x006e8a70	1317	yes		debug+ghidra+symbols			0	0	test_logistics_inventory				MC1-379
-(root)	LogWarriorList::LogWarriorList	0x006e8fc0	16	yes		debug+ghidra+symbols			2	2	test_logistics_pilots				MC1-379
-(root)	LogWarriorList::destroy	0x006e8fd0	34	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	LogWarriorList::addWarrior	0x006e9000	128	yes		debug+ghidra+symbols			5	5	test_logistics_pilots, test_logistics_purblocks		test_gui		MC1-379
-(root)	LogWarriorList::replaceWarrior	0x006e9080	1433	yes		debug+ghidra+symbols			1	1	test_logistics_pilots				MC1-379
-(root)	LogWarriorList::addWarrior	0x006e9620	136	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::addWarrior	0x006e96b0	3475	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_force and 8 more	test_gui		MC1-379
+(root)	InventoryList::removeItem	0x006e80a0	296	yes		debug+ghidra+symbols			2	2	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getItemStatIndex	0x006e81d0	49	yes		debug+ghidra+symbols			1	1	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getItemStatID	0x006e8210	71	yes		debug+ghidra+symbols			0	0	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getIndexFromMasterID	0x006e8260	38	yes		debug+ghidra+symbols			7	7	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getMasterIDFromIndex	0x006e8290	44	yes		debug+ghidra+symbols			5	5	test_logistics_inventory		test_gui	896c952 MC1-379	MC1-379
+(root)	InventoryList::getMasterID	0x006e82c0	93	yes		debug+ghidra+symbols			0	0	test_logistics_inventory		test_gui	896c952 MC1-379	MC1-379
+(root)	InventoryList::getFacing	0x006e8320	94	yes		debug+ghidra+symbols			1	1	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getAmount	0x006e8380	98	yes		debug+ghidra+symbols			0	0	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getItemName	0x006e83f0	44	yes		debug+ghidra+symbols			0	0	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getItemCount	0x006e8420	44	yes		debug+ghidra+symbols			2	2	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::hitItem	0x006e8450	100	yes		debug+ghidra+symbols			2	2	test_logistics_inventory, test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	InventoryList::setStatLoc	0x006e84c0	100	yes		debug+ghidra+symbols			1	1	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::getBinaryData	0x006e8530	167	yes		debug+ghidra+symbols			4	4	test_logistics_inventory		test_gui	896c952 MC1-379	MC1-379
+(root)	InventoryList::sortRange	0x006e85e0	1126	yes		debug+ghidra+symbols			0	0	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	InventoryList::sortName	0x006e8a70	1317	yes		debug+ghidra+symbols			0	0	test_logistics_inventory			896c952 MC1-379	MC1-379
+(root)	LogWarriorList::LogWarriorList	0x006e8fc0	16	yes		debug+ghidra+symbols			2	2	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	LogWarriorList::destroy	0x006e8fd0	34	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::addWarrior	0x006e9000	128	yes		debug+ghidra+symbols			5	5	test_logistics_pilots, test_logistics_purblocks		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::replaceWarrior	0x006e9080	1433	yes		debug+ghidra+symbols			1	1	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	LogWarriorList::addWarrior	0x006e9620	136	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::addWarrior	0x006e96b0	3475	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_force and 8 more	test_gui	896c952 MC1-379	MC1-379
 (object only) logistics.obj	PilotInventoryBlock::`vector_deleting_destructor'	0x006ea450	72	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	PilotInventoryBlock[0]		0	0					
-(root)	LogWarriorList::addWarrior	0x006ea4a0	196	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::extractWarrior	0x006ea570	93	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::heal	0x006ea5d0	82	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::removeWarriorAtIndex	0x006ea630	35	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::removeWarrior	0x006ea660	47	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::deleteWarrior	0x006ea690	300	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_destroy and 10 more			MC1-379
-(root)	LogWarriorList::getWarriorCount	0x006ea7c0	4	yes		debug+ghidra+symbols			0	0	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getWarriorSize	0x006ea7d0	41	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getWarriorProfile	0x006ea800	76	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getWarriorBrain	0x006ea850	79	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getID	0x006ea8a0	39	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getBinaryData	0x006ea8d0	282	yes		debug+ghidra+symbols			1	1			test_gui		MC1-379
-(root)	LogWarriorList::saveWarriorText	0x006ea9f0	49	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getWarriorInfo	0x006eaa30	56	yes		debug+ghidra+symbols			15	15	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::getWarriorIndex	0x006eaa70	33	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::exists	0x006eaaa0	93	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_crashtext, test_gui, test_honorb and 9 more		MC1-379
-(root)	LogWarriorList::saveWarriorBinary	0x006eab00	321	yes		debug+ghidra+symbols			0	0			test_gui		MC1-379
-(root)	LogWarriorList::setDeployed	0x006eac50	52	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogWarriorList::reorder	0x006eac90	406	yes		debug+ghidra+symbols			0	0	test_logistics_pilots		test_gui		MC1-379
-(root)	LogMechList::LogMechList	0x006eae30	16	yes		debug+ghidra+symbols			2	2	test_logistics_mechs				MC1-379
-(root)	LogMechList::operator_new	0x006eae40	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
-(root)	LogMechList::operator_delete	0x006eae60	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
-(root)	LogMechList::destroy	0x006eae80	34	yes		debug+ghidra+symbols			3	3	test_logistics_mechs		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	LogMechList::getMechIndex	0x006eaeb0	41	yes		debug+ghidra+symbols			4	4	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMech::calcPilotModifier	0x006eaee0	176	yes		debug+ghidra+symbols			4	4	test_logistics_lab, test_logistics_mechs				MC1-379
-(root)	LogVehicle::calcVehicleCost	0x006eaf90	75	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogMech::calcMechCost	0x006eafe0	342	yes		debug+ghidra+symbols			1	1	test_logistics_mechs				MC1-379
-(root)	LogMech::calcBR	0x006eb140	94	yes		debug+ghidra+symbols			5	5	test_logistics_mechs				MC1-379
-(root)	LogMech::placeItem	0x006eb1a0	994	yes		debug+ghidra+symbols			1	1	test_logistics_mechs				MC1-379
-(root)	LogMech::getWeaponLarge	0x006eb5b0	81	yes		debug+ghidra+symbols			3	3		test_logistics_bridge, test_logistics_briefscreen, test_logistics_mechs and 8 more			MC1-379
-(root)	LogMech::getLargeWeaponCount	0x006eb610	63	yes		debug+ghidra+symbols			1	1	test_logistics_mechs				MC1-379
-(root)	LogMech::getSmallWeaponCount	0x006eb650	112	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::addMech	0x006eb6c0	160	yes		debug+ghidra+symbols			7	7	test_logistics_mechs, test_logistics_unitcb		test_gui		MC1-379
-(root)	LogMechList::replaceMech	0x006eb760	440	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 3 more			MC1-379
-(root)	LogMechList::addMech	0x006eb920	144	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 3 more	test_gui		MC1-379
-(root)	LogMechList::addMech	0x006eb9b0	6611	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_force and 9 more	test_gui		MC1-379
-(object only) logistics.obj	MechRepairBlock::`vector_deleting_destructor'	0x006ed390	59	yes		debug+ghidra+symbols	MechRepairBlock[0]		0	0					MC1-379
-(object only) logistics.obj	BriefingBox::`vector_deleting_destructor'	0x006ed3d0	59	yes		debug+ghidra+symbols	BriefingBox[0]		0	0					MC1-379
+(root)	LogWarriorList::addWarrior	0x006ea4a0	196	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::extractWarrior	0x006ea570	93	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::heal	0x006ea5d0	82	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::removeWarriorAtIndex	0x006ea630	35	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::removeWarrior	0x006ea660	47	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::deleteWarrior	0x006ea690	300	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_destroy and 10 more		896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getWarriorCount	0x006ea7c0	4	yes		debug+ghidra+symbols			0	0	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getWarriorSize	0x006ea7d0	41	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getWarriorProfile	0x006ea800	76	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getWarriorBrain	0x006ea850	79	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getID	0x006ea8a0	39	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getBinaryData	0x006ea8d0	282	yes		debug+ghidra+symbols			1	1			test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::saveWarriorText	0x006ea9f0	49	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getWarriorInfo	0x006eaa30	56	yes		debug+ghidra+symbols			15	15	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::getWarriorIndex	0x006eaa70	33	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::exists	0x006eaaa0	93	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_crashtext, test_gui, test_honorb and 9 more	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::saveWarriorBinary	0x006eab00	321	yes		debug+ghidra+symbols			0	0			test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::setDeployed	0x006eac50	52	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogWarriorList::reorder	0x006eac90	406	yes		debug+ghidra+symbols			0	0	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::LogMechList	0x006eae30	16	yes		debug+ghidra+symbols			2	2	test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogMechList::operator_new	0x006eae40	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	896c952 MC1-379	MC1-379
+(root)	LogMechList::operator_delete	0x006eae60	26	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	896c952 MC1-379	MC1-379
+(root)	LogMechList::destroy	0x006eae80	34	yes		debug+ghidra+symbols			3	3	test_logistics_mechs		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	896c952 MC1-379	MC1-379
+(root)	LogMechList::getMechIndex	0x006eaeb0	41	yes		debug+ghidra+symbols			4	4	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMech::calcPilotModifier	0x006eaee0	176	yes		debug+ghidra+symbols			4	4	test_logistics_lab, test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogVehicle::calcVehicleCost	0x006eaf90	75	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMech::calcMechCost	0x006eafe0	342	yes		debug+ghidra+symbols			1	1	test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogMech::calcBR	0x006eb140	94	yes		debug+ghidra+symbols			5	5	test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogMech::placeItem	0x006eb1a0	994	yes		debug+ghidra+symbols			1	1	test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogMech::getWeaponLarge	0x006eb5b0	81	yes		debug+ghidra+symbols			3	3		test_logistics_bridge, test_logistics_briefscreen, test_logistics_mechs and 8 more		896c952 MC1-379	MC1-379
+(root)	LogMech::getLargeWeaponCount	0x006eb610	63	yes		debug+ghidra+symbols			1	1	test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogMech::getSmallWeaponCount	0x006eb650	112	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::addMech	0x006eb6c0	160	yes		debug+ghidra+symbols			7	7	test_logistics_mechs, test_logistics_unitcb		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::replaceMech	0x006eb760	440	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 3 more		896c952 MC1-379	MC1-379
+(root)	LogMechList::addMech	0x006eb920	144	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 3 more	test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::addMech	0x006eb9b0	6611	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_force and 9 more	test_gui	896c952 MC1-379	MC1-379
+(object only) logistics.obj	MechRepairBlock::`vector_deleting_destructor'	0x006ed390	59	yes		debug+ghidra+symbols	MechRepairBlock[0]		0	0				896c952 MC1-379	MC1-379
+(object only) logistics.obj	BriefingBox::`vector_deleting_destructor'	0x006ed3d0	59	yes		debug+ghidra+symbols	BriefingBox[0]		0	0				896c952 MC1-379	MC1-379
 (object only) logistics.obj	MechInventoryBlock::`vector_deleting_destructor'	0x006ed410	72	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	MechInventoryBlock[0]		0	0					
-(root)	LogMechList::addMech	0x006ed460	83	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::extractMech	0x006ed4c0	100	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::removeMech	0x006ed530	59	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::removeMech	0x006ed570	55	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::deleteMech	0x006ed5b0	477	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_destroy and 10 more	test_mechfire_bounds, test_mechmove_bounds, test_mechrender_bounds and 1 more		MC1-379
-(root)	LogMech::loadDescription	0x006ed790	364	yes		debug+ghidra+symbols			1	1	test_logistics_mechs				MC1-379
-(root)	LogMechList::getMechCount	0x006ed900	4	yes		debug+ghidra+symbols			10	10	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::getMechSize	0x006ed910	62	yes		debug+ghidra+symbols			1	1			test_gui		MC1-379
-(root)	LogMechList::getMechPilotIndex	0x006ed950	49	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::getMechInfo	0x006ed990	59	yes		debug+ghidra+symbols			11	11	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::getBinaryData	0x006ed9d0	168	yes		debug+ghidra+symbols			1	1			test_gui		MC1-379
-(root)	LogMechList::saveMechText	0x006eda80	54	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui		MC1-379
-(root)	LogMechList::saveMechBinary	0x006edac0	297	yes		debug+ghidra+symbols			0	0			test_gui		MC1-379
-(root)	MyGetUserName	0x006edbf0	197	yes		debug+ghidra+symbols			4	4		test_logistics_netmenu, test_logistics_screens, test_mission_flow	test_gui		MC1-379
-(root)	Logistics::init	0x006edcc0	9794	yes		debug+ghidra+symbols			2	2	test_logistics_init		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-379
-(object only) logistics.obj	BriefingScreen::`vector_deleting_destructor'	0x006f0310	59	yes		debug+ghidra+symbols	BriefingScreen[0]		0	0	test_logistics_briefscreen		test_gui		MC1-379
-(object only) logistics.obj	RepairScreen::`vector_deleting_destructor'	0x006f0350	59	yes		debug+ghidra+symbols	RepairScreen[0]		0	0	test_logistics_repscreen				MC1-379
-(object only) logistics.obj	PurchaseScreen::`vector_deleting_destructor'	0x006f0390	59	yes		debug+ghidra+symbols	PurchaseScreen[0]		0	0	test_logistics_purchase				MC1-379
+(root)	LogMechList::addMech	0x006ed460	83	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::extractMech	0x006ed4c0	100	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::removeMech	0x006ed530	59	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::removeMech	0x006ed570	55	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::deleteMech	0x006ed5b0	477	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_destroy and 10 more	test_mechfire_bounds, test_mechmove_bounds, test_mechrender_bounds and 1 more	896c952 MC1-379	MC1-379
+(root)	LogMech::loadDescription	0x006ed790	364	yes		debug+ghidra+symbols			1	1	test_logistics_mechs			896c952 MC1-379	MC1-379
+(root)	LogMechList::getMechCount	0x006ed900	4	yes		debug+ghidra+symbols			10	10	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::getMechSize	0x006ed910	62	yes		debug+ghidra+symbols			1	1			test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::getMechPilotIndex	0x006ed950	49	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::getMechInfo	0x006ed990	59	yes		debug+ghidra+symbols			11	11	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::getBinaryData	0x006ed9d0	168	yes		debug+ghidra+symbols			1	1			test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::saveMechText	0x006eda80	54	yes		debug+ghidra+symbols			1	1	test_logistics_mechs		test_gui	896c952 MC1-379	MC1-379
+(root)	LogMechList::saveMechBinary	0x006edac0	297	yes		debug+ghidra+symbols			0	0			test_gui	896c952 MC1-379	MC1-379
+(root)	MyGetUserName	0x006edbf0	197	yes		debug+ghidra+symbols			4	4		test_logistics_netmenu, test_logistics_screens, test_mission_flow	test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::init	0x006edcc0	9794	yes		debug+ghidra+symbols			2	2	test_logistics_init		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	896c952 MC1-379	MC1-379
+(object only) logistics.obj	BriefingScreen::`vector_deleting_destructor'	0x006f0310	59	yes		debug+ghidra+symbols	BriefingScreen[0]		0	0	test_logistics_briefscreen		test_gui	896c952 MC1-379	MC1-379
+(object only) logistics.obj	RepairScreen::`vector_deleting_destructor'	0x006f0350	59	yes		debug+ghidra+symbols	RepairScreen[0]		0	0	test_logistics_repscreen			896c952 MC1-379	MC1-379
+(object only) logistics.obj	PurchaseScreen::`vector_deleting_destructor'	0x006f0390	59	yes		debug+ghidra+symbols	PurchaseScreen[0]		0	0	test_logistics_purchase			896c952 MC1-379	MC1-379
 logistics	Ticker::draw	0x006f03d0	1	yes		debug+ghidra+symbols	Ticker[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
 logistics	Ticker::display	0x006f03e0	1	yes		debug+ghidra+symbols	Ticker[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-381
-(object only) logistics.obj	Ticker::`vector_deleting_destructor'	0x006f03f0	33	yes		debug+ghidra+symbols	Ticker[0]		0	0					MC1-379
-(object only) logistics.obj	ReusableDialog::`vector_deleting_destructor'	0x006f0420	59	yes		debug+ghidra+symbols	ReusableDialog[0]		0	0					MC1-379
-(object only) logistics.obj	PurchaseDlg::`vector_deleting_destructor'	0x006f0460	72	yes		debug+ghidra+symbols	PurchaseDlg[0]		0	0					MC1-379
-(object only) logistics.obj	LogDialogBox::`vector_deleting_destructor'	0x006f04b0	59	yes		debug+ghidra+symbols	LogDialogBox[0]		0	0					MC1-379
-(object only) logistics.obj	SessionScreen::`vector_deleting_destructor'	0x006f04f0	59	yes		debug+ghidra+symbols	SessionScreen[0]		0	0	test_logistics_session				MC1-379
-(object only) logistics.obj	LogChatWindow::`vector_deleting_destructor'	0x006f0530	33	yes		debug+ghidra+symbols	LogChatWindow[0]		0	0					MC1-379
-(object only) logistics.obj	RefitDialog::`vector_deleting_destructor'	0x006f0560	59	yes		debug+ghidra+symbols	RefitDialog[0]		0	0					MC1-379
-(root)	Logistics::initializeMultiplayer	0x006f05a0	1381	yes		debug+ghidra+symbols			3	3	test_logistics_multi		test_gui, test_logmulti_bounds		MC1-379
-(root)	Logistics::SetupSlotsForMultiplayer	0x006f0b10	70	yes		debug+ghidra+symbols			1	1	test_logistics_multi		test_logmulti_bounds		MC1-379
-(root)	Logistics::destroyMultiplayer	0x006f0b60	556	yes		debug+ghidra+symbols			5	5	test_logistics_multi, test_logistics_switch		test_logmulti_bounds		MC1-379
-(root)	Logistics::destroy	0x006f0d90	3210	yes		debug+ghidra+symbols			2	2	test_logistics_destroy		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	Logistics::showLogScreen	0x006f1a20	87	yes		debug+ghidra+symbols			14	14	test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::setUpMainScreen	0x006f1a80	309	yes		debug+ghidra+symbols			5	5	test_logistics_briefscreen, test_logistics_menu, test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::setUpCampaignPurchasing	0x006f1bc0	1203	yes		debug+ghidra+symbols			1	1	test_logistics_campaign				MC1-379
-(root)	Logistics::setUpMPPurchasing	0x006f2080	2071	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 2 more			MC1-379
-(root)	Logistics::setUpPurchasing	0x006f28a0	2329	yes		debug+ghidra+symbols			1	1	test_logistics_campaign				MC1-379
-(root)	Logistics::setUpOldPurchasing	0x006f31c0	1458	yes		debug+ghidra+symbols			1	1	test_logistics_campaign				MC1-379
-(root)	Logistics::setUpPurchaseScreen	0x006f3780	1178	yes		debug+ghidra+symbols			4	4	test_logistics_briefscreen, test_logistics_menu, test_logistics_repscreen and 1 more		test_gui		MC1-379
-(root)	Logistics::drawScreenButtons	0x006f3c30	389	yes		debug+ghidra+symbols			6	6	test_logistics_briefscreen, test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::setUpBriefingScreen	0x006f3dc0	1483	yes		debug+ghidra+symbols			11	11	test_logistics_menu, test_logistics_purchase, test_logistics_repscreen and 1 more		test_gui		MC1-379
-(root)	Logistics::setUpSessionScreen	0x006f4390	84	yes		debug+ghidra+symbols			3	3	test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::setUpRepairScreen	0x006f43f0	1207	yes		debug+ghidra+symbols			4	4	test_logistics_briefscreen, test_logistics_menu, test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::loadQuickStart	0x006f48c0	1269	yes		debug+ghidra+symbols			1	1	test_logistics_campaign				MC1-379
-(root)	Logistics::saveCampaign	0x006f4dc0	19	yes		debug+ghidra+symbols			3	3	test_logistics_bridge		test_gui		MC1-379
-(root)	Logistics::loadCampaign	0x006f4de0	7541	yes		debug+ghidra+symbols			7	7	test_logistics_campaign		test_gui		MC1-379
-(root)	Logistics::prepareScenario	0x006f6b60	17078	yes		debug+ghidra+symbols			1	1	test_logistics_scenario		test_gui		MC1-379
-(root)	Logistics::setPilot	0x006fae20	227	yes		debug+ghidra+symbols			3	3	test_logistics_lab		test_mover_bounds		MC1-379
-(root)	Logistics::reorderMechs	0x006faf10	363	yes		debug+ghidra+symbols			4	4	test_logistics_lab, test_logistics_unitcb				MC1-379
-(root)	Logistics::reorderVehicles	0x006fb080	354	yes		debug+ghidra+symbols			4	4	test_logistics_lab, test_logistics_unitcb				MC1-379
-(root)	Logistics::reorderWarriors	0x006fb1f0	493	yes		debug+ghidra+symbols			5	5	test_logistics_lab, test_logistics_purblocks				MC1-379
-(root)	Logistics::shiftPilots	0x006fb3e0	55	yes		debug+ghidra+symbols			5	5	test_logistics_lab				MC1-379
-(root)	Logistics::requiredAssigned	0x006fb420	256	yes		debug+ghidra+symbols			2	2	test_logistics_lab				MC1-379
-(root)	LogVehicleList::LogVehicleList	0x006fb520	16	yes		debug+ghidra+symbols			2	2	test_logistics_pilots				MC1-379
-(root)	LogVehicleList::operator_new	0x006fb530	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
-(root)	LogVehicleList::operator_delete	0x006fb550	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
-(root)	LogVehicleList::destroy	0x006fb570	34	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	LogVehicleList::getVehicleIndex	0x006fb5a0	41	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::addVehicle	0x006fb5d0	159	yes		debug+ghidra+symbols			7	7	test_logistics_pilots, test_logistics_unitcb		test_gui		MC1-379
-(root)	LogVehicleList::replaceVehicle	0x006fb670	5	yes		debug+ghidra+symbols			0	0	test_logistics_pilots				MC1-379
-(root)	LogVehicleList::addVehicle	0x006fb680	138	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::addVehicle	0x006fb710	3039	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui		MC1-379
-(object only) logistics.obj	VehicleRepairBlock::`vector_deleting_destructor'	0x006fc2f0	59	yes		debug+ghidra+symbols	VehicleRepairBlock[0]		0	0					MC1-379
+(object only) logistics.obj	Ticker::`vector_deleting_destructor'	0x006f03f0	33	yes		debug+ghidra+symbols	Ticker[0]		0	0				896c952 MC1-379	MC1-379
+(object only) logistics.obj	ReusableDialog::`vector_deleting_destructor'	0x006f0420	59	yes		debug+ghidra+symbols	ReusableDialog[0]		0	0				896c952 MC1-379	MC1-379
+(object only) logistics.obj	PurchaseDlg::`vector_deleting_destructor'	0x006f0460	72	yes		debug+ghidra+symbols	PurchaseDlg[0]		0	0				896c952 MC1-379	MC1-379
+(object only) logistics.obj	LogDialogBox::`vector_deleting_destructor'	0x006f04b0	59	yes		debug+ghidra+symbols	LogDialogBox[0]		0	0				896c952 MC1-379	MC1-379
+(object only) logistics.obj	SessionScreen::`vector_deleting_destructor'	0x006f04f0	59	yes		debug+ghidra+symbols	SessionScreen[0]		0	0	test_logistics_session			896c952 MC1-379	MC1-379
+(object only) logistics.obj	LogChatWindow::`vector_deleting_destructor'	0x006f0530	33	yes		debug+ghidra+symbols	LogChatWindow[0]		0	0				896c952 MC1-379	MC1-379
+(object only) logistics.obj	RefitDialog::`vector_deleting_destructor'	0x006f0560	59	yes		debug+ghidra+symbols	RefitDialog[0]		0	0				896c952 MC1-379	MC1-379
+(root)	Logistics::initializeMultiplayer	0x006f05a0	1381	yes		debug+ghidra+symbols			3	3	test_logistics_multi		test_gui, test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::SetupSlotsForMultiplayer	0x006f0b10	70	yes		debug+ghidra+symbols			1	1	test_logistics_multi		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::destroyMultiplayer	0x006f0b60	556	yes		debug+ghidra+symbols			5	5	test_logistics_multi, test_logistics_switch		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::destroy	0x006f0d90	3210	yes		debug+ghidra+symbols			2	2	test_logistics_destroy		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	896c952 MC1-379	MC1-379
+(root)	Logistics::showLogScreen	0x006f1a20	87	yes		debug+ghidra+symbols			14	14	test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::setUpMainScreen	0x006f1a80	309	yes		debug+ghidra+symbols			5	5	test_logistics_briefscreen, test_logistics_menu, test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::setUpCampaignPurchasing	0x006f1bc0	1203	yes		debug+ghidra+symbols			1	1	test_logistics_campaign			896c952 MC1-379	MC1-379
+(root)	Logistics::setUpMPPurchasing	0x006f2080	2071	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 2 more		896c952 MC1-379	MC1-379
+(root)	Logistics::setUpPurchasing	0x006f28a0	2329	yes		debug+ghidra+symbols			1	1	test_logistics_campaign			896c952 MC1-379	MC1-379
+(root)	Logistics::setUpOldPurchasing	0x006f31c0	1458	yes		debug+ghidra+symbols			1	1	test_logistics_campaign			896c952 MC1-379	MC1-379
+(root)	Logistics::setUpPurchaseScreen	0x006f3780	1178	yes		debug+ghidra+symbols			4	4	test_logistics_briefscreen, test_logistics_menu, test_logistics_repscreen and 1 more		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::drawScreenButtons	0x006f3c30	389	yes		debug+ghidra+symbols			6	6	test_logistics_briefscreen, test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::setUpBriefingScreen	0x006f3dc0	1483	yes		debug+ghidra+symbols			11	11	test_logistics_menu, test_logistics_purchase, test_logistics_repscreen and 1 more		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::setUpSessionScreen	0x006f4390	84	yes		debug+ghidra+symbols			3	3	test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::setUpRepairScreen	0x006f43f0	1207	yes		debug+ghidra+symbols			4	4	test_logistics_briefscreen, test_logistics_menu, test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::loadQuickStart	0x006f48c0	1269	yes		debug+ghidra+symbols			1	1	test_logistics_campaign			896c952 MC1-379	MC1-379
+(root)	Logistics::saveCampaign	0x006f4dc0	19	yes		debug+ghidra+symbols			3	3	test_logistics_bridge		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::loadCampaign	0x006f4de0	7541	yes		debug+ghidra+symbols			7	7	test_logistics_campaign		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::prepareScenario	0x006f6b60	17078	yes		debug+ghidra+symbols			1	1	test_logistics_scenario		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::setPilot	0x006fae20	227	yes		debug+ghidra+symbols			3	3	test_logistics_lab		test_mover_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::reorderMechs	0x006faf10	363	yes		debug+ghidra+symbols			4	4	test_logistics_lab, test_logistics_unitcb			896c952 MC1-379	MC1-379
+(root)	Logistics::reorderVehicles	0x006fb080	354	yes		debug+ghidra+symbols			4	4	test_logistics_lab, test_logistics_unitcb			896c952 MC1-379	MC1-379
+(root)	Logistics::reorderWarriors	0x006fb1f0	493	yes		debug+ghidra+symbols			5	5	test_logistics_lab, test_logistics_purblocks			896c952 MC1-379	MC1-379
+(root)	Logistics::shiftPilots	0x006fb3e0	55	yes		debug+ghidra+symbols			5	5	test_logistics_lab			896c952 MC1-379	MC1-379
+(root)	Logistics::requiredAssigned	0x006fb420	256	yes		debug+ghidra+symbols			2	2	test_logistics_lab			896c952 MC1-379	MC1-379
+(root)	LogVehicleList::LogVehicleList	0x006fb520	16	yes		debug+ghidra+symbols			2	2	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	LogVehicleList::operator_new	0x006fb530	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::operator_delete	0x006fb550	26	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::destroy	0x006fb570	34	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::getVehicleIndex	0x006fb5a0	41	yes		debug+ghidra+symbols			3	3	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::addVehicle	0x006fb5d0	159	yes		debug+ghidra+symbols			7	7	test_logistics_pilots, test_logistics_unitcb		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::replaceVehicle	0x006fb670	5	yes		debug+ghidra+symbols			0	0	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	LogVehicleList::addVehicle	0x006fb680	138	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::addVehicle	0x006fb710	3039	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(object only) logistics.obj	VehicleRepairBlock::`vector_deleting_destructor'	0x006fc2f0	59	yes		debug+ghidra+symbols	VehicleRepairBlock[0]		0	0				896c952 MC1-379	MC1-379
 (object only) logistics.obj	VehicleInventoryBlock::`vector_deleting_destructor'	0x006fc330	72	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	VehicleInventoryBlock[0]		0	0					
-(root)	LogVehicleList::removeVehicle	0x006fc380	59	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::removeVehicle	0x006fc3c0	55	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::deleteVehicle	0x006fc400	288	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_destroy and 10 more	test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 5 more		MC1-379
-(root)	LogVehicleList::getVehicleInfo	0x006fc520	59	yes		debug+ghidra+symbols			5	5	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::getVehicleCount	0x006fc560	4	yes		debug+ghidra+symbols			7	7	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::getVehicleSize	0x006fc570	62	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::getBinaryData	0x006fc5b0	168	yes		debug+ghidra+symbols			1	1			test_gui		MC1-379
-(root)	LogVehicleList::saveVehicleText	0x006fc660	56	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui		MC1-379
-(root)	LogVehicleList::saveVehicleBinary	0x006fc6a0	300	yes		debug+ghidra+symbols			0	0			test_gui		MC1-379
-(root)	DragIcon::display	0x006fc7d0	54	yes		debug+ghidra+symbols	DragIcon[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-379
-(root)	Logistics::getCurrentMission	0x006fc810	1620	yes		debug+ghidra+symbols			4	4	test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::transition	0x006fce70	543	yes		debug+ghidra+symbols			3	3	test_logistics_switch		test_gui		MC1-379
-(root)	Logistics::darken	0x006fd090	357	yes		debug+ghidra+symbols			9	9	test_logistics_lab		test_hook_defaults		MC1-379
-(root)	Logistics::reIndexInventory	0x006fd200	141	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_compblock and 9 more			MC1-379
-(root)	LogWarrior::calcRank	0x006fd290	108	yes		debug+ghidra+symbols			2	2	test_logistics_pilots				MC1-379
-(root)	LogWarrior::loadDescription	0x006fd300	364	yes		debug+ghidra+symbols			1	1	test_logistics_pilots				MC1-379
-(root)	LogVehicle::loadDescription	0x006fd470	364	yes		debug+ghidra+symbols			1	1	test_logistics_pilots				MC1-379
-(root)	Logistics::FindMPMechList	0x006fd5e0	605	yes		debug+ghidra+symbols			2	2	test_logistics_force		test_logmulti_bounds		MC1-379
+(root)	LogVehicleList::removeVehicle	0x006fc380	59	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::removeVehicle	0x006fc3c0	55	yes		debug+ghidra+symbols			2	2	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::deleteVehicle	0x006fc400	288	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_destroy and 10 more	test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 5 more	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::getVehicleInfo	0x006fc520	59	yes		debug+ghidra+symbols			5	5	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::getVehicleCount	0x006fc560	4	yes		debug+ghidra+symbols			7	7	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::getVehicleSize	0x006fc570	62	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::getBinaryData	0x006fc5b0	168	yes		debug+ghidra+symbols			1	1			test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::saveVehicleText	0x006fc660	56	yes		debug+ghidra+symbols			1	1	test_logistics_pilots		test_gui	896c952 MC1-379	MC1-379
+(root)	LogVehicleList::saveVehicleBinary	0x006fc6a0	300	yes		debug+ghidra+symbols			0	0			test_gui	896c952 MC1-379	MC1-379
+(root)	DragIcon::display	0x006fc7d0	54	yes		debug+ghidra+symbols	DragIcon[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	896c952 MC1-379	MC1-379
+(root)	Logistics::getCurrentMission	0x006fc810	1620	yes		debug+ghidra+symbols			4	4	test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::transition	0x006fce70	543	yes		debug+ghidra+symbols			3	3	test_logistics_switch		test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::darken	0x006fd090	357	yes		debug+ghidra+symbols			9	9	test_logistics_lab		test_hook_defaults	896c952 MC1-379	MC1-379
+(root)	Logistics::reIndexInventory	0x006fd200	141	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_compblock and 9 more		896c952 MC1-379	MC1-379
+(root)	LogWarrior::calcRank	0x006fd290	108	yes		debug+ghidra+symbols			2	2	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	LogWarrior::loadDescription	0x006fd300	364	yes		debug+ghidra+symbols			1	1	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	LogVehicle::loadDescription	0x006fd470	364	yes		debug+ghidra+symbols			1	1	test_logistics_pilots			896c952 MC1-379	MC1-379
+(root)	Logistics::FindMPMechList	0x006fd5e0	605	yes		debug+ghidra+symbols			2	2	test_logistics_force		test_logmulti_bounds	896c952 MC1-379	MC1-379
 K:	ostream::operator<<	0x006fd840	20	apart	inline, from a header (ostream.h): folded into its callers	debug+ghidra+symbols		Logistics::FindMPMechList (ported), Logistics::prepareMultiplayerScenario (ported)	2	2					
 K:	flush	0x006fd860	13	apart	inline, from a header (ostream.h): folded into its callers	debug+ghidra+symbols			0	0					
-(root)	Logistics::FindMPVehicleList	0x006fd870	93	yes		debug+ghidra+symbols			2	2	test_logistics_force		test_logmulti_bounds		MC1-379
-(root)	Logistics::addReorderPilotIndexes	0x006fd8d0	41	yes		debug+ghidra+symbols			0	0	test_logistics_lab				MC1-379
-(root)	Logistics::removeReorderPilotIndexes	0x006fd900	44	yes		debug+ghidra+symbols			0	0	test_logistics_lab				MC1-379
-(root)	Logistics::addReorderPilotIndexes	0x006fd930	3	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	Logistics::removeReorderPilotIndexes	0x006fd940	3	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	Logistics::AddMechFromNetworkMessage	0x006fd950	367	yes		debug+ghidra+symbols			1	1	test_logistics_force				MC1-379
-(root)	Logistics::AddVehicleFromNetworkMessage	0x006fdac0	268	yes		debug+ghidra+symbols			1	1	test_logistics_force				MC1-379
-(root)	Logistics::HandleDeployForceMessage	0x006fdbd0	606	yes		debug+ghidra+symbols			1	1	test_logistics_force		test_logmulti_bounds		MC1-379
-(root)	Logistics::HandleRemoveForceMessage	0x006fde30	54	yes		debug+ghidra+symbols			1	1	test_logistics_force				MC1-379
-(root)	Logistics::RemoveForceAtDropSlot	0x006fde70	500	yes		debug+ghidra+symbols			1	1	test_logistics_force		test_logmulti_bounds		MC1-379
-(root)	Logistics::HandleChatMessage	0x006fe070	235	yes		debug+ghidra+symbols			1	1		test_logistics_multi, test_logistics_session			MC1-379
-(root)	Logistics::SendRemoveForceMessage	0x006fe160	89	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_force				MC1-379
-(root)	Logistics::SendAddMechMessage	0x006fe1c0	364	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_force		test_logmulti_bounds		MC1-379
-(root)	Logistics::SendAddVehicleMessage	0x006fe330	250	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_force				MC1-379
-(root)	CancelBool	0x006fe430	28	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	BackToSession	0x006fe450	11	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	BackToSessionBool	0x006fe460	11	yes		debug+ghidra+symbols			0	0					MC1-379
-(root)	LostPlayerHandler	0x006fe470	252	yes		debug+ghidra+symbols			1	1			test_gui		MC1-379
-(root)	Logistics::handleLostPlayer	0x006fe570	211	yes		debug+ghidra+symbols			1	1			test_gui		MC1-379
-(root)	LogisticsChatCallback	0x006fe650	27	yes		debug+ghidra+symbols			0	0	test_logistics_multi, test_logistics_session				MC1-379
-(root)	Logistics::handlePrepareScenarioMessage	0x006fe670	44	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen	test_logmulti_bounds		MC1-379
-(root)	Logistics::prepareMultiplayerScenario	0x006fe6a0	4972	yes		debug+ghidra+symbols			1	1	test_logistics_multi		test_logmulti_bounds		MC1-379
-(root)	DropSlot::operator_new	0x006ffa10	26	yes		debug+ghidra+symbols			1	1		test_logistics_force, test_logistics_multi, test_logistics_session	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-379
-(root)	DropSlot::operator_delete	0x006ffa30	26	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-379
-(root)	Logistics::processCheatCode	0x006ffa50	1526	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_logistics_menu				MC1-379
-(root)	MPPlayerLights::init	0x00700070	428	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-379
-(root)	MPPlayerLights::destroy	0x00700220	185	yes		debug+ghidra+symbols	MPPlayerLights[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-379
-(root)	MPPlayerLights::setNumPlayers	0x007002e0	45	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_gui		MC1-379
-(root)	MPPlayerLights::setPlayerID	0x00700310	30	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_gui, test_logmulti_bounds		MC1-379
-(root)	MPPlayerLights::setPlayerStatus	0x00700330	128	yes		debug+ghidra+symbols			6	6		test_appearance_all, test_logistics_briefscreen, test_logistics_screens and 8 more	test_gui, test_logmulti_bounds		MC1-379
-(root)	MPPlayerLights::draw	0x007003b0	615	yes		debug+ghidra+symbols	MPPlayerLights[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-379
-(root)	MPPlayerLights::handleEvent	0x00700620	160	yes		debug+ghidra+symbols	MPPlayerLights[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-379
-(root)	Ticker::~Ticker	0x007006c0	47	yes		debug+ghidra+symbols			1	1					MC1-379
+(root)	Logistics::FindMPVehicleList	0x006fd870	93	yes		debug+ghidra+symbols			2	2	test_logistics_force		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::addReorderPilotIndexes	0x006fd8d0	41	yes		debug+ghidra+symbols			0	0	test_logistics_lab			896c952 MC1-379	MC1-379
+(root)	Logistics::removeReorderPilotIndexes	0x006fd900	44	yes		debug+ghidra+symbols			0	0	test_logistics_lab			896c952 MC1-379	MC1-379
+(root)	Logistics::addReorderPilotIndexes	0x006fd930	3	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	Logistics::removeReorderPilotIndexes	0x006fd940	3	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	Logistics::AddMechFromNetworkMessage	0x006fd950	367	yes		debug+ghidra+symbols			1	1	test_logistics_force			896c952 MC1-379	MC1-379
+(root)	Logistics::AddVehicleFromNetworkMessage	0x006fdac0	268	yes		debug+ghidra+symbols			1	1	test_logistics_force			896c952 MC1-379	MC1-379
+(root)	Logistics::HandleDeployForceMessage	0x006fdbd0	606	yes		debug+ghidra+symbols			1	1	test_logistics_force		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::HandleRemoveForceMessage	0x006fde30	54	yes		debug+ghidra+symbols			1	1	test_logistics_force			896c952 MC1-379	MC1-379
+(root)	Logistics::RemoveForceAtDropSlot	0x006fde70	500	yes		debug+ghidra+symbols			1	1	test_logistics_force		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::HandleChatMessage	0x006fe070	235	yes		debug+ghidra+symbols			1	1		test_logistics_multi, test_logistics_session		896c952 MC1-379	MC1-379
+(root)	Logistics::SendRemoveForceMessage	0x006fe160	89	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_force			896c952 MC1-379	MC1-379
+(root)	Logistics::SendAddMechMessage	0x006fe1c0	364	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_force		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::SendAddVehicleMessage	0x006fe330	250	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_force			896c952 MC1-379	MC1-379
+(root)	CancelBool	0x006fe430	28	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	BackToSession	0x006fe450	11	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	BackToSessionBool	0x006fe460	11	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
+(root)	LostPlayerHandler	0x006fe470	252	yes		debug+ghidra+symbols			1	1			test_gui	896c952 MC1-379	MC1-379
+(root)	Logistics::handleLostPlayer	0x006fe570	211	yes		debug+ghidra+symbols			1	1			test_gui	896c952 MC1-379	MC1-379
+(root)	LogisticsChatCallback	0x006fe650	27	yes		debug+ghidra+symbols			0	0	test_logistics_multi, test_logistics_session			896c952 MC1-379	MC1-379
+(root)	Logistics::handlePrepareScenarioMessage	0x006fe670	44	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen	test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	Logistics::prepareMultiplayerScenario	0x006fe6a0	4972	yes		debug+ghidra+symbols			1	1	test_logistics_multi		test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	DropSlot::operator_new	0x006ffa10	26	yes		debug+ghidra+symbols			1	1		test_logistics_force, test_logistics_multi, test_logistics_session	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	896c952 MC1-379	MC1-379
+(root)	DropSlot::operator_delete	0x006ffa30	26	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	896c952 MC1-379	MC1-379
+(root)	Logistics::processCheatCode	0x006ffa50	1526	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_logistics_menu			896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::init	0x00700070	428	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::destroy	0x00700220	185	yes		debug+ghidra+symbols	MPPlayerLights[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::setNumPlayers	0x007002e0	45	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_gui	896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::setPlayerID	0x00700310	30	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_gui, test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::setPlayerStatus	0x00700330	128	yes		debug+ghidra+symbols			6	6		test_appearance_all, test_logistics_briefscreen, test_logistics_screens and 8 more	test_gui, test_logmulti_bounds	896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::draw	0x007003b0	615	yes		debug+ghidra+symbols	MPPlayerLights[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	896c952 MC1-379	MC1-379
+(root)	MPPlayerLights::handleEvent	0x00700620	160	yes		debug+ghidra+symbols	MPPlayerLights[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	896c952 MC1-379	MC1-379
+(root)	Ticker::~Ticker	0x007006c0	47	yes		debug+ghidra+symbols			1	1				896c952 MC1-379	MC1-379
 Linkup	FLinkedList<char>::Del	0x007006f0	150	yes		debug+ghidra+symbols			3	3		test_logistics_briefscreen, test_logistics_destroy, test_logistics_multi and 7 more	test_linkup_bounds		MC1-389
 (object only) logistics.obj	FLink<char>::`vector_deleting_destructor'	0x00700790	42	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	D::?$FLink[0]		0	0					
 logistics	NewCampaignCDTester	0x007007c0	16	yes		debug+ghidra+symbols			0	0					MC1-382

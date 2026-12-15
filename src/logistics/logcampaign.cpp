@@ -468,7 +468,7 @@ void Logistics::loadQuickStart(FitIniFile* file) {
       warrior->assigned = 1;
       setPilot(0, 0);
       const double sum = double(curDeployTonnage) + double(mech->curTonnage);
-      if (logFields.noTonnageLimit != 0 || sum <= double(float(maxDeployTonnage))) {
+      if (logFields.noTonnageLimit != 0 || sum <= double(maxDeployTonnage)) {
         curDeployTonnage = crt_ftol(sum);
         briefingHooks.sendAddMech(mech, row, column);
         warrior->field80 = row;
@@ -489,7 +489,7 @@ void Logistics::loadQuickStart(FitIniFile* file) {
       for (int32_t i = 0; i < 12; ++i)
         if (-1 < logFields.deployedMech[i][1]) ++logFields.deployedMech[i][1];
       const double sum = double(curDeployTonnage) + double(vehicle->curTonnage);
-      if (logFields.noTonnageLimit != 0 || sum <= double(float(maxDeployTonnage))) {
+      if (logFields.noTonnageLimit != 0 || sum <= double(maxDeployTonnage)) {
         curDeployTonnage = crt_ftol(sum);
         briefingHooks.sendAddVehicle(vehicle, row, column);
         vehicle->deployed = 1;

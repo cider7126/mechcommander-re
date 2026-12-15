@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "Lib/Cident.h"
+#include "crt/x87cmp.h"
 #include "Lib/File.h"
 #include "Lib/Heap.h"
 #include "Lib/Inifile.h"
@@ -102,7 +103,7 @@ void LogWarrior::calcRank() {
     total = float(double(total) + double(SkillWeightings[i]));
   }
   for (int32_t i = 0; i < 4; ++i) {
-    if (double(float(double(weighted) / double(total))) < double(WarriorRankScale[i])) {
+    if (x87Below(double(float(double(weighted) / double(total))), double(WarriorRankScale[i]))) {  // 0x6fd2da
       rank = i;
       return;
     }
@@ -213,7 +214,7 @@ int32_t LogWarriorList::replaceWarrior(PacketFile* packets, int32_t packet) {
   Assert(found == 0, found, " Could not find Wounds in Skills Block ", nullptr);
   warrior->wounds = float(int32_t(wounds));
   warrior->health = float(6.0 - double(float(int32_t(wounds))));
-  if (double(warrior->health) <= 0.0) {
+  if (!(double(warrior->health) > 0.0)) {  // 0x6e95e5
     warrior->status = 4;
     warrior->sold = 1;
     warrior->health = 0.0f;
@@ -367,7 +368,7 @@ int32_t LogWarriorList::addWarrior(FitIniFile* file, int32_t sorted) {
   Assert(found == 0, found, " Could not find Wounds in Skills Block ", nullptr);
   warrior->status = 0;
   warrior->health = float(6.0 - double(warrior->wounds));
-  if (6.0 - double(warrior->wounds) <= 0.0) {
+  if (!(double(warrior->health) > 0.0)) {  // 0x6ea34e
     warrior->status = 4;
     warrior->sold = 1;
     warrior->health = 0.0f;

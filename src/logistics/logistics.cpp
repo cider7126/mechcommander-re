@@ -1,4 +1,5 @@
 #include "logistics/mrblock.h"
+#include "crt/x87cmp.h"
 #include "logistics/invblock.h"
 #include "logistics/logistics.h"
 
@@ -500,7 +501,7 @@ int32_t* InventoryList::sortRange() {
             const int32_t current = *at;
             const float currentKey = key(current);
             const int32_t next = *other;
-            if (key(next) < currentKey) {
+            if (x87Below(key(next), currentKey)) {  // 0x6e8757
               *at = next;
               *other = current;
             }
@@ -796,7 +797,7 @@ void Logistics::reorderVehicles() {
     next = current->next;
     last = current;
     if (current->assigned == 0) {
-      for (; walk != nullptr && walk->curTonnage < current->curTonnage; walk = walk->next) tail = walk;
+      for (; walk != nullptr && x87Below(walk->curTonnage, current->curTonnage); walk = walk->next) tail = walk;  // 0x6fb109
       if (tail == nullptr) {
         if (before == nullptr)
           b->head = b->head->next;

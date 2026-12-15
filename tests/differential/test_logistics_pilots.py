@@ -10,7 +10,7 @@ mechs (their pilots, for reorder), then makes a few warrior lists and a few vehi
 addWarrior (by name, from a packet, a warrior taken out of another list; sorted or not), replaceWarrior, extractWarrior,
 heal, removeWarriorAtIndex, removeWarrior, getWarriorCount, getWarriorSize, getWarriorProfile, getWarriorBrain, getID,
 saveWarriorText, getWarriorInfo, getWarriorIndex, exists, setDeployed, reorder, loadDescription, calcRank (the skills
-changed between calls), destroy; addVehicle (by name with the blocks on or off, from a packet), removeVehicle (by
+changed between calls, some with the weightings all 0, a 0/0 mean), destroy; addVehicle (by name with the blocks on or off, from a packet), removeVehicle (by
 index and by vehicle), getVehicleInfo, getVehicleCount, getVehicleIndex, getVehicleSize, saveVehicleText,
 calcVehicleCost, loadDescription, replaceVehicle, then destroy and delete. After each call: its result, every
 warrior's or vehicle's fields (texts, numbers, the inventory list with its copies, the blocks), the mechs' pilots, the
@@ -47,6 +47,8 @@ W_CTOR, W_DESTROY, W_ADD_NAME, W_REPLACE, W_ADD_PAK, W_ADD_NODE = (0x006e8fc0, 0
 W_EXTRACT, W_HEAL, W_REMOVE_INDEX, W_REMOVE_ID, W_COUNT, W_SIZE = 0x006ea570, 0x006ea5d0, 0x006ea630, 0x006ea660, 0x006ea7c0, 0x006ea7d0
 W_PROFILE, W_BRAIN, W_GET_ID, W_SAVE, W_INFO, W_INDEX = 0x006ea800, 0x006ea850, 0x006ea8a0, 0x006ea9f0, 0x006eaa30, 0x006eaa70
 W_EXISTS, W_DEPLOYED, W_REORDER, W_LOAD_DESC, W_RANK = 0x006eaaa0, 0x006eac50, 0x006eac90, 0x006fd300, 0x006fd290
+SKILL_WEIGHTINGS = 0x007932dc
+NAN_RNG = random.Random(7)
 V_NEW, V_CTOR, V_DELETE, V_DESTROY = 0x006fb530, 0x006fb520, 0x006fb550, 0x006fb570
 V_INDEX, V_ADD_NAME, V_REPLACE, V_ADD_PAK = 0x006fb5a0, 0x006fb5d0, 0x006fb670, 0x006fb680
 V_REMOVE_INDEX, V_REMOVE, V_INFO, V_COUNT, V_SIZE, V_SAVE = 0x006fc380, 0x006fc3c0, 0x006fc520, 0x006fc560, 0x006fc570, 0x006fc660
@@ -117,7 +119,7 @@ class Pilots(tm.Mechs):
         self.wlimbo = 0
         self.dead = set()
         self.opaks = []
-        self.seen.update(adds=0, removes=0, moves=0, queries=0, reorders=0, ranks=0, heals=0, saves=0, descriptions=0)
+        self.seen.update(adds=0, removes=0, moves=0, queries=0, reorders=0, ranks=0, nan_ranks=0, heals=0, saves=0, descriptions=0)
 
     # --- the world ---
     def make_world(self, r):
@@ -382,6 +384,10 @@ class Pilots(tm.Mechs):
             if not outer < n - 1:
                 return True
 
+    def weightings(self, w):
+        self.o.write(SKILL_WEIGHTINGS, struct.pack('<4f', w, w, w, w))
+        ctypes.memmove(ctypes.addressof(ctypes.c_float.in_dll(self.probe, 'SkillWeightings')), struct.pack('<4f', w, w, w, w), 16)
+
     def run_warrior_op(self, h, op, a=0, b=0, c=0, name=b'', what=''):
         o = self.o
         if op == 19 and not self.reorder_safe(h):
@@ -622,7 +628,14 @@ def warrior_round(t, r, rnd):
                 t.run_warrior_op(h, 21, a, r.randrange(-1, tm.N), what=f'{what}: loadDescription')
                 t.seen['descriptions'] += 1
         elif x < 0.94:
-            t.run_warrior_op(h, 22, r.randrange(0, count), r.randrange(-30, 120), r.randrange(-30, 120), what=f'{what}: calcRank')
+            zero = NAN_RNG.random() < 0.3
+            if zero:
+                t.weightings(0.0)
+            t.run_warrior_op(h, 22, r.randrange(0, count), r.randrange(-30, 120), r.randrange(-30, 120),
+                             what=f'{what}: calcRank' + (' (no weightings: 0/0)' if zero else ''))
+            if zero:
+                t.weightings(1.0)
+                t.seen['nan_ranks'] += 1
             t.seen['ranks'] += 1
         else:
             t.run_warrior_op(h, 19, what=f'{what}: reorder')
@@ -712,7 +725,7 @@ def main():
     s = t.seen
     finish(True, f'OK: the pilots and vehicles, {calls} calls in {rounds} rounds ({s["adds"]} added, {s["removes"]} removed, '
                  f'{s["moves"]} moved, {s["queries"]} queries, {s["saves"]} saves, {s["heals"]} heals, {s["reorders"]} '
-                 f'reorders, {s["ranks"]} calcRank, {s["descriptions"]} descriptions, {s["dumps"]} state compares, '
+                 f'reorders, {s["ranks"]} calcRank ({s["nan_ranks"]} with no weightings), {s["descriptions"]} descriptions, {s["dumps"]} state compares, '
                  f'{s["heaps"]} heap compares), against the original')
 
 

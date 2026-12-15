@@ -3,7 +3,7 @@ test_logistics_panes.py's logistics heap.
 
     .venv/bin/python tests/differential/test_logistics_inventory.py [rounds] [seed]
 
-Each of `rounds` (default 30) rounds writes a table of components (forms, weapon types, long ranges, names, the master
+Each of `rounds` (default 30) rounds writes a table of components (forms, weapon types, long ranges (some NaN), names, the master
 IDs' index table and values) on both sides, makes a few lists on the logistics heap and calls createStat, addItem
 (with the blocks or without), removeItem (a copy, the first, one that isn't there, a component that isn't), the
 queries (getItemInfo, getItemStatIndex, getItemStatID, getIndexFromMasterID, getMasterIDFromIndex, getMasterID,
@@ -16,6 +16,7 @@ What the port stands in for (docs/fixes.md): the blocks addItem makes (CompPurch
 are not run on either side: their vtables hold lObject's.
 """
 import ctypes
+import math
 import os
 import random
 import struct
@@ -31,6 +32,7 @@ from test_widgets import Fail, u  # noqa: E402
 
 I32, P, S = ctypes.c_int32, ctypes.c_void_p, ctypes.c_char_p
 GLOBAL_LOG = 0x00808634
+NAN_RNG = random.Random(9)
 MASTER_LIST, NUM_MASTER = 0x007dd054, 0x007dd050
 OBJECT_PATH, OBJECT_DESC = 0x007942ec, 0x00797804
 LIST_NEW, LIST_CTOR = 0x006e7c00, 0x006e7980
@@ -85,6 +87,9 @@ class Inventory(tp.Panes):
             ranges.append(r.choice([1.0, 2.5, 3.0, 10.0, 120.0, 0.5]))
             name = ''.join(r.choice(NAME_LETTERS) for _ in range(r.randrange(1, 31)))
             names += name.encode().ljust(30, b'\0')[:30]
+        for i in range(n):
+            if NAN_RNG.random() < 0.1:
+                ranges[i] = math.nan
         self.masters, self.ranges = masters, ranges
         self.name_bytes = bytes(names)
         id_count = r.randrange(0, 12)
