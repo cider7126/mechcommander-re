@@ -2049,6 +2049,7 @@ struct NetMover {
 };
 struct NetLoss {
   double armor = 0, structure = 0;
+  int status = 0;
 };
 
 TEST(mcg_network_battle_two_rebuilds) {
@@ -2111,6 +2112,7 @@ TEST(mcg_network_battle_two_rebuilds) {
   EXPECT(joinStatus == 0);
   std::map<int, std::vector<NetMover>> worlds[2];             // frame -> the movers each `world` listed
   std::map<int, std::map<int, NetLoss>> losses[2];            // frame -> part -> what was lost
+  unsigned results[2] = {0, 0};                              // the scenario's result at the last `damage`
   int side = 0;
   for (const std::string* out : {static_cast<const std::string*>(&hostOut), &joinOut}) {
     EXPECT(out->find("ssert") == std::string::npos && out->find("SSERT") == std::string::npos);
@@ -2137,7 +2139,11 @@ TEST(mcg_network_battle_two_rebuilds) {
         int frame = 0, part = 0;
         std::string w;
         NetLoss loss;
-        line >> frame >> w >> w >> part >> w >> w >> loss.armor >> w >> w >> loss.structure;  // "damage F: part P armor lost A structure lost S"
+        if (text.find(": result ") != std::string::npos) {
+          line >> frame >> w >> w >> results[side];
+          continue;
+        }
+        line >> frame >> w >> w >> part >> w >> w >> loss.armor >> w >> w >> loss.structure >> w >> loss.status;  // "damage F: part P armor lost A structure lost S"
         losses[side][frame][part] = loss;
       }
     }
@@ -2167,7 +2173,9 @@ TEST(mcg_network_battle_two_rebuilds) {
       std::printf("  part %d at %.1f %.1f on the host, %.1f %.1f on the joiner\n", parts[k], a1.x, a1.y, b1.x, b1.y);
   }
   for (int s = 0; s < 2; ++s) EXPECT(!losses[s].empty());
+  EXPECT(results[0] != 0 && results[0] == results[1]);
   if (losses[0].empty() || losses[1].empty()) return;
+  bool loserOnHost = false;
   for (int k = 0; k < 2; ++k) {
     NetLoss last[2];
     for (int s = 0; s < 2; ++s)
@@ -2177,7 +2185,16 @@ TEST(mcg_network_battle_two_rebuilds) {
     EXPECT(std::fabs(last[0].armor - last[1].armor) <= std::max(10.0, 0.2 * last[0].armor));  // and both count the same
     if (std::fabs(last[0].armor - last[1].armor) > std::max(10.0, 0.2 * last[0].armor))
       std::printf("  part %d lost %.1f armor on the host, %.1f on the joiner\n", parts[k], last[0].armor, last[1].armor);
+    // The mission ends for the joiner when the server's end message (0x00607150) arrives, and the server's hits and mech states
+    // go out only on their timers (updateClients 0x00608510): the joiner's last picture of a mech is never ahead of the host's.
+    EXPECT(last[1].armor <= last[0].armor + 0.01 && last[1].structure <= last[0].structure + 0.01);
+    EXPECT(last[1].status <= last[0].status);
+    if (last[1].structure > last[0].structure + 0.01 || last[1].status > last[0].status)
+      std::printf("  part %d: host %.1f structure status %d, joiner %.1f status %d\n", parts[k], last[0].structure,
+                  last[0].status, last[1].structure, last[1].status);
+    loserOnHost = loserOnHost || last[0].status >= 1;
   }
+  EXPECT(loserOnHost);  // the mission ended with a mech disabled or destroyed
 }
 
 // MC1-297: the SDL front end installs multiPlayerHooks.asyncKeyState (the stand-in for GetAsyncKeyState 0x0077a21c) for

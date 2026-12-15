@@ -2014,3 +2014,13 @@ When a mission ends the game writes the next mission's starting force from what 
   down (its engine, in the center torso, goes first), so it still counted as dead for the objectives; but a mech
   that withdrew off the map stayed "alive" forever. In mission 4-5, where the Clan's mechs withdraw once their path
   is done and the objective fails if any escape, an escape left the objective neither won nor lost.
+
+## The last hit in a network battle (MC1-357)
+
+In a two-player game the joining player's screen can end the battle a step behind the host's: the mech that lost has taken
+a little less damage on the joiner's results screen (and may not yet show as disabled). Both players get the same result
+(won or lost). This is how the original works. The host decides the battle is over and sends the result at once, but
+sends the units' damage only every three-quarters of a second and their states a third of a second (what the game reads
+from the player's `prefs.cfg`, `WorldStateUpdateFrequency`, `MoverUpdateFrequency`). The joiner stops playing the moment
+the result arrives, so what the host would have sent next never reaches the screen.
+

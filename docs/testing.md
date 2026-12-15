@@ -255,9 +255,11 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
   with the unit selected and the order sent through the parser, so a client's goes to the server). They need no picture of
   where a unit stands, which differs by the run: the parts come from the `world` list (the host's mech is 512 and the joiner's
   896 in Arena). `STEP damage` prints `damage F: part P armor lost A structure lost S status T` for each mover, what the
-  armor and the body locations have lost, which is what two processes compare for hits landing.
+  armor and the body locations have lost, which is what two processes compare for hits landing, and a last line
+  `damage F: result R` with the scenario's result (0 while the mission runs).
 - `--net-port N` (MC1-299, `AppOptions::netPort`) puts a network game on port N and its LAN search on N + 1, in place of
-  27940 and 27941, for both a host and a joiner (`--join 127.0.0.1:N`): two test runs on different ports go at once.
+  27940 and 27941, for both a host and a joiner (`--join 127.0.0.1:N`): two test runs on different ports go at once (at
+  least 2 apart: the search of one is the next number).
   `mcg_network_game_two_rebuilds` stays on the defaults and `mcg_network_battle_two_rebuilds` uses 28100.
 - `STEP steady` (MC1-312) puts the clocks play reads on the frame count: the scenario's `timeGetTime` and the
   display's tick count, 100/3 ms a frame. `STEP seed N` sets the game's random seed. With the sound off as well (a

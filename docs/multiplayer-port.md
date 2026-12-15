@@ -624,9 +624,20 @@ steady millisecond clock). `briefingScreenHooks.showSessionScreen` and `removeLo
 window and the lobby timers, `logbri.cpp`) were null too; MC1-298 defaults them, and the run turns the briefing to its
 mission page and back.
 
-Not covered: units moving and firing between the two (the script can't place clicks on units whose places differ
-from run to run; N10's and N11's differential tests cover the messages). The host always takes UDP 27940 and
-27941, so two copies of the test can't run at once on one machine.
+Units moving and firing between the two are covered by `mcg_network_battle_two_rebuilds` (MC1-299, its own port, so it can
+run beside the other). Two things it found, both kept:
+
+- **The joiner's last picture lags the host's (MC1-357).** The server's `Scenario::run` (0x007368b0) runs the mission
+  script, and when the script returns a result sends it (`sendEndScenario` 0x00607150, guaranteed) and then calls
+  `updateClients` (0x00608510), which sends the hits (`sendWeaponHitUpdate` 0x00608160) and the mech states
+  (`sendMoverUpdate` 0x00607840) only when their timers (`nextWorldStateUpdate` +0x430, 0.75 s; `nextMoverUpdate` +0x414,
+  0.33 s, both from `initUpdateFrequencies` 0x00605110) are up. The client's `Scenario::run` takes the result
+  from `handleAppEndScenario` (0x00602590, MPlayer +0x3d4), and `playScenario` (0x00729ae0) stops calling it once the result
+  is nonzero, so the receive list isn't read again: a hit or a state still to come is never applied. On the joiner the
+  mech that lost is therefore sometimes a hit short and not yet disabled (seen: 16 structure lost against the host's 20,
+  status 0 against 1), never ahead of the host's. The test asserts both sides agree on the result and that the joiner is
+  never ahead (armor, structure, status).
+- **Ports for two runs at once.** `--net-port N` takes N and N + 1, so two runs need ports at least 2 apart.
 
 `multiplayer_receive_fuzz` (`tests/test_multiplayer_bounds.cpp`) hands every message kind, random or cut short in
 LinkUp's 0x200-byte buffer, to `MultiPlayerApplicationCallback` in a mission with a full roster and turrets, as

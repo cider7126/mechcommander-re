@@ -253,6 +253,7 @@ void runScript(int32_t frame) {
             std::fprintf(stderr, "damage %d: part %d armor lost %.1f structure lost %.1f status %d\n", frame, int(m->partId),
                          double(armorLost), double(structureLost), int(m->status));
           }
+      std::fprintf(stderr, "damage %d: result %u\n", frame, unsigned(events.scenarioResult));
     } else if (s.command == "lobbygame") {  // MC1-350: docs/testing.md
       isMPlayerGame = 1;
     } else if (s.command == "chatlog") {  // MC1-350: docs/testing.md
