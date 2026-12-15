@@ -114,7 +114,7 @@ TerrainPlane terrainPlane(const TerrainCorner& corner, const vector_3d& pos, boo
   const double stepY = float(double(float(double(y) - meters)) - double(y));
   double a[2], b[3];
   float a3;
-  if (dx <= double(p.dy)) {
+  if (!(dx > double(p.dy))) {  // 0x6ba834, 0x74926d: test ah,0x41
     a[0] = 0.0;
     a[1] = stepY;
     a3 = float(level(c10) - p.e00);
@@ -130,14 +130,14 @@ TerrainPlane terrainPlane(const TerrainCorner& corner, const vector_3d& pos, boo
   double la = std::sqrt(a[1] * a[1] + double(a3) * double(a3) + a[0] * a[0]);
   if (scenarioMap) la = float(la);
   double ra = double(a3);
-  if (la != 0.0) {
+  if (la < 0.0 || la > 0.0) {  // 0x6ba967, 0x749396: C3
     a[0] /= la;
     a[1] /= la;
     ra = float(double(a3) / la);
   }
   double lb = scenarioMap ? double(float(std::sqrt(b[1] * b[1] + b[0] * b[0] + b[2] * b[2])))
                           : std::sqrt(b[0] * b[0] + b[2] * b[2] + b[1] * b[1]);
-  if (lb != 0.0) {
+  if (lb < 0.0 || lb > 0.0) {  // 0x6ba9af, 0x7493da: C3
     b[0] /= lb;
     b[1] /= lb;
     b[2] /= lb;
@@ -150,7 +150,7 @@ TerrainPlane terrainPlane(const TerrainCorner& corner, const vector_3d& pos, boo
 
 float TerrainPlane::height() const {
   double x = nx, y = ny, z = nz;
-  if (z < 0.0) {
+  if (!(z >= 0.0)) {  // 0x6baa37, 0x749451: C0
     x = -x;
     y = -y;
     z = -z;
@@ -472,7 +472,7 @@ float newTerrainElevation(vector_3d& pos) {
     return float(double(int32_t(uint32_t(GameMap->baseElevation) + l00)) * double(Terrain::metersPerElevLevel));
   }
   const TerrainPlane t = terrainPlane(corner, pos, false);
-  if (t.nz != 0.0f) return t.height();
+  if (t.nz < 0.0f || t.nz > 0.0f) return t.height();  // 0x749434: C3
   return float(t.e00);
 }
 

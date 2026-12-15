@@ -1403,7 +1403,7 @@ Lib	File::readString	0x00645fc0	78	yes		debug+ghidra+symbols			0	0	test_file_mor
 Lib	File::read	0x00646010	207	yes		debug+ghidra+symbols			53	53	fastfiles, packfiles		test_gui, test_scninit_bounds, test_window		MC1-384
 Lib	File::readLine	0x006460e0	420	yes		debug+ghidra+symbols			34	34	test_file_more				MC1-384
 Lib	File::readLineEx	0x00646290	377	yes		debug+ghidra+symbols			1	1	test_file_more				MC1-384
-Lib	File::write	0x00646410	136	yes		debug+ghidra+symbols			0	0	test_file_more		test_gui, test_mechs_bounds, test_scninit_bounds and 2 more		MC1-384
+Lib	File::write	0x00646410	136	yes		debug+ghidra+symbols			0	0	test_file_more		test_gui, test_mechs_bounds, test_move_bounds and 3 more		MC1-384
 Lib	File::writeByte	0x006464a0	123	yes		debug+ghidra+symbols			6	6	test_file_more				MC1-384
 Lib	File::writeWord	0x00646520	125	yes		debug+ghidra+symbols			1	1	test_file_more				MC1-384
 Lib	File::writeShort	0x006465a0	16	yes		debug+ghidra+symbols			2	2	test_file_more				MC1-384
@@ -1411,7 +1411,7 @@ Lib	File::writeLong	0x006465b0	125	yes		debug+ghidra+symbols			10	10	test_file_m
 Lib	File::writeFloat	0x00646630	125	yes		debug+ghidra+symbols			1	1	test_file_more				MC1-384
 Lib	File::writeString	0x006466b0	98	yes		debug+ghidra+symbols			13	13	test_file_more, test_move, test_wchunk		test_move_bounds, test_warrior_bounds		MC1-384
 Lib	File::writeLine	0x00646720	116	yes		debug+ghidra+symbols			7	7	test_file_more				MC1-384
-Lib	File::write	0x006467a0	139	yes		debug+ghidra+symbols			32	32	test_file_more		test_gui, test_mechs_bounds, test_scninit_bounds and 2 more		MC1-384
+Lib	File::write	0x006467a0	139	yes		debug+ghidra+symbols			32	32	test_file_more		test_gui, test_mechs_bounds, test_move_bounds and 3 more		MC1-384
 Lib	File::isOpen	0x00646830	22	yes		debug+ghidra+symbols			24	24	fastfiles				MC1-384
 Lib	File::getFilename	0x00646850	4	yes		debug+ghidra+symbols			2	2		appearance, objtypes, packfiles and 70 more			MC1-384
 Lib	File::getLength	0x00646860	92	yes		debug+ghidra+symbols			14	14	fastfiles				MC1-384
@@ -1655,7 +1655,7 @@ object	GameObject::setDamage	0x0064e6d0	3	yes		debug+ghidra+symbols	GameObject[4
 object	GameObject::setAlignment	0x0064e6e0	13	yes		debug+ghidra+symbols	GameObject[50] MiscTerrainObject[50]		0	0			test_mechfire_bounds, test_turrets_bounds	b60eccc MC1-367	MC1-367
 object	GameObject::setCommanderId	0x0064e6f0	3	yes		debug+ghidra+symbols	GameObject[51] MiscTerrainObject[51]		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::getCommanderId	0x0064e700	4	yes		debug+ghidra+symbols	GameObject[52] MiscTerrainObject[52]		0	0				b60eccc MC1-367	MC1-367
-object	GameObject::write	0x0064e710	5	yes		debug+ghidra+symbols	GameObject[53] MiscTerrainObject[53]		0	0			test_gui, test_shots_bounds, test_window	b60eccc MC1-367	MC1-367
+object	GameObject::write	0x0064e710	5	yes		debug+ghidra+symbols	GameObject[53] MiscTerrainObject[53]		0	0			test_gui, test_move_bounds, test_shots_bounds and 1 more	b60eccc MC1-367	MC1-367
 object	GameObject::relViewFacingTo	0x0064e720	34	yes		debug+ghidra+symbols	Artillery[59] BigGameObject[59] GameObject[59] and 18 more		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::openStatusWindow	0x0064e750	5	yes		debug+ghidra+symbols	Artillery[60] BigGameObject[60] GameObject[60] and 20 more		0	0				b60eccc MC1-367	MC1-367
 object	GameObject::closeStatusWindow	0x0064e760	3	yes		debug+ghidra+symbols	Artillery[61] BigGameObject[61] GameObject[61] and 20 more		0	0			test_warrior_bounds	b60eccc MC1-367	MC1-367
@@ -1763,7 +1763,7 @@ Object	ArtilleryType::init	0x0064ef80	1584	yes		debug+ghidra+symbols	ArtilleryTy
 Object	ArtilleryType::handleCollision	0x0064f5b0	817	yes		debug+ghidra+symbols	ArtilleryType[4]		0	0	test_artlry				MC1-372
 Object	ArtilleryType::handleDestruction	0x0064f8f0	5	yes		debug+ghidra+symbols	ArtilleryType[5]		0	0			test_collision_bounds, test_effects_bounds, test_gvdestroy_bounds and 3 more		MC1-372
 Object	Artillery::handleStaticCollision	0x0064f900	1091	yes		debug+ghidra+symbols	Artillery[16]		0	0	test_artlry		test_collision_bounds		MC1-372
-ai	ScenarioMap::worldToMapPos	0x0064fd80	141	yes		debug+ghidra+symbols			48	48	terrain		test_bridges_bounds, test_mechfire_bounds, test_warrior_bounds		MC1-370
+ai	ScenarioMap::worldToMapPos	0x0064fd80	141	yes		debug+ghidra+symbols			48	48	terrain		test_bridges_bounds, test_mechfire_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
 Object	Artillery::init	0x0064fe10	12	yes		debug+ghidra+symbols	Artillery[1]		1	1	test_artlry		test_abl_pilots, test_collision_bounds, test_hook_wiring and 2 more		MC1-372
 Object	Artillery::onScreen	0x0064fe20	159	yes		debug+ghidra+symbols	Artillery[19]		0	0					MC1-372
 Object	Artillery::setJustCreated	0x0064fec0	194	yes		debug+ghidra+symbols			2	2	test_artlry		test_teams_bounds		MC1-372
@@ -1803,7 +1803,7 @@ appear	Appearance::recalcBounds	0x00651280	17	yes		debug+ghidra+symbols	Appearan
 Object	CameraDrone::destroy	0x006512d0	32	yes		debug+ghidra+symbols	CameraDrone[2]		1	1	test_artlry				MC1-372
 Object	CameraDrone::onScreen	0x006512f0	162	yes		debug+ghidra+symbols	CameraDrone[19]		0	0					MC1-372
 Object	CameraDrone::update	0x006513a0	576	yes		debug+ghidra+symbols	CameraDrone[6]		0	0	test_artlry				MC1-372
-ai	ScenarioMap::worldToMapTilePos	0x006515e0	85	yes		debug+ghidra+symbols			5	5	terrain				MC1-370
+ai	ScenarioMap::worldToMapTilePos	0x006515e0	85	yes		debug+ghidra+symbols			5	5	terrain			bab68a1 MC1-370	MC1-370
 Object	CameraDrone::handleEvent	0x00651640	78	yes		debug+ghidra+symbols	CameraDrone[9]		0	0	test_artlry				MC1-372
 Object	CameraDrone::render	0x006516a0	66	yes		debug+ghidra+symbols	CameraDrone[7]		0	0					MC1-372
 Object	CameraDrone::handleWeaponHit	0x006516f0	146	yes		debug+ghidra+symbols	CameraDrone[23]		0	0	test_artlry				MC1-372
@@ -1867,7 +1867,7 @@ Object	MiscTerrainObject::drawBars	0x00654340	698	yes		debug+ghidra+symbols			1	
 engine	PolyElementData::init	0x00654610	53	yes		debug+ghidra+symbols			1	1	test_polygons		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-384
 Object	MiscTerrainObject::destroy	0x00654650	1	yes		debug+ghidra+symbols	MiscTerrainObject[2]		1	1		test_bridges	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-373
 Object	MiscTerrainObject::setDamage	0x00654660	1535	yes		debug+ghidra+symbols	MiscTerrainObject[49]		0	0	test_bridges		test_bridges_bounds		MC1-373
-ai	GlobalMap::calcArea	0x00654ca0	71	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds		MC1-370
+ai	GlobalMap::calcArea	0x00654ca0	71	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds	bab68a1 MC1-370	MC1-370
 Object	MiscTerrainObject::init	0x00654cf0	51	yes		debug+ghidra+symbols	MiscTerrainObject[0]		0	0			test_bridges_bounds		MC1-373
 Object	MiscTerrainObject::lightOnFire	0x00654d30	100	yes		debug+ghidra+symbols			2	2	test_bridges		test_bridges_bounds		MC1-373
 Object	MiscTerrainObject::clearLineOfFire	0x00654da0	155	yes		debug+ghidra+symbols	MiscTerrainObject[102]		0	0	test_bridges		test_bridges_bounds		MC1-373
@@ -2048,7 +2048,7 @@ Object	ElementalType::handleCollision	0x0065ac00	1913	yes		debug+ghidra+symbols	
 Object	ElementalType::handleDestruction	0x0065b3b0	243	yes		debug+ghidra+symbols	ElementalType[5]		0	0	test_elementals				MC1-371
 Object	ElementalType::createInstance	0x0065b4b0	145	yes		debug+ghidra+symbols	ElementalType[3]		0	0					MC1-371
 lib	frame_of_ref::reset_to_world_frame	0x0065b550	83	yes		debug+ghidra+symbols			4	4					MC1-384
-ai	MoveChunk::init	0x0065b5b0	25	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
+ai	MoveChunk::init	0x0065b5b0	25	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 object	StatusChunk::init	0x0065b5d0	41	yes		debug+ghidra+symbols			3	3				b60eccc MC1-367	MC1-367
 object	Mover::getVelocity	0x0065b600	36	yes		debug+ghidra+symbols	Elemental[40] Mover[40] GroundVehicle[40] and 1 more		0	0				b60eccc MC1-367	MC1-367
 object	Mover::setVelocity	0x0065b630	36	yes		debug+ghidra+symbols	Elemental[42] Mover[42] GroundVehicle[42] and 1 more		0	0				b60eccc MC1-367	MC1-367
@@ -2234,7 +2234,7 @@ Object	GameObject::lineOfSight	0x00664f10	192	yes		debug+ghidra+symbols	Artiller
 Object	GameObject::lineOfFire	0x00664fd0	192	yes		debug+ghidra+symbols	Artillery[57] BigGameObject[57] GameObject[57] and 17 more		0	0			test_elementals_bounds, test_mechfire_bounds, test_mover_bounds and 1 more	b60eccc MC1-367	MC1-367
 Object	GameObject::destroy	0x00665090	16	yes		debug+ghidra+symbols	GameObject[2]		25	25		test_artlry, test_bridges, test_buildings and 9 more	test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 18 more	b60eccc MC1-367	MC1-367
 Object	BigGameObject::destroy	0x006650a0	76	yes		debug+ghidra+symbols	BigGameObject[2]		23	23		test_artlry, test_buildings, test_effects and 8 more	test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 9 more	b60eccc MC1-367	MC1-367
-Object	BigGameObject::write	0x006650f0	107	yes		debug+ghidra+symbols	Artillery[53] BigGameObject[53] CameraDrone[53] and 19 more		1	1		test_mechs	test_shots_bounds	b60eccc MC1-367	MC1-367
+Object	BigGameObject::write	0x006650f0	107	yes		debug+ghidra+symbols	Artillery[53] BigGameObject[53] CameraDrone[53] and 19 more		1	1		test_mechs	test_move_bounds, test_shots_bounds	b60eccc MC1-367	MC1-367
 Object	BigGameObject::setAlignment	0x00665160	33	yes		debug+ghidra+symbols	Artillery[50] BigGameObject[50] CameraDrone[50] and 12 more		5	5		test_buildings, test_gates, test_turrets	test_turrets_bounds	b60eccc MC1-367	MC1-367
 Object	BigGameObject::setPotentialContact	0x00665190	110	yes		debug+ghidra+symbols	Artillery[32] BigGameObject[32] CameraDrone[32] and 20 more		0	0				b60eccc MC1-367	MC1-367
 Object	BigGameObject::updateContactStatus	0x00665200	23	yes		debug+ghidra+symbols	Artillery[34] BigGameObject[34] CameraDrone[34] and 20 more		0	0				b60eccc MC1-367	MC1-367
@@ -2588,10 +2588,10 @@ Object	Mover::getVelocityTilt	0x00686060	322	yes		debug+ghidra+symbols	Elemental
 Object	Mover::getFireArc	0x006861b0	42	yes		debug+ghidra+symbols	Elemental[210] Mover[210] GroundVehicle[210] and 1 more		0	0		test_abl_debug_callback, test_abl_game, test_abl_run and 37 more		b60eccc MC1-367	MC1-367
 Object	Mover::destroy	0x006861e0	581	yes		debug+ghidra+symbols	Mover[2]		4	4		test_elementals, test_gvehicles, test_mechs	test_elementals_bounds, test_elemmove_bounds, test_gates_bounds and 20 more	b60eccc MC1-367	MC1-367
 Object	Mover::relativePosition	0x00686430	1239	yes		debug+ghidra+symbols	Elemental[28] Mover[28] GroundVehicle[28] and 1 more		0	0			test_mover_bounds	b60eccc MC1-367	MC1-367
-ai	_MapTile::getCellPassable	0x00686910	42	yes		debug+ghidra+symbols			1	1					MC1-370
+ai	_MapTile::getCellPassable	0x00686910	42	yes		debug+ghidra+symbols			1	1				bab68a1 MC1-370	MC1-370
 Object	Mover::lineOfFire	0x00686940	151	yes		debug+ghidra+symbols	Elemental[57] Mover[57] GroundVehicle[57] and 1 more		0	0			test_elementals_bounds, test_mechfire_bounds, test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::lineOfFire	0x006869e0	104	yes		debug+ghidra+symbols	Elemental[120] Mover[120] GroundVehicle[120] and 1 more		0	0		test_elemshoot, test_gvfire, test_mechfire and 1 more	test_elementals_bounds, test_mechfire_bounds, test_mover_bounds	b60eccc MC1-367	MC1-367
-Object	Mover::lineOfSensor	0x00686a50	186	yes		debug+ghidra+symbols	Elemental[121] Mover[121] GroundVehicle[121] and 1 more		0	0				b60eccc MC1-367	MC1-367
+Object	Mover::lineOfSensor	0x00686a50	186	yes		debug+ghidra+symbols	Elemental[121] Mover[121] GroundVehicle[121] and 1 more		0	0			test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::handleEvent	0x00686b10	303	yes		debug+ghidra+symbols	Elemental[9] Mover[9] GroundVehicle[9] and 1 more		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	b60eccc MC1-367	MC1-367
 Object	Mover::handleTacticalOrder	0x00686ca0	1461	yes		debug+ghidra+symbols	Elemental[122] Mover[122] GroundVehicle[122] and 1 more		0	0	test_tacorders		test_iface_bounds, test_mover_bounds, test_multiplayer_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::reduceAntiMissileAmmo	0x00687290	79	yes		debug+ghidra+symbols	Elemental[21] Mover[21] GroundVehicle[21] and 1 more		0	0	test_elemfire			b60eccc MC1-367	MC1-367
@@ -2634,11 +2634,11 @@ Object	Mover::calcMovePath	0x00688f60	1016	yes		debug+ghidra+symbols	Elemental[1
 Object	Mover::calcEscapePath	0x00689360	627	yes		debug+ghidra+symbols	Elemental[162] Mover[162] GroundVehicle[162] and 1 more		0	0		test_mission	test_move_bounds, test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::getAdjacentCellPathLocked	0x006895e0	108	yes		debug+ghidra+symbols	Elemental[133] Mover[133] GroundVehicle[133] and 1 more		0	0		test_gvnet, test_gvupdate, test_mechmove and 1 more	test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::getPathLocked	0x00689650	2723	yes		debug+ghidra+symbols	Elemental[131] Mover[131] GroundVehicle[131] and 1 more		0	0				b60eccc MC1-367	MC1-367
-ai	_MapTile::getCellPathLocked	0x0068a100	41	yes		debug+ghidra+symbols			1	1			test_mover_bounds		MC1-370
-ai	ScenarioMap::getCellPathLocked	0x0068a130	58	yes		debug+ghidra+symbols			1	1			test_mover_bounds		MC1-370
+ai	_MapTile::getCellPathLocked	0x0068a100	41	yes		debug+ghidra+symbols			1	1			test_mover_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getCellPathLocked	0x0068a130	58	yes		debug+ghidra+symbols			1	1			test_mover_bounds	bab68a1 MC1-370	MC1-370
 Object	Mover::setPathLock	0x0068a170	2482	yes		debug+ghidra+symbols	Elemental[132] Mover[132] GroundVehicle[132] and 1 more		0	0		test_buildings, test_gvhits, test_gvupdate and 3 more		b60eccc MC1-367	MC1-367
-ai	_MapTile::setCellPathLocked	0x0068ab30	53	yes		debug+ghidra+symbols			1	1		test_buildings, test_gvhits, test_gvupdate and 3 more	test_mover_bounds		MC1-370
-ai	ScenarioMap::setCellPathLocked	0x0068ab70	68	yes		debug+ghidra+symbols			1	1		test_buildings, test_gvhits, test_gvupdate and 3 more	test_mover_bounds		MC1-370
+ai	_MapTile::setCellPathLocked	0x0068ab30	53	yes		debug+ghidra+symbols			1	1		test_buildings, test_gvhits, test_gvupdate and 3 more	test_mover_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::setCellPathLocked	0x0068ab70	68	yes		debug+ghidra+symbols			1	1		test_buildings, test_gvhits, test_gvupdate and 3 more	test_mover_bounds	bab68a1 MC1-370	MC1-370
 Object	Mover::getPathRangeLock	0x0068abc0	45	yes		debug+ghidra+symbols	Elemental[135] Mover[135] GroundVehicle[135] and 1 more		0	0		test_gvnet, test_gvupdate, test_mechmove and 1 more		b60eccc MC1-367	MC1-367
 Object	Mover::setPathRangeLock	0x0068abf0	541	yes		debug+ghidra+symbols	Elemental[136] Mover[136] GroundVehicle[136] and 1 more		0	0		test_buildings, test_gvhits, test_gvupdate and 3 more	test_mover_bounds	b60eccc MC1-367	MC1-367
 Object	Mover::updatePathLock	0x0068ae10	129	yes		debug+ghidra+symbols	Mover[134] GroundVehicle[134] BattleMech[134]		0	0		test_buildings, test_gvhits, test_gvupdate and 3 more	test_mover_bounds	b60eccc MC1-367	MC1-367
@@ -3435,154 +3435,154 @@ ai	GeneralOrder::init	0x006b8d60	37	yes		debug+ghidra+symbols			0	0			test_abl_d
 ai	GeneralOrder::init	0x006b8d90	145	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::execute	0x006b8e30	77	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::destroy	0x006b8e80	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	5ef23e3 MC1-369	MC1-369
-ai	worldCoordToMapCoord	0x006b8eb0	115	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	worldCoordToMapTile	0x006b8f30	55	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	worldCoordToMapCell	0x006b8f70	55	yes		debug+ghidra+symbols			7	7	terrain				MC1-370
-ai	relativePositionToPoint	0x006b8fb0	1075	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	mapTileCellToWorldPos	0x006b93f0	72	yes		debug+ghidra+symbols			5	5	test_move		test_move_bounds, test_warrior_bounds		MC1-370
-ai	mapCellToWorldPos	0x006b9440	52	yes		debug+ghidra+symbols			4	4	test_mechmove, test_move				MC1-370
-ai	DebugOpenList	0x006b9480	474	yes		debug+ghidra+symbols			5	5		test_globalmap, test_mission, test_movemap and 1 more			MC1-370
-ai	ScenarioMap::operator_new	0x006b9660	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	ScenarioMap::operator_delete	0x006b9680	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	ScenarioMap::init	0x006b96a0	413	yes		debug+ghidra+symbols			0	0	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more		MC1-370
-ai	ScenarioMap::init	0x006b9840	565	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more		MC1-370
-ai	ScenarioMap::write	0x006b9a80	71	yes		debug+ghidra+symbols			0	0			test_shots_bounds		MC1-370
-ai	ScenarioMap::cellPassable	0x006b9ad0	99	yes		debug+ghidra+symbols			2	2	terrain				MC1-370
-ai	calcTileTypeFromIndex	0x006b9b40	820	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	calcOverlayTypeFromIndex	0x006b9e80	466	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	ScenarioMap::init	0x006ba060	5	yes		debug+ghidra+symbols			0	0			test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more		MC1-370
-ai	ScenarioMap::spreadState	0x006ba070	288	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	ScenarioMap::placeObject	0x006ba190	118	yes		debug+ghidra+symbols			1	1	test_move				MC1-370
-ai	ScenarioMap::placeObjects	0x006ba210	119	yes		debug+ghidra+symbols			1	1	test_move				MC1-370
-ai	ScenarioMap::placeTerrainObject	0x006ba290	3	yes		debug+ghidra+symbols			1	1					MC1-370
-ai	ScenarioMap::placeTerrainObjects	0x006ba2a0	536	yes		debug+ghidra+symbols			0	0					MC1-370
-ai	ScenarioMap::updateMovingObjects	0x006ba4c0	50	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	ScenarioMap::restorePreservedMap	0x006ba500	62	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	ScenarioMap::getTerrainElevation	0x006ba540	1342	yes		debug+ghidra+symbols			13	13	terrain				MC1-370
-ai	ScenarioMap::getLOS	0x006baa80	105	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	ScenarioMap::getInnerSphereMine	0x006baaf0	53	yes		debug+ghidra+symbols			3	3	test_move				MC1-370
-ai	ScenarioMap::getClanMine	0x006bab30	53	yes		debug+ghidra+symbols			3	3	test_move				MC1-370
-ai	ScenarioMap::getLOF	0x006bab70	153	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	ScenarioMap::lineOfSight	0x006bac10	493	yes		debug+ghidra+symbols			2	2	test_move		test_mechfire_bounds, test_mover_bounds		MC1-370
-ai	ScenarioMap::lineOfFire	0x006bae00	299	yes		debug+ghidra+symbols			5	5	test_move		test_mechfire_bounds, test_mover_bounds, test_turrets_bounds		MC1-370
-ai	ScenarioMap::lineOfSensor	0x006baf30	668	yes		debug+ghidra+symbols			1	1	test_move				MC1-370
-ai	ScenarioMap::getOverlayWeight	0x006bb1d0	181	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	ScenarioMap::print	0x006bb290	349	yes		debug+ghidra+symbols			0	0			test_move_bounds		MC1-370
-ai	ScenarioMap::destroy	0x006bb3f0	61	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 18 more		MC1-370
-ai	ObjectMap::operator_new	0x006bb430	20	yes		debug+ghidra+symbols			1	1	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	ObjectMap::operator_delete	0x006bb450	20	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	ObjectMap::init	0x006bb470	89	yes		debug+ghidra+symbols			1	1	test_move		test_collision_bounds, test_move_bounds		MC1-370
-ai	ObjectMap::addObject	0x006bb4d0	276	yes		debug+ghidra+symbols			6	6	test_move		test_move_bounds		MC1-370
-ai	ObjectMap::updateObject	0x006bb5f0	771	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds		MC1-370
-ai	ObjectMap::removeObject	0x006bb900	94	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	ObjectMap::getNumObjects	0x006bb960	70	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds		MC1-370
-ai	ObjectMap::getNumSensorBlockingObjects	0x006bb9b0	82	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	freeObjectList	0x006bba10	54	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_move and 1 more			MC1-370
-ai	ObjectMap::destroy	0x006bba50	70	yes		debug+ghidra+symbols			1	1	test_move		test_collision_bounds, test_move_bounds		MC1-370
-ai	DebugMoveChunk	0x006bbaa0	1464	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds		MC1-370
-ai	MoveChunk::operator_new	0x006bc060	38	yes		debug+ghidra+symbols			0	0	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	MoveChunk::operator_delete	0x006bc090	38	yes		debug+ghidra+symbols			0	0	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	MoveChunk::build	0x006bc0c0	1323	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	MoveChunk::build	0x006bc5f0	98	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds		MC1-370
-ai	MoveChunk::pack	0x006bc660	173	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	MoveChunk::unpack	0x006bc710	438	yes		debug+ghidra+symbols			4	4	test_mechnet, test_move				MC1-370
-ai	MoveChunk::equalTo	0x006bc8d0	224	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	MovePath::operator_new	0x006bc9b0	38	yes		debug+ghidra+symbols			1	1	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	MovePath::operator_delete	0x006bc9e0	38	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	MovePath::init	0x006bca10	36	yes		debug+ghidra+symbols			2	2	test_move		test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 4 more		MC1-370
-ai	MovePath::clear	0x006bca40	55	yes		debug+ghidra+symbols			12	12	test_move		test_move_bounds, test_warrior_bounds		MC1-370
-ai	MovePath::destroy	0x006bca80	8	yes		debug+ghidra+symbols			2	2	test_move		test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 4 more		MC1-370
-ai	MovePath::getDistanceLeft	0x006bca90	86	yes		debug+ghidra+symbols			1	1	test_move				MC1-370
-ai	MovePath::mark	0x006bcaf0	116	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds		MC1-370
-ai	MovePath::unmark	0x006bcb70	116	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	MovePath::lock	0x006bcbf0	155	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds		MC1-370
-ai	MovePath::isLocked	0x006bcc90	176	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	MovePath::isBlocked	0x006bcd40	177	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	MovePath::crossesBridge	0x006bce00	218	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	MovePath::crossesTile	0x006bcee0	87	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	MovePath::crossesClosedClanGate	0x006bcf40	6	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	MovePath::crossesClosedISGate	0x006bcf50	6	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	MovePath::crossesClosedGate	0x006bcf60	112	yes		debug+ghidra+symbols			3	3	test_move				MC1-370
-ai	MovePath::setMoveChunk	0x006bcfd0	247	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	MovePath::getMoveChunk	0x006bd0d0	3	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	MovePathManager::operator_new	0x006bd0e0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	MovePathManager::operator_delete	0x006bd100	20	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	MovePathManager::init	0x006bd120	92	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_move_bounds, test_warrior_bounds		MC1-370
-ai	MovePathManager::destroy	0x006bd180	1	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds, test_warrior_bounds		MC1-370
-ai	MovePathManager::remove	0x006bd190	81	yes		debug+ghidra+symbols			2	2	test_move				MC1-370
-ai	MovePathManager::remove	0x006bd1f0	50	yes		debug+ghidra+symbols			6	6	test_move				MC1-370
-ai	MovePathManager::request	0x006bd230	216	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds		MC1-370
-ai	MovePathManager::calcPath	0x006bd310	56	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds		MC1-370
-ai	MovePathManager::update	0x006bd350	32	yes		debug+ghidra+symbols			1	1	test_move				MC1-370
-ai	GlobalMap::operator_new	0x006bd370	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	GlobalMap::operator_delete	0x006bd390	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	GlobalMap::init	0x006bd3b0	202	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more		MC1-370
-ai	GlobalMap::init	0x006bd480	983	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more		MC1-370
-ai	GlobalMap::write	0x006bd860	509	yes		debug+ghidra+symbols			0	0	test_globalmap				MC1-370
-ai	GlobalMap::setTempArea	0x006bda60	96	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::fillNorthSouthBridgeArea	0x006bdac0	291	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::fillEastWestBridgeArea	0x006bdbf0	291	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::fillNorthSouthRailroadBridgeArea	0x006bdd20	291	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::fillEastWestRailroadBridgeArea	0x006bde50	291	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	isLRBlocked	0x006bdf80	279	yes		debug+ghidra+symbols			1	1	test_move				MC1-370
-ai	GlobalMap::fillArea	0x006be0a0	526	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::calcSectorAreas	0x006be2b0	272	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::calcAreas	0x006be3c0	403	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::calcBridges	0x006be560	154	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::beginDoorProcessing	0x006be600	43	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::addDoor	0x006be630	483	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::endDoorProcessing	0x006be820	94	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::numAreaDoors	0x006be880	51	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::getAreaDoors	0x006be8c0	74	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::calcGlobalDoors	0x006be910	1735	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::calcAreaDoors	0x006befe0	119	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::calcLinkCost	0x006bf060	838	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::calcDoorLinks	0x006bf3b0	787	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::calcSectorPaths	0x006bf6d0	3	yes		debug+ghidra+symbols			0	0	test_globalmap				MC1-370
-ai	GlobalMap::calcPathCostTable	0x006bf6e0	164	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::exitDirection	0x006bf790	69	yes		debug+ghidra+symbols			0	0	test_globalmap				MC1-370
-ai	GlobalMap::getDoorTiles	0x006bf7e0	70	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::getDoorWorldPos	0x006bf830	121	yes		debug+ghidra+symbols			1	1	test_globalmap, test_mover_paths		test_move_bounds		MC1-370
-ai	GlobalMap::init	0x006bf8b0	313	yes		debug+ghidra+symbols			0	0	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more		MC1-370
-ai	GlobalMap::setStartDoor	0x006bf9f0	333	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::resetStartDoor	0x006bfb40	133	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::setGoalDoor	0x006bfbd0	451	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::resetGoalDoor	0x006bfda0	134	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::calcHPrime	0x006bfe30	177	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::calcPath	0x006bfef0	1601	yes		debug+ghidra+symbols			3	3	test_globalmap, test_mover_paths		test_move_bounds		MC1-370
-ai	GlobalMap::propogateCost	0x006c0540	507	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::calcPath	0x006c0740	212	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::getPathCost	0x006c0820	53	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::openDoor	0x006c0860	36	yes		debug+ghidra+symbols			0	0	test_globalmap				MC1-370
-ai	GlobalMap::closeDoor	0x006c0890	36	yes		debug+ghidra+symbols			1	1	test_globalmap				MC1-370
-ai	GlobalMap::closeArea	0x006c08c0	139	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds		MC1-370
-ai	GlobalMap::print	0x006c0950	454	yes		debug+ghidra+symbols			0	0			test_move_bounds		MC1-370
-ai	GlobalMap::destroy	0x006c0b20	310	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more		MC1-370
-ai	MoveMap::operator_new	0x006c0c60	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more		MC1-370
-ai	MoveMap::operator_delete	0x006c0c80	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-370
-ai	MoveMap::init	0x006c0ca0	97	yes		debug+ghidra+symbols			4	4	test_movemap		test_hook_wiring, test_move_bounds, test_mover_bounds and 1 more		MC1-370
-ai	MoveMap::clear	0x006c0d10	76	yes		debug+ghidra+symbols			3	3	test_movemap		test_move_bounds, test_warrior_bounds		MC1-370
-ai	MoveMap::placeMovers	0x006c0d60	646	yes		debug+ghidra+symbols			2	2	test_movemap				MC1-370
-ai	MoveMap::init	0x006c0ff0	445	yes		debug+ghidra+symbols			0	0			test_hook_wiring, test_move_bounds, test_mover_bounds and 1 more		MC1-370
-ai	MoveMap::setTarget	0x006c11b0	25	yes		debug+ghidra+symbols			0	0	test_movemap				MC1-370
-ai	MoveMap::setStart	0x006c11d0	150	yes		debug+ghidra+symbols			2	2	test_movemap		test_move_bounds		MC1-370
-ai	MoveMap::setGoal	0x006c1270	145	yes		debug+ghidra+symbols			1	1	test_movemap				MC1-370
-ai	MoveMap::setGoal	0x006c1310	339	yes		debug+ghidra+symbols			1	1	test_movemap				MC1-370
-ai	cellFacing	0x006c1470	302	yes		debug+ghidra+symbols			0	0	test_move				MC1-370
-ai	MoveMap::setUp	0x006c15a0	1631	yes		debug+ghidra+symbols			3	3	test_movemap		test_move_bounds		MC1-370
-ai	MoveMap::markEscapeGoalCells	0x006c1c00	428	yes		debug+ghidra+symbols			1	1	test_movemap				MC1-370
-ai	MoveMap::setUp	0x006c1db0	1341	yes		debug+ghidra+symbols			1	1	test_movemap		test_move_bounds		MC1-370
-ai	MoveMap::markGoalCells	0x006c22f0	2030	yes		debug+ghidra+symbols			1	1	test_movemap				MC1-370
+ai	worldCoordToMapCoord	0x006b8eb0	115	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
+ai	worldCoordToMapTile	0x006b8f30	55	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
+ai	worldCoordToMapCell	0x006b8f70	55	yes		debug+ghidra+symbols			7	7	terrain			bab68a1 MC1-370	MC1-370
+ai	relativePositionToPoint	0x006b8fb0	1075	yes		debug+ghidra+symbols			2	2	test_move		test_mover_bounds	bab68a1 MC1-370	MC1-370
+ai	mapTileCellToWorldPos	0x006b93f0	72	yes		debug+ghidra+symbols			5	5	test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
+ai	mapCellToWorldPos	0x006b9440	52	yes		debug+ghidra+symbols			4	4	test_mechmove, test_move			bab68a1 MC1-370	MC1-370
+ai	DebugOpenList	0x006b9480	474	yes		debug+ghidra+symbols			5	5		test_globalmap, test_mission, test_movemap and 1 more		bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::operator_new	0x006b9660	20	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::operator_delete	0x006b9680	20	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::init	0x006b96a0	413	yes		debug+ghidra+symbols			0	0	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::init	0x006b9840	565	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::write	0x006b9a80	71	yes		debug+ghidra+symbols			0	0			test_move_bounds, test_shots_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::cellPassable	0x006b9ad0	99	yes		debug+ghidra+symbols			2	2	terrain			bab68a1 MC1-370	MC1-370
+ai	calcTileTypeFromIndex	0x006b9b40	820	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	calcOverlayTypeFromIndex	0x006b9e80	466	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::init	0x006ba060	5	yes		debug+ghidra+symbols			0	0			test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 19 more	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::spreadState	0x006ba070	288	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::placeObject	0x006ba190	118	yes		debug+ghidra+symbols			1	1	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::placeObjects	0x006ba210	119	yes		debug+ghidra+symbols			1	1	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::placeTerrainObject	0x006ba290	3	yes		debug+ghidra+symbols			1	1				bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::placeTerrainObjects	0x006ba2a0	536	yes		debug+ghidra+symbols			0	0				bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::updateMovingObjects	0x006ba4c0	50	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::restorePreservedMap	0x006ba500	62	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getTerrainElevation	0x006ba540	1342	yes		debug+ghidra+symbols			13	13	terrain			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getLOS	0x006baa80	105	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getInnerSphereMine	0x006baaf0	53	yes		debug+ghidra+symbols			3	3	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getClanMine	0x006bab30	53	yes		debug+ghidra+symbols			3	3	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getLOF	0x006bab70	153	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::lineOfSight	0x006bac10	493	yes		debug+ghidra+symbols			2	2	test_move		test_mechfire_bounds, test_mover_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::lineOfFire	0x006bae00	299	yes		debug+ghidra+symbols			5	5	test_move		test_mechfire_bounds, test_mover_bounds, test_turrets_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::lineOfSensor	0x006baf30	668	yes		debug+ghidra+symbols			1	1	test_move		test_mover_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getOverlayWeight	0x006bb1d0	181	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::print	0x006bb290	349	yes		debug+ghidra+symbols			0	0			test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::destroy	0x006bb3f0	61	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 18 more	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::operator_new	0x006bb430	20	yes		debug+ghidra+symbols			1	1	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::operator_delete	0x006bb450	20	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::init	0x006bb470	89	yes		debug+ghidra+symbols			1	1	test_move		test_collision_bounds, test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::addObject	0x006bb4d0	276	yes		debug+ghidra+symbols			6	6	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::updateObject	0x006bb5f0	771	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::removeObject	0x006bb900	94	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::getNumObjects	0x006bb960	70	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ObjectMap::getNumSensorBlockingObjects	0x006bb9b0	82	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	freeObjectList	0x006bba10	54	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_move and 1 more		bab68a1 MC1-370	MC1-370
+ai	ObjectMap::destroy	0x006bba50	70	yes		debug+ghidra+symbols			1	1	test_move		test_collision_bounds, test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	DebugMoveChunk	0x006bbaa0	1464	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveChunk::operator_new	0x006bc060	38	yes		debug+ghidra+symbols			0	0	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	MoveChunk::operator_delete	0x006bc090	38	yes		debug+ghidra+symbols			0	0	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	MoveChunk::build	0x006bc0c0	1323	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveChunk::build	0x006bc5f0	98	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveChunk::pack	0x006bc660	173	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
+ai	MoveChunk::unpack	0x006bc710	438	yes		debug+ghidra+symbols			4	4	test_mechnet, test_move			bab68a1 MC1-370	MC1-370
+ai	MoveChunk::equalTo	0x006bc8d0	224	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePath::operator_new	0x006bc9b0	38	yes		debug+ghidra+symbols			1	1	test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	MovePath::operator_delete	0x006bc9e0	38	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	MovePath::init	0x006bca10	36	yes		debug+ghidra+symbols			2	2	test_move		test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 4 more	bab68a1 MC1-370	MC1-370
+ai	MovePath::clear	0x006bca40	55	yes		debug+ghidra+symbols			12	12	test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::destroy	0x006bca80	8	yes		debug+ghidra+symbols			2	2	test_move		test_elemmove_bounds, test_gvmove_bounds, test_gvnet_bounds and 4 more	bab68a1 MC1-370	MC1-370
+ai	MovePath::getDistanceLeft	0x006bca90	86	yes		debug+ghidra+symbols			1	1	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePath::mark	0x006bcaf0	116	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::unmark	0x006bcb70	116	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::lock	0x006bcbf0	155	yes		debug+ghidra+symbols			0	0	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::isLocked	0x006bcc90	176	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::isBlocked	0x006bcd40	177	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::crossesBridge	0x006bce00	218	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::crossesTile	0x006bcee0	87	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePath::crossesClosedClanGate	0x006bcf40	6	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePath::crossesClosedISGate	0x006bcf50	6	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePath::crossesClosedGate	0x006bcf60	112	yes		debug+ghidra+symbols			3	3	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePath::setMoveChunk	0x006bcfd0	247	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePath::getMoveChunk	0x006bd0d0	3	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePathManager::operator_new	0x006bd0e0	20	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::operator_delete	0x006bd100	20	yes		debug+ghidra+symbols			1	1	test_move		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::init	0x006bd120	92	yes		debug+ghidra+symbols			1	1	test_abl_game, test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::destroy	0x006bd180	1	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::remove	0x006bd190	81	yes		debug+ghidra+symbols			2	2	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePathManager::remove	0x006bd1f0	50	yes		debug+ghidra+symbols			6	6	test_move			bab68a1 MC1-370	MC1-370
+ai	MovePathManager::request	0x006bd230	216	yes		debug+ghidra+symbols			3	3	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::calcPath	0x006bd310	56	yes		debug+ghidra+symbols			1	1	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MovePathManager::update	0x006bd350	32	yes		debug+ghidra+symbols			1	1	test_move			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::operator_new	0x006bd370	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::operator_delete	0x006bd390	20	yes		debug+ghidra+symbols			1	1	test_globalmap		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::init	0x006bd3b0	202	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::init	0x006bd480	983	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::write	0x006bd860	509	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::setTempArea	0x006bda60	96	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::fillNorthSouthBridgeArea	0x006bdac0	291	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::fillEastWestBridgeArea	0x006bdbf0	291	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::fillNorthSouthRailroadBridgeArea	0x006bdd20	291	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::fillEastWestRailroadBridgeArea	0x006bde50	291	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	isLRBlocked	0x006bdf80	279	yes		debug+ghidra+symbols			1	1	test_move			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::fillArea	0x006be0a0	526	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcSectorAreas	0x006be2b0	272	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcAreas	0x006be3c0	403	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcBridges	0x006be560	154	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::beginDoorProcessing	0x006be600	43	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::addDoor	0x006be630	483	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::endDoorProcessing	0x006be820	94	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::numAreaDoors	0x006be880	51	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::getAreaDoors	0x006be8c0	74	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcGlobalDoors	0x006be910	1735	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcAreaDoors	0x006befe0	119	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcLinkCost	0x006bf060	838	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcDoorLinks	0x006bf3b0	787	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcSectorPaths	0x006bf6d0	3	yes		debug+ghidra+symbols			0	0	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcPathCostTable	0x006bf6e0	164	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::exitDirection	0x006bf790	69	yes		debug+ghidra+symbols			0	0	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::getDoorTiles	0x006bf7e0	70	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::getDoorWorldPos	0x006bf830	121	yes		debug+ghidra+symbols			1	1	test_globalmap, test_mover_paths		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::init	0x006bf8b0	313	yes		debug+ghidra+symbols			0	0	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::setStartDoor	0x006bf9f0	333	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::resetStartDoor	0x006bfb40	133	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::setGoalDoor	0x006bfbd0	451	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::resetGoalDoor	0x006bfda0	134	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcHPrime	0x006bfe30	177	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcPath	0x006bfef0	1601	yes		debug+ghidra+symbols			3	3	test_globalmap, test_mover_paths		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::propogateCost	0x006c0540	507	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::calcPath	0x006c0740	212	yes		debug+ghidra+symbols			0	0	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::getPathCost	0x006c0820	53	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::openDoor	0x006c0860	36	yes		debug+ghidra+symbols			0	0	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::closeDoor	0x006c0890	36	yes		debug+ghidra+symbols			1	1	test_globalmap			bab68a1 MC1-370	MC1-370
+ai	GlobalMap::closeArea	0x006c08c0	139	yes		debug+ghidra+symbols			1	1	test_globalmap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::print	0x006c0950	454	yes		debug+ghidra+symbols			0	0			test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	GlobalMap::destroy	0x006c0b20	310	yes		debug+ghidra+symbols			1	1	test_globalmap		test_bridges_bounds, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
+ai	MoveMap::operator_new	0x006c0c60	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 26 more	bab68a1 MC1-370	MC1-370
+ai	MoveMap::operator_delete	0x006c0c80	20	yes		debug+ghidra+symbols			1	1	test_movemap		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	bab68a1 MC1-370	MC1-370
+ai	MoveMap::init	0x006c0ca0	97	yes		debug+ghidra+symbols			4	4	test_movemap		test_hook_wiring, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
+ai	MoveMap::clear	0x006c0d10	76	yes		debug+ghidra+symbols			3	3	test_movemap		test_move_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::placeMovers	0x006c0d60	646	yes		debug+ghidra+symbols			2	2	test_movemap			bab68a1 MC1-370	MC1-370
+ai	MoveMap::init	0x006c0ff0	445	yes		debug+ghidra+symbols			0	0			test_hook_wiring, test_move_bounds, test_mover_bounds and 1 more	bab68a1 MC1-370	MC1-370
+ai	MoveMap::setTarget	0x006c11b0	25	yes		debug+ghidra+symbols			0	0	test_movemap			bab68a1 MC1-370	MC1-370
+ai	MoveMap::setStart	0x006c11d0	150	yes		debug+ghidra+symbols			2	2	test_movemap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::setGoal	0x006c1270	145	yes		debug+ghidra+symbols			1	1	test_movemap			bab68a1 MC1-370	MC1-370
+ai	MoveMap::setGoal	0x006c1310	339	yes		debug+ghidra+symbols			1	1	test_movemap			bab68a1 MC1-370	MC1-370
+ai	cellFacing	0x006c1470	302	yes		debug+ghidra+symbols			0	0	test_move			bab68a1 MC1-370	MC1-370
+ai	MoveMap::setUp	0x006c15a0	1631	yes		debug+ghidra+symbols			3	3	test_movemap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::markEscapeGoalCells	0x006c1c00	428	yes		debug+ghidra+symbols			1	1	test_movemap			bab68a1 MC1-370	MC1-370
+ai	MoveMap::setUp	0x006c1db0	1341	yes		debug+ghidra+symbols			1	1	test_movemap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::markGoalCells	0x006c22f0	2030	yes		debug+ghidra+symbols			1	1	test_movemap			bab68a1 MC1-370	MC1-370
 object	ObjectQueueNode::Traverse	0x006c2ae0	34	yes		debug+ghidra+symbols			1	1	test_objque			b60eccc MC1-367	MC1-367
-ai	MoveMap::calcPath	0x006c2b10	3587	yes		debug+ghidra+symbols			3	3	test_movemap, test_mover_paths		test_move_bounds		MC1-370
-ai	ScenarioMap::inBounds	0x006c3920	44	yes		debug+ghidra+symbols			3	3	terrain				MC1-370
-ai	ScenarioMap::getTile	0x006c3950	93	yes		debug+ghidra+symbols			2	2	terrain				MC1-370
-ai	MovePath::setDestination	0x006c39b0	40	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds		MC1-370
-ai	MoveMap::adjacentCellOpen	0x006c39e0	325	yes		debug+ghidra+symbols			2	2	test_movemap		test_move_bounds		MC1-370
-ai	MoveMap::propogateCost	0x006c3b30	1152	yes		debug+ghidra+symbols			2	2	test_movemap		test_move_bounds		MC1-370
-ai	MoveMap::calcEscapePath	0x006c3fb0	3283	yes		debug+ghidra+symbols			1	1	test_movemap, test_mover_paths		test_move_bounds, test_mover_bounds		MC1-370
-ai	MoveMap::writeDebug	0x006c4c90	1275	yes		debug+ghidra+symbols			0	0	test_movemap		test_move_bounds		MC1-370
-ai	MoveMap::destroy	0x006c5190	31	yes		debug+ghidra+symbols			1	1	test_movemap		test_move_bounds, test_mover_bounds, test_warrior_bounds		MC1-370
+ai	MoveMap::calcPath	0x006c2b10	3587	yes		debug+ghidra+symbols			3	3	test_movemap, test_mover_paths		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::inBounds	0x006c3920	44	yes		debug+ghidra+symbols			3	3	terrain			bab68a1 MC1-370	MC1-370
+ai	ScenarioMap::getTile	0x006c3950	93	yes		debug+ghidra+symbols			2	2	terrain			bab68a1 MC1-370	MC1-370
+ai	MovePath::setDestination	0x006c39b0	40	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::adjacentCellOpen	0x006c39e0	325	yes		debug+ghidra+symbols			2	2	test_movemap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::propogateCost	0x006c3b30	1152	yes		debug+ghidra+symbols			2	2	test_movemap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::calcEscapePath	0x006c3fb0	3283	yes		debug+ghidra+symbols			1	1	test_movemap, test_mover_paths		test_move_bounds, test_mover_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::writeDebug	0x006c4c90	1275	yes		debug+ghidra+symbols			0	0	test_movemap		test_move_bounds	bab68a1 MC1-370	MC1-370
+ai	MoveMap::destroy	0x006c5190	31	yes		debug+ghidra+symbols			1	1	test_movemap		test_move_bounds, test_mover_bounds, test_warrior_bounds	bab68a1 MC1-370	MC1-370
 Lib	PriorityQueue::init	0x006c51b0	68	yes		debug+ghidra+symbols			3	3	test_pqueue		test_pqueue_bounds		MC1-384
 Lib	PriorityQueue::upHeap	0x006c5200	158	yes		debug+ghidra+symbols			2	2		test_globalmap, test_mission, test_movemap and 2 more			MC1-384
 Lib	PriorityQueue::insert	0x006c52a0	75	yes		debug+ghidra+symbols			3	3	test_pqueue		test_pqueue_bounds		MC1-384

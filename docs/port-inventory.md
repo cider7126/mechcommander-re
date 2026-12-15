@@ -139,7 +139,7 @@ VC6's (`crt_ftol`, `crt_rand`, `crt_qsort`, `crt_strcmpi`, `crt_strnicmp`, `crt_
 
 <!-- port_inventory -->
 
-At 8277348: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At d853272: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
@@ -147,7 +147,7 @@ At 8277348: 5935 functions known (symbols.csv, the debug information and Ghidra 
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
 - vtables: 228, 10318 slots; slots whose function is not ported: 0; ported but not seen as virtual in the port: 18 (1 of them overridden elsewhere)
-- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 139.1 KB, none 83.1 KB; re-checked: 844 of 5031 functions
+- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 139.3 KB, none 82.9 KB; re-checked: 1000 of 5031 functions
 
 ### Re-check stories
 
@@ -155,10 +155,10 @@ KB of the original's code. Differential: a differential test calls it; reached: 
 
 | Story | What | Functions | KB | Differential | Reached | Port only | None | Re-checked |
 |---|---|--:|--:|--:|--:|--:|--:|--:|
-| MC1-367 | Movers: the shared core | 573 | 57.3 | 27.4 | 15.9 | 7.9 | 6.0 | 573 |
+| MC1-367 | Movers: the shared core | 573 | 57.3 | 27.4 | 15.9 | 8.1 | 5.8 | 573 |
 | MC1-368 | Mechs | 99 | 59.1 | 52.9 | 0.9 | 2.1 | 3.1 | 99 |
 | MC1-369 | Pilots and their orders | 172 | 50.5 | 36.5 | 10.7 | 1.1 | 2.1 | 172 |
-| MC1-370 | Movement and paths | 156 | 48.0 | 45.4 | 0.7 | 1.4 | 0.6 | 0 |
+| MC1-370 | Movement and paths | 156 | 48.0 | 45.4 | 0.7 | 1.4 | 0.6 | 156 |
 | MC1-371 | Vehicles and Elementals | 103 | 54.9 | 50.6 | 0.6 | 2.5 | 1.2 | 0 |
 | MC1-372 | Weapons, shots and effects | 158 | 42.7 | 27.4 | 0.6 | 9.4 | 5.2 | 0 |
 | MC1-373 | The map's objects | 191 | 65.4 | 52.0 | 3.1 | 8.3 | 2.0 | 0 |

@@ -415,6 +415,37 @@ TEST(relative_position_nan_distance_is_the_object) {
   deleteMover(m);
 }
 
+// relativePositionToPoint 0x6b90b2 (C3): a NaN distance gives the point's x and y, height 0.
+TEST(relative_position_to_point_nan_distance_is_the_point) {
+  TerrainWorld terrain;
+  MapWorld world;
+  QuietAsserts quiet;
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  for (uint32_t flags : {0u, 2u}) {
+    const vector_3d p = relativePositionToPoint(vector_3d{10.0f, 20.0f, 5.0f}, 0.5f, nan, flags);
+    EXPECT(p.x == 10.0f && p.y == 20.0f && p.z == 0.0f);
+  }
+}
+
+// lineOfSight's and lineOfFire's walks (0x6bad4f, 0x6baebf: C0) go on from a NaN start: one look at its cell
+// (tile 0,0's first), which ends the walk when it blocks sight; else the walk stops there (FIX (bug)), as does
+// lineOfSensor's.
+TEST(line_of_sight_nan_walk_looks_once) {
+  TerrainWorld terrain;
+  MapWorld world;
+  QuietAsserts quiet;
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  const vector_3d from{nan, nan, nan}, to{100.0f, 100.0f, 0.0f};
+  EXPECT(world.map->lineOfSight(from, to) == 1);
+  EXPECT(world.map->lineOfFire(from, to) == 1);
+  world.map->map[0].word0 &= ~0x8000u;
+  EXPECT(world.map->lineOfSight(from, to) == 0);
+  EXPECT(world.map->lineOfFire(from, to) == 0);
+  int32_t terrainBlocks = -1, objectBlocks = -1;
+  world.map->lineOfSensor(from, to, terrainBlocks, objectBlocks);
+  EXPECT(terrainBlocks == 0 && objectBlocks == 0);
+}
+
 // A path's next steps locked, more of them than the ten records hold: the original writes the eleventh on over
 // overlayWeightClass and the fields after it (and with a long enough range, past the mover). The port stops at ten;
 // freeing reads no more than ten either.

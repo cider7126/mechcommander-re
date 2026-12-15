@@ -20,7 +20,7 @@ struct MapTile {
 
   // MCX.EXE 2.99.7.2601 @ 0x00686910 ?getCellPassable@_MapTile@@QAEKJJ@Z (_MapTile::getCellPassable)
   uint32_t getCellPassable(int32_t cellRow, int32_t cellCol) const {
-    const uint32_t bit = uint32_t(cellRow * 3 + cellCol) * 2;
+    const uint32_t bit = (uint32_t(cellRow) * 3u + uint32_t(cellCol)) * 2u;
     return (word0 & (0x4000u << (bit & 31))) >> ((bit + 0xe) & 31);
   }
   // MCX.EXE 2.99.7.2601 @ 0x0068a100 ?getCellPathLocked@_MapTile@@QAEKJJ@Z (_MapTile::getCellPathLocked)

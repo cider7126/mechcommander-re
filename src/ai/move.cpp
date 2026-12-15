@@ -102,7 +102,7 @@ void fillTables(int32_t rows, int32_t cols) {
   for (int32_t i = 0; i < upTo(cols, MAX_MAP_TILES); i++)
     tileColToWorldCoord[i] = float(double(float(i)) * double(Terrain::metersPerVertex) - double(half));
   const double cell = double(Terrain::metersPerVertex) * double(0.33333334f);
-  for (int32_t i = 0; i < 3; i++) cellToWorldCoord[i] = float(double(float(i)) * float(cell));
+  for (int32_t i = 0; i < 3; i++) cellToWorldCoord[i] = float(double(i) * cell);
 }
 }  // namespace
 
@@ -116,13 +116,13 @@ void ScenarioMap::operator delete(void* p) { heapObjectDelete(systemHeap, p); }
 void ScenarioMap::init(int32_t numColumns, int32_t numRows) {
   MetersPerCell = Terrain::metersPerVertexDivMAPCELL_DIM;
   fillTables(numRows, numColumns);
-  const float cell = float(double(Terrain::metersPerVertex) * double(0.33333334f));
+  const double cell = double(Terrain::metersPerVertex) * double(0.33333334f);  // 0x6b97b7: not rounded
   width = numColumns;
   height = numRows;
   VerticesMapSideDivTwo = float(double(float(Terrain::verticesBlockSide * Terrain::blocksMapSide)) * 0.5);
   MetersMapSideDivTwo = Terrain::metersMapSide * 0.5f;
-  MapCellDiagonal = float(double(cell) * double(metersPerWorldUnit) * 1.4142);
-  HalfMapCell = float(double(cell) * 0.5);
+  MapCellDiagonal = float(cell * double(metersPerWorldUnit) * 1.4142);
+  HalfMapCell = float(cell * 0.5);
   const uint32_t cells = uint32_t(numColumns * numRows);
   map = static_cast<MapTile*>(systemHeap->malloc(cells * 8));
   if (!map) Fatal(0, "Not enough Memory for ScenarioMap", nullptr);
@@ -169,7 +169,8 @@ int32_t ScenarioMap::write(File* mapFile) {
   const int32_t cols = width;
   mapFile->writeLong(cols);
   mapFile->writeLong(baseElevation);
-  return mapFile->write(reinterpret_cast<const uint8_t*>(map), cols * height * 8);
+  mapFile->write(reinterpret_cast<const uint8_t*>(map), cols * height * 8);
+  return 0;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x006bb3f0 ?destroy@ScenarioMap@@QAEXXZ (ScenarioMap::destroy)
@@ -185,15 +186,16 @@ void ScenarioMap::destroy() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x006bb290 ?print@ScenarioMap@@QAEXPADJJJJ@Z (ScenarioMap::print)
+// FIX (A): docs/fixes.md (ScenarioMap::print).
 void ScenarioMap::print(char* fileName, int32_t row, int32_t col, int32_t rows, int32_t cols) {
   File* f = new File;
   f->create(fileName);
   for (int32_t r = row; r < row + rows; r++) {
-    char line[512];
+    char line[500];
     line[0] = '\0';
     for (int32_t c = col; c < col + cols; c++)
-      std::strcat(line, (map[width * r + c].word0 & 0x55554000) != 0 ? "." : "X");
-    std::strcat(line, "\n");
+      std::strncat(line, (map[width * r + c].word0 & 0x55554000) != 0 ? "." : "X", sizeof line - 1 - std::strlen(line));
+    std::strncat(line, "\n", sizeof line - 1 - std::strlen(line));
     f->writeString(line);
   }
   f->writeString("\n");
@@ -244,7 +246,7 @@ void ScenarioMap::worldToMapTilePos(vector_3d pos, int32_t& tileRow, int32_t& ti
 int32_t ScenarioMap::cellPassable(vector_3d pos) {
   int32_t tileRow, tileCol, cellRow, cellCol;
   worldToMapPos(pos, tileRow, tileCol, cellRow, cellCol);
-  const uint32_t shift = uint32_t((cellRow * 3 + cellCol) * 2);
+  const uint32_t shift = (uint32_t(cellRow) * 3u + uint32_t(cellCol)) * 2u;
   return int32_t((cellAt(tileRow, tileCol).word0 & (0x4000u << (shift & 31))) >> ((shift + 14) & 31));
 }
 
@@ -273,7 +275,7 @@ float ScenarioMap::getTerrainElevation(vector_3d pos) {
     Assert(rows[i] >= 0 && rows[i] < GameMap->height && cols[i] >= 0 && cols[i] < GameMap->width, 0,
            " Map Tile out of bounds ", nullptr);
   const TerrainPlane t = terrainPlane(corner, pos, true);
-  if (t.nz == 0.0f) {
+  if (!(t.nz < 0.0f || t.nz > 0.0f)) {  // 0x6baa09: C3
     Fatal(0, " Vertical Terrain ", nullptr);
     return 0.0f;
   }
@@ -285,7 +287,7 @@ namespace {
 int32_t tileMul(int32_t i) { return i >= 0 && i < MAX_MAP_TILES ? tileMulMAPCELL_DIM[i] : i * 3; }
 
 uint32_t cellBits(uint32_t word, int32_t cellRow, int32_t cellCol, uint32_t low, uint32_t first) {
-  const uint32_t shift = uint32_t((cellRow * 3 + cellCol) * 2);
+  const uint32_t shift = (uint32_t(cellRow) * 3u + uint32_t(cellCol)) * 2u;
   return (word & (low << (shift & 31))) >> ((shift + first) & 31);
 }
 uint32_t passableBit(uint32_t word0, int32_t cellRow, int32_t cellCol) {
@@ -450,7 +452,7 @@ vector_3d relativePositionToPoint(vector_3d point, float angle, float distance, 
   const float lenf = float(len);
   double dirX = dx;
   float dirY = dyf;
-  if (len != 0.0) {
+  if (len < 0.0 || len > 0.0) {  // 0x6b9063: C3, a NaN too
     dirX = double(dxf) / double(lenf);
     dirY = float(double(dyf) / double(lenf));
   }
@@ -458,7 +460,8 @@ vector_3d relativePositionToPoint(vector_3d point, float angle, float distance, 
   const float stepX = float(dirX * double(step));
   const double stepYd = double(dirY) * double(step);
   const float stepY = float(stepYd);
-  if (std::sqrt(stepYd * double(stepY) + double(stepX) * stepX) == 0.0) return vector_3d{point.x, point.y, 0.0f};
+  const double stepLen = std::sqrt(stepYd * double(stepY) + double(stepX) * stepX);
+  if (!(stepLen < 0.0 || stepLen > 0.0)) return vector_3d{point.x, point.y, 0.0f};  // 0x6b90b2: C3, a NaN too
 
   // vector_2d's operator- 0x00664e40
   const float diffX = float(double(startX) - double(toX));
@@ -472,7 +475,7 @@ vector_3d relativePositionToPoint(vector_3d point, float angle, float distance, 
   };
   uint32_t open = passable(curX, curY);
   float prevX = curX, prevY = curY;
-  while ((outward ? open != 0 : open == 0) && traveled < dist) {
+  while ((outward ? open != 0 : open == 0) && !(traveled >= dist)) {  // 0x6b91ac, 0x6b927f: C0
     prevX = curX, prevY = curY;
     curX = float(double(stepX) + double(curX));
     curY = float(double(stepY) + double(curY));
@@ -481,9 +484,9 @@ vector_3d relativePositionToPoint(vector_3d point, float angle, float distance, 
     open = passable(curX, curY);
   }
   const double lim = double(Terrain::metersMapSide) * 0.5 - double(Terrain::metersPerVertex);
-  if (prevX < -lim) prevX = float(-lim);
+  if (!(prevX >= -lim)) prevX = float(-lim);  // 0x6b935b: C0
   if (prevX > lim) prevX = float(lim);
-  if (prevY < -lim) prevY = float(-lim);
+  if (!(prevY >= -lim)) prevY = float(-lim);  // 0x6b937b: C0
   if (prevY > lim) prevY = float(lim);
   const float z = GameMap->getTerrainElevation(vector_3d{prevX, prevY, 0.0f});
   return vector_3d{prevX, prevY, z};
@@ -728,7 +731,7 @@ int32_t ScenarioMap::lineOfSight(vector_3d from, vector_3d to) {
   float dz_ = float(dz);
   const double len = std::sqrt((double(dy) * dy + dz * dz) + dx * dx);
   double dirX = dx;
-  if (len != 0.0) {
+  if (len < 0.0 || len > 0.0) {  // 0x6bac4b: C3
     dirX = dx / len;
     dy = float(double(dy) / len);
     dz_ = float(double(dz_) / len);
@@ -748,7 +751,7 @@ int32_t ScenarioMap::lineOfSight(vector_3d from, vector_3d to) {
   float rz = float(double(cur.z) - double(from.z));
   double traveled = std::sqrt((double(rz) * rz + double(ry) * ry) + double(rx) * rx) * double(metersPerWorldUnit);
   int32_t clear = 1;
-  while (traveled < double(dist)) {
+  while (!(traveled >= double(dist))) {  // 0x6bad4f: C0
     if (getLOS(cur) == 0) clear = 0;
     cur.x = float(double(cur.x) + double(stepX));
     cur.y = float(double(cur.y) + double(stepY));
@@ -758,6 +761,7 @@ int32_t ScenarioMap::lineOfSight(vector_3d from, vector_3d to) {
     rz = float(double(cur.z) - double(from.z));
     traveled = magnitude(rx, ry, rz) * double(metersPerWorldUnit);
     if (!clear) break;
+    if (std::isnan(traveled) || std::isnan(dist)) break;  // FIX (bug): docs/fixes.md (ScenarioMap::lineOfSight)
   }
   restorePreservedMap();
   return clear;
@@ -770,7 +774,7 @@ int32_t ScenarioMap::lineOfFire(vector_3d from, vector_3d to) {
   float dy = float(dyd);
   const double len = std::sqrt(dyd * double(dy) + dx * dx);
   double dirX = dx;
-  if (len != 0.0) {
+  if (len < 0.0 || len > 0.0) {  // 0x6bae24: C3
     dirX = dx / len;
     dy = float(double(dy) / len);
   }
@@ -783,13 +787,14 @@ int32_t ScenarioMap::lineOfFire(vector_3d from, vector_3d to) {
   double rx = double(curX) - double(from.x), ry = double(curY) - double(from.y);
   double traveled = std::sqrt(ry * ry + rx * rx);
   int32_t clear = 1;
-  while (traveled < double(dist)) {
+  while (!(traveled >= double(dist))) {  // 0x6baebf: C0
     if (getLOS(vector_3d{curX, curY, 0.0f}) == 0) clear = 0;
     curX = float(double(curX) + double(stepX));
     curY = float(double(curY) + double(stepY));
     rx = double(curX) - double(from.x), ry = double(curY) - double(from.y);
     traveled = std::sqrt(ry * ry + rx * rx);
     if (!clear) break;
+    if (std::isnan(traveled) || std::isnan(dist)) break;  // FIX (bug): docs/fixes.md (ScenarioMap::lineOfFire)
   }
   return clear;
 }
@@ -802,7 +807,7 @@ void ScenarioMap::lineOfSensor(vector_3d from, vector_3d to, int32_t& terrainBlo
   const float dz0 = float(double(to.z) - double(from.z));
   double dZ = dz0;
   const double m = magnitude(dX, dY, dz0);
-  if (m != 0.0) {
+  if (m < 0.0 || m > 0.0) {  // 0x6baf5e: C3
     dX = float(double(dX) / m);
     dY = float(double(dY) / m);
     dZ = double(dz0) / m;
@@ -825,7 +830,7 @@ void ScenarioMap::lineOfSensor(vector_3d from, vector_3d to, int32_t& terrainBlo
   worldToMapTilePos(from, lastRow, lastCol);
   terrainBlocks = 0;
   objectBlocks = 0;
-  while (traveled < double(dist)) {
+  while (!(traveled >= double(dist))) {  // 0x6bb084, 0x6bb1ae: C0
     int32_t row, col;
     worldToMapTilePos(cur, row, col);
     if (row != lastRow || col != lastCol) {
@@ -842,6 +847,7 @@ void ScenarioMap::lineOfSensor(vector_3d from, vector_3d to, int32_t& terrainBlo
     ry = float(double(cur.y) - double(from.y));
     rz = float(double(cur.z) - double(from.z));
     traveled = std::sqrt((double(rz) * rz + double(ry) * ry) + double(rx) * rx) * double(metersPerWorldUnit);
+    if (std::isnan(traveled) || std::isnan(dist)) break;  // FIX (bug): docs/fixes.md (ScenarioMap::lineOfSensor)
   }
   restorePreservedMap();
 }
@@ -1617,7 +1623,7 @@ void MovePathManager::request(MechWarrior* pilot, int32_t selectionIndex, uint32
   } else {
     _PathQueueRec* last = nullptr;
     _PathQueueRec* node = queueEnd;
-    while (node != nullptr && node->priority <= priority) {
+    while (node != nullptr && !(node->priority > priority)) {  // 0x6bd298: test ah,0x41
       last = node;
       node = node->prev;
     }

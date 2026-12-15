@@ -843,3 +843,159 @@ address	commit	story	found
 0x006a3a30	5ef23e3	MC1-369	ok: the start (a jump's goal, else its place or last valid one), its area, the goal and its object (-1, -2), the 0x100 and 0x200 resets, the -666000 end (C0, NaN too), the path number, the route's next step, calcMoveGoal (-3), the escape path (-5) and its end, the already-there (C0, NaN too; -4), the window and long-range tests, the far point, the short path and its trail cut, the long route (-7 and its radio, -13's alarm order), each route step (the shut door's -11 and request, the last step's goal), -8 or -12, the yield and wait (test 0x41); FIX (A) rows
 0x00690dd0	5ef23e3	MC1-369	ok: each class's reset and keys (the mech's turns, throttle steps and bounds, torso, gestures, hits, destruction, jump 150 along j, combat modes, the two flags; the vehicle's; the elemental's turns, throttle steps and wraps, jump at 30), nothing in the first two turns, the key used up, a vehicle's or elemental's Z
 0x006a1b60	5ef23e3	MC1-369	ok: General's reads and defaults (-1, 0, pilotx.gif), the radio (made, init, freed on failure), PaintScheme, the four traits and startCourage, skills and their levels, Original/Latest skills (each missing one from skills), SkillPoints (0), calcRank, Status and Wounds, the 0x6c..0xd3 clear, the eject roll (skill+30, under 95); a failed trait or skill read leaves that field as it was where the original's read wrote 0 there, on a path the one caller asserts on
+0x006b8fb0	bab68a1	MC1-370	fixed: the step test (0x6b90b2) is C3, so a NaN step answers the point at height 0 where the port walked (forever, outward); relative_position_to_point_nan_distance_is_the_point, its break (== 0.0) fails with flags 0 and never ends with flags 2. The length test (C3), the walk's compare (C0) and the low clamps (C0) now match too; no input reaches them with a NaN (any NaN there makes the step NaN first)
+0x006ba060	bab68a1	MC1-370	ok: returns 0
+0x006ba290	bab68a1	MC1-370	ok: empty
+0x006bcf40	bab68a1	MC1-370	ok: returns -1
+0x006bcf50	bab68a1	MC1-370	ok: returns -1
+0x006bd0d0	bab68a1	MC1-370	ok: empty
+0x006bd180	bab68a1	MC1-370	ok: empty
+0x006bf6d0	bab68a1	MC1-370	ok: empty
+0x0065b5b0	bab68a1	MC1-370	ok: the two -1 coordinates and the three zeros (+0x4c..+0x54)
+0x006b9660	bab68a1	MC1-370	ok: the system heap's malloc (heapObjectNew records the size)
+0x006b9680	bab68a1	MC1-370	ok: the system heap's free
+0x006bb430	bab68a1	MC1-370	ok: the system heap's malloc
+0x006bb450	bab68a1	MC1-370	ok: the system heap's free
+0x006bc060	bab68a1	MC1-370	ok: the system heap, else malloc
+0x006bc090	bab68a1	MC1-370	ok: the system heap, else free
+0x006bc9b0	bab68a1	MC1-370	ok: the system heap, else malloc
+0x006bc9e0	bab68a1	MC1-370	ok: the system heap, else free
+0x006bca10	bab68a1	MC1-370	ok: both step counts; a new maximum returns the steps, else -1 (jle)
+0x006bca80	bab68a1	MC1-370	ok: numSteps 0
+0x006bd0e0	bab68a1	MC1-370	ok: the system heap's malloc
+0x006bd100	bab68a1	MC1-370	ok: the system heap's free
+0x006bd350	bab68a1	MC1-370	ok: up to five calcPaths while the queue has one
+0x006bd370	bab68a1	MC1-370	ok: the system heap's malloc
+0x006bd390	bab68a1	MC1-370	ok: the system heap's free
+0x006c0860	bab68a1	MC1-370	ok: door +7 = 1 (0x3b a door)
+0x006c0890	bab68a1	MC1-370	ok: door +7 = 0
+0x006c0c60	bab68a1	MC1-370	ok: the system heap's malloc
+0x006c0c80	bab68a1	MC1-370	ok: the system heap's free
+0x006c11b0	bab68a1	MC1-370	ok: the target's three words (storeMoveMap mirrors the struct)
+0x006c39b0	bab68a1	MC1-370	ok: the step's destination at +0x34 + 0x1c each; FIX (A) bounds
+0x006c5190	bab68a1	MC1-370	ok: frees the map and clears it (numNodes is the port's own bound for it)
+0x006ba540	bab68a1	MC1-370	fixed: the corner clamps and asserts, the plane (shared with newTerrainElevation 0x748fa0, the same compares there): the dx/dy choice (test ah,0x41: a NaN takes the dy side), both length tests (C3), the vertical test (C3, Fatal) and the flip (C0) now match; no output changes (a NaN dx or dy makes the height NaN on either side, and the normals' inputs are never NaN), so no test
+0x006bab70	bab68a1	MC1-370	ok: below the ground is 0 (test ah,0x41: a NaN height goes on), then the cell's passable bit
+0x006bac10	bab68a1	MC1-370	fixed: the walk's compare is C0 (a NaN walks on, looking at its NaN point's cell) with a FIX (bug) stop where the original never ends; the length test C3 (no output change); line_of_sight_nan_walk_looks_once, its breaks (the old < fails, no stop never ends)
+0x006bae00	bab68a1	MC1-370	fixed: as lineOfSight (0x6baebf C0, 0x6bae24 C3, FIX (bug) stop); line_of_sight_nan_walk_looks_once
+0x006baf30	bab68a1	MC1-370	fixed: both of the walk's compares C0 (0x6bb084, 0x6bb1ae) with a FIX (bug) stop where the original never ends, the length test C3; the tile change, the height test (test ah,0x41), the sensor counts; line_of_sight_nan_walk_looks_once (its no-stop break never ends)
+0x006bd230	bab68a1	MC1-370	fixed: the queue walk passes a request unless it is higher (test ah,0x41), so a NaN priority goes to the front; move_path_manager_nan_priority_goes_first, its break (<=) fails. The free list, the fields, the links
+0x006c1470	bab68a1	MC1-370	ok: the facing toward 50 north, the eight bounds (-157.5..157.5, read from the exe) each C0 (a NaN answers 4 at the first, the port's at its last)
+0x00686910	bab68a1	MC1-370	ok: the passable bit (0x4000 at (cellRow*3+cellCol)*2, shifted down by 14); unsigned there (the original's byte math, the same bits)
+0x0068a100	bab68a1	MC1-370	ok: the lock bit (0x8000 at the byte cellCol+cellRow*3 in word1, shifted down by 15)
+0x0068a130	bab68a1	MC1-370	ok: the tile's lock bit; FIX (A) a tile outside the map reads as empty
+0x0068ab30	bab68a1	MC1-370	ok: the value shifted to the bit, the old bit cleared, the rest kept
+0x0068ab70	bab68a1	MC1-370	ok: the tile's; FIX (A) a tile outside the map writes nothing
+0x006bba10	bab68a1	MC1-370	ok: the rest of the list first, the object's record cleared (+0x168), the record freed
+0x006ba2a0	bab68a1	MC1-370	ok: the marks (cleared, never set: placeTerrainObject is empty), each block's packet (0xff fill, 11-byte records, -1 skipped), the object made, placed (+0x78 with the two pairs, int16 and uint16), updated (+0x18) and deleted, then the marks' bits 7-8 into word1; FIX (A) no memory
+0x006b9a80	bab68a1	MC1-370	fixed: answers 0 (0x6b9ac0) where the port answered File::write's count; height, width, base elevation, the tiles; never called; scenario_map_write_answers_zero, its break (the count) fails
+0x006c0ff0	bab68a1	MC1-370	ok: Header's FileType (MoveMap, else -1), MapData's Height and Width, init, the VertexCost array, each vertex's cost into its 3 by 3 cells (signed chars); the costs kept on a failed read (the original's leak); FIX (A) cells outside the costs
+0x006b9480	bab68a1	MC1-370	ok: the message, the moving object's name and id and the elemental line (class 4), the open list's count and each item's key, id, row, col (the exe's strings); FIX (A) no list, an item past it
+0x006bb290	bab68a1	MC1-370	fixed: FIX (A) a row stops at its line's 500 bytes (fixes.md); never called; the marks (0x55554000: ., else X), each row's newline, the closing one; scenario_map_print_wide_row, its break (the unbounded line) aborts on the stack overrun
+0x006c0950	bab68a1	MC1-370	ok: only with no large area map (kept), the ULr header, each area as %02x, -1 as **, -2 as >< (the exe's strings), each row, the closing newline; never called; FIX (A) the line's 500 bytes
+0x0064fd80	bab68a1	MC1-370	ok: the tile's column and row (floor of the unrounded value, int16), the cells from the tile tables (crt_ftol); FIX (A) the tables' ends
+0x006515e0	bab68a1	MC1-370	ok: the tile's column and row (floor, int16)
+0x006b8eb0	bab68a1	MC1-370	ok: as worldToMapPos without floor or int16 (crt_ftol of the unrounded values)
+0x006b8f30	bab68a1	MC1-370	ok: the tile's column and row (crt_ftol, no floor)
+0x006b8f70	bab68a1	MC1-370	ok: the cell's column (half side + x) and row (half side - y) over the cell size
+0x006b93f0	bab68a1	MC1-370	ok: the tile corner plus the cell offset plus half a cell (x), minus both (y), z 0, each rounded once
+0x006b9440	bab68a1	MC1-370	ok: half a cell plus the cell column's coordinate, the row's less half a cell, z 0
+0x006b96a0	bab68a1	MC1-370	fixed: the cell size (metersPerVertex times 0.33333334) stays unrounded into MapCellDiagonal (0x6b97b7), where the port rounded it first; HalfMapCell and the cell table come out the same; scenario_map_init_cell_diagonal_not_rounded, its break fails. The tables, the half sides, the map and pathMap (cleared)
+0x006b9840	bab68a1	MC1-370	ok: the diagonal and half cell unrounded, the half sides, the size, the tables (tile and cell), base elevation, the tiles read, pathMap cleared
+0x006ba190	bab68a1	MC1-370	ok: the cell, the radius over the cell's world size (unrounded), a part over 0.5 (test ah,0x41) and under 1 (C0) made 1, crt_ftol, spreadState
+0x006ba210	bab68a1	MC1-370	ok: each object in use (+0x34) with a type (+0x10) placed at its position (+0x6c) with its extent radius (+0x20)
+0x006bb5f0	bab68a1	MC1-370	ok: the cell's checks and message (%f as the CRT), off the map (the movers' assert, removed, 0), the on-map asserts, a new tile relinked in its row's column order, the cells and map cells; FIX (A) no type, no record
+0x006bca90	bab68a1	MC1-370	ok: the step (-1 the current), the distance to its destination unrounded (z rounded first) times metersPerWorldUnit plus its distance to goal, left in st0 (returned as a double)
+0x006bcfd0	bab68a1	MC1-370	ok: each step's tile and cell words, its destination (cell plus tile plus half a cell; tile less cell less half), distance, z and direction 0; the counts, the current step, the goal (the last step's), target, marked, cost -1, global step -1; FIX (A) steps past the list
+0x006bf060	bab68a1	MC1-370	ok: the Ice planet's overlay weights cleared, each door's cell (its side, half its length by direction; -1, -2 for a door not on the area), the goal's position, the area's sector, setUp, calcPath with bridges cleared, 9999 for no steps else the cost; FIX (A) no PathFindMap
+0x006bf830	bab68a1	MC1-370	ok: the cell's x ((col + 0.5) times the cell size less half the side) and y, unrounded to their stores, the height there; FIX (A) no cell, no map
+0x006c2b10	bab68a1	MC1-370	ok: the goal check and its message (x a float, y unrounded, as the exe), MaxHPrime (2.5 times the distance, at least 500), the open list (5000), the search (open, closed and new neighbors, the propagation, the not-found messages), the bridge weights back, the walk back (steps, a door step, the goal or the world goal), the step distances table (unrounded times the cell size) and each step's distance and destination
+0x006c3fb0	bab68a1	MC1-370	ok: as calcPath with MaxHPrime 500 and every h' 10, no goal check, its own message and distance table flag; the bridge weights (the same twelve)
+0x006bcaf0	bab68a1	MC1-370	ok: once, each step's pathMap count up (the Assert(1) kept), marked; FIX (A) a step off the map
+0x006bcb70	bab68a1	MC1-370	ok: as mark, down
+0x006bcbf0	bab68a1	MC1-370	ok: the run (-1 the current, to the end), each cell's lock bit set to the setting (the byte index, as the exe); FIX (A) a step off the map
+0x006bcc90	bab68a1	MC1-370	ok: the run and the reached-end flag (the end clamped even with no flag), the first locked cell answers 1
+0x006bcd40	bab68a1	MC1-370	ok: as isLocked, the first impassable cell answers 1
+0x006bce00	bab68a1	MC1-370	ok: the first bridge overlay in the run, its tile's area (small map 0xff, large map below 0, as -1); FIX (A) no long-range map, a tile outside it
+0x006bcee0	bab68a1	MC1-370	ok: the first step in the run on the tile
+0x006bcf60	bab68a1	MC1-370	ok: the first step in the run on a closed gate's overlay
+0x006bca40	bab68a1	MC1-370	ok: unmarked when it has steps, the goal, counts, current step, cost and marked 0, global step -1
+0x006bd120	bab68a1	MC1-370	ok: each of the 300 records' pilot, selection, params cleared and its links, the queue empty, the count 0, the free list its first
+0x006bd190	bab68a1	MC1-370	ok: unlinked from the queue (its front and end), onto the free list, the count down
+0x006bd1f0	bab68a1	MC1-370	ok: the pilot's record removed and cleared, returned
+0x006bd310	bab68a1	MC1-370	ok: the front record removed, its pilot's cleared, calcMovePath with its selection, params and position when the pilot has a vehicle
+0x006baaf0	bab68a1	MC1-370	ok: the layout (word1 bits 11-12) by the cell, signed; FIX (A) outside the table
+0x006bab30	bab68a1	MC1-370	ok: as getInnerSphereMine with bits 13-14
+0x006bb1d0	bab68a1	MC1-370	ok: no overlay 0, the mover's weight class (+0x204) first, a gate (0x43..0x4a) by alignment (+0x174) to its overlay or 20000, the weight (index plus class times 0x2a3 plus the cell); FIX (A) outside the tables
+0x006bb3f0	bab68a1	MC1-370	ok: the map and pathMap freed and cleared
+0x006bb470	bab68a1	MC1-370	ok: the map, its size, the row heads (cleared); FIX (A) no memory
+0x006bb900	bab68a1	MC1-370	ok: the record unlinked (its row head or prev, its next), freed, the object's record cleared (+0x168)
+0x006bb960	bab68a1	MC1-370	ok: the row's records from the column, those with objects counted until past it; FIX (A) no map, a row outside
+0x006bb9b0	bab68a1	MC1-370	ok: as getNumObjects, class 0x15 not counted
+0x006bba50	bab68a1	MC1-370	ok: each row's list freed and cleared, the heads freed
+0x006bb4d0	bab68a1	MC1-370	ok: the record (object, tile, cell; the map cells as the heap left them), the object's record (+0x168), linked in its row by column (the Bad ObjPosition assert); FIX (A) no memory
+0x006ba4c0	bab68a1	MC1-370	ok: preserving on, both mech lists placed (Clan first), off; FIX (A) no list
+0x006ba500	bab68a1	MC1-370	ok: each preserved tile's word0 back, the count 0; FIX (A) past the 256 and outside the map
+0x006b9ad0	bab68a1	MC1-370	ok: the cell's passable bit (unsigned shift, the same bits)
+0x00654ca0	bab68a1	MC1-370	ok: small map (0xff as -1) or large (below 0 as -1); FIX (A) outside the map
+0x006ba070	bab68a1	MC1-370	ok: in the cell bounds with radius left, the tile saved once while preserving (0x2000), the cell's passable bit cleared (the exe's shift, the same bits), the eight neighbors with radius less one; FIX (A) past the 256
+0x006c3920	bab68a1	MC1-370	ok: row and column in the tiles
+0x006c3950	bab68a1	MC1-370	ok: the bounds assert, the tile's two words
+0x006c39e0	bab68a1	MC1-370	ok: the neighbor in the cells, not blocked (0x10), the moving object's alignment's mover bits (cell coordinates on the tile map, kept), cost under 10000; FIX (A) a direction outside the table
+0x006c0ca0	bab68a1	MC1-370	ok: the sizes (cells three times), the nodes (0x18 each), the not-enough-memory Fatal, clear
+0x006c0d10	bab68a1	MC1-370	ok: each node's parent -1, flags 0, h' -1 (cell height times the max cell width), goal 0, target -999999; FIX (A) past the nodes
+0x006c11d0	bab68a1	MC1-370	ok: the start (none -999999), its cell from the position (row -1) or as given; FIX (A) no position
+0x006c1270	bab68a1	MC1-370	ok: the goal, its cell from the position (row -1) or as given, no door direction, GoalIsDoor 0
+0x006c1310	bab68a1	MC1-370	ok: goal -999999, the door, GoalIsDoor 1, the side (+0xd the area), the direction table, the bad-direction assert, the goal cell by direction (half the length); FIX (A) outside the table
+0x006c0d60	bab68a1	MC1-370	ok: Inner Sphere then Clan, each mech that counts (not class 4, not moving or rammed, +0xb8 0), its cell in the window and not the start, not a goal (8), its pilot's path empty: blocked (0x10) and its cost up 20000 (Inner Sphere on a bridge 0xd05, Clan on a bridge nothing), at least 1; FIX (A) no list, no record
+0x006c3b30	bab68a1	MC1-370	ok: the bad-cost assert, the negative g Fatal, a lower g taken (cost, g, f'), an open node's key changed (col plus row times 1000) or the cannot-find message, else each offset (a diagonal needs one side open, as adjacentCellOpen), the neighbor's cost (diagonal half again, a jump by JumpOnBlocked) and parent, propagated
+0x006c1c00	bab68a1	MC1-370	ok: the start's area, each window tile on the map whose area is the start's or has a path cost (always asked) marks its nine nodes as goals (8)
+0x006b9b40	bab68a1	MC1-370	ok: the 40 bands of 0x4f, the seventeen limits after (0xd15 to 0x3a before 0x36), past them 2 up to 0xd65 and 0 above
+0x006b9e80	bab68a1	MC1-370	ok: each range and its type in the exe's order, the two offset ranges (less 0xdd1, less 0xe0b), the gap below 0xdf8 less 0xdd5, 0x3a up to 0xe7d and 0 above
+0x006baa80	bab68a1	MC1-370	ok: the cell's line-of-sight bit (0x8000 by the cell)
+0x006bbaa0	bab68a1	MC1-370	ok: the message cleared, the mover's name and part, its position (%.4f), map position, NULL pilot, a jumping mech's goal cell, the blank line, each chunk's steps, relations, count and run (T or F), written to mvchunk.dbg and kept as the exception message; FIX (A) no record
+0x006bc0c0	bab68a1	MC1-370	ok: the mover's cell first, path1's current step taken over when it is the mover's cell or not adjacent (-2), up to three steps after (the first's relation by cellDirToCell, the rest their direction), path2's first steps when path1 ended and path2 follows it (global step plus 1) up to four (both asserts), the mover's cell again when the count is bad, run from the pilot (a mech's leg status 0); FIX (A) no pilot
+0x006bc5f0	bab68a1	MC1-370	ok: the jump goal's cell, relations 0, one step, walking
+0x006bc660	bab68a1	MC1-370	ok: column cell << 3, row cell << 13, (steps - 1) << 1, run bit, then the three relations three bits each; the bad-count message and assert
+0x006bc710	bab68a1	MC1-370	ok: the relations, run, count, the column and row cells (by 3, the tile table), errors 1, 2, 3, each later step by adjCellTable from the last, the bad-count message and assert
+0x006bc8d0	bab68a1	MC1-370	ok: count and run, each step's four words, the count less one relations; any difference debugged and 0
+0x006bd3b0	bab68a1	MC1-370	ok: the sizes (width the first argument), the large map filled with -1, sector size 10 and the multiple-of-ten Fatal, the counts and lists cleared, both sector counts the first argument over 10 (the exe's)
+0x006bd480	bab68a1	MC1-370	ok: the version Fatal, the twelve longs in order, the small (under 256 areas) or large map, door infos, areas (each's door list placed), links, doors (each side's links placed, the count assert), the path cost table, the column left at the area count
+0x006bd860	bab68a1	MC1-370	ok: the twelve longs, the map, each area's door infos, the areas, each door's two link lists (asserts), the doors, the cost table recalculated and written
+0x006bda60	bab68a1	MC1-370	ok: the area past the last: no doors, its sector by the sector size, +0xd 1, the count returned
+0x006bdac0	bab68a1	MC1-370	ok: in the sector, the area set, north then south on a 0x25 overlay still -1
+0x006bdbf0	bab68a1	MC1-370	ok: as the north-south fill, east then west on 0x27
+0x006bdd20	bab68a1	MC1-370	ok: north then south on 0x37
+0x006bde50	bab68a1	MC1-370	ok: east then west on 0x39
+0x006bdf80	bab68a1	MC1-370	ok: a full row or column of the nine cells blocked
+0x006be0a0	bab68a1	MC1-370	ok: in the sector, no bridge overlay, no Ice dirt road, the bounds assert, open (some passable cell, not row- or column-blocked, not 0x3e, not types 0x29/0x2a, not a wall when walls block) gets the area and fills its four neighbors still -1, else -2
+0x006be2b0	bab68a1	MC1-370	ok: the sector's bounds, each tile still -1 filled by its overlay's kind, the count up on a fill
+0x006be3c0	bab68a1	MC1-370	ok: each sector's areas, the too-many Fatal (10000), one area spare, each cleared (+0xd 1, +0x11 -1), each area's sector from its tiles
+0x006be560	bab68a1	MC1-370	ok: each tile's bridge overlay types its area (0x25 and 0x37 one, 0x27 and 0x39 two)
+0x006be600	bab68a1	MC1-370	ok: the build list (0x48058) and its Fatal
+0x006be630	bab68a1	MC1-370	ok: an existing door with the same tile, cell, length and direction skipped, else the door: both areas, open, costs 1, direction and its opposite ((d + 2) % 4)
+0x006be820	bab68a1	MC1-370	ok: the build list copied to the doors (two more), freed
+0x006be880	bab68a1	MC1-370	ok: the doors with either side in the area
+0x006be8c0	bab68a1	MC1-370	ok: each such door and its side (the second area's); FIX (A) no list
+0x006be910	bab68a1	MC1-370	ok: each sector, east then south: the 120-wide cell grid, each tile and its neighbor in other areas of matching bridge type (0 or along), the three cell pairs' bits, then the runs (east by columns from the right, south by rows from the bottom) as doors; FIX (A) outside the grid
+0x006befe0	bab68a1	MC1-370	ok: each area's door count (a byte), the infos total, its list or none
+0x006bf3b0	bab68a1	MC1-370	ok: each door's two sides: links the area's doors less one, the total, the Fatal, each other door with its side and link cost; the two spare doors with the most links and none
+0x006bf6e0	bab68a1	MC1-370	ok: the table and its assert, each pair's path cost (0 for itself), the column counter as the exe leaves it
+0x006bf790	bab68a1	MC1-370	ok: the door's direction on the side of the area, else -1
+0x006bf7e0	bab68a1	MC1-370	ok: the area's door's 0x3b bytes; FIX (A) no buffer
+0x006bf8b0	bab68a1	MC1-370	ok: the size (-1 the map's), start, areas, bridges, doors, area doors, links, under 256 areas the small map (below 0 as 0xff) and the large freed; FIX (A) no map
+0x006bf9f0	bab68a1	MC1-370	ok: the start door: the area both sides, no direction, open, costs 1, the area's doors as links (cost 1) and each linked back (the start door, side 0, cost 1)
+0x006bfb40	bab68a1	MC1-370	ok: each linked door's count back down
+0x006bfbd0	bab68a1	MC1-370	ok: the bad-area message and Fatal, the goal door as the start door (no +0x27), the goal sector, the bad-door assert, each linked back to the goal door
+0x006bfda0	bab68a1	MC1-370	ok: as resetStartDoor for the goal door
+0x006bfe30	bab68a1	MC1-370	ok: the bad-door assert, the door's sector (the two areas' halves), the row and column distances to the goal sector
+0x006c0820	bab68a1	MC1-370	ok: either area below 0 answers 0, else the table's byte
+0x006c08c0	bab68a1	MC1-370	ok: closed, its doors closed, its row and column of the cost table 0
+0x006c0b20	bab68a1	MC1-370	ok: the maps, the areas (their door lists when not read from a file), the doors (their links likewise), infos, links, the cost table, each freed and cleared
+0x006c0740	bab68a1	MC1-370	ok: the start's and goal's tiles, their areas (small 0xff or large below 0 as -1), calcPath start then goal; FIX (A) no scenario map
+0x006c0540	bab68a1	MC1-370	ok: the bad-propagate assert, a lower g taken (g, f'), an open door's key changed by its door number as the exe (or the cannot-find message and Fatal), else each link on the far side: open, under 10000, h' known, a child propagated, a cheaper one reparented
+0x006bfef0	bab68a1	MC1-370	ok: -1 for no area, the open list (5000), each door reset, start and goal doors, the search (h' on first sight, new, closed with the inline propagation, open with its key changed or the cannot-find message and Fatal), doors reset, the walk back (area by side, exit door, cost left), the too-many assert, the cost table byte (0xff past 255); FIX (A) no path buffer
+0x006c15a0	bab68a1	MC1-370	ok: the window (init with rows as width, as the exe), weights, costs, start, goal, bridge weights down 10000, each tile on the map: the cells (clear or 10000), the overlay weights or a closed gate's 20000, locked cells (clear << 3, when asked), danger and mines (not a mine sweeper), a mine layer's middle cell, the goal or escape goals, the movers
+0x006c1db0	bab68a1	MC1-370	ok: as the first setUp with the door goal, locked cells at clear cost, danger (no mine or middle terms), markGoalCells (start, goal, then -1 when it marks none), the movers
+0x006c22f0	bab68a1	MC1-370	ok: the door's cells free, the FUDGE asserts, each mover on the door's cells (Inner Sphere then Clan) takes its cell (the bad-index assert), the position's cell: on the door from its side marks that cell and answers 1, else each free cell marked with its cost spread from the middle (half the clear cost a cell), the count; FIX (A) no list, an index outside
+0x006c4c90	bab68a1	MC1-370	ok: time, start, goal, then PARENT (S, ., X, the parent), MAP (G, S, ., blank, o; cost 256 to 9999 repeats the last cell, as the exe), PATH (G, S, *, ., o, blank), each row and section ended; FIX (A) the row buffer

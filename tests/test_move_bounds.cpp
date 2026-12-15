@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <limits>
 #include <new>
 #include <string>
 #include <vector>
@@ -232,6 +233,26 @@ TEST(move_path_manager_full) {
   pm->destroy();
   delete pm;
   for (MechWarrior* p : pilots) unmake(p);
+  NumPathsInQueue = queued;
+}
+
+// A NaN priority (0x6bd298: test ah,0x41) walks past every request queued, so it goes in at the front.
+TEST(move_path_manager_nan_priority_goes_first) {
+  World w;
+  MovePathManager* pm = new MovePathManager;
+  pm->init();
+  const int32_t queued = NumPathsInQueue;
+  MechWarrior* a = make<MechWarrior>();
+  MechWarrior* b = make<MechWarrior>();
+  pm->request(a, 0, 0, 1.0f, 0);
+  pm->request(b, 1, 0, std::numeric_limits<float>::quiet_NaN(), 0);
+  EXPECT(pm->queueFront == b->queuedRequest && pm->queueEnd == a->queuedRequest);
+  pm->calcPath();
+  pm->calcPath();
+  pm->destroy();
+  delete pm;
+  unmake(a);
+  unmake(b);
   NumPathsInQueue = queued;
 }
 
@@ -543,6 +564,50 @@ TEST(movemap_debug_wide_block) {
   s.m->writeDebug(&f);
   f.close();
   EXPECT(std::filesystem::file_size(name) > 3 * 6 * 180);
+}
+
+// ScenarioMap::write (never called; 0x6b9ac0) answers 0 whatever File::write answers, after the three longs and
+// the tiles.
+TEST(scenario_map_write_answers_zero) {
+  World w;
+  const std::string name = std::string(MCG_TEST_TMP) + "/move_bounds/scenario.map";
+  File f;
+  EXPECT(f.create(name.c_str()) == 0);
+  EXPECT(GameMap->write(&f) == 0);
+  f.close();
+  EXPECT(std::filesystem::file_size(name) == size_t(12 + GameMap->width * GameMap->height * 8));
+}
+
+// ScenarioMap::init's cell size (0x6b97b7) stays unrounded into MapCellDiagonal: with 90 meters a vertex, rounding it
+// to a float first lands a bit lower.
+TEST(scenario_map_init_cell_diagonal_not_rounded) {
+  World w;
+  const float savedMeters = Terrain::metersPerVertex, savedUnit = metersPerWorldUnit;
+  Terrain::metersPerVertex = 90.0f;
+  metersPerWorldUnit = 1.0f;
+  ScenarioMap m;
+  m.init(4, 4);
+  EXPECT(MapCellDiagonal == float(90.0 * double(0.33333334f) * 1.0 * 1.4142));
+  EXPECT(HalfMapCell == float(90.0 * double(0.33333334f) * 0.5));
+  m.destroy();
+  Terrain::metersPerVertex = savedMeters;
+  metersPerWorldUnit = savedUnit;
+  ScenarioMap again;
+  again.init(4, 4);
+  again.destroy();
+}
+
+// ScenarioMap::print (never called): a row of 600 cells stops at its line's 500 bytes, 499 marks and no end of line,
+// then the closing newline.
+TEST(scenario_map_print_wide_row) {
+  World w;
+  ScenarioMap wide;
+  wide.init(1, 600);
+  for (int32_t i = 0; i < 600; i++) wide.map[i] = MapTile{0x4000u, 0};
+  std::string name = std::string(MCG_TEST_TMP) + "/move_bounds/scenario.txt";
+  wide.print(name.data(), 0, 0, 1, 600);
+  EXPECT(std::filesystem::file_size(name) == 500);
+  wide.destroy();
 }
 
 // ---- GlobalMap, the long-range map (MC1-72) ----
