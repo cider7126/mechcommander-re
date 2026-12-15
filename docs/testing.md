@@ -243,6 +243,13 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
   `screenState`: 1 the main menu, 8 the lobby, 14 the ready room), `games` (the sessions found) or `players` (the
   players in the session or the sessions found). After 3600 frames the run prints "mcg script: wait timed out" and quits.
 - `STEP key VK` presses the Windows virtual key `VK` (27 Escape, 13 Enter) and lets it go two frames later.
+- `STEP chat TEXT` (MC1-350) types the rest of the line into the chat input and sends it: if no field has the keyboard it
+  presses Return first (a mission opens its chat window that way; in logistics a click on the input gives it the
+  keyboard first), then the text as typed characters, then Return. `STEP chatlog` prints `chatlog F: LINE`, the last line either chat
+  window (logistics' or the mission's) drew, color codes out: `chatHooks.lineShown` and `logGenHooks.chatLineShown` are
+  observers, null in play, called with each line `processChatString` draws (the chat windows keep only pixels).
+  `STEP lobbygame` sets `isMPlayerGame` as a DirectPlay lobby's launch does, so a mission's end reaches `killTheGame`
+  (it ends the process with status 1). `mcg_network_game_two_rebuilds` uses all three.
 - `STEP steady` (MC1-312) puts the clocks play reads on the frame count: the scenario's `timeGetTime` and the
   display's tick count, 100/3 ms a frame. `STEP seed N` sets the game's random seed. With the sound off as well (a
   write folder's `system.cfg` without `[UseSound]` and `[UseMusic]`: the music and the radio draw random numbers at

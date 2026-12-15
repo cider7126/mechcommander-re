@@ -406,6 +406,7 @@ struct LogGenHooks {
   int32_t (*updateDisplay)() = logUpdateDisplay;         // stands for UpdateDisplay 0x0061e2e0
   void (*activatePalette)(const uint8_t* rgb, int32_t first, int32_t count) = logActivatePalette;  // stands for aSystem::activatePalette 0x006151c0
   void (*activateGamePalette)(int32_t a, int32_t b) = logActivateGamePalette;  // stands for Palette::activate 0x006b2ac0
+  void (*chatLineShown)(const char* line) = nullptr;  // test observer (MC1-350, docs/testing.md): each line the chat window draws
 };
 extern LogGenHooks logGenHooks;
 

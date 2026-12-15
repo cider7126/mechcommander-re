@@ -2218,6 +2218,7 @@ void LogChatWindow::processChatString(uint32_t from, const char* text, int32_t k
   if (colorIndex < 0 || colorIndex >= 8) colorIndex = 0;
   std::snprintf(line, sizeof line, "%%fc%d%s: %%fc%d%s", logFields.chatColor[colorIndex], name, kind, text);
   ScrollPane* pane = scroll;
+  if (logGenHooks.chatLineShown) logGenHooks.chatLineShown(line);  // FIX (A) MC1-350: docs/fixes.md
   const int32_t paneWidth = pane->lport()->width();
   const int32_t rows = application->smuti.process(reinterpret_cast<uint8_t*>(line), nullptr, paneWidth, 0);
   uint8_t* pixels = pane->lport()->bitmap()->buffer;

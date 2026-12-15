@@ -156,6 +156,7 @@ struct ChatHooks {
   void (*sendChat)(uint32_t to, const char* text) = networkSendChat;  // MultiPlayer::sendChat 0x00606690; a test seam
   int32_t (*smutiProcess)(uint8_t* text, aPort* port, int32_t x, int32_t y) = chatSmutiProcess;  // stands for SMUTI::process 0x00728ed0
   void (*scenarioChat)(FIDPMessage* message) = chatScenarioChat;  // stands for ScenarioChatCallback 0x00617d80
+  void (*lineShown)(const char* line) = nullptr;  // test observer (MC1-350, docs/testing.md): each line the window draws
 };
 extern ChatHooks chatHooks;
 

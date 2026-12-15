@@ -35,6 +35,7 @@
 #include "Camera/viewwin.h"
 #include "crt/strcmpi.h"
 #include "gui/winput.h"
+#include "gui/atextbox.h"
 #include "logistics/loggen.h"
 #include "logistics/logbri.h"
 #include "logistics/logpur.h"
@@ -77,6 +78,21 @@ int32_t scriptHeld = 0;
 int32_t outputShots = 0;
 int32_t scriptWaited = 0;
 int32_t scriptReport[4] = {-1, -1, -1, -1};
+std::string lastChatLine;  // MC1-350: the last line either chat window drew, its color codes taken out
+bool chatOpens = false;
+
+void noteChatLine(const char* line) {
+  lastChatLine.clear();
+  for (const char* c = line; *c != 0; ++c) {
+    if (c[0] == '%' && c[1] == 'f' && c[2] == 'c') {
+      c += 3;
+      while (c[0] >= '0' && c[0] <= '9') ++c;
+      --c;
+    } else {
+      lastChatLine += *c;
+    }
+  }
+}
 
 // FIX (A): docs/testing.md (the script's wait): ours, not the original's; a wait's states: the mission's flow
 // (Mission +0x00), logistics' screen (screenState), and the session manager's sessions (+0x14) and players (+0x24).
@@ -148,6 +164,17 @@ void runScript(int32_t frame) {
       winput::key(uint8_t(s.a), 0, false, true);
     } else if (s.command == "key" && s.frame + 2 == frame) {
       winput::key(uint8_t(s.a), 0, false, false);
+    } else if (s.command == "chat" && s.frame == frame) {  // MC1-350: docs/testing.md
+      chatOpens = application->textObject() == nullptr;
+      if (chatOpens) winput::key(0x0d, 0x1c, false, true);
+    } else if (s.command == "chat" && s.frame + 2 == frame) {
+      if (chatOpens) winput::key(0x0d, 0x1c, false, false);
+    } else if (s.command == "chat" && s.frame + 4 == frame) {
+      winput::text(s.what.c_str());
+    } else if (s.command == "chat" && s.frame + 6 == frame) {
+      winput::key(0x0d, 0x1c, false, true);
+    } else if (s.command == "chat" && s.frame + 8 == frame) {
+      winput::key(0x0d, 0x1c, false, false);
     } else if (s.command == "drag" && s.frame == frame) {
       winput::mouseMove(s.a, s.b);
     } else if (s.command == "drag" && s.frame + 2 == frame) {
@@ -181,6 +208,10 @@ void runScript(int32_t frame) {
             std::fprintf(stderr, "  part %d at %.1f %.1f %.1f\n", int(in->selected[i]), double(p.x), double(p.y), double(p.z));
           }
       }
+    } else if (s.command == "lobbygame") {  // MC1-350: docs/testing.md
+      isMPlayerGame = 1;
+    } else if (s.command == "chatlog") {  // MC1-350: docs/testing.md
+      std::fprintf(stderr, "chatlog %d: %s\n", frame, lastChatLine.c_str());
     } else if (s.command == "rects") {  // MC1-345: docs/testing.md
       dumpRects(logFields.currentScreen, 0);
     } else if (s.command == "steady") {  // MC1-312: docs/testing.md
@@ -440,8 +471,13 @@ int run_app(const AppOptions& options) {
     useViewWindows();  // FIX (A): docs/fixes.md (AppOptions::mission): the camera's windows are the real ones, for a campaign as for a mission
     shotFrame = options.mission.empty() ? 0 : options.screenshotFrame;
     shotEvery = options.screenshotEvery;
-    if (!options.script.empty()) shotScreenColors = shell.paletteEntries;
+    if (!options.script.empty()) {
+      shotScreenColors = shell.paletteEntries;
+      chatHooks.lineShown = noteChatLine;  // MC1-350: docs/testing.md
+      logGenHooks.chatLineShown = noteChatLine;
+    }
     script.clear();
+    lastChatLine.clear();
     scriptHeld = scriptWaited = outputShots = 0;
     if (!options.script.empty()) {
       std::ifstream in(options.script);
@@ -451,6 +487,10 @@ int run_app(const AppOptions& options) {
         ScriptStep step{0, "", 0, 0, 0, 0, ""};
         if (words >> step.frame >> step.command && step.command[0] != '#') {
           if (step.command == "wait") words >> step.what;
+          if (step.command == "chat") {
+            std::getline(words >> std::ws, step.what);
+            words.clear();
+          }
           words >> step.a >> step.b >> step.c >> step.d;
           script.push_back(step);
         }
@@ -476,6 +516,8 @@ int run_app(const AppOptions& options) {
   upgrades::widescreen::wholeFrameView() = nullptr;
   upgrades::widescreen::panelScreenView() = nullptr;
   upgrades::widescreen::menuScreenView() = nullptr;
+  chatHooks.lineShown = nullptr;
+  logGenHooks.chatLineShown = nullptr;
   scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;

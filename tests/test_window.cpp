@@ -1975,17 +1975,20 @@ TEST(mcg_network_game_two_rebuilds) {
       "3300 drag 300 50 100 200\n3450 click 316 299\n3600 click 105 79\n3750 click 200 125\n"
       "3850 drag 60 122 420 240\n4000 click 200 190\n4100 drag 60 122 265 65\n4250 click 105 43\n"
       "4320 click 201 280\n4360 click 201 160\n4400 drag 36 375 260 60\n4550 click 570 337\n4600 wait mission 7\n";
+  const char* hostMission = "4700 chat Mission hello from the host\n5000 chatlog\n";
   const char* ending = "5500 wait mission 6\n5600 click 537 30\n5800 wait mission 3\n5900 wait screen 1\n6000 click 480 393\n";
   {
     std::ofstream h(host / "host.txt");
     h << "600 click 480 218\n750 click 477 228\n900 click 366 268\n1050 click 557 325\n1200 click 557 315\n"
-         "1300 wait players 2\n1400 click 560 253\n1700 drag 60 361 340 315\n1800 drag 60 361 535 315\n"
+         "1300 wait players 2\n1400 click 560 253\n1500 wait screen 8\n1520 click 60 312\n1550 chat Lobby hello from the host\n"
+         "1680 chatlog\n1700 drag 60 361 340 315\n1800 drag 60 361 535 315\n"
          "1900 click 310 218\n2100 click 375 177\n2200 click 568 397\n2400 click 540 445\n"
-      << logistics << ending;
+      << logistics << hostMission << ending;
     std::ofstream j(join / "join.txt");
     j << "600 click 480 218\n750 click 477 228\n900 click 366 268\n1100 wait games 1\n1150 click 400 176\n"
-         "1300 click 557 303\n1400 wait players 2\n"
-      << logistics << "5000 key 27\n5100 key 13\n" << ending;
+         "1300 click 557 303\n1400 wait players 2\n1500 wait screen 8\n1520 click 60 312\n1600 chatlog\n"
+         "1620 chat Lobby reply from the joiner\n"
+      << logistics << "4650 lobbygame\n4900 chatlog\n4950 chat Mission reply from the joiner\n5200 key 27\n5300 key 13\n" << ending;
   }
   const auto args = [](const fs::path& write, const char* script, const char* net) {
     return "--game '" + install() + "' --write-dir '" + write.string() + "' --script '" + (write / script).string() +
@@ -2014,11 +2017,21 @@ TEST(mcg_network_game_two_rebuilds) {
     EXPECT(out->find(", players 2") != std::string::npos);  // in one session
     EXPECT(out->find("mission 7, screen 3") != std::string::npos);  // the mission
     EXPECT(out->find("mission 6, screen 3") != std::string::npos);  // its results
-    EXPECT(lastLine(*out, "mcg script: step").find("mission 3, screen 1, games 0, players 0") != std::string::npos);
   }
+  EXPECT(lastLine(hostOut, "mcg script: step").find("mission 3, screen 1, games 0, players 0") != std::string::npos);
   EXPECT(hostStatus == 0);
-  EXPECT(joinStatus == 0);
+  // MC1-350: the joiner's script made it a lobby game (isMPlayerGame, as a DirectPlay lobby's launch does) and its player is
+  // held after the mission: back in logistics killTheGame ends the process at once (status 1), where the host quits by its
+  // script at the main menu
+  EXPECT(joinStatus == (1 << 8));  // pclose's status: exit code 1
+  EXPECT(lastLine(joinOut, "mcg script: step").find("mission 6") != std::string::npos);
   EXPECT(joinOut.find("games 1, players 1") != std::string::npos);  // the joiner found the host's game on the LAN
+  // MC1-350: each side's chat window shows the other's line (the script's chatlog prints the last line a chat window drew),
+  // in the lobby and in the mission
+  EXPECT(joinOut.find(": Lobby hello from the host\n") != std::string::npos);
+  EXPECT(hostOut.find(": Lobby reply from the joiner\n") != std::string::npos);
+  EXPECT(joinOut.find(": Mission hello from the host\n") != std::string::npos);
+  EXPECT(hostOut.find(": Mission reply from the joiner\n") != std::string::npos);
 }
 
 // MC1-297: the SDL front end installs multiPlayerHooks.asyncKeyState (the stand-in for GetAsyncKeyState 0x0077a21c) for

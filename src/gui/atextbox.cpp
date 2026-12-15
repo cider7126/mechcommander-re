@@ -746,6 +746,7 @@ void aChatWindow::processChatString(uint32_t from, const char* s, int32_t kind) 
   // FIX (A): docs/fixes.md (aChatWindow::processChatString).
   std::snprintf(line, sizeof line, "%%fc%d%s: %%fc%d%s", playerColor[colorIndex], name, kind, s);
   auto* text = reinterpret_cast<uint8_t*>(line);
+  if (chatHooks.lineShown) chatHooks.lineShown(line);  // FIX (A) MC1-350: docs/fixes.md
   if (!chatHooks.smutiProcess) return;
   const int32_t h = chatHooks.smutiProcess(text, nullptr, port()->width(), 0);
   uint8_t* pixels = port()->bitmap()->buffer;
