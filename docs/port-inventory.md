@@ -76,9 +76,70 @@ It needs `analysis-output/` (`tools/analysis/README.md`) and `game/disc/MCX.EXE`
   `floor`, the string functions) run on the port's compiler's runtime; where their results could differ (float
   formatting, `floor` of a NaN) is for the re-check.
 
+## Re-check (MC1-366)
+
+The second step of the full check: every ported function's logic re-read against the original, so nothing was
+ported wrong. The inventory shows, for each function (columns in `docs/port-inventory.tsv`):
+
+- `diff_tests`: the differential tests that call the original at its address and compare the port's answer;
+- `reached_by`: for one no differential test calls, the tests that call a function that calls it, directly or
+  further down (`mcx.asm`'s calls, stopping at the functions that test stubs), so it runs on both sides. A virtual
+  call (`call [reg + offset]`) counts as reaching every vtable's function at that slot when at most 8 vtables have
+  the slot (one family's, like the movers' slot 160; not every object's slot 1);
+- `port_tests`: the port's own tests (`tests/test_*.cpp`) that name it (bounds, screens, play through the game):
+  checks of the port alone, not against the original;
+- `recheck_story`: the story it is re-checked in, and `rechecked`: the commit and story that did, from
+  `docs/recheck.tsv`.
+
+These come from the sources, not from running the tests: a test that names an address mostly calls it (spot-checked
+on eight), but one that only lists it in a table counts too. Of 1,372 KB ported, 937 KB is called by a
+differential test, 213 KB reached through one, 138 KB named only by the port's own tests, and 84 KB by none.
+
+### The method, per function
+
+1. Read the port beside Ghidra's decompile (`analysis-output/decomp`) and, where the decompile is unclear (x87, the
+   flags, a switch), the disassembly (`analysis-output/mcx.asm`).
+2. Check, in this order:
+   - every branch and its comparison: the sense of x87 compares (`fcomp`/`fnstsw`/`test ah`, and a NaN's way
+     through), signed or unsigned (`jl` or `jb`), `>=` or `>`;
+   - every constant, offset and field size, against the original's stores and reads;
+   - the casts: float to int through `crt_ftol`, the widening and narrowing of bytes and words, sign or zero;
+   - the calls: each one there, in the original's order, with its arguments in order, and its result used as the
+     original uses it (a value ignored, `al` only, `st0`);
+   - float math done in the original's precision and order (doubles where it keeps `st0`, floats where it stores);
+   - the quirks kept (`docs/discoveries.md`) and each `FIX` justified in `docs/fixes.md`.
+3. Where a differential test calls it, check that its cases take every branch; add the case that's missing.
+4. Where none does, and the function is self-contained, add one when it's cheap (the rules in `CLAUDE.md`).
+5. Record it in `docs/recheck.tsv`: the address, the commit read, the story, and `ok`, `fixed` (with the test and
+   its break) or the story filed for what's too big to fix on the spot.
+
+### The order
+
+Play first, then by how little is tested: MC1-367 to MC1-378 (the units, the pilots and AI, weapons, the map's
+objects, the missions and ABL, the terrain), MC1-390 (the runtime), MC1-379 to MC1-383 (the campaign and
+logistics), MC1-384 to MC1-388 (the frame, drawing, the screens) and MC1-389 (multiplayer) last. Each story is about a dev's day (40 to 90 KB, more where it is well
+tested); the table below has each one's size and tests.
+
+### The C runtime
+
+The game calls 86 runtime functions (below). The port uses its compiler's runtime except where `src/crt` matches
+VC6's (`crt_ftol`, `crt_rand`, `crt_qsort`, `crt_strcmpi`, `crt_strnicmp`, `crt_splitpath`, `crt_clock`,
+`crt_acos`, `crt_assert`). MC1-390 checks where the others could answer differently:
+
+- `sprintf` (321 callers), `printf`, `ostream<<`: float formats (`%f`, `%.Nf`, `%g`): VC6 rounds from 17 significant
+  digits; text shown or saved could differ in the last digit;
+- `atol`, `atoi`, `atof`, `sscanf`, `_itoa`: overflow (VC6's `atol` wraps), and `atof`'s rounding;
+- `toupper`, `tolower`, `isspace`, `isalpha`, `isalnum`, `isprint`, `_strlwr`, `_strupr` on bytes above 127;
+- `_findfirst`/`_findnext`: the order files are listed in (saves, missions);
+- `_CIpow`, `_CIfmod`, `floor`: the last bit, and a NaN; and the x87 operations VC6 writes in place (`fsin` 91
+  times in `mcx.asm`, `fcos` 93, `fsqrt` 117, `fpatan` 12), where the port calls `std::sin`, `std::sqrt` and
+  `std::atan2` in double: `fsin` and `fcos` work to 80 bits and can differ from them in a double's last bit, which
+  the differential tests' tolerance hides; MC1-390 measures how far, over the inputs the game gives them;
+- `time`, `localtime`, `asctime`, `_strtime`; `strtok`'s state; `rename`, `remove`, `_mkdir` on the write folder.
+
 <!-- port_inventory -->
 
-At 1288b10: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At 28302f3: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
@@ -86,6 +147,38 @@ At 1288b10: 5935 functions known (symbols.csv, the debug information and Ghidra 
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
 - vtables: 228, 10318 slots; slots whose function is not ported: 0; ported but not seen as virtual in the port: 18 (1 of them overridden elsewhere)
+- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 137.8 KB, none 84.4 KB; re-checked: 0 of 5031 functions
+
+### Re-check stories
+
+KB of the original's code. Differential: a differential test calls it; reached: called by one that is; port only: only the port's own tests name it; none: no test names it or reaches it.
+
+| Story | What | Functions | KB | Differential | Reached | Port only | None | Re-checked |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| MC1-367 | Movers: the shared core | 573 | 57.3 | 27.4 | 15.9 | 6.6 | 7.3 | 0 |
+| MC1-368 | Mechs | 99 | 59.1 | 52.9 | 0.9 | 2.1 | 3.1 | 0 |
+| MC1-369 | Pilots and their orders | 172 | 50.5 | 36.5 | 10.7 | 1.1 | 2.1 | 0 |
+| MC1-370 | Movement and paths | 156 | 48.0 | 45.4 | 0.7 | 1.4 | 0.6 | 0 |
+| MC1-371 | Vehicles and Elementals | 103 | 54.9 | 50.6 | 0.6 | 2.5 | 1.2 | 0 |
+| MC1-372 | Weapons, shots and effects | 158 | 42.7 | 27.4 | 0.6 | 9.4 | 5.2 | 0 |
+| MC1-373 | The map's objects | 191 | 65.4 | 52.0 | 3.1 | 8.3 | 2.0 | 0 |
+| MC1-374 | The object system | 298 | 37.9 | 31.2 | 1.9 | 0.7 | 4.2 | 0 |
+| MC1-375 | Missions and scenarios | 57 | 56.8 | 53.8 | 1.5 | 1.2 | 0.3 | 0 |
+| MC1-376 | ABL's library | 352 | 51.6 | 25.0 | 25.8 | 0.0 | 0.8 | 0 |
+| MC1-377 | ABL: the language | 226 | 39.4 | 7.8 | 26.4 | 0.8 | 4.5 | 0 |
+| MC1-378 | Terrain | 151 | 57.9 | 35.2 | 11.1 | 0.2 | 11.4 | 0 |
+| MC1-379 | The campaign (logistics.cpp) | 189 | 98.0 | 79.2 | 14.8 | 3.0 | 1.0 | 0 |
+| MC1-380 | Purchasing and the mech bay | 112 | 72.4 | 67.9 | 3.9 | 0.5 | 0.1 | 0 |
+| MC1-381 | Inventory and the logistics frame | 122 | 51.0 | 40.1 | 0.9 | 8.8 | 1.2 | 0 |
+| MC1-382 | Logistics: sessions and mission logs | 159 | 60.8 | 51.3 | 2.9 | 5.5 | 1.0 | 0 |
+| MC1-383 | Logistics: briefing and screens | 109 | 46.4 | 34.2 | 3.0 | 8.9 | 0.3 | 0 |
+| MC1-384 | The game's frame and libraries | 433 | 71.4 | 39.5 | 20.0 | 6.1 | 5.8 | 0 |
+| MC1-385 | Camera, sprites and appearances | 254 | 69.0 | 49.3 | 5.8 | 5.3 | 8.5 | 0 |
+| MC1-386 | Drawing (VFX) and color | 135 | 51.0 | 45.4 | 5.2 | 0.0 | 0.3 | 0 |
+| MC1-387 | The GUI | 505 | 88.3 | 33.5 | 5.5 | 39.1 | 10.3 | 0 |
+| MC1-388 | The interface and sound | 161 | 59.7 | 43.9 | 6.5 | 7.4 | 2.0 | 0 |
+| MC1-389 | Multiplayer | 314 | 82.3 | 6.8 | 45.4 | 19.0 | 11.2 | 0 |
+| MC1-390 | The C runtime | 2 | 0.4 | 0.4 | 0.0 | 0.0 | 0.0 | 0 |
 
 ### Not ported, by area
 

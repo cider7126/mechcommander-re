@@ -349,6 +349,20 @@ def main():
         for slot, v in slots:
             in_vtable[v].append(f'{name.replace("::vftable", "")}[{slot}]')
 
+    defs = port_definitions(rev)
+    direct, reached, port_tests = test_reach(rev, fns, callers, ported, defs, virtual_calls(tables))
+    rechecked = recheck_marks(rev)
+
+    def few(names, n=3):
+        names = sorted(names)
+        return ', '.join(names[:n]) + (f' and {len(names) - n} more' if len(names) > n else '')
+
+    stems = {}
+    for f in fns.values():
+        src = f['source'].replace('\\', '/')
+        if not src.startswith('./relnodbg/') and recheck_story(src):
+            stems.setdefault(src.rsplit('/', 1)[-1].rsplit('.', 1)[0].lower(), recheck_story(src))
+
     rows = []
     for a in sorted(fns):
         f = fns[a]
@@ -361,9 +375,13 @@ def main():
         rows.append({'area': area(f['source']), 'function': f['name'] or f['decorated'], 'address': f'0x{a:08x}',
                      'bytes': f['bytes'], 'ported': status, 'reason': reason,
                      'found_in': '+'.join(sorted(f['found'])), 'vtables': ' '.join(in_vtable.get(a, [])[:3]) + (f' and {len(in_vtable[a]) - 3} more' if len(in_vtable.get(a, [])) > 3 else ''),
-                     'callers': caller_text if not is_ported else '', 'ported_callers': sum(c in ported for c in cs), 'all_callers': len(cs)})
+                     'callers': caller_text if not is_ported else '', 'ported_callers': sum(c in ported for c in cs), 'all_callers': len(cs),
+                     'diff_tests': few(direct.get(a, ())) if is_ported else '',
+                     'reached_by': few(reached.get(a, ())) if is_ported and not direct.get(a) else '',
+                     'port_tests': few(port_tests.get(a, ())) if is_ported else '',
+                     'rechecked': rechecked.get(a, '') if is_ported else '',
+                     'recheck_story': recheck_story(f['source'], stems) if is_ported else ''})
 
-    defs = port_definitions(rev)
     names = virtual_names(rev)
     slot_checks = []
     for _, name, slots in tables:
@@ -409,6 +427,14 @@ def main():
         f'- vtables: {len(tables)}, {slot_total} slots; slots whose function is not ported: {len(slot_gaps)}; '
         f'ported but not seen as virtual in the port: {len(slot_checks)} ({sum(1 for c in slot_checks if c[4])} of them overridden elsewhere)',
     ]
+    tested = collections.Counter()
+    for r in rows:
+        if r['ported'] == 'yes':
+            k = 'diff' if r['diff_tests'] else 'reached' if r['reached_by'] else 'port' if r['port_tests'] else 'none'
+            tested[k] += r['bytes']
+    summary.append(f'- ported code by its tests: differential {tested["diff"] / 1024:.1f} KB, reached through one '
+                   f'{tested["reached"] / 1024:.1f} KB, the port\'s own only {tested["port"] / 1024:.1f} KB, none '
+                   f'{tested["none"] / 1024:.1f} KB; re-checked: {sum(1 for r in rows if r["rechecked"])} of {by["yes"]} functions')
     print('\n'.join(summary))
     if not write:
         return
@@ -419,11 +445,191 @@ def main():
     write_markdown(rev, summary, rows, gaps, tables, slot_gaps, fns, ported, slot_checks)
 
 
+HEX = re.compile(r'\b0x00([67][0-9a-fA-F]{5})\b')
+STUB = re.compile(r'(?:stubs\s*\[\s*|stub_function\(\s*)([A-Za-z_][A-Za-z0-9_.\[\]]*|0x[0-9a-fA-F]+)')
+DEFNAME = re.compile(r'([A-Za-z_][A-Za-z0-9_]*)::([A-Za-z_~][A-Za-z0-9_]*)\s*\(|([A-Za-z_][A-Za-z0-9_]*)\s*\(')
+
+
+def file_constants(text):
+    """NAME = 0x00..., and A, B = 0x00..., 0x00... in a test's source."""
+    out = {}
+    for m in re.finditer(r'^\s*([A-Za-z_][\w, ]*?)\s*=\s*(\(?0x[0-9a-fA-F]{8}[^\n#]*)', text, re.M):
+        names = [n.strip() for n in m.group(1).split(',')]
+        values = [int(v, 16) for v in re.findall(r'0x[0-9a-fA-F]{8}', m.group(2))]
+        if len(names) == len(values):
+            out.update(zip(names, values))
+        elif len(names) == 1:
+            out[names[0]] = values
+    return out
+
+
+# The re-check's stories (MC1-366, docs/port-inventory.md "Re-check"), in order: each ported function goes to the first
+# whose pattern matches its source file in the debug information.
+RECHECK = [
+    ('R1', 'Movers: the shared core', r'Object/(Mover|Gameobj)\.cpp|^object/'),
+    ('R2', 'Mechs', r'Object/Mech'),
+    ('R3', 'Pilots and their orders', r'Object/(Warrior|Plyrctrl)|ai/(Tacordr|Genordr|tacordr)'),
+    ('R4', 'Movement and paths', r'^ai/'),
+    ('R5', 'Vehicles and Elementals', r'Object/(Gvehicl|Gvehdyn|Elemntl)'),
+    ('R6', 'Weapons, shots and effects', r'Object/(Laser|prjlase|bullet|fire|smoke|explode|jet|debris|artlry)|Engine/crater|artlry\.obj'),
+    ('R7', 'The map\'s objects', r'Object/(turret|train|gate|bridge|bldng|tbldng|tree|terrobj|ObjBlck)'),
+    ('R8', 'The object system', r'^Object/|Objtype\.obj'),
+    ('R9', 'Missions and scenarios', r'^mission/'),
+    ('R10', 'ABL\'s library', r'abl/Abl(x)?std'),
+    ('R11', 'ABL: the language', r'^abl/'),
+    ('R12', 'Terrain', r'^Terrain/'),
+    ('R13', 'The campaign (logistics.cpp)', r'^logistics\.cpp|logistics\.obj|loggen\.obj'),
+    ('R14', 'Purchasing and the mech bay', r'logistics/(mrblock|purchase|logpur)'),
+    ('R15', 'Inventory and the logistics frame', r'logistics/(invblock|loggen|smuti|ticker)'),
+    ('R16', 'Logistics: sessions and mission logs', r'logistics/(logmain|logsession|misslog)'),
+    ('R17', 'Logistics: briefing and screens', r'^logistics/'),
+    ('R18', 'The game\'s frame and libraries', r'^(main|HonorB|rmain)\.cpp|^Lib/|^lib/|^Engine/|^Game OS|^Game'),
+    ('R19', 'Camera, sprites and appearances', r'^(Camera|sprite|Appear)/'),
+    ('R20', 'Drawing (VFX) and color', r'^Vfx/|vfx|^Color/'),
+    ('R21', 'The GUI', r'^gui/'),
+    ('R22', 'The interface and sound', r'^(iface|Sound)/'),
+    ('R23', 'Multiplayer', r'^(LinkUp|Linkup|network)/|multplyr\.obj'),
+    ('R24', 'The C runtime', r'^libc'),
+]
+RECHECK_KEYS = {f'R{i}': f'MC1-{366 + i}' for i in range(1, 25)}
+
+
+def recheck_story(source, stems=None):
+    """The story for a source file; an object-only one (./relnodbg/X.obj) goes with the story of its X.cpp."""
+    s = source.replace('\\', '/').replace('./relnodbg/', '')
+    for label, _, pattern in RECHECK:
+        if re.search(pattern, s):
+            return RECHECK_KEYS.get(label, label)
+    stem = s.rsplit('/', 1)[-1].rsplit('.', 1)[0].lower()
+    return (stems or {}).get(stem, '')
+
+
+def recheck_marks(rev):
+    """docs/recheck.tsv at rev: address, the commit the re-check read, the story, what was found."""
+    try:
+        text = git('show', f'{rev}:docs/recheck.tsv')
+    except subprocess.CalledProcessError:
+        return {}
+    out = {}
+    for row in csv.DictReader(io.StringIO(text), delimiter='\t'):
+        out[int(row['address'], 16)] = f"{row['commit']} {row['story']}"
+    return out
+
+
+VCALL = re.compile(r'^\s+[0-9a-f]+:\s+\tcall\s+dword ptr \[e(?:ax|bx|cx|dx|si|di)(?: \+ 0x([0-9a-f]+))?\]')
+
+
+def virtual_calls(tables):
+    """Each function -> the functions its virtual calls (call [reg + slot*4]) can reach: every vtable's function at
+    that slot, for a slot at most 8 vtables have (one family's: a mover's slot 160, not every object's slot 1, as the
+    object's class isn't known here)."""
+    at_slot, holders = collections.defaultdict(set), collections.Counter()
+    for _, _, slots in tables:
+        for slot, v in slots:
+            at_slot[slot].add(v)
+            holders[slot] += 1
+    at_slot = {k: v for k, v in at_slot.items() if holders[k] <= 8}
+    out = collections.defaultdict(set)
+    current = None
+    for line in open(ROOT / 'analysis-output' / 'mcx.asm', errors='replace'):
+        m = HEADER.match(line)
+        if m:
+            current = int(m.group(1), 16)
+            continue
+        m = VCALL.match(line)
+        if m and current is not None:
+            off = int(m.group(1) or '0', 16)
+            if off % 4 == 0:
+                out[current] |= at_slot.get(off // 4, set())
+    return out
+
+
+def test_reach(rev, fns, callers, ported, defs, vcalls=None):
+    """Each function's tests at rev.
+    - diff: a differential test (tests/differential) calls the original at its address and compares the port's answer;
+    - reached: called, directly or further down, by a function a differential test calls (the callees run on both
+      sides), stopping at the functions that test stubs;
+    - port: a test in tests/*.cpp names the port's function (its class too, for a method): the port's own checks
+      (bounds, the screens, play through the game), not against the original."""
+    callees = collections.defaultdict(set)
+    for target, cs in callers.items():
+        for c in cs:
+            if target in fns:
+                callees[c].add(target)
+    for c, ts in (vcalls or {}).items():
+        callees[c] |= ts
+    direct, reached, port = (collections.defaultdict(set) for _ in range(3))
+    tree = git('ls-tree', '-r', '--name-only', rev, '--', 'tests/').split()
+    for path in tree:
+        if not (path.startswith('tests/differential/') and path.endswith('.py')):
+            continue
+        text = git('show', f'{rev}:{path}')
+        consts = file_constants(text)
+        stubs = set()
+        for m in STUB.finditer(text):
+            k = m.group(1)
+            v = int(k, 16) if k.startswith('0x') else consts.get(k.split('[')[0])
+            for x in (v if isinstance(v, list) else [v]):
+                if x is not None:
+                    stubs.add(x)
+        name = path.rsplit('/', 1)[-1][:-3]
+        called = {int(h, 16) for h in HEX.findall(text)}
+        called = {a for a in called if a in fns and a not in stubs}
+        for a in called:
+            direct[a].add(name)
+        seen, todo = set(called), list(called)
+        while todo:
+            for c in callees.get(todo.pop(), ()):
+                if c not in seen and c not in stubs:
+                    seen.add(c)
+                    todo.append(c)
+        for a in seen - called:
+            reached[a].add(name)
+    by_name = collections.defaultdict(list)
+    for a, places in defs.items():
+        for _, code in places:
+            m = DEFNAME.search(code.split('//')[0])
+            if m:
+                cls, meth, free = m.group(1), m.group(2), m.group(3)
+                by_name[meth or free].append((a, cls))
+    for path in tree:
+        if not (path.startswith('tests/test_') and path.endswith('.cpp')):
+            continue
+        text = git('show', f'{rev}:{path}')
+        idents = set(re.findall(r'\b([A-Za-z_~][A-Za-z0-9_]*)\s*\(', text))
+        words = set(re.findall(r'\b[A-Za-z_][A-Za-z0-9_]*\b', text))
+        name = path.rsplit('/', 1)[-1][:-4]
+        for ident in idents:
+            for a, cls in by_name.get(ident, ()):
+                if a in ported and (cls is None or cls in words):
+                    port[a].add(name)
+    return direct, reached, port
+
+
 def write_markdown(rev, summary, rows, gaps, tables, slot_gaps, fns, ported, slot_checks):
     path = ROOT / 'docs' / 'port-inventory.md'
     text = path.read_text() if path.exists() else ''
     start, end = '<!-- port_inventory -->', '<!-- /port_inventory -->'
     lines = [start, '', *summary, '']
+    done = [r for r in rows if r['ported'] == 'yes']
+
+    def kind(r):
+        return 'diff' if r['diff_tests'] else 'reached' if r['reached_by'] else 'port' if r['port_tests'] else 'none'
+    lines += ['### Re-check stories', '',
+              'KB of the original\'s code. Differential: a differential test calls it; reached: called by one that is; '
+              'port only: only the port\'s own tests name it; none: no test names it or reaches it.', '',
+              '| Story | What | Functions | KB | Differential | Reached | Port only | None | Re-checked |',
+              '|---|---|--:|--:|--:|--:|--:|--:|--:|']
+    for label, title, _ in RECHECK:
+        key = RECHECK_KEYS.get(label, label)
+        mine = [r for r in done if r['recheck_story'] == key]
+        kb = collections.Counter()
+        for r in mine:
+            kb[kind(r)] += r['bytes'] / 1024
+        lines.append(f'| {key} | {title} | {len(mine)} | {sum(r["bytes"] for r in mine) / 1024:.1f} | '
+                     f'{kb["diff"]:.1f} | {kb["reached"]:.1f} | {kb["port"]:.1f} | {kb["none"]:.1f} | '
+                     f'{sum(1 for r in mine if r["rechecked"])} |')
+    lines.append('')
     by_area = collections.defaultdict(list)
     for r in gaps:
         by_area[r['area']].append(r)
