@@ -182,8 +182,10 @@ const char* Hex8Number(int32_t value) {
 }
 
 namespace {
-char gameDetailsBuffer[0x400] = "";  // 0x0080b868, made at 0x0075e130
+char gameDetailsBuffer[0x400] = "";  // 0x0080b868
 }
+// MCX.EXE 2.99.7.2601 @ 0x0075e130 (GameDetailsText's constructor: a 0x400-byte buffer, empty)
+// MCX.EXE 2.99.7.2601 @ 0x0075e170 (GameDetailsText's exit destructor: frees the buffer)
 FixedLengthString GameDetailsText = {0x400, 0, gameDetailsBuffer};  // 0x0080b860
 
 FixedLengthString& FixedLengthString::operator<<(int32_t value) {

@@ -42,7 +42,8 @@
 float FireArc[3] = {};                                                // 0x007dfea4 (bss: the mech files set them)
 int32_t NumLocationCriticalSpaces[8] = {6, 12, 12, 12, 12, 12, 6, 6};  // 0x00790bdc
 int32_t MechSalvageChance = 100;                                      // 0x00790e3c
-WeaponFireChunk CurMoverWeaponFireChunk;                              // 0x007dfe38
+// MCX.EXE 2.99.7.2601 @ 0x00683d80 (CurMoverWeaponFireChunk's constructor: WeaponFireChunk::init, +0x20 0xff)
+WeaponFireChunk CurMoverWeaponFireChunk = [] { WeaponFireChunk c; c.init(); return c; }();  // 0x007dfe38
 float DefaultAttackRange = 75.0f;                                     // 0x00791894
 int32_t SimpleMovePathRange = 7;                                      // 0x0079482c
 float ElementalTargetNoJumpDistance = 75.0f;                          // 0x0078f100

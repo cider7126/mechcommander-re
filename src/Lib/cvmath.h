@@ -63,12 +63,14 @@ inline double magnitude(const vector_3d& v) {
   return std::sqrt(double(v.x) * double(v.x) + double(v.y) * double(v.y) + double(v.z) * double(v.z));
 }
 
-// UnitX 0x007d8f30
-inline vector_3d UnitX{1.0f, 0.0f, 0.0f};
-// UnitY 0x007d8f40
-inline vector_3d UnitY{0.0f, 1.0f, 0.0f};
-// UnitZ 0x007d8f50
-inline vector_3d UnitZ{0.0f, 0.0f, 1.0f};
+// MCX.EXE 2.99.7.2601 @ 0x00644a30 (UnitX's initializer)
+inline vector_3d UnitX{1.0f, 0.0f, 0.0f};  // 0x007d8f30
+// MCX.EXE 2.99.7.2601 @ 0x00644a60 (UnitY's initializer)
+inline vector_3d UnitY{0.0f, 1.0f, 0.0f};  // 0x007d8f40
+// MCX.EXE 2.99.7.2601 @ 0x00644a90 (UnitZ's initializer)
+inline vector_3d UnitZ{0.0f, 0.0f, 1.0f};  // 0x007d8f50
+// MCX.EXE 2.99.7.2601 @ 0x00644ac0 (NULL_vector_3d's initializer): never read; preserved
+inline vector_3d NULL_vector_3d{0.0f, 0.0f, 0.0f};  // 0x007d8f88
 
 // MCX.EXE 2.99.7.2601 @ 0x00644b60 ?RandomNumber@@YAJJ@Z (RandomNumber): 0 to range-1, from the C runtime's rand.
 inline int32_t RandomNumber(int32_t range) { return int32_t(crt_rand() * range) >> 15; }

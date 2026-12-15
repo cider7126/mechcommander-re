@@ -1349,15 +1349,15 @@ Lib	FullPathFileName::~FullPathFileName	0x006448f0	5	yes		debug+ghidra+symbols		
 Lib	FullPathFileName::destroy	0x00644900	55	yes		debug+ghidra+symbols			2	2
 Lib	FullPathFileName::init	0x00644940	214	yes		debug+ghidra+symbols			96	96
 (object only) cvmath.obj	thunk_FUN_00644a30	0x00644a20	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Lib	FUN_00644a30	0x00644a30	31	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FullPathFileName::init (ported)	1	1
+Lib	FUN_00644a30	0x00644a30	31	yes		debug+ghidra+symbols			1	1
 (object only) cvmath.obj	thunk_FUN_00644a60	0x00644a50	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Lib	FUN_00644a60	0x00644a60	31	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_00644a30 (not ported)	0	1
+Lib	FUN_00644a60	0x00644a60	31	yes		debug+ghidra+symbols			1	1
 (object only) cvmath.obj	thunk_FUN_00644a90	0x00644a80	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Lib	FUN_00644a90	0x00644a90	31	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_00644a60 (not ported)	0	1
+Lib	FUN_00644a90	0x00644a90	31	yes		debug+ghidra+symbols			1	1
 (object only) cvmath.obj	thunk_FUN_00644ac0	0x00644ab0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Lib	FUN_00644ac0	0x00644ac0	31	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_00644a90 (not ported)	0	1
+Lib	FUN_00644ac0	0x00644ac0	31	yes		debug+ghidra+symbols			1	1
 (object only) cvmath.obj	thunk_FUN_00644af0	0x00644ae0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Lib	FUN_00644af0	0x00644af0	103	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_00644ac0 (not ported)	0	1
+Lib	FUN_00644af0	0x00644af0	103	yes		debug+ghidra+symbols			1	1
 Lib	RandomNumber	0x00644b60	17	yes		debug+ghidra+symbols			35	35
 Lib	RollDice	0x00644b80	34	yes		debug+ghidra+symbols			11	11
 Lib	SignedRandomNumber	0x00644bb0	24	yes		debug+ghidra+symbols			0	0
@@ -2496,9 +2496,9 @@ Object	BattleMech::netUpdateMovement	0x0067a990	934	yes		debug+ghidra+symbols	Ba
 Object	BattleMech::getPositionFromHS	0x0067ad50	499	yes		debug+ghidra+symbols	BattleMech[10]		0	0
 lib	frame_of_ref::my_acos	0x0067af50	61	yes		debug+ghidra+symbols			4	4
 (object only) Mech.obj	thunk_FUN_0067afa0	0x0067af90	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Object	FUN_0067afa0	0x0067afa0	13	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		frame_of_ref::my_acos (ported)	1	1
+Object	FUN_0067afa0	0x0067afa0	13	yes		debug+ghidra+symbols			1	1
 (object only) Mech.obj	thunk_FUN_0067afc0	0x0067afb0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Object	FUN_0067afc0	0x0067afc0	13	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_0067afa0 (not ported)	0	1
+Object	FUN_0067afc0	0x0067afc0	13	yes		debug+ghidra+symbols			1	1
 Object	BattleMech::onScreen	0x0067afd0	361	yes		debug+ghidra+symbols	BattleMech[19]		0	0
 Object	BattleMech::createJumpFX	0x0067b140	98	yes		debug+ghidra+symbols			1	1
 Object	BattleMech::endJumpFX	0x0067b1b0	73	yes		debug+ghidra+symbols			1	1
@@ -2564,7 +2564,7 @@ Object	MechDynamics::destroy	0x00683950	1	yes		debug+ghidra+symbols	MechDynamics
 Object	MechDynamics::init	0x00683960	20	yes		debug+ghidra+symbols	MechDynamics[0]		0	0
 Object	MechDynamics::update	0x00683980	994	yes		debug+ghidra+symbols	MechDynamics[2]		0	0
 (object only) MOVER.OBJ	FUN_00683d70	0x00683d70	10	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-Object	FUN_00683d80	0x00683d80	82	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		MechDynamics::update (ported)	1	1
+Object	FUN_00683d80	0x00683d80	82	yes		debug+ghidra+symbols			1	1
 (object only) MOVER.OBJ	FUN_00683de0	0x00683de0	12	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols		MechDynamics::update (ported)	1	1
 (object only) MOVER.OBJ	FUN_00683df0	0x00683df0	1	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
 Object	loadMoverGameSystem	0x00683e00	2677	yes		debug+ghidra+symbols			1	1
@@ -5040,9 +5040,9 @@ Game OS	SoundTimer::TimeProc	0x00758d30	19	yes		debug+ghidra+symbols			0	0
 (root)	FixedLengthString::operator<<	0x0075dbe0	116	yes		debug+ghidra+symbols			1	1
 (root)	GetProcessorDetails	0x0075dc60	1202	yes		debug+ghidra+symbols			1	1
 (object only) main.obj	FUN_0075e120	0x0075e120	10	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
-(root)	FUN_0075e130	0x0075e130	42	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		GetProcessorDetails (ported)	1	1
+(root)	FUN_0075e130	0x0075e130	42	yes		debug+ghidra+symbols			1	1
 (object only) main.obj	FUN_0075e160	0x0075e160	12	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols		GetProcessorDetails (ported)	1	1
-(object only) main.obj	FUN_0075e170	0x0075e170	13	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0
+(object only) main.obj	FUN_0075e170	0x0075e170	13	yes		ghidra+symbols			0	0
 (root)	GetGameDetails	0x0075e180	844	yes		debug+ghidra+symbols			1	1
 (root)	GetLineFromFile	0x0075e4d0	225	yes		debug+ghidra+symbols			0	0
 (root)	GetBugNotes	0x0075e5c0	44	yes		debug+ghidra+symbols			2	2
@@ -5082,8 +5082,8 @@ libc.lib	_strrchr	0x00760160	39	apart	the C runtime (the port uses its own compi
 libc.lib	_floor	0x00760187	207	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aFloatHelp::draw (ported), aFloatHelp::display (ported), execHbGetObjDamage (ported), VFXAppearanceType::getShape (ported), VFXAppearance::recalcBounds (ported), VFXAppearance::update (ported), ArmAppearanceType::getShape (ported), ArmAppearance::recalcBounds (ported), and 77 more	85	85
 libc.lib	__ftol	0x00760258	39	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aFloatHelp::draw (ported), aFloatHelp::display (ported), ScrollTabHandler (ported), ScrollScreen (ported), aSystem::run (ported), aSystem::fadeDownCurrentPalette (ported), aTimerManager::AddTimer (ported), aScrollTextObject::PositionScrollTab (ported), and 252 more	260	260
 libc.lib	_div	0x0076027f	37	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aListBox::init (ported)	1	1
-libc.lib	operator_new	0x007602a4	14	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aScrollArea::init (ported), aObject::init (ported), aObject::setAnimation (ported), aObject::setIcon (ported), ParseCommandLine (ported), RealWinMain (ported), aSystem::start (ported), aHolderObject::init (ported), and 106 more	102	114
-libc.lib	operator_delete	0x007602b2	11	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aScrollArea::init (ported), aScrollArea::destroy (ported), aObject::init (ported), aObject::destroy (ported), aObject::setAnimation (ported), aObject::setIcon (ported), RealWinMain (ported), aSystem::stop (ported), and 120 more	98	128
+libc.lib	operator_new	0x007602a4	14	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aScrollArea::init (ported), aObject::init (ported), aObject::setAnimation (ported), aObject::setIcon (ported), ParseCommandLine (ported), RealWinMain (ported), aSystem::start (ported), aHolderObject::init (ported), and 106 more	103	114
+libc.lib	operator_delete	0x007602b2	11	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aScrollArea::init (ported), aScrollArea::destroy (ported), aObject::init (ported), aObject::destroy (ported), aObject::setAnimation (ported), aObject::setIcon (ported), RealWinMain (ported), aSystem::stop (ported), and 120 more	99	128
 libc.lib	_atol	0x007602bd	139	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		FitIniFile::textToLong (ported), FitIniFile::textToShort (ported), FitIniFile::textToChar (ported), FitIniFile::textToULong (ported), FitIniFile::textToUShort (ported), FitIniFile::textToUChar (ported), Logistics::init (ported), Logistics::loadCampaign (ported), and 13 more	19	21
 libc.lib	_atoi	0x00760348	11	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		ParseCommandLine (ported), Debugger::sprintArrayValue (ported), MasterComponent::initEXCEL (ported), Radio::loadMessageInfo (ported), ABLDebuggerEventRoutine (ported)	5	5
 libc.lib	__atoi64	0x00760353	186	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols			0	0
@@ -5139,7 +5139,7 @@ libc.lib	_atof	0x007615f0	77	apart	the C runtime (the port uses its own compiler
 libc.lib	_sscanf	0x0076163d	52	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		initMasterComponentListEXCEL (ported), InitAlphaLookup (ported)	2	2
 libc.lib	__assert	0x00761671	746	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		BattleMech::transferHitLocation (ported), MechWarrior::clearCurTacOrder (ported)	2	2
 libc.lib	__onexit	0x0076195b	109	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		_atexit (not ported)	0	1
-libc.lib	_atexit	0x007619c8	18	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		FUN_00683d80 (not ported), Team::calcEscapeVector (ported), FUN_00758140 (ported), FUN_0075e130 (not ported)	2	4
+libc.lib	_atexit	0x007619c8	18	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		FUN_00683d80 (ported), Team::calcEscapeVector (ported), FUN_00758140 (ported), FUN_0075e130 (ported)	4	4
 libc.lib	___onexitinit	0x007619da	47	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols			0	0
 libc.lib	__chkstk	0x00761a10	47	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		MechWarrior::loadBrainParameters (ported), InitAlphaLookup (ported), GlobalMap::calcGlobalDoors (ported), GlobalMap::calcLinkCost (ported), DoExitToZone1 (ported), destroyAllFITFiles (ported), Scenario::init (ported), ErrorDialogProc (ported), and 5 more	8	13
 libc.lib	_fmod	0x00761a40	10	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols			0	0

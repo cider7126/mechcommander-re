@@ -18,6 +18,8 @@
 #include "Object/objque.h"
 #include "Object/team.h"
 #include "Object/warrior.h"
+#include "Object/wchunk.h"
+#include "Object/gameobj.h"
 #include "Object/Sortlist.h"
 #include "Terrain/terrain.h"
 #include "ai/move.h"
@@ -886,4 +888,18 @@ TEST(calc_jump_goals_with_no_map_off_the_map_and_a_wild_overlay) {
     EXPECT(CalcJumpGoals(vector_3d{0, 0, 0}, 3, goals, nullptr) == 3);
     EXPECT(CalcJumpGoals(vector_3d{0, 0, 0}, 3, nullptr, nullptr) == 0);  // (no places for them: none placed)
   }
+}
+
+// 0x00683d80, 0x00644a30 to 0x00644af0 (docs/port-inventory.md)
+TEST(mover_globals_start_as_the_original) {
+  const WeaponFireChunk& c = CurMoverWeaponFireChunk;
+  EXPECT(c.hitLocation == -1);
+  EXPECT(c.targetType == 0 && c.targetId == 0 && c.targetBlockOrTrainNumber == 0 && c.targetVertexOrCarNumber == 0);
+  EXPECT(c.targetItemNumber == 0 && c.targetCellRC[0] == 0 && c.targetCellRC[1] == 0 && c.weaponIndex == 0);
+  EXPECT(c.hit == 0 && c.entryAngle == 0 && c.numMissiles == 0 && c.numMissilesHit == 0 && c.numAntiMissiles == 0);
+  EXPECT(c.data == 0);
+  EXPECT(NULL_frame_of_ref.i.x == 1.0f && NULL_frame_of_ref.i.y == 0.0f && NULL_frame_of_ref.i.z == 0.0f);
+  EXPECT(NULL_frame_of_ref.j.x == 0.0f && NULL_frame_of_ref.j.y == 1.0f && NULL_frame_of_ref.j.z == 0.0f);
+  EXPECT(NULL_frame_of_ref.k.x == 0.0f && NULL_frame_of_ref.k.y == 0.0f && NULL_frame_of_ref.k.z == 1.0f);
+  EXPECT(NULL_vector_3d.x == 0.0f && NULL_vector_3d.y == 0.0f && NULL_vector_3d.z == 0.0f);
 }

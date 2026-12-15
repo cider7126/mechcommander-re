@@ -53,11 +53,24 @@ It needs `analysis-output/` (`tools/analysis/README.md`) and `game/disc/MCX.EXE`
 - **55 address lines name a place inside a function** (call-site traces, e.g. `viewWindow::display`'s `0x006ad646`),
   and 33 name data (a global's or a table's address). One sits in `.text` outside any function: `0x007704cf`, the VFX
   library's cosine table, which is data inside the code.
-- **The globals' initializers** (44 functions, from 26 entries in the C runtime's table) set globals to their
-  starting values, for example `UnitX` to 1,0,0 and `NULL_frame_of_ref` from the unit vectors (`0x00644a30` to
-  `0x00644af0`, `cvmath.cpp`). The port gives globals their values in C++ (`UnitX` is `{1, 0, 0}` in
-  `src/Lib/cvmath.h`), but `NULL_frame_of_ref` isn't in `src/`, and each initializer's values against the port's are
-  not checked here: MC1 bug below.
+- **The globals' initializers** (MC1-364): 44 functions, from 26 entries in the C runtime's table at `0x00789000`
+  with what they call, jump to or register for exit. Each was read (`analysis-output/decomp`, `mcx.asm`):
+
+  | Original | What it does | The port |
+  |---|---|---|
+  | `0x00644a30`, `0x00644a60`, `0x00644a90` (cvmath) | `UnitX`, `UnitY`, `UnitZ` to the unit vectors | the same values, `src/Lib/cvmath.h` |
+  | `0x00644ac0` (cvmath) | `NULL_vector_3d` (`0x007d8f88`) to 0,0,0 | added, `src/Lib/cvmath.h`; nothing in the exe reads it |
+  | `0x00644af0` (cvmath) | `NULL_frame_of_ref` (`0x007d8f60`) to `UnitX`, `UnitY`, `UnitZ` | added, `src/Object/gameobj.h`; nothing reads it |
+  | `0x0067afa0`, `0x0067afc0` (Mech) | `startCk`, `endCk` (`0x007de540`, `0x007de538`, 64-bit counters) to 0 | added, `src/Object/mech.cpp`; nothing reads them |
+  | `0x00683d80` (Mover) | `CurMoverWeaponFireChunk` through `WeaponFireChunk::init`: `hitLocation` (+0x20) -1, the rest 0 | the port's had `hitLocation` 0; now `init`'s values, `src/Object/mover.cpp` |
+  | `0x0075e130`, `0x0075e170` (main) | `GameDetailsText`: a 0x400-byte buffer, empty; freed at exit | a static 0x400-byte buffer, `src/main.cpp` |
+  | `0x0060da70` to `0x0060db10` (Asystem), `0x00758140`, `0x00758160` (Sound Renderer) | | ported before this check |
+  | `0x006a17c0` (Warrior), `0x0073b160` to `0x0073b1e0` (Terrain), `0x0073ec80` (terrmap), `0x00683df0` (Mover's exit destructor) | a lone `ret` | nothing to port |
+  | the rest | the 5-byte jumps into these, and the compiler's glue (`0x00683d70`, `0x00683de0`, `0x00758130`, `0x00758150`, `0x0075e120`, `0x0075e160`: call the initializer, register the exit destructor with `atexit`) | set apart |
+
+  "Nothing reads it" rests on `mcx.asm` (each global's address appears only in its initializer's stores) and on the
+  exe holding no other copy of the address. `CurMoverWeaponFireChunk` is read only where a network miss unpacks it
+  (`0x0068215d`, `0x00671fae`) and written where a shot is copied into it (`0x006877e3`).
 - **The C runtime the game calls** is listed below with its callers, and where the port has its own matching
   function in `src/crt` (`crt_ftol`, `crt_rand`, `crt_strcmpi` and six more). The rest (`sprintf` with 321 callers,
   `floor`, the string functions) run on the port's compiler's runtime; where their results could differ (float
@@ -65,9 +78,9 @@ It needs `analysis-output/` (`tools/analysis/README.md`) and `game/disc/MCX.EXE`
 
 <!-- port_inventory -->
 
-At 7045d4c: 5935 functions known (symbols.csv, the debug information and Ghidra together).
-- ported: 5021 (1371.6 KB)
-- set apart (runtime, import stubs, compiler-made, thunks): 914 (72.5 KB)
+At 1288b10: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+- ported: 5031 (1371.9 KB)
+- set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
 - address lines in src/ at a place inside a function (call-site traces): 55
 - address lines in src/ naming data (a global, a table): 33
@@ -97,8 +110,8 @@ Set apart above (the port uses its own compiler's runtime, or `src/crt` where th
 |---|---|--:|---|
 | `_sprintf` | `0x0075f973` | 321 |  |
 | `__ftol` | `0x00760258` | 260 | `crt_ftol` |
-| `operator_new` | `0x007602a4` | 102 |  |
-| `operator_delete` | `0x007602b2` | 98 |  |
+| `operator_new` | `0x007602a4` | 103 |  |
+| `operator_delete` | `0x007602b2` | 99 |  |
 | `_floor` | `0x00760187` | 85 |  |
 | `_strncpy` | `0x0075f9d0` | 74 |  |
 | `_free` | `0x0075f8e4` | 45 |  |
@@ -125,6 +138,7 @@ Set apart above (the port uses its own compiler's runtime, or `src/crt` where th
 | `_rand` | `0x00760417` | 4 | `crt_rand` |
 | `_strtok` | `0x00760b85` | 4 |  |
 | `_printf` | `0x00760d41` | 4 |  |
+| `_atexit` | `0x007619c8` | 4 |  |
 | `__CIfmod` | `0x00761a4a` | 4 |  |
 | `__findfirst` | `0x00761d90` | 4 |  |
 | `__findclose` | `0x00761f1f` | 4 |  |
@@ -142,7 +156,6 @@ Set apart above (the port uses its own compiler's runtime, or `src/crt` where th
 | `_atof` | `0x007615f0` | 2 |  |
 | `_sscanf` | `0x0076163d` | 2 |  |
 | `__assert` | `0x00761671` | 2 | `crt_assert` |
-| `_atexit` | `0x007619c8` | 2 |  |
 | `_strncmp` | `0x00761fb0` | 2 |  |
 | `ios::~ios` | `0x00775d69` | 2 |  |
 | `ofstream::ofstream` | `0x00775e74` | 2 |  |

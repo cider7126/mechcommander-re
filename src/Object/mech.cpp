@@ -77,6 +77,10 @@ int32_t DefaultMechCrashBlockPath = 1;
 float DefaultMechCrashYieldTime = 2.0f;
 int32_t MechPilotCheckConditions[2] = {25, 25};                // 0x00790e2c
 int32_t MechPilotCheckTerrainEffect[64] = {};                  // 0x007de54c
+// MCX.EXE 2.99.7.2601 @ 0x0067afa0 (startCk's initializer): never read; preserved
+int64_t startCk = 0;  // 0x007de540
+// MCX.EXE 2.99.7.2601 @ 0x0067afc0 (endCk's initializer): never read; preserved
+int64_t endCk = 0;  // 0x007de538
 int32_t AttackerMoveModifier[9] = {0, 0, 10, 20, 10, 5, 30, 0, 0};  // 0x00790d30
 float mechCollisionThreshold = 0.0f;                           // 0x007de64c
 float objectCollisionThreshold = 0.0f;                         // 0x007de650

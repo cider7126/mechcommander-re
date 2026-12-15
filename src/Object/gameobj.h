@@ -46,6 +46,8 @@ struct frame_of_ref {
     return crt_acos(x);
   }
 };
+// MCX.EXE 2.99.7.2601 @ 0x00644af0 (NULL_frame_of_ref's initializer, from UnitX, UnitY, UnitZ): never read; preserved
+inline frame_of_ref NULL_frame_of_ref{{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};  // 0x007d8f60
 
 // A frame turned about z by the angle whose sine is s and cosine c, and by 45 degrees: the original does both inline
 // where a car or a vehicle needs them.
