@@ -1226,7 +1226,7 @@ void SessionScreen::loadMission(const char* name) {
   if (result == 0) {
     setMap(text);
     if (fit.readIdULong("MissionTime", value) == 0) {
-      std::snprintf(text, sizeof text, "%01d:%02d", int32_t(value) / 60, int32_t(value) % 60);
+      std::snprintf(text, sizeof text, "%01d:%02d", int32_t(value / 60), int32_t(value % 60));
       std::memcpy(mapName, text, std::strlen(text) + 1);
     }
     result = uint32_t(fit.seekBlock("ResourcePoints"));

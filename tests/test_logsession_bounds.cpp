@@ -8,9 +8,12 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Lib/Heap.h"
+#include "Lib/Packet.h"
+#include "Lib/Inifile.h"
 #include "check.h"
 #include "gui/aport.h"
 #include "gui/asystem.h"
@@ -387,6 +390,44 @@ TEST(logsession_bounds_load_mission_without_a_network_or_a_file) {
   mp.sessionManager = nullptr;
   screen->loadMission("nothing");
   languageOffset = 0x8000;  // the table's ids are not there: cLoadString answers empty, as in the tests that load nothing
+  leave(screen);
+}
+
+// 0x0070f290: the mission time divided unsigned (div at 0x0070f4b7): 2^31 seconds and more read as the original's, within the
+// 12 bytes from +0x4e8.
+TEST(logsession_load_mission_time_is_unsigned) {
+  World world("logsession_load_time");
+  picture(std::string(terrainPath) + "f.log.tga", 8, 8);
+  SessionScreen* screen = makeScreen();
+  MultiPlayer& mp = session(3, 1);
+  mp.isHost = 0;
+  const std::pair<uint32_t, const char*> times[] = {{0, "0:00"}, {125, "2:05"}, {0x80000000u, "35791394:08"},
+                                                    {0xffffffffu, "71582788:15"}};
+  for (const auto& [seconds, shown] : times) {
+    FitIniFile fit;
+    EXPECT(fit.create("t.fit") == 0);
+    fit.writeBlock("Multiplayer");
+    fit.writeIdString("LongMissionName", "m");
+    fit.writeIdString("LongMapName", "n");
+    fit.writeIdString("MapFileName", "f");
+    fit.writeIdULong("MissionTime", seconds);
+    fit.close();
+    std::ifstream in("t.fit", std::ios::binary);
+    std::vector<uint8_t> body((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const uint8_t line[] = {'d', '\r', '\n'};
+    PacketFile pack;
+    EXPECT(pack.create("t.mpk") == 0);
+    pack.reserve(2, 1);
+    pack.writePacket(0, body.data(), int32_t(body.size()), STORAGE_RAW);
+    pack.writePacket(1, line, 3, STORAGE_RAW);
+    pack.close();
+    std::memset(screen->mapName, 0x55, sizeof screen->mapName);
+    lToolButton* const tech = screen->techButton[0];
+    screen->loadMission("t.mpk");
+    if (std::strcmp(screen->mapName, shown) != 0) std::printf("  %u: \"%.12s\", want \"%s\"\n", seconds, screen->mapName, shown);
+    EXPECT(std::strcmp(screen->mapName, shown) == 0);
+    EXPECT(screen->techButton[0] == tech);
+  }
   leave(screen);
 }
 

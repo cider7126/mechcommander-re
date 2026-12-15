@@ -1504,8 +1504,8 @@ Lib	FitIniFile::byteToTextDec	0x00649df0	112	yes		debug+ghidra+symbols			0	0	tes
 Lib	FitIniFile::byteToTextHex	0x00649e60	112	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::open	0x00649ed0	50	yes		debug+ghidra+symbols	FitIniFile[1]		28	28	test_abl, test_abl_all, test_abl_debug_callback and 119 more		test_elementals_bounds, test_gui, test_gvehicles_bounds and 6 more		MC1-384
 Lib	FitIniFile::open	0x00649f10	39	yes		debug+ghidra+symbols	FitIniFile[0]		41	41	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_elementals_bounds, test_gui, test_gvehicles_bounds and 6 more		MC1-384
-Lib	FitIniFile::create	0x00649f40	16	yes		debug+ghidra+symbols	FitIniFile[2]		10	10	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui, test_mechs_bounds, test_move_bounds and 1 more		MC1-384
-Lib	FitIniFile::close	0x00649f50	17	yes		debug+ghidra+symbols	FitIniFile[3]		43	43	test_abl, test_abl_all, test_abl_debug_callback and 119 more		test_elementals_bounds, test_gui, test_gvehicles_bounds and 7 more		MC1-384
+Lib	FitIniFile::create	0x00649f40	16	yes		debug+ghidra+symbols	FitIniFile[2]		10	10	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui, test_logsession_bounds, test_mechs_bounds and 2 more		MC1-384
+Lib	FitIniFile::close	0x00649f50	17	yes		debug+ghidra+symbols	FitIniFile[3]		43	43	test_abl, test_abl_all, test_abl_debug_callback and 119 more		test_elementals_bounds, test_gui, test_gvehicles_bounds and 8 more		MC1-384
 Lib	FitIniFile::seekBlock	0x00649f70	219	yes		debug+ghidra+symbols			100	100	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_multiplayer_bounds		MC1-384
 Lib	FitIniFile::readIdFloat	0x0064a050	311	yes		debug+ghidra+symbols			60	60	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::readIdLong	0x0064a190	300	yes		debug+ghidra+symbols			61	61	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
@@ -1532,16 +1532,16 @@ Lib	FitIniFile::getIdShortArrayElements	0x0064bc00	227	yes		debug+ghidra+symbols
 Lib	FitIniFile::getIdUShortArrayElements	0x0064bcf0	227	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::getIdCharArrayElements	0x0064bde0	227	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::getIdUCharArrayElements	0x0064bed0	227	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
-Lib	FitIniFile::writeBlock	0x0064bfc0	76	yes		debug+ghidra+symbols			12	12	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui		MC1-384
+Lib	FitIniFile::writeBlock	0x0064bfc0	76	yes		debug+ghidra+symbols			12	12	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui, test_logsession_bounds		MC1-384
 Lib	FitIniFile::writeIdFloat	0x0064c010	85	yes		debug+ghidra+symbols			8	8	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::writeIdBoolean	0x0064c070	111	yes		debug+ghidra+symbols			9	9	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui		MC1-384
 Lib	FitIniFile::writeIdLong	0x0064c0e0	80	yes		debug+ghidra+symbols			11	11	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui		MC1-384
 Lib	FitIniFile::writeIdShort	0x0064c130	81	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::writeIdChar	0x0064c190	81	yes		debug+ghidra+symbols			7	7	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
-Lib	FitIniFile::writeIdULong	0x0064c1f0	80	yes		debug+ghidra+symbols			8	8	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui		MC1-384
+Lib	FitIniFile::writeIdULong	0x0064c1f0	80	yes		debug+ghidra+symbols			8	8	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui, test_logsession_bounds		MC1-384
 Lib	FitIniFile::writeIdUShort	0x0064c240	85	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::writeIdUChar	0x0064c2a0	85	yes		debug+ghidra+symbols			8	8	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
-Lib	FitIniFile::writeIdString	0x0064c300	80	yes		debug+ghidra+symbols			10	10	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui		MC1-384
+Lib	FitIniFile::writeIdString	0x0064c300	80	yes		debug+ghidra+symbols			10	10	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_gui, test_logsession_bounds		MC1-384
 Lib	FitIniFile::writeIdUShortArray	0x0064c350	244	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::writeIdLongArray	0x0064c450	238	yes		debug+ghidra+symbols			1	1	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	FitIniFile::writeIdFloatArray	0x0064c540	248	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
@@ -1565,8 +1565,8 @@ lib	PacketFile::getFileClass	0x0064d140	6	yes		debug+ghidra+symbols	PacketFile[4
 Lib	PacketFile::~PacketFile	0x0064d150	23	yes		debug+ghidra+symbols			27	28		test_abl, test_abl_all, test_abl_debug_callback and 165 more			MC1-384
 Lib	PacketFile::open	0x0064d170	41	yes		debug+ghidra+symbols	PacketFile[1]		6	6	test_abl, test_abl_all, test_abl_debug_callback and 120 more		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-384
 Lib	PacketFile::open	0x0064d1a0	41	yes		debug+ghidra+symbols	PacketFile[0]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-384
-Lib	PacketFile::create	0x0064d1d0	31	yes		debug+ghidra+symbols	PacketFile[2]		4	4	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui		MC1-384
-Lib	PacketFile::close	0x0064d1f0	17	yes		debug+ghidra+symbols	PacketFile[3]		9	9	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui, test_gvupdate_bounds and 4 more		MC1-384
+Lib	PacketFile::create	0x0064d1d0	31	yes		debug+ghidra+symbols	PacketFile[2]		4	4	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui, test_logsession_bounds		MC1-384
+Lib	PacketFile::close	0x0064d1f0	17	yes		debug+ghidra+symbols	PacketFile[3]		9	9	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui, test_gvupdate_bounds and 5 more		MC1-384
 Lib	PacketFile::readPacketOffset	0x0064d210	51	yes		debug+ghidra+symbols			1	1	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	PacketFile::readPacket	0x0064d250	332	yes		debug+ghidra+symbols			19	19	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
 Lib	PacketFile::readPackedPacket	0x0064d3a0	142	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
@@ -1578,10 +1578,10 @@ Lib	PacketFile::getCurrentPacket	0x0064d530	4	yes		debug+ghidra+symbols			1	1		t
 Lib	PacketFile::getPacketSize	0x0064d540	4	yes		debug+ghidra+symbols			33	33	test_startup_window				MC1-384
 Lib	PacketFile::getPackedPacketSize	0x0064d550	4	yes		debug+ghidra+symbols			0	0					MC1-384
 Lib	PacketFile::getStorageType	0x0064d560	4	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_all, test_abl_debug_callback and 150 more			MC1-384
-Lib	PacketFile::reserve	0x0064d570	163	yes		debug+ghidra+symbols			4	4	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui		MC1-384
-Lib	PacketFile::writePacket	0x0064d620	460	yes		debug+ghidra+symbols			4	4	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui		MC1-384
+Lib	PacketFile::reserve	0x0064d570	163	yes		debug+ghidra+symbols			4	4	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui, test_logsession_bounds		MC1-384
+Lib	PacketFile::writePacket	0x0064d620	460	yes		debug+ghidra+symbols			4	4	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui, test_logsession_bounds		MC1-384
 Lib	PacketFile::insertPacket	0x0064d7f0	390	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more				MC1-384
-Lib	PacketFile::writePacket	0x0064d980	90	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui		MC1-384
+Lib	PacketFile::writePacket	0x0064d980	90	yes		debug+ghidra+symbols			0	0	test_abl, test_abl_all, test_abl_debug_callback and 117 more		test_effects_bounds, test_gui, test_logsession_bounds		MC1-384
 Lib	memclear	0x0064d9e0	118	yes		debug+ghidra+symbols			14	14	test_routines				MC1-384
 Lib	memfill	0x0064da60	128	yes		debug+ghidra+symbols			0	0	test_routines				MC1-384
 Object	MechAIControl::init	0x0064dae0	52	yes		debug+ghidra+symbols	MechAIControl[4]		0	0				c43ce49 MC1-374	MC1-374
@@ -4099,93 +4099,93 @@ K:	flush	0x006fd860	13	apart	inline, from a header (ostream.h): folded into its 
 (root)	Ticker::~Ticker	0x007006c0	47	yes		debug+ghidra+symbols			1	1				896c952 MC1-379	MC1-379
 Linkup	FLinkedList<char>::Del	0x007006f0	150	yes		debug+ghidra+symbols			3	3		test_logistics_briefscreen, test_logistics_destroy, test_logistics_multi and 7 more	test_linkup_bounds		MC1-389
 (object only) logistics.obj	FLink<char>::`vector_deleting_destructor'	0x00700790	42	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	D::?$FLink[0]		0	0					
-logistics	NewCampaignCDTester	0x007007c0	16	yes		debug+ghidra+symbols			0	0					MC1-382
-logistics	MCXCampaignCDTester	0x007007d0	16	yes		debug+ghidra+symbols			0	0					MC1-382
-logistics	MPXCampaignCDTester	0x007007e0	16	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	SaveCampaignCDTester	0x007007f0	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	LoadCampaignCDTester	0x00700800	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	SoloCampaignCDTester	0x00700810	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	PrefCampaignCDTester	0x00700820	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	CineCampaignCDTester	0x00700830	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	CheckRegistryVersionNumber	0x00700840	270	yes		debug+ghidra+symbols			8	8	test_library_last, test_logistics_netmenu		test_library_last_bounds		MC1-382
-logistics	WriteRegistryVersionNumber	0x00700950	327	yes		debug+ghidra+symbols			8	8	test_library_last		test_library_last_bounds		MC1-382
-logistics	NewCampaign	0x00700aa0	941	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-382
-logistics	NewMCXCampaign	0x00700e50	935	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-382
-logistics	SaveScreen	0x00701200	872	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	ConnectScreen	0x00701570	1438	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu, test_logistics_screens		test_gui		MC1-382
-logistics	LoadScreen	0x00701b10	866	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	SoloLoadScreen	0x00701e80	876	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	ShowPreferences	0x007021f0	1139	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	CancelPrefs	0x00702670	124	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	WritePrefs	0x007026f0	316	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	ShowMultiPlayer	0x00702830	80	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	ReplayCDTester	0x00702880	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	ReplayCinema	0x00702890	832	yes		debug+ghidra+symbols			2	2	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	ReturnToGame	0x00702bd0	73	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	GameOverMan	0x00702c20	35	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	LoadGame	0x00702c50	207	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	LoadMPGame	0x00702d20	62	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	SaveWorkedCallback	0x00702d60	110	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	SaveGameCallback	0x00702dd0	376	yes		debug+ghidra+symbols			2	2	test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	ClearForSaveGameCallback	0x00702f50	111	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	SaveGame	0x00702fc0	834	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	DeleteCallbackTrue	0x00703310	347	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	DeleteCallbackFalse	0x00703470	70	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	DeleteGame	0x007034c0	393	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	Cancel	0x00703650	50	yes		debug+ghidra+symbols			6	6	test_logistics_menu, test_logistics_screens, test_logistics_session				MC1-382
-logistics	CancelToConnect	0x00703690	366	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	CancelToMPlayer	0x00703800	5	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_session				MC1-382
-logistics	CancelToLAN	0x00703810	154	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	CancelToSession	0x007038b0	158	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_session				MC1-382
-logistics	ShowModemScreen	0x00703950	298	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	ShowSerialScreen	0x00703a80	171	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	DoTheIPXThang	0x00703b30	136	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu			MC1-382
-logistics	DoTheTCPThang	0x00703bc0	141	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu			MC1-382
-logistics	TCPIPXDialogCallback	0x00703c50	30	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	CallDoTheIPXThang	0x00703c70	5	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	CallDoTheTCPThang	0x00703c80	5	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	ShowLANScreen	0x00703c90	989	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	DoExitToZone1	0x00704070	1576	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	DoExitToZone	0x007046a0	362	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	DoExitToMplayer	0x00704810	264	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	ShowInternet	0x00704920	365	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	HostGame	0x00704a90	187	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	ResetReadyRoom	0x00704b50	121	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens			MC1-382
-logistics	JoinGame	0x00704bd0	500	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	CreateSession	0x00704dd0	209	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	CreateSerialSession	0x00704eb0	241	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	SerialJoinButtonPressed	0x00704fb0	142	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	JoinSerialSession	0x00705040	456	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens			MC1-382
-logistics	JoinModemSession	0x00705210	247	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens			MC1-382
-logistics	DialModemSession	0x00705310	138	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens			MC1-382
-logistics	AllGoneCallback	0x007053a0	203	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	GOCallback	0x00705470	125	yes		debug+ghidra+symbols			1	1		test_logistics_screens			MC1-382
-logistics	GO	0x007054f0	156	yes		debug+ghidra+symbols			0	0	test_logistics_screens				MC1-382
-logistics	Leave	0x00705590	1	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	WaitForCall	0x007055a0	378	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	GetNumber	0x00705720	52	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	CancelDial	0x00705760	28	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	Dial	0x00705780	700	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	ImageHandleEvent	0x00705a50	27	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens				MC1-382
-logistics	ModemListHandleEvent	0x00705a70	104	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	PlayerListHandleEvent	0x00705ae0	245	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu				MC1-382
-logistics	ReadyRoomPlayerListHandleEvent	0x00705be0	333	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu				MC1-382
-logistics	LanScreenHandleEvent	0x00705d30	160	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	LoadSaveScreenHandleEvent	0x00705dd0	301	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	ComPortTextHandleEvent	0x00705f00	172	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu				MC1-382
-logistics	SerialScreenHandleEvent	0x00705fb0	112	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	ModemScreenHandleEvent	0x00706020	88	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds		MC1-382
-logistics	PrefScreenHandleEvent	0x00706080	1	yes		debug+ghidra+symbols			0	0	test_logistics_menu				MC1-382
-logistics	SlideScreenBrightness	0x00706090	26	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	SlideMusicVolume	0x007060b0	58	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	SlideRadioVolume	0x007060f0	50	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	SlideFXVolume	0x00706130	53	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	EasyToggle	0x00706170	90	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	RegularToggle	0x007061d0	84	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	HardToggle	0x00706230	84	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
-logistics	DoExit	0x00706290	59	yes		debug+ghidra+symbols			1	1	test_logistics_menu				MC1-382
-logistics	CheckExit	0x007062d0	317	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_logistics_menu		test_logmain_bounds		MC1-382
-logistics	SaveUserName	0x00706410	165	yes		debug+ghidra+symbols			6	6	test_logistics_netmenu				MC1-382
+logistics	NewCampaignCDTester	0x007007c0	16	yes		debug+ghidra+symbols			0	0				8cb5ac2 MC1-382	MC1-382
+logistics	MCXCampaignCDTester	0x007007d0	16	yes		debug+ghidra+symbols			0	0				8cb5ac2 MC1-382	MC1-382
+logistics	MPXCampaignCDTester	0x007007e0	16	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	SaveCampaignCDTester	0x007007f0	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	LoadCampaignCDTester	0x00700800	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	SoloCampaignCDTester	0x00700810	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	PrefCampaignCDTester	0x00700820	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	CineCampaignCDTester	0x00700830	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	CheckRegistryVersionNumber	0x00700840	270	yes		debug+ghidra+symbols			8	8	test_library_last, test_logistics_netmenu		test_library_last_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	WriteRegistryVersionNumber	0x00700950	327	yes		debug+ghidra+symbols			8	8	test_library_last		test_library_last_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	NewCampaign	0x00700aa0	941	yes		debug+ghidra+symbols			1	1	test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	NewMCXCampaign	0x00700e50	935	yes		debug+ghidra+symbols			1	1	test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	SaveScreen	0x00701200	872	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ConnectScreen	0x00701570	1438	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu, test_logistics_screens		test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	LoadScreen	0x00701b10	866	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	SoloLoadScreen	0x00701e80	876	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ShowPreferences	0x007021f0	1139	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	CancelPrefs	0x00702670	124	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	WritePrefs	0x007026f0	316	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ShowMultiPlayer	0x00702830	80	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	ReplayCDTester	0x00702880	16	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	ReplayCinema	0x00702890	832	yes		debug+ghidra+symbols			2	2	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	ReturnToGame	0x00702bd0	73	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	GameOverMan	0x00702c20	35	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	LoadGame	0x00702c50	207	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	LoadMPGame	0x00702d20	62	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SaveWorkedCallback	0x00702d60	110	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	SaveGameCallback	0x00702dd0	376	yes		debug+ghidra+symbols			2	2	test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	ClearForSaveGameCallback	0x00702f50	111	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SaveGame	0x00702fc0	834	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	DeleteCallbackTrue	0x00703310	347	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	DeleteCallbackFalse	0x00703470	70	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	DeleteGame	0x007034c0	393	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	Cancel	0x00703650	50	yes		debug+ghidra+symbols			6	6	test_logistics_menu, test_logistics_screens, test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	CancelToConnect	0x00703690	366	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	CancelToMPlayer	0x00703800	5	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	CancelToLAN	0x00703810	154	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	CancelToSession	0x007038b0	158	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	ShowModemScreen	0x00703950	298	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ShowSerialScreen	0x00703a80	171	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	DoTheIPXThang	0x00703b30	136	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu		8cb5ac2 MC1-382	MC1-382
+logistics	DoTheTCPThang	0x00703bc0	141	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu		8cb5ac2 MC1-382	MC1-382
+logistics	TCPIPXDialogCallback	0x00703c50	30	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	CallDoTheIPXThang	0x00703c70	5	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	CallDoTheTCPThang	0x00703c80	5	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	ShowLANScreen	0x00703c90	989	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	DoExitToZone1	0x00704070	1576	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	DoExitToZone	0x007046a0	362	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	DoExitToMplayer	0x00704810	264	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	ShowInternet	0x00704920	365	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	HostGame	0x00704a90	187	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ResetReadyRoom	0x00704b50	121	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens		8cb5ac2 MC1-382	MC1-382
+logistics	JoinGame	0x00704bd0	500	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	CreateSession	0x00704dd0	209	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	CreateSerialSession	0x00704eb0	241	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	SerialJoinButtonPressed	0x00704fb0	142	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	JoinSerialSession	0x00705040	456	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens		8cb5ac2 MC1-382	MC1-382
+logistics	JoinModemSession	0x00705210	247	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens		8cb5ac2 MC1-382	MC1-382
+logistics	DialModemSession	0x00705310	138	yes		debug+ghidra+symbols			2	2		test_logistics_netmenu, test_logistics_screens		8cb5ac2 MC1-382	MC1-382
+logistics	AllGoneCallback	0x007053a0	203	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	GOCallback	0x00705470	125	yes		debug+ghidra+symbols			1	1		test_logistics_screens		8cb5ac2 MC1-382	MC1-382
+logistics	GO	0x007054f0	156	yes		debug+ghidra+symbols			0	0	test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	Leave	0x00705590	1	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	WaitForCall	0x007055a0	378	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	GetNumber	0x00705720	52	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	CancelDial	0x00705760	28	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	Dial	0x00705780	700	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ImageHandleEvent	0x00705a50	27	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu, test_logistics_screens			8cb5ac2 MC1-382	MC1-382
+logistics	ModemListHandleEvent	0x00705a70	104	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	PlayerListHandleEvent	0x00705ae0	245	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	ReadyRoomPlayerListHandleEvent	0x00705be0	333	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	LanScreenHandleEvent	0x00705d30	160	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	LoadSaveScreenHandleEvent	0x00705dd0	301	yes		debug+ghidra+symbols			0	0	test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	ComPortTextHandleEvent	0x00705f00	172	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
+logistics	SerialScreenHandleEvent	0x00705fb0	112	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	ModemScreenHandleEvent	0x00706020	88	yes		debug+ghidra+symbols			0	0	test_logistics_netmenu		test_lognet_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	PrefScreenHandleEvent	0x00706080	1	yes		debug+ghidra+symbols			0	0	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	SlideScreenBrightness	0x00706090	26	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SlideMusicVolume	0x007060b0	58	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SlideRadioVolume	0x007060f0	50	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SlideFXVolume	0x00706130	53	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	EasyToggle	0x00706170	90	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	RegularToggle	0x007061d0	84	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	HardToggle	0x00706230	84	yes		debug+ghidra+symbols			0	0	test_logistics_menu, test_logistics_screens		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	DoExit	0x00706290	59	yes		debug+ghidra+symbols			1	1	test_logistics_menu			8cb5ac2 MC1-382	MC1-382
+logistics	CheckExit	0x007062d0	317	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_logistics_menu		test_logmain_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SaveUserName	0x00706410	165	yes		debug+ghidra+symbols			6	6	test_logistics_netmenu			8cb5ac2 MC1-382	MC1-382
 logistics	PurchaseScreen::init	0x007064c0	1002	yes		debug+ghidra+symbols			1	1	test_logistics_purchase		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
 logistics	PurchaseScreen::destroy	0x007068b0	468	yes		debug+ghidra+symbols	PurchaseScreen[2]		1	1		test_logistics_purchase	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
 logistics	PurchaseScreen::drawBackground	0x00706a90	177	yes		debug+ghidra+symbols			1	1	test_logistics_purchase, test_logistics_switch		test_gui	5ebc83c MC1-380	MC1-380
@@ -4230,63 +4230,63 @@ logistics	LogChatWindow::processChatString	0x0070b2a0	438	yes		debug+ghidra+symb
 logistics	LogChatWindow::handleEvent	0x0070b460	47	yes		debug+ghidra+symbols	LogChatWindow[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-383
 logistics	LogChatWindow::resize	0x0070b490	425	yes		debug+ghidra+symbols			2	2	test_logistics_chat		test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-383
 logistics	LogChatWindow::reset	0x0070b640	149	yes		debug+ghidra+symbols			1	1	test_logistics_chat		test_drawlist, test_gui, test_input and 2 more		MC1-383
-logistics	lToolButtonEventHandler	0x0070b6e0	106	yes		debug+ghidra+symbols			1	1	test_logistics_session				MC1-382
-logistics	ChatTeamButtonEventHandler	0x0070b750	37	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	lScreenSwitchEventHandler	0x0070b780	71	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	lToolButton::init	0x0070b7d0	73	yes		debug+ghidra+symbols	lToolButton[1] lSpinnerButton[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-382
-logistics	lToolButton::handleEvent	0x0070b820	93	yes		debug+ghidra+symbols	lToolButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-382
-logistics	lToolButton::draw	0x0070b880	380	yes		debug+ghidra+symbols	lToolButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-382
-logistics	lSpinnerButton::handleEvent	0x0070ba00	307	yes		debug+ghidra+symbols	lSpinnerButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-382
-logistics	lSpinnerButton::draw	0x0070bb40	100	yes		debug+ghidra+symbols	lSpinnerButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-382
-logistics	lChatInput::init	0x0070bbb0	353	yes		debug+ghidra+symbols	lChatInput[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-382
-logistics	lChatInput::destroy	0x0070bd20	38	yes		debug+ghidra+symbols	lChatInput[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-382
-logistics	lChatInput::draw	0x0070bd50	289	yes		debug+ghidra+symbols	lChatInput[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-382
-logistics	lChatInput::display	0x0070be80	88	yes		debug+ghidra+symbols	lChatInput[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-382
-logistics	lChatInput::handleEvent	0x0070bee0	575	yes		debug+ghidra+symbols	lChatInput[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-382
-logistics	lChatInput::setCursorPos	0x0070c160	258	yes		debug+ghidra+symbols			1	1					MC1-382
-logistics	PlayerNameObject::init	0x0070c270	106	yes		debug+ghidra+symbols	PlayerNameObject[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-382
-logistics	PlayerNameObject::destroy	0x0070c2e0	49	yes		debug+ghidra+symbols	PlayerNameObject[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-382
-logistics	PlayerNameObject::draw	0x0070c320	98	yes		debug+ghidra+symbols	PlayerNameObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-382
-logistics	PlayerNameObject::handleEvent	0x0070c390	338	yes		debug+ghidra+symbols	PlayerNameObject[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-382
-logistics	PlayerNameObject::setPlayerName	0x0070c4f0	124	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_logsession_bounds		MC1-382
-logistics	PlayerNameObject::setPlayerId	0x0070c570	73	yes		debug+ghidra+symbols			2	2	test_logistics_session				MC1-382
-logistics	PlayerNameObject::setFont	0x0070c5c0	16	yes		debug+ghidra+symbols			1	1			test_gui		MC1-382
-logistics	MPCancelCallback	0x0070c5d0	32	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	MPLoadWorkedCallback	0x0070c5f0	309	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	LoadMissionCallback	0x0070c730	158	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	StartMissionCallback	0x0070c7d0	301	yes		debug+ghidra+symbols			0	0	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	techTabRoutine	0x0070c900	116	yes		debug+ghidra+symbols			0	0	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	incrementTeam1RP	0x0070c980	71	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	incrementTeam2RP	0x0070c9d0	71	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	decrementTeam1RP	0x0070ca20	75	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	decrementTeam2RP	0x0070ca70	75	yes		debug+ghidra+symbols			0	0	test_logistics_session				MC1-382
-logistics	SessionScreenDrawRoutine	0x0070cac0	112	yes		debug+ghidra+symbols			0	0	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::init	0x0070cb30	3507	yes		debug+ghidra+symbols	SessionScreen[1]		0	0	test_logistics_session		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-382
-(object only) logsession.obj	PlayerNameObject::`vector_deleting_destructor'	0x0070d8f0	59	yes		debug+ghidra+symbols	PlayerNameObject[0]		0	0					MC1-382
+logistics	lToolButtonEventHandler	0x0070b6e0	106	yes		debug+ghidra+symbols			1	1	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	ChatTeamButtonEventHandler	0x0070b750	37	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	lScreenSwitchEventHandler	0x0070b780	71	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	lToolButton::init	0x0070b7d0	73	yes		debug+ghidra+symbols	lToolButton[1] lSpinnerButton[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	8cb5ac2 MC1-382	MC1-382
+logistics	lToolButton::handleEvent	0x0070b820	93	yes		debug+ghidra+symbols	lToolButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	8cb5ac2 MC1-382	MC1-382
+logistics	lToolButton::draw	0x0070b880	380	yes		debug+ghidra+symbols	lToolButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	8cb5ac2 MC1-382	MC1-382
+logistics	lSpinnerButton::handleEvent	0x0070ba00	307	yes		debug+ghidra+symbols	lSpinnerButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	8cb5ac2 MC1-382	MC1-382
+logistics	lSpinnerButton::draw	0x0070bb40	100	yes		debug+ghidra+symbols	lSpinnerButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	8cb5ac2 MC1-382	MC1-382
+logistics	lChatInput::init	0x0070bbb0	353	yes		debug+ghidra+symbols	lChatInput[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	8cb5ac2 MC1-382	MC1-382
+logistics	lChatInput::destroy	0x0070bd20	38	yes		debug+ghidra+symbols	lChatInput[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	8cb5ac2 MC1-382	MC1-382
+logistics	lChatInput::draw	0x0070bd50	289	yes		debug+ghidra+symbols	lChatInput[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	8cb5ac2 MC1-382	MC1-382
+logistics	lChatInput::display	0x0070be80	88	yes		debug+ghidra+symbols	lChatInput[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	8cb5ac2 MC1-382	MC1-382
+logistics	lChatInput::handleEvent	0x0070bee0	575	yes		debug+ghidra+symbols	lChatInput[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	8cb5ac2 MC1-382	MC1-382
+logistics	lChatInput::setCursorPos	0x0070c160	258	yes		debug+ghidra+symbols			1	1				8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::init	0x0070c270	106	yes		debug+ghidra+symbols	PlayerNameObject[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::destroy	0x0070c2e0	49	yes		debug+ghidra+symbols	PlayerNameObject[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::draw	0x0070c320	98	yes		debug+ghidra+symbols	PlayerNameObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::handleEvent	0x0070c390	338	yes		debug+ghidra+symbols	PlayerNameObject[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::setPlayerName	0x0070c4f0	124	yes		debug+ghidra+symbols			1	1		test_logistics_screens, test_logistics_session, test_logistics_switch	test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::setPlayerId	0x0070c570	73	yes		debug+ghidra+symbols			2	2	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	PlayerNameObject::setFont	0x0070c5c0	16	yes		debug+ghidra+symbols			1	1			test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MPCancelCallback	0x0070c5d0	32	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	MPLoadWorkedCallback	0x0070c5f0	309	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	LoadMissionCallback	0x0070c730	158	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	StartMissionCallback	0x0070c7d0	301	yes		debug+ghidra+symbols			0	0	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	techTabRoutine	0x0070c900	116	yes		debug+ghidra+symbols			0	0	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	incrementTeam1RP	0x0070c980	71	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	incrementTeam2RP	0x0070c9d0	71	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	decrementTeam1RP	0x0070ca20	75	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	decrementTeam2RP	0x0070ca70	75	yes		debug+ghidra+symbols			0	0	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreenDrawRoutine	0x0070cac0	112	yes		debug+ghidra+symbols			0	0	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::init	0x0070cb30	3507	yes		debug+ghidra+symbols	SessionScreen[1]		0	0	test_logistics_session		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	8cb5ac2 MC1-382	MC1-382
+(object only) logsession.obj	PlayerNameObject::`vector_deleting_destructor'	0x0070d8f0	59	yes		debug+ghidra+symbols	PlayerNameObject[0]		0	0				8cb5ac2 MC1-382	MC1-382
 (object only) logsession.obj	lSpinnerButton::`vector_deleting_destructor'	0x0070d930	59	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	lSpinnerButton[0]		0	0					
-logistics	SessionScreen::destroy	0x0070d970	617	yes		debug+ghidra+symbols	SessionScreen[2]		1	1		test_logistics_session	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-382
-logistics	SessionScreen::draw	0x0070dbe0	496	yes		debug+ghidra+symbols	SessionScreen[16]		0	0	test_logistics_session		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-382
-logistics	SessionScreen::handleEvent	0x0070ddd0	815	yes		debug+ghidra+symbols	SessionScreen[21]		0	0	test_logistics_session		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-382
-logistics	CompareLong	0x0070e100	29	yes		debug+ghidra+symbols			0	0			test_logsession_bounds		MC1-382
-logistics	SessionScreen::activate	0x0070e120	1356	yes		debug+ghidra+symbols			2	2	test_logistics_session, test_logistics_switch		test_gui, test_logsession_bounds, test_missionres_bounds		MC1-382
-(object only) logsession.obj	MPPlayerLights::`vector_deleting_destructor'	0x0070e670	59	yes		debug+ghidra+symbols	MPPlayerLights[0]		0	0			test_logmulti_bounds		MC1-382
-logistics	SessionScreen::assignPlayer	0x0070e6b0	1421	yes		debug+ghidra+symbols			3	3	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::setTeam1RP	0x0070ec40	52	yes		debug+ghidra+symbols			5	5	test_logistics_session				MC1-382
-logistics	SessionScreen::setTeam2RP	0x0070ec80	52	yes		debug+ghidra+symbols			5	5	test_logistics_session				MC1-382
-logistics	SessionScreen::setMap	0x0070ecc0	459	yes		debug+ghidra+symbols			2	2		test_logistics_screens, test_logistics_session, test_logistics_switch			MC1-382
-logistics	SessionScreen::setMissionName	0x0070ee90	127	yes		debug+ghidra+symbols			2	2		test_logistics_screens, test_logistics_session, test_logistics_switch			MC1-382
-logistics	SessionScreen::setMapName	0x0070ef10	127	yes		debug+ghidra+symbols			2	2		test_logistics_screens, test_logistics_session, test_logistics_switch			MC1-382
-logistics	SessionScreen::someoneCheckedIn	0x0070ef90	165	yes		debug+ghidra+symbols			3	3	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::fileReport	0x0070f040	582	yes		debug+ghidra+symbols			2	2	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::loadMission	0x0070f290	1947	yes		debug+ghidra+symbols			2	2			test_logsession_bounds		MC1-382
-logistics	SessionScreen::cancelMission	0x0070fa30	143	yes		debug+ghidra+symbols			2	2	test_logistics_session				MC1-382
-logistics	SessionScreen::fillDPIDArray	0x0070fac0	171	yes		debug+ghidra+symbols			1	1		test_logistics_force, test_logistics_session	test_logsession_bounds		MC1-382
-logistics	SessionScreen::checkGoodToGo	0x0070fb70	150	yes		debug+ghidra+symbols			3	3	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::removePlayer	0x0070fc10	680	yes		debug+ghidra+symbols			0	0					MC1-382
-logistics	SessionScreen::setTeamTechBase	0x0070fec0	366	yes		debug+ghidra+symbols			3	3	test_logistics_session				MC1-382
-logistics	SessionScreen::controlsOn	0x00710030	335	yes		debug+ghidra+symbols			2	2	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::controlsOff	0x00710180	305	yes		debug+ghidra+symbols			1	1	test_logistics_session		test_logsession_bounds		MC1-382
-logistics	SessionScreen::lockControls	0x007102c0	688	yes		debug+ghidra+symbols			1	1			test_logsession_bounds		MC1-382
+logistics	SessionScreen::destroy	0x0070d970	617	yes		debug+ghidra+symbols	SessionScreen[2]		1	1		test_logistics_session	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::draw	0x0070dbe0	496	yes		debug+ghidra+symbols	SessionScreen[16]		0	0	test_logistics_session		test_drawlist, test_gui, test_gvupdate_bounds and 7 more	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::handleEvent	0x0070ddd0	815	yes		debug+ghidra+symbols	SessionScreen[21]		0	0	test_logistics_session		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	8cb5ac2 MC1-382	MC1-382
+logistics	CompareLong	0x0070e100	29	yes		debug+ghidra+symbols			0	0			test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::activate	0x0070e120	1356	yes		debug+ghidra+symbols			2	2	test_logistics_session, test_logistics_switch		test_gui, test_logsession_bounds, test_missionres_bounds	8cb5ac2 MC1-382	MC1-382
+(object only) logsession.obj	MPPlayerLights::`vector_deleting_destructor'	0x0070e670	59	yes		debug+ghidra+symbols	MPPlayerLights[0]		0	0			test_logmulti_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::assignPlayer	0x0070e6b0	1421	yes		debug+ghidra+symbols			3	3	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::setTeam1RP	0x0070ec40	52	yes		debug+ghidra+symbols			5	5	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::setTeam2RP	0x0070ec80	52	yes		debug+ghidra+symbols			5	5	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::setMap	0x0070ecc0	459	yes		debug+ghidra+symbols			2	2		test_logistics_screens, test_logistics_session, test_logistics_switch		8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::setMissionName	0x0070ee90	127	yes		debug+ghidra+symbols			2	2		test_logistics_screens, test_logistics_session, test_logistics_switch		8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::setMapName	0x0070ef10	127	yes		debug+ghidra+symbols			2	2		test_logistics_screens, test_logistics_session, test_logistics_switch		8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::someoneCheckedIn	0x0070ef90	165	yes		debug+ghidra+symbols			3	3	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::fileReport	0x0070f040	582	yes		debug+ghidra+symbols			2	2	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::loadMission	0x0070f290	1947	yes		debug+ghidra+symbols			2	2			test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::cancelMission	0x0070fa30	143	yes		debug+ghidra+symbols			2	2	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::fillDPIDArray	0x0070fac0	171	yes		debug+ghidra+symbols			1	1		test_logistics_force, test_logistics_session	test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::checkGoodToGo	0x0070fb70	150	yes		debug+ghidra+symbols			3	3	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::removePlayer	0x0070fc10	680	yes		debug+ghidra+symbols			0	0				8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::setTeamTechBase	0x0070fec0	366	yes		debug+ghidra+symbols			3	3	test_logistics_session			8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::controlsOn	0x00710030	335	yes		debug+ghidra+symbols			2	2	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::controlsOff	0x00710180	305	yes		debug+ghidra+symbols			1	1	test_logistics_session		test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	SessionScreen::lockControls	0x007102c0	688	yes		debug+ghidra+symbols			1	1			test_logsession_bounds	8cb5ac2 MC1-382	MC1-382
 logistics	lPort::operator_new	0x00710570	26	yes		debug+ghidra+symbols			97	97	test_logistics_dialogs, test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-383
 logistics	lPort::operator_delete	0x00710590	26	yes		debug+ghidra+symbols			103	103	test_logistics_campaign, test_logistics_dialogs, test_logistics_switch and 1 more		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-383
 logistics	lPort::init	0x007105b0	281	yes		debug+ghidra+symbols			59	59	test_logistics_brief, test_logistics_dialogs, test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
@@ -4303,22 +4303,22 @@ logistics	lObject::display	0x00710e20	439	yes		debug+ghidra+symbols	CompInventor
 logistics	lObject::resize	0x00710fe0	85	yes		debug+ghidra+symbols	CompInventoryBlock[8] lObject[8] InventoryBlock[8] and 35 more		1	1		test_logistics_briefscreen, test_logistics_chat, test_logistics_menu and 5 more	test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-383
 logistics	lObject::FillBox	0x00711040	89	yes		debug+ghidra+symbols			2	2	test_logistics_panes		test_gui		MC1-383
 logistics	lObject::setBackground	0x007110a0	154	yes		debug+ghidra+symbols	CompInventoryBlock[23] lObject[23] InventoryBlock[23] and 37 more		0	0	test_logistics_panes				MC1-383
-logistics	destroyAllFITFiles	0x00711140	146	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds		MC1-382
-logistics	MissionLogisticsBridge::missionResultsStartingFitWriter	0x007111e0	2789	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds		MC1-382
-logistics	MissionLogisticsBridge::missionResultsMechProfileWriter	0x00711cd0	1702	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds		MC1-382
-logistics	MissionLogisticsBridge::missionResultsVehicleProfileWriter	0x00712380	1069	yes		debug+ghidra+symbols			0	0	test_misslog		test_misslog_bounds		MC1-382
-logistics	MissionLogisticsBridge::missionResultsWarriorProfileWriter	0x007127b0	885	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds		MC1-382
-logistics	MissionLogisticsBridge::logisticsStartingFitWriter	0x00712b30	4461	yes		debug+ghidra+symbols			1	1	test_logistics_bridge		test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsMechProfileWriter	0x00713ca0	2079	yes		debug+ghidra+symbols			4	4	test_logistics_bridge		test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsVehicleProfileWriter	0x007144c0	1218	yes		debug+ghidra+symbols			4	4	test_logistics_bridge		test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsWarriorProfileWriter	0x00714990	796	yes		debug+ghidra+symbols			3	3	test_logistics_bridge		test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsStartingFitReader	0x00714cb0	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsMechProfileReader	0x00714cc0	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsVehicleProfileReader	0x00714cd0	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsWarriorProfileReader	0x00714ce0	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsSaveGame	0x00714cf0	4206	yes		debug+ghidra+symbols			2	2	test_logistics_bridge		test_gui		MC1-382
-logistics	MissionLogisticsBridge::logisticsLoadGame	0x00715d60	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
-logistics	MissionLogisticsBridge::missionToLogisticsBridgeSave	0x00715d70	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
+logistics	destroyAllFITFiles	0x00711140	146	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::missionResultsStartingFitWriter	0x007111e0	2789	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::missionResultsMechProfileWriter	0x00711cd0	1702	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::missionResultsVehicleProfileWriter	0x00712380	1069	yes		debug+ghidra+symbols			0	0	test_misslog		test_misslog_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::missionResultsWarriorProfileWriter	0x007127b0	885	yes		debug+ghidra+symbols			1	1	test_misslog		test_misslog_bounds	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsStartingFitWriter	0x00712b30	4461	yes		debug+ghidra+symbols			1	1	test_logistics_bridge		test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsMechProfileWriter	0x00713ca0	2079	yes		debug+ghidra+symbols			4	4	test_logistics_bridge		test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsVehicleProfileWriter	0x007144c0	1218	yes		debug+ghidra+symbols			4	4	test_logistics_bridge		test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsWarriorProfileWriter	0x00714990	796	yes		debug+ghidra+symbols			3	3	test_logistics_bridge		test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsStartingFitReader	0x00714cb0	5	yes		debug+ghidra+symbols			0	0			test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsMechProfileReader	0x00714cc0	5	yes		debug+ghidra+symbols			0	0			test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsVehicleProfileReader	0x00714cd0	5	yes		debug+ghidra+symbols			0	0			test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsWarriorProfileReader	0x00714ce0	5	yes		debug+ghidra+symbols			0	0			test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsSaveGame	0x00714cf0	4206	yes		debug+ghidra+symbols			2	2	test_logistics_bridge		test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::logisticsLoadGame	0x00715d60	5	yes		debug+ghidra+symbols			0	0			test_gui	8cb5ac2 MC1-382	MC1-382
+logistics	MissionLogisticsBridge::missionToLogisticsBridgeSave	0x00715d70	5	yes		debug+ghidra+symbols			0	0			test_gui	8cb5ac2 MC1-382	MC1-382
 logistics	RefitItemCallback	0x00715d80	381	yes		debug+ghidra+symbols			0	0	test_logistics_repair			5ebc83c MC1-380	MC1-380
 logistics	MechRepairBlock::init	0x00715f20	604	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
 logistics	MechRepairBlock::destroy	0x00716180	284	yes		debug+ghidra+symbols	MechRepairBlock[2]		1	1	test_logistics_campaign		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
