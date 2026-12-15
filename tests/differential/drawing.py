@@ -394,9 +394,9 @@ class Drawing(Terrains):
         xs = [left, left + side, f32(left + side), nan]
         ys = [top, top - side, f32(top - side), nan]
         for x0 in list(xs):
-            xs += [math.nextafter(x0, -math.inf), math.nextafter(x0, math.inf)]
+            xs += [f32_step(f32(x0), -1), f32_step(f32(x0), 1)]
         for y0 in list(ys):
-            ys += [math.nextafter(y0, -math.inf), math.nextafter(y0, math.inf)]
+            ys += [f32_step(f32(y0), -1), f32_step(f32(y0), 1)]
         for x in {f32(v) for v in xs if v == v} | {nan}:
             for y in [f32(v) for v in ys if v == v] + [nan]:
                 a = s32(self.call(TW_SHOWS, ecx=self.window, args=(self.vec(x, y, 0.0),)))
@@ -424,6 +424,16 @@ class Drawing(Terrains):
         self.check('the scale table', o.read(o.r32(SCALE_TABLE), 0x700), table.raw)
         self.compare_user_heap('the camera heap after buildScaleTable', oheap, pheap)
         self.heap_memory('the camera heap after buildScaleTable', oheap, pheap)
+
+
+def f32_step(v, way):
+    """The float next to float v, up (way 1) or down (way -1)."""
+    if v != v:
+        return v
+    if v == 0:
+        return way * struct.unpack('<f', struct.pack('<I', 1))[0]
+    b = struct.unpack('<I', struct.pack('<f', v))[0]
+    return struct.unpack('<f', struct.pack('<I', b + 1 if (v > 0) == (way > 0) else b - 1))[0]
 
 
 TER_MARK_SEEN = 0x0073c3d0
