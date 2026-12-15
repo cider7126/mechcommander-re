@@ -45,9 +45,15 @@ void chunkWords(const StatusChunk* c) {
 }  // namespace
 
 // The stand-ins, each call logged as (kind, words...): 8 addMineChunk (row, col, state, size, kind), 20
-// DebugStatusChunk (the seven words each of its two chunks).
+// DebugStatusChunk (the seven words each of its two chunks). The types' handleCollision (+0x10) answers 0, as the
+// original side's stub.
+namespace {
+int32_t (*gnCollisionBefore)(ObjectType*, GameObject*, GameObject*) = nullptr;
+}
 PROBE void probe_gn_hooks() {
   gnLog.clear();
+  gnCollisionBefore = objectTypeHooks.handleCollision;
+  objectTypeHooks.handleCollision = [](ObjectType*, GameObject*, GameObject*) -> int32_t { return 0; };
   artilleryHooks.addMineChunk = [](int32_t r, int32_t c, int32_t s, int32_t n, int32_t k) {
     gnLog.insert(gnLog.end(), {8, uint32_t(r), uint32_t(c), uint32_t(s), uint32_t(n), uint32_t(k)});
   };
@@ -58,6 +64,7 @@ PROBE void probe_gn_hooks() {
   };
 }
 PROBE void probe_gn_unhook() {
+  objectTypeHooks.handleCollision = gnCollisionBefore;
   artilleryHooks.addMineChunk = networkAddMineChunk;
   statusChunkHooks.debugStatusChunk = statusChunkDebug;
 }
