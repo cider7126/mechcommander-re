@@ -75,6 +75,7 @@ HAZE, FADE_TABLES, PALETTE_AT = 4, 12, 0x58000000
 VFX_ELEMENT, POLY_ELEMENT, DEBRIS_VTABLE = 0x007806dc, 0x007806d8, 0x0077d1f8
 
 EXPL, LIGHT, DEBRIS, SMOKE = 0, 1, 2, 3
+NAN_RNG = random.Random(372)  # (NaN draws on their own: the rounds' sequence kept)
 NAMES = {EXPL: 'explosion', LIGHT: 'light', DEBRIS: 'debris', SMOKE: 'smoke'}
 PACKET_KIND = {EXPL: 4, LIGHT: 0x17, DEBRIS: 9, SMOKE: 7}
 SIZES = {EXPL: 0x9c, LIGHT: 0x90, DEBRIS: 0xd0, SMOKE: 0xb4}
@@ -854,6 +855,8 @@ def main():
                 x, y, z = f32(rng.uniform(-t.half(), t.half())), f32(rng.uniform(-t.half(), t.half())), \
                     f32(rng.uniform(0, 50))
                 damage, radius = f32(rng.uniform(0, 50)), f32(rng.choice((0.0, rng.uniform(0, 200))))
+                if NAN_RNG.random() < 0.1:  # (the C3 radius test, MC1-372)
+                    radius = float('nan')
                 pos = o.alloc(12)
                 o.write(pos, struct.pack('<3f', x, y, z))
                 tail = o.r32(o.r32(o.r32(OBJECT_LIST)) + 0x10)

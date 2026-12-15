@@ -139,7 +139,7 @@ VC6's (`crt_ftol`, `crt_rand`, `crt_qsort`, `crt_strcmpi`, `crt_strnicmp`, `crt_
 
 <!-- port_inventory -->
 
-At 4752048: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At c70a64c: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)

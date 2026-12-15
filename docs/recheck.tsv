@@ -1102,3 +1102,161 @@ address	commit	story	found
 0x00672720	c1db8a7	MC1-371	ok: aTitleWindow::resize, as the port
 0x00672740	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
 0x006727e0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0064f8f0	c70a64c	MC1-372	ok: returns 0, as the port
+0x006507c0	c70a64c	MC1-372	ok: empty, as the port
+0x00650e80	c70a64c	MC1-372	ok: empty, as the port
+0x006552e0	c70a64c	MC1-372	ok: empty, as the port
+0x00655440	c70a64c	MC1-372	ok: returns 0, as the port
+0x00655450	c70a64c	MC1-372	ok: returns 0, as the port
+0x00655d20	c70a64c	MC1-372	ok: sets its +0x88, as the port
+0x00655d30	c70a64c	MC1-372	ok: sets its +0x90, as the port
+0x00659d70	c70a64c	MC1-372	ok: empty, as the port
+0x00659ed0	c70a64c	MC1-372	ok: returns 0, as the port
+0x00659ee0	c70a64c	MC1-372	ok: returns 0, as the port
+0x0065f8e0	c70a64c	MC1-372	ok: empty, as the port
+0x0065fd50	c70a64c	MC1-372	ok: returns 0, as the port
+0x00660c40	c70a64c	MC1-372	ok: returns 0, as the port
+0x00672980	c70a64c	MC1-372	ok: empty, as the port
+0x00672a50	c70a64c	MC1-372	ok: returns 0, as the port
+0x00672a60	c70a64c	MC1-372	ok: returns 0, as the port
+0x00672f60	c70a64c	MC1-372	ok: sets its +0x88, as the port
+0x00673750	c70a64c	MC1-372	ok: returns 0, as the port
+0x00673760	c70a64c	MC1-372	ok: returns 0, as the port
+0x006916f0	c70a64c	MC1-372	ok: empty, as the port
+0x00691970	c70a64c	MC1-372	ok: returns 0, as the port
+0x00691980	c70a64c	MC1-372	ok: returns 0, as the port
+0x00692c60	c70a64c	MC1-372	ok: sets its +0x88, as the port
+0x00692c70	c70a64c	MC1-372	ok: sets its +0x90, as the port
+0x00693b30	c70a64c	MC1-372	ok: returns 0, as the port
+0x00693b40	c70a64c	MC1-372	ok: returns 0, as the port
+0x006949f0	c70a64c	MC1-372	ok: sets its +0x94, as the port
+0x006b4570	c70a64c	MC1-372	ok: returns 1, as the port
+0x0064f5b0	c70a64c	MC1-372	fixed: the edge, hit-loop and head-range compares take the x87 senses (NaN distance); a NaN hit count ends with the switch (FIX (bug)); test_artlry_compares.cpp, break shown
+0x0064fec0	c70a64c	MC1-372	fixed: the -1 time and 0 range tests take C3 (NaN equal); diff_artlry (NaN timers), break shown
+0x0064ff90	c70a64c	MC1-372	fixed: the timer compares take the x87 senses (NaN time, NaN sensor time); diff_artlry (NaN timers), break shown
+0x00650750	c70a64c	MC1-372	fixed: the -1 tests take C3; diff_artlry, break shown
+0x00650610	c70a64c	MC1-372	fixed: the bounds compares take C0 (NaN below); test_artlry_compares.cpp, break shown
+0x00650830	c70a64c	MC1-372	fixed: the time and sensor-time compares take C0/C3; test_artlry_compares.cpp, break shown
+0x00650b20	c70a64c	MC1-372	fixed: the damage test takes C3 (NaN equal to 0); test_artlry_compares.cpp, break shown
+0x006507d0	c70a64c	MC1-372	ok: selectionEvent, events 0x1c to 0x1f as the asm
+0x0064dda0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064e000	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064e050	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064e080	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064e0c0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064eed0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064f900	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064fe10	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00650ad0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00650d80	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00650e90	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006511e0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006512d0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00651640	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00651790	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00655290	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00655460	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00655ae0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00655ce0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00655d40	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00659d20	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00659ef0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0065a1b0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0065a220	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0065a370	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0065f890	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0065fd60	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0065fe10	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00660230	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006605f0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00660ad0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00660c50	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00660e90	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00660fb0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00661050	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006745c0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00691990	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006923d0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00692c80	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00693710	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00693bb0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00693bd0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00694680	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00694a00	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x00694a40	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006b4000	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006b4280	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006b42f0	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x006b4360	c70a64c	MC1-372	ok: no float compares; its differential test passes on it
+0x0064ef80	c70a64c	MC1-372	ok: the Artillery block read in order, the C3 damage test (0x64f2b0) as the port: the file reader (crtAtof) gives no NaN
+0x006513a0	c70a64c	MC1-372	fixed: the zero-length test (0x651431, C3) and the top clamp (0x6514d1, C0) take the x87 senses on a NaN position; diff_artlry (NaN drone positions), breaks shown
+0x006516f0	c70a64c	MC1-372	ok: the 0x41 damage test as the port
+0x00655510	c70a64c	MC1-372	ok: the C0 closest test, the C3 zero-length test on the unrounded length, and depthFor's C0 -1 / 0x41 1 clamps and 0x41 90 test as the port (its C0 sign test only flips a value fabs takes)
+0x00659fa0	c70a64c	MC1-372	ok: the C3 zero-speed test (0x65a0aa) and the 0x41 stop test as the port; a NaN speed differs from the port's != only in a velocity the stop test then zeroes
+0x0065fa20	c70a64c	MC1-372	fixed: the zero-damage test takes C3 (0x65fa52, NaN equal to 0: no hit); the chunk, loop (unrounded), extent C0 tests as the port; test_explode_compares.cpp, break shown (the shot's damage assert)
+0x00660150	c70a64c	MC1-372	ok: the 0x41 half-second test on the unrounded timer as the port
+0x00660430	c70a64c	MC1-372	fixed: the radius test takes C3 (0x660459: a NaN radius sets nothing); diff_effects (NaN radii), break shown
+0x00661010	c70a64c	MC1-372	ok: the C0 burn-time cap on the unrounded sum as the port
+0x00661120	c70a64c	MC1-372	ok: the 0x41 delay and time-left tests as the port
+0x006613a0	c70a64c	MC1-372	ok: the 0x41 delay, 50 and 35 tonnage and 0.067 frame-time (unrounded) tests as the port
+0x00672b20	c70a64c	MC1-372	ok: the 0x41 falling test, the inline acos clamps (C0 -1 on the unrounded dot, as myAcos), C0 sign and 0x41 90 tests as the port
+0x00673770	c70a64c	MC1-372	ok: the C0 animation, frame (unrounded) and stage-timer tests as the port
+0x00673b90	c70a64c	MC1-372	ok: the C3 zero-length tests (unrounded) as the port; the screen-bounds compares at 0x673fb9 to 0x674029 reach the same 0x674044 on every path (nothing kept)
+0x00691a40	c70a64c	MC1-372	ok: the C3 zero-length tests (unrounded), the C0 closest test, the C0 arrival test (reach squared against the unrounded x and rounded y squares) and depthFor's tests as the port
+0x00693c00	c70a64c	MC1-372	ok: the C0 screen-bounds tests (bottom unrounded) as the port
+0x00693e80	c70a64c	MC1-372	ok: the 0x41 ground test as the port
+0x00694110	c70a64c	MC1-372	ok: rotationFrame's C0 sign and C0 degree tests as the port; its C3 zero-speed test differs from the port's != only on a NaN velocity, whose angle is NaN either way
+0x006b4580	c70a64c	MC1-372	ok: the four 0x41 on-screen tests as the port
+0x0064dfa0	c70a64c	MC1-372	ok: systemHeap, or malloc without one, as the port
+0x0064dfd0	c70a64c	MC1-372	ok: systemHeap, or free without one, as the port
+0x0064e120	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x0064e330	c70a64c	MC1-372	ok: destroy, then the delete, as the port's destructor
+0x0064ea60	c70a64c	MC1-372	ok: destroy then BaseObject::destroy, as the port's destructor chain
+0x0064ee70	c70a64c	MC1-372	ok: destroy then the bases' destroys, as the port's destructor chain
+0x0064ef20	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x0064fe20	c70a64c	MC1-372	ok: projectOnScreen's camera and projection, recalcBounds, the turn kept, as the port
+0x00650bc0	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x00650dd0	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x00650eb0	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x006512a0	c70a64c	MC1-372	ok: init(0, 0) then the delete, as the port
+0x006512f0	c70a64c	MC1-372	ok: projectOnScreen, the appearance's recalcBounds, the turn kept, as the port
+0x006516a0	c70a64c	MC1-372	ok: onScreen, the appearance updated, drawn at -150 when seen, as the port
+0x006551a0	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x006552f0	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x00655b30	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x00655ba0	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x00659ae0	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x00659d80	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x0065a260	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x0065a280	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x0065f780	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x0065f8f0	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x00660280	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x006602c0	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x006604b0	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x00660640	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x006606c0	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x006617a0	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x00661880	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x00672860	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x00672930	c70a64c	MC1-372	ok: destroy then the bases' destroys, as the port's destructor chain
+0x00672990	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x00672a70	c70a64c	MC1-372	ok: projectOnScreen, the appearance's recalcBounds, the turn kept, as the port
+0x00672d80	c70a64c	MC1-372	ok: the appearance (unless falling), the smoke at its depth and the light drawn, as the port
+0x00672de0	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x00672e30	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x00672f70	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x006731e0	c70a64c	MC1-372	ok: the stage arrays freed from the types' heap while it runs, as the port
+0x00673240	c70a64c	MC1-372	ok: LaserData, the effect shape and PPCData, the F and E stages in order, the effects loaded, as the port
+0x00674580	c70a64c	MC1-372	ok: init(), GameObject::init(type), stage 0xff, class 0xe, justCreated, as the port
+0x00691490	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x00691700	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x00692ac0	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x00692b30	c70a64c	MC1-372	ok: the appearance made and checked, its effects made, its class, as the port
+0x00693630	c70a64c	MC1-372	ok: the bases' init(), its fields as the original's, init(type), the next id, as the port
+0x00693760	c70a64c	MC1-372	ok: the shape freed from the sphere heap when there is one, as the port
+0x00693780	c70a64c	MC1-372	ok: its blocks and keys read in order, the defaults on a missing key, as the port
+0x00693b50	c70a64c	MC1-372	ok: totalSmokes counted, the smoke manager's object heap, as the port
+0x00693b80	c70a64c	MC1-372	ok: totalSmokes counted, the smoke manager's object heap, as the port
+0x00694610	c70a64c	MC1-372	ok: its pointers freed or deleted and cleared, as the port
+0x00694940	c70a64c	MC1-372	ok: MaxSmokeSpheres puffs from the manager, each cleared with the type's shape, class 0x11, depth -200, as the port

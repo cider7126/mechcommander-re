@@ -6,6 +6,7 @@
 
 #include "Appear/apprtype.h"
 #include "Lib/Inifile.h"
+#include "crt/x87cmp.h"
 #include "Object/collsn.h"
 #include "Object/gate.h"
 #include "Object/object.h"
@@ -53,7 +54,7 @@ GameObject* ExplosionType::createInstance() {
 int32_t ExplosionType::handleCollision(GameObject* collidee, GameObject* collider) {
   if (multiplayer() && !multiplayerServer()) return 0;
   float damage = collidee->getExplDmg();
-  if (damage == 0.0f) return 0;
+  if (x87Equal(double(damage), 0.0)) return 0;  // 0x65fa52
   const float chunk = damage > damageChunkSize ? damageChunkSize : damage;
   const int32_t cls = collider->objectClass;
   _WeaponShotInfo shot;
@@ -214,7 +215,7 @@ void CreateExplosion(int32_t explosionType, vector_3d& position, float damage, f
   GameObject* explosion = createObject(explosionType);
   if (explosion == nullptr) return;
   explosion->setPosition(position);
-  if (radius != 0.0f) {
+  if (!x87Equal(double(radius), 0.0)) {  // 0x660459
     explosion->setExtentRadius(radius);
     explosion->setExplDmg(damage);
   }

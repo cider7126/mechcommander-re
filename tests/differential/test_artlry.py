@@ -577,6 +577,10 @@ class Artillery(ObjectTypes):
         self.dead[addr] = self.o2p[addr]
 
 
+NAN = float('nan')  # (the timers' x87 senses: update's NaN branches, MC1-372)
+NAN_RNG = random.Random(372)  # (its own draws: the rounds' sequence kept)
+
+
 def random_image(rng, kind, base):
     """An object's fields at random (the original's layout), as play leaves them, its pointers aside."""
     img = bytearray(base)
@@ -585,6 +589,9 @@ def random_image(rng, kind, base):
     if rng.random() < 0.3:  # on a vertex, or a block's edge
         pos = (f32(MPV * rng.randrange(-VERTICES // 2, VERTICES // 2)), f32(MPV * rng.randrange(-VERTICES // 2,
                                                                                                VERTICES // 2)), 0.0)
+    if kind == DRONE and NAN_RNG.random() < 0.05:  # (the drone's x87 senses on a NaN position, MC1-372)
+        nan_at = NAN_RNG.randrange(2)
+        pos = tuple(NAN if k == nan_at else v for k, v in enumerate(pos))
     struct.pack_into('<3f', img, 0x18, *pos)
     struct.pack_into('<i', img, 0x24, rng.choice((0, 1)))
     struct.pack_into('<iii', img, 0x28, rng.choice((0, 1)), rng.choice((0, 1)), rng.choice((0, 0, 0, 1, 2)))
@@ -592,9 +599,9 @@ def random_image(rng, kind, base):
     if kind == ART:
         struct.pack_into('<iIfi', img, 0x84, rng.choice((0, 0, 1)), rng.randrange(0, 40), f32(rng.uniform(0, 6)),
                          rng.randrange(0, 60))
-        struct.pack_into('<ff', img, 0xa4, *(f32(v) for v in (rng.choice((-1.0, rng.uniform(-12, 40), 0.5, 4.5)),
+        struct.pack_into('<ff', img, 0xa4, *(f32(v) for v in (rng.choice((-1.0, rng.uniform(-12, 40), 0.5, 4.5, NAN)),
                                                               rng.uniform(-12, 40))))
-        struct.pack_into('<ff', img, 0xac, f32(rng.uniform(0, 600)), f32(rng.choice((0.0, rng.uniform(-2, 60)))))
+        struct.pack_into('<ff', img, 0xac, f32(rng.uniform(0, 600)), f32(rng.choice((0.0, rng.uniform(-2, 60), NAN))))
         struct.pack_into('<fii', img, 0xb8, f32(rng.uniform(0, 3000)), rng.choice((0, 0, 1)), rng.choice((0, 1)))
         struct.pack_into('<ii', img, 0xcc, rng.choice((0, 1)), rng.choice((0, 0, 1)))
     else:

@@ -32,6 +32,8 @@
 #include "Sound/soundsys.h"
 #include "Terrain/terrain.h"
 #include "Vfx/vfx.h"
+#include "crt/x87cmp.h"
+#include "fixes/fixes.h"
 #include "ai/move.h"
 #include "crt/ftol.h"
 #include "fixes/fixes.h"
@@ -216,7 +218,7 @@ int32_t ArtilleryType::handleCollision(GameObject* collidee, GameObject* collide
     else if (auto* gate = dynamic_cast<GateType*>(collider->objectType))
       little = gate->littleExtent;
     const double edge = double(little) * metersPerWorldUnit;
-    if (edge < distance) {
+    if (x87Below(edge, double(distance))) {  // 0x64f657
       const float beyond = float(distance - edge);
       if (beyond > static_cast<ArtilleryType*>(strike->getObjectType())->nominalMajorRange) return 0;
     }
@@ -224,11 +226,14 @@ int32_t ArtilleryType::handleCollision(GameObject* collidee, GameObject* collide
   const bool major = !(distance > static_cast<ArtilleryType*>(strike->getObjectType())->nominalMajorRange);
   for (int32_t i = 0;; i++) {
     auto* type = static_cast<ArtilleryType*>(strike->getObjectType());
-    if (!(float(i) < (major ? type->nominalMajorHits : type->nominalMinorHits))) break;
+    const float hits = major ? type->nominalMajorHits : type->nominalMinorHits;
+    if (!x87Below(double(float(i)), double(hits))) break;  // 0x64f6f7, 0x64f7c9
+    // FIX (bug): docs/fixes.md (ArtilleryType::handleCollision): a NaN hit count, no endless loop.
+    if (std::isnan(hits) && mcfix::bugFixes()) break;
     _WeaponShotInfo shot;
     shot.init(nullptr, -3, static_cast<ArtilleryType*>(strike->getObjectType())->nominalDamage, 0, 0);
     if (colliderClass == 2 || colliderClass == 3 || colliderClass == 4 || colliderClass == 8) {
-      const int32_t source = float(minArtilleryHeadRange) < distance ? 4 : 2;
+      const int32_t source = x87Below(double(minArtilleryHeadRange), double(distance)) ? 4 : 2;  // 0x64f740
       shot.hitLocation = collider->calcHitLocation(strike, -1, source, 0);
       shot.setEntryAngle(collider->relFacingTo(strike->getPosition(), -1));
     }
@@ -254,7 +259,7 @@ int32_t Artillery::init(ObjectType* type) {
   impactDone = 0;
   timeToImpact = -1.0f;
   auto* artType = static_cast<ArtilleryType*>(type);
-  if (artType->nominalDamage != 0.0f) {
+  if (!x87Equal(double(artType->nominalDamage), 0.0)) {  // 0x650b46
     const uint32_t size = uint32_t(artType->numExplosions) * 4;
     explosionsDone = static_cast<int32_t*>(systemHeap->malloc(size));
     // FIX (A): the heap full: the original cleared through the null pointer.
@@ -293,14 +298,14 @@ void Artillery::setJustCreated() {
   auto* type = static_cast<ArtilleryType*>(objectType);
   if (justCreated == 0) return;
   justCreated = 0;
-  if (timeToImpact == -1.0f) timeToImpact = type->nominalTimeToImpact;
+  if (x87Equal(double(timeToImpact), -1.0)) timeToImpact = type->nominalTimeToImpact;  // 0x64fed7
   sensorTime = 0;
   field24 = 0;
   sensorActive = 0;
   sensorRange = type->nominalSensorRange;
   currentFrame = type->startFrame;
   timeToLaunch = type->nominalTimeToLaunch;
-  if (sensorRange != 0.0f) {
+  if (!x87Equal(double(sensorRange), 0.0)) {  // 0x64ff17
     // FIX (A): no sensor manager (only in tests; the original calls through address 0): no sensor.
     sensor = sensorSystemManager != nullptr ? sensorSystemManager->newSensor() : nullptr;
     if (alignment == -1)
@@ -312,8 +317,8 @@ void Artillery::setJustCreated() {
 
 // MCX.EXE 2.99.7.2601 @ 0x00650750 ?setSensorData@Artillery@@QAEXPAVTeam@@MM@Z (Artillery::setSensorData)
 void Artillery::setSensorData(Team* team, float time, float range) {
-  if (time != -1.0f) sensorTime = time;
-  if (range != -1.0f) sensorRange = range;
+  if (!x87Equal(double(time), -1.0)) sensorTime = time;  // 0x650756
+  if (!x87Equal(double(range), -1.0)) sensorRange = range;  // 0x650772
   // FIX (A): no sensor (the sensors full, or none made): the original wrote through the null one.
   if (sensor == nullptr) return;
   sensor->owner = this;
@@ -335,9 +340,9 @@ int32_t Artillery::recalcBounds(Camera* camera) {
     boundsRight = float(double(int32_t(res) >> 16) + boundsLeft);
     boundsBottom = float(double(int16_t(res)) + boundsTop);
   }
-  if (boundsRight < 0.0f || boundsBottom < 0.0f) return 0;
-  if (float(int16_t(crt_ftol(std::floor(double(camera->width))))) < boundsLeft) return 0;
-  if (float(int16_t(crt_ftol(std::floor(double(camera->height))))) < boundsTop) return 0;
+  if (x87Below(double(boundsRight), 0.0) || x87Below(double(boundsBottom), 0.0)) return 0;  // 0x6506bc, 0x6506cf
+  if (x87Below(double(int16_t(crt_ftol(std::floor(double(camera->width))))), double(boundsLeft))) return 0;  // 0x6506fe
+  if (x87Below(double(int16_t(crt_ftol(std::floor(double(camera->height))))), double(boundsTop))) return 0;  // 0x65072a
   return 1;
 }
 
@@ -355,9 +360,10 @@ void Artillery::render() {
   if (objectType == nullptr) return;
   uint8_t* shape = static_cast<ArtilleryType*>(objectType)->shape;
   if (justCreated != 0) setJustCreated();
-  if (getAlignment() != homeTeam->alignment && !(timeToImpact < 4.0f)) return;
+  if (getAlignment() != homeTeam->alignment && !x87Below(double(timeToImpact), 4.0)) return;  // 0x65087e
   if (shape == nullptr) return;
-  if (!(timeToImpact > 0.0f) && static_cast<ArtilleryType*>(objectType)->nominalSensorTime == 0.0f) return;
+  if (!(timeToImpact > 0.0f) && x87Equal(double(static_cast<ArtilleryType*>(objectType)->nominalSensorTime), 0.0))  // 0x65089d, 0x6508b0
+    return;
   int32_t frame = int32_t(currentFrame);
   if (selected != 0) {
     recalcBounds(eye);
@@ -381,7 +387,8 @@ void Artillery::render() {
 int32_t Artillery::fireExplosions() {
   auto* type = static_cast<ArtilleryType*>(objectType);
   for (int32_t i = 0; i < type->numExplosions; i++) {
-    if (!(type->explosionDelay[i] < std::fabs(timeToImpact)) || explosionsDone == nullptr || explosionsDone[i] != 0)
+    if (!x87Below(double(type->explosionDelay[i]), std::fabs(double(timeToImpact))) ||  // 0x6500b8, 0x6502e5
+        explosionsDone == nullptr || explosionsDone[i] != 0)
       continue;
     const float x = float(double(position.x) + type->explosionOffsetX[i]);
     const float y = float(double(position.y) + type->explosionOffsetY[i]);
@@ -422,19 +429,19 @@ int32_t Artillery::update() {
     field24 = 0;
     if (fireExplosions() != 0) return 0;
   }
-  if (timeToImpact <= 5.0f && soundPlayed == 0 && soundSystem != nullptr && type->nominalDamage > 0.0f) {
+  if (!(timeToImpact > 5.0f) && soundPlayed == 0 && soundSystem != nullptr && type->nominalDamage > 0.0f) {  // 0x6501db
     uint32_t bite = 0;
     const int32_t typeNum = getObjectType()->objTypeNum;
-    if (typeNum >= 0x1fb && typeNum <= 0x1fd && timeToImpact < 4.0f)
+    if (typeNum >= 0x1fb && typeNum <= 0x1fd && x87Below(double(timeToImpact), 4.0))  // 0x650238
       bite = 0x3f;
-    else if (timeToImpact < 2.0f)
+    else if (x87Below(double(timeToImpact), 2.0))  // 0x650260
       bite = 0x3e;
     if (bite != 0) {
       soundPlayed = 1;
       soundSystem->playDigitalSample(bite, 1, this, 0, 0);
     }
   }
-  if (impactDone == 0 && timeToImpact <= 0.0f && type->nominalDamage > 0.0f) {
+  if (impactDone == 0 && !(timeToImpact > 0.0f) && type->nominalDamage > 0.0f) {  // 0x65029f
     if (fireExplosions() != 0) return 0;
     if (commanderLast != 0) {
       RandomNumber(500);
@@ -450,10 +457,10 @@ int32_t Artillery::update() {
     sensorRange = float(range);
     // FIX (A): no sensor (none made): the original called through the null one.
     if (sensor != nullptr) sensor->setRange(float(range * metersPerWorldUnit));
-  } else if (sensorTime <= 0.0f && sensorActive != 0) {
+  } else if (!(sensorTime > 0.0f) && sensorActive != 0) {  // 0x650503
     return 0;
   }
-  if (type->nominalDamage == 0.0f && timeToImpact <= 0.0f && sensorActive == 0) {
+  if (x87Equal(double(type->nominalDamage), 0.0) && !(timeToImpact > 0.0f) && sensorActive == 0) {  // 0x650498, 0x6504af
     if (type->nominalSensorTime > 0.0f) {
       sensorActive = 1;
       sensorTime = type->nominalSensorTime;
@@ -658,7 +665,7 @@ int32_t CameraDrone::update() {
   const float lengthF = float(length);
   double ux;
   float uy, uz;
-  if (length != 0.0) {
+  if (!x87Equal(length, 0.0)) {  // 0x651431
     ux = double(dx) / lengthF;
     uy = float(double(dy) / lengthF);
     uz = float(0.0 / lengthF);
@@ -683,7 +690,7 @@ int32_t CameraDrone::update() {
     position.y = float(-half);
     clamped = true;
   }
-  if (half < position.y) {
+  if (x87Below(half, double(position.y))) {  // 0x6514d1
     position.y = float(half);
     return 0;
   }

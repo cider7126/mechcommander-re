@@ -382,6 +382,8 @@ add_executable(mcgtests
   tests/test_gvhits_bounds.cpp
   tests/test_gvdestroy_bounds.cpp
   tests/test_gvfire_bounds.cpp
+  tests/test_artlry_compares.cpp
+  tests/test_explode_compares.cpp
   tests/test_vfx_font_bounds.cpp
   tests/test_picture_bounds.cpp
   tests/test_shape_bounds.cpp
