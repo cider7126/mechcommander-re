@@ -85,7 +85,10 @@ bool save(const std::string& path, const Settings& s) {
 void frameSize(const Settings& s, int32_t* w, int32_t* h) {
   *w = 640, *h = 480;
   if (s.width <= 0 || s.height <= 0) return;
-  if (int64_t(s.width) * 3 >= int64_t(s.height) * 4)
+  if (s.rows > 480 && int64_t(s.width) * 3 >= int64_t(s.height) * 4) {
+    *h = std::min(s.rows, s.height) & ~1;
+    *w = int32_t((int64_t(s.width) * *h + s.height) / (2 * s.height)) * 2;
+  } else if (int64_t(s.width) * 3 >= int64_t(s.height) * 4)
     *w = int32_t((int64_t(s.width) * 480 + s.height) / (2 * s.height)) * 2;
   else
     *h = int32_t((int64_t(s.height) * 640 + s.width) / (2 * s.width)) * 2;

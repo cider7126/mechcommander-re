@@ -1,8 +1,10 @@
+#include "Terrain/terrain.h"
 #include "frontend/sdl/app.h"
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <cstring>
 #include <filesystem>
@@ -357,10 +359,22 @@ bool wideMovieView(upgrades::widescreen::Shown* movie) {
   return true;
 }
 
+// UPGRADE (widescreen): docs/widescreen-missions.md
+void wideTerrainSizes(int32_t* vertices, uint32_t* tileHeap) {
+  const int32_t w = shell.displayWidth, h = shell.displayHeight;
+  if (upgrades::widescreen::settings().rows <= 480 || h <= 480) return;
+  const double scale = std::max(double(w) / 854.0, double(h) / 480.0);
+  *vertices = std::max(*vertices, int32_t(std::ceil(*vertices * scale)) & ~1);
+  *tileHeap = uint32_t(double(*tileHeap) * std::max(1.0, double(w) * h / (854.0 * 480.0)));
+}
+
 // UPGRADE (widescreen): docs/widescreen.md
 void wideSystemInit() {
   systemInit();
   upgrades::widescreen::frameSize(upgrades::widescreen::settings(), &shell.displayWidth, &shell.displayHeight);
+  // UPGRADE (widescreen): docs/widescreen-missions.md
+  const int64_t more = int64_t(shell.displayWidth) * shell.displayHeight - 640 * 480;
+  if (upgrades::widescreen::settings().rows > 480 && more > 0) guiHeapSize += uint32_t(more * 3);
 }
 
 // FIX (A): docs/fixes.md (AppOptions::mission): the game's own segment start (-mission N: init reads missionName's
@@ -479,6 +493,7 @@ int run_app(const AppOptions& options) {
     }
     upgrades::widescreen::fromDesktop(desktop.width, desktop.height, upgrades::widescreen::settings());
   }
+  upgrades::widescreen::settings().rows = options.frameRows;  // UPGRADE (widescreen): docs/widescreen-missions.md
   if (!loadStringResources(win32::diskPath("MCX.EXE").c_str()))
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
   useSdlDisplay();
@@ -524,6 +539,8 @@ int run_app(const AppOptions& options) {
       upgrades::widescreen::panelScreenView() = widePanelScreen;
       upgrades::widescreen::menuScreenView() = menuPaintingScreen;
       upgrades::widescreen::movieView() = wideMovieView;
+      terrainHooks.sizes = wideTerrainSizes;  // UPGRADE (widescreen): docs/widescreen-missions.md
+      terrainHooks.anySizeWindow = upgrades::widescreen::settings().rows > 480;
     }
     framesToRun = options.frames;
     frameHook = options.eachFrame;
@@ -580,6 +597,8 @@ int run_app(const AppOptions& options) {
   chatHooks.lineShown = nullptr;
   logGenHooks.chatLineShown = nullptr;
   upgrades::widescreen::movieView() = nullptr;
+  terrainHooks.sizes = nullptr;
+  terrainHooks.anySizeWindow = false;
   scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;

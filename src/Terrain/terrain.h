@@ -157,6 +157,8 @@ struct TerrainHooks {
   void (*objectBlocksDestroy)() = terrainObjectBlocksDestroy;  // stands for ObjectBlockManager::destroy 0x0068d120
   void (*objectBlocksUpdateAll)() = terrainObjectBlocksUpdateAll;  // stands for ObjectBlockManager::updateAllObjects 0x0068dc90
   int32_t (*tacticalMapInit)(TacticalMap* map) = nullptr;  // FIX (A): docs/fixes.md (TerrainHooks::tacticalMapInit): the callers' tests only
+  void (*sizes)(int32_t* visibleVerticesPerSide, uint32_t* tileHeapSize) = nullptr;  // UPGRADE (widescreen): docs/widescreen-missions.md (Terrain::init 0x0073b360)
+  bool anySizeWindow = false;  // UPGRADE (widescreen): docs/widescreen-missions.md (makeLists 0x00748200)
 };
 extern TerrainHooks terrainHooks;
 

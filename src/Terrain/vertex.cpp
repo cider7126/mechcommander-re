@@ -287,6 +287,34 @@ int32_t MapBlockManager::update(vector_3d& pos, int32_t window) {
 void MapBlockManager::makeLists(Vertex* vertices, int32_t& numVertices, TerrainBlock* tiles, int32_t& numTiles,
                                 int32_t window) {
   const int32_t vbs = Terrain::verticesBlockSide, bms = Terrain::blocksMapSide;
+  if (terrainHooks.anySizeWindow) {  // UPGRADE (widescreen): docs/widescreen-missions.md
+    const vector_3d& tl = Terrain::mapTopLeft3d100;
+    const TerrainWindow* tw = land->getTerrainWindow(window);
+    const int32_t left = crt_ftol(std::floor((double(tw->topLeft.x) - double(tl.x)) / double(Terrain::metersPerVertex) + 0.5));
+    const int32_t top = crt_ftol(std::floor((double(tl.y) - double(tw->topLeft.y)) / double(Terrain::metersPerVertex) + 0.5));
+    const int32_t side = Terrain::visibleVerticesPerSide, mapSide = bms * vbs;
+    numVertices = 0;
+    Vertex* v = vertices;
+    for (int32_t i = 0; i < side; i++) {
+      for (int32_t j = 0; j < side; j++, v++, numVertices++) {
+        const int32_t row = top + i, col = left + j;
+        const bool onMap = row >= 0 && col >= 0 && row < mapSide && col < mapSide;
+        const int32_t vr = ((row % vbs) + vbs) % vbs, vc = ((col % vbs) + vbs) % vbs;
+        const int32_t b = onMap ? (row / vbs) * bms + col / vbs : bms * bms;
+        PrecompVertex* pv = blockPtr(b);
+        if (pv == nullptr) Fatal(0, " MapBlock Not Cached ");
+        v->pVertex = addressOf(pv + vbs * vr + vc);
+        v->blockNum = int16_t(onMap ? b : -1);
+        v->vertexNum = int16_t(vr * vbs + vc);
+        v->posTile = uint32_t(row) * 0x10000u + (uint32_t(col) & 0xffffu);
+      }
+    }
+    numTiles = 0;
+    Vertex* r = vertices;
+    for (int32_t i = 0; i < side - 1; i++, r += side)
+      for (int32_t j = 0; j < side - 1; j++, tiles++, numTiles++) tiles->init(r + j, r + j + 1, r + j + side + 1, r + j + side);
+    return;
+  }
   float* first = &field34[window * 2];
   int32_t firstCol = int16_t(crt_ftol(std::floor(double(first[0]))));
   int32_t vrow = int16_t(crt_ftol(std::floor(double(first[1]))));

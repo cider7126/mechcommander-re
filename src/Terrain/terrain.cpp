@@ -173,6 +173,7 @@ int32_t Terrain::init(const char* name) {
   if ((result = fit.readIdULong("TerrainTileHeapSize", tileHeapSize)) != 0) return result;
   char tileFileName[80];
   if ((result = fit.readIdString("TerrainTileFile", tileFileName, 0x4f)) != 0) return result;
+  if (terrainHooks.sizes) terrainHooks.sizes(&visibleVerticesPerSide, &tileHeapSize);  // UPGRADE (widescreen): docs/widescreen-missions.md (0x0073b360, after the FIT)
 
   terrainHeap = new UserHeap;
   terrainHeapSize = uint32_t((verticesBlockSide * verticesBlockSide * 8 + 4) * blocksMapSide * blocksMapSide) +

@@ -136,6 +136,18 @@ TEST(widescreen_frame_size) {
   EXPECT(size(1280, 960) == "640x480");
   EXPECT(size(1280, 1024) == "640x512");
   EXPECT(size(0, 0) == "640x480");
+  // MC1-335: docs/widescreen-missions.md
+  const auto rows = [](int32_t w, int32_t h, int32_t r) {
+    int32_t fw = 0, fh = 0;
+    ws::frameSize(ws::Settings{w, h, false, r}, &fw, &fh);
+    return std::to_string(fw) + "x" + std::to_string(fh);
+  };
+  EXPECT(rows(3840, 2160, 1080) == "1920x1080");
+  EXPECT(rows(3840, 2160, 2160) == "3840x2160");
+  EXPECT(rows(3440, 1440, 1440) == "3440x1440");
+  EXPECT(rows(1920, 1080, 2160) == "1920x1080");
+  EXPECT(rows(1920, 1080, 480) == "854x480");
+  EXPECT(rows(1280, 1024, 1024) == "640x512");
 }
 
 // MC1-312: a test run in the original's view sees camera 1 as 640x480 around the same middle, and the camera is back

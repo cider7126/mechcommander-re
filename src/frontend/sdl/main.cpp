@@ -39,6 +39,7 @@ void usage() {
       "  --script FILE          the real start, driven by FILE: lines 'FRAME click X Y', 'FRAME drag X1 Y1 X2 Y2', 'FRAME rclick X Y',\n"
       "                         'FRAME key VK', 'FRAME state', 'FRAME wait WHAT N' (mission, screen, games or players),\n"
       "                         'FRAME shot', 'FRAME win N' (the mission's result N), 'FRAME quit' (debug)\n"
+      "  --frame-rows N         with the upgrade on: a frame N rows high (480 to 2160) at the output's shape (prototype)\n"
       "  --mission NAME         start straight in the mission NAME (mis0101), as logistics' launch does (debug)\n"
       "  --screenshot-every N   with --mission: a screenshot every N steps (debug)\n"
       "  --show-gif NAME        show the game's GIF picture NAME with its colors (debug)\n"
@@ -164,6 +165,15 @@ int main(int argc, char** argv) {
         return 2;
       }
       options.resolution = argv[++i];
+      continue;
+    }
+    if (std::strcmp(a, "--frame-rows") == 0) {
+      const int v = number(argc, argv, i, 480);
+      if (v < 480 || v > 2160) {
+        std::fprintf(stderr, "mcg: --frame-rows takes 480 to 2160 (mcg --help)\n");
+        return 2;
+      }
+      options.frameRows = v;
       continue;
     }
     if (std::strcmp(a, "--mission") == 0) {

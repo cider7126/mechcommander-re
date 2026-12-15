@@ -13,6 +13,7 @@ struct Settings {
   int32_t width = 0;
   int32_t height = 0;
   bool off = false;
+  int32_t rows = 0;  // UPGRADE (widescreen): docs/widescreen-missions.md
 };
 Settings& settings();
 bool enabled();
