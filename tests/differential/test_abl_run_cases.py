@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from original import finish  # noqa: E402
 from test_abl import I32, SIZES, STOPS, U32, Fail, s32  # noqa: E402
-from test_abl_run import MPLAYER, AblRun  # noqa: E402
+from test_abl_run import ABLMODULE_DESTROY, MPLAYER, AblRun  # noqa: E402
 from packfiles import FIT_CLOSE, FIT_CTOR, FIT_OPEN  # noqa: E402
 
 ABLI_CREATE_PARAM_LIST, ABLI_SET_INTEGER_PARAM, ABLI_SET_REAL_PARAM = 0x00624c80, 0x00624ce0, 0x00624d00
@@ -510,6 +510,22 @@ CASES = [
     ('loop_limit_repeat', module('    setmaxloops(4);\n    x = 0;\n    repeat\n        x = x + 1;\n    until (x > 9);\n'),
      [('run', None)], '(type 1)'),
     ('arrays_and_frames', module(ARRAY_BODY + '    return(x);\n', decls=ARRAY_DECLS), [('run', None), ('run', None)], None),
+    # findFunction without the library search (0x006229f1); a module with no static variables (0x00622351)
+    ('find_without_libraries', module('    x = 1;\n'),
+     [('find', 'nothere', 0), ('find', 'nothere', 1), ('find', 'twice', 0), ('run', None)], None),
+    # ABLModule::destroy as the game calls it on a brain's module: the instance found in the registry, found after another, gone, none left
+    ('destroy_instances', module('    x = 1;\n'),
+     [('run', None), ('second', 'Pilot2'), ('destroy', 'first'), ('destroy', 'first'), ('destroy', 'second'), ('destroy', 'second')], None),
+    # an array parameter too big to copy (0x00637a7f); a parameter list too big to allocate (0x00624ca4)
+    ('array_param_too_big', module('    x = f(a);\n', decls='type\n    big = integer[75000];\nvar\n    big a;\n    integer x;\n'
+                                   'function f (big t) : integer;\n    code\n        return(t[0]);\nendfunction;\n'),
+     [('run', None)], 'actual array param'),
+    ('param_list_too_big', module('    x = 1;\n'), [('bigparams', 200000)], 'malloc paramList'),
+    ('no_statics', module('    x = 1;\n    return(x);\n', decls='var\n    integer x;\n'), [('run', None)], None),
+    # integer / and mod: ordinary, by zero, by -1; if with a false condition and an else (0x00637e09)
+    ('divide_and_else', module('    x = 17;\n    y = x / 5;\n    i = x mod 5;\n    y = y + x / (x - x);\n    y = y + x / (x - x - 1);\n'
+                            '    i = i + x mod (x - x - 1);\n    if (y < 100) then\n        x = 1;\n    else\n        x = 2;\n    endif;\n'
+                            '    if (x > 100) then\n        x = 3;\n    endif;\n    return(x + y + i);\n'), [('run', None)], None),
     ('index_high', module(ARRAY_BODY + '    x = a[x - x + 3];\n', decls=ARRAY_DECLS), [('run', None)], '(type 4)'),
     ('index_negative', module(ARRAY_BODY + '    x = a[x - x - 1];\n', decls=ARRAY_DECLS), [('run', None)], '(type 4)'),
     ('index_second', module(ARRAY_BODY + '    r = g[1, 3];\n', decls=ARRAY_DECLS), [('run', None)], '(type 4)'),
@@ -556,7 +572,8 @@ CASES = [
 # The same scripts with the debugger made (ABLi_init's debugMode): every statement, call, store and fetch asks it
 # first, its traces all off.
 DEBUGGED = ('builtins', 'returns_and_labels', 'arrays_and_frames', 'operators', 'empty_bodies', 'library_calls',
-            'module_params', 'function_params', 'enum_loop_and_constants')
+            'module_params', 'function_params', 'enum_loop_and_constants',
+            'no_statics', 'divide_and_else')
 CASES += [('debug_' + name, text, steps, want) for name, text, steps, want in CASES if name in DEBUGGED]
 CASES += [('traced_' + name, text, [('trace', 1, 1, 1)] + steps, want) for name, text, steps, want in CASES
           if name in ('returns_and_labels', 'arrays_and_frames', 'library_calls', 'module_params', 'empty_bodies')]
@@ -596,7 +613,7 @@ class Cases(AblRun):
                        ctypes.POINTER(I32)]
         fn.restype = I32
 
-    def param_list(self, what, values):
+    def param_list(self, what, values, fatal=False):
         """ABLi_createParamList and its setters on both sides; returns the list (the same address on both)."""
         if values is None:
             return 0
@@ -618,11 +635,20 @@ class Cases(AblRun):
                                                            (I32 * n)(*[v if k == 1 else 0 for v, k in zip(values, kinds)]),
                                                            (ctypes.c_float * n)(*[v if k == 2 else 0 for v, k in
                                                                                   zip(values, kinds)]), port))
+        if kind and fatal:
+            return kind
         if kind:
             raise Fail(f'{what}: the parameters: {STOPS[kind]}')
         self.check(f'{what}: the parameter list', result[0], port[0])
         self.compare(f'{what}: the parameters')
         return result[0]
+
+    def destroy(self, what, module):
+        """ABLModule::destroy on a module instance, both sides."""
+        kind, _ = self.both(f'{what}: destroy', lambda: self.call(ABLMODULE_DESTROY, ecx=module),
+                            lambda: self.probe.probe_abl_destroy(module))
+        self.compare(f'{what}: destroyed')
+        return kind
 
     def book(self, what, module):
         """ABLi_getModule on ids on both sides of the registry (below 0, valid, the count, past it), the parameter
@@ -762,6 +788,40 @@ class Cases(AblRun):
         return result[0]
 
 
+# Sources the compiler refuses (each ends at a syntax error's Fatal, the same text on both sides): ABLi_preProcess's
+# recovery branches (a header with no ";" before a statement or a declaration, a statement with no ";" after it).
+BAD_SOURCES = [
+    ('header_no_semicolon_statement', 'module Cases : integer\nx = 1;\ncode\nendmodule.\n', '(type 20)'),
+    ('header_no_semicolon_declaration', 'module Cases : integer\nvar\n    integer x;\ncode\nendmodule.\n', '(type 20)'),
+    ('statement_no_semicolon', module('    x = 1\n    y = 2;\n'), '(type '),
+    ('statement_then_endif', module('    x = 1\n    endif;\n'), '(type '),
+    ('statement_then_paren', module('    x = 1 )\n'), '(type '),
+    ('statement_no_semicolon_if', module('    x = 1\n    if (x > 0) then\n        y = 2;\n    endif;\n'), '(type '),
+    ('stray_after_period', module('    x = 1;\n') + 'x\n', '(type 66)'),
+]
+
+
+# A function that calls itself without end, the frame's shape varying so each push (an integer, a real, a byte, an
+# address) is the one that crosses the stack's 0xa000 bytes (0x00623330 and the three after it).
+def deep_module(extra, order):
+    locals_ = ''.join(f'        integer k{i};\n' for i in range(extra)) + ''.join(f'        {t} z{i};\n' for i, t in enumerate(order))
+    decls = ('var\n    integer x;\nfunction deep (integer n) : integer;\n    var\n' + locals_ +
+             '    code\n        return(deep(n + 1) + 1);\nendfunction;\n')
+    return module('    x = deep(1);\n', decls=decls)
+
+
+DEEP = [(f'deep {extra} {order}', deep_module(extra, order)) for extra in range(100, 112)
+        for order in (('real', 'boolean'), ('boolean', 'char', 'real'))]
+
+
+# A stack heap with room for everything but the module's file name, then but its list of source files (0x006246f9, 0x006247cb).
+EDGE_MODULE = module('    x = f(a);\n', decls='type\n    triple = integer[3];\nvar\n    triple a;\n    integer x;\n'
+                     'function f (triple t) : integer;\n    code\n        return(t[0]);\nendfunction;\n')
+EDGE_HEAPS = ((33380, 'module filen'), (33398, 'sourceFiles'))
+
+EDGE_LIBRARY_HEAPS = ((33430, 'module sizeS'), (33450, 'staticData'), (33536, 'librariesUse'))
+
+
 def main():
     t = Cases()
     steps_run = static_results = brains_loaded = alarm_calls = 0
@@ -832,6 +892,12 @@ def main():
                         if kind or not function:
                             raise Fail(f'{what}: no function {step[2]}')
                     t.find_symbol(what, module, step[1], function, step[3])
+                elif step[0] == 'bigparams':
+                    kind = t.param_list(what, [None] * step[1], fatal=True)
+                elif step[0] == 'destroy':
+                    kind = t.destroy(what, module if step[1] == 'first' else second)
+                elif step[0] == 'find':
+                    kind, _ = t.find_function(what, module, step[1], step[2])
                 elif step[0] == 'run':
                     kind, _ = t.execute(what, module, params=t.param_list(what, step[1]))
                     steps_run += 1
@@ -852,6 +918,53 @@ def main():
                 t.after_stop()
             else:
                 t.close()
+        for name, source, want in BAD_SOURCES:
+            t.sizes, t.debug_mode = SIZES, 0
+            (t.folder / f'{name}.abl').write_text(source)
+            if t.init():
+                raise Fail(f'{name}: init stopped')
+            result, kind = t.preprocess(f'{name}.abl')
+            if not kind or want not in t.last_stop:
+                raise Fail(f'{name}: ended {STOPS[kind]} ({t.last_stop.strip()!r}), not {want!r}')
+            t.after_stop()
+        for label, source in DEEP:
+            t.sizes, t.debug_mode = starved(3, 50000), 0
+            (t.folder / 'deep.abl').write_text(source)
+            if t.init():
+                raise Fail(f'{label}: init stopped')
+            result, kind = t.preprocess('deep.abl')
+            if not kind:
+                kind = t.start_module(label, result, 'Scenario', 1)
+            if not kind:
+                kind, _ = t.execute(label, t.last_module())
+            if not kind:
+                raise Fail(f'{label}: ran to its end')
+            t.after_stop()
+        for heap, want in EDGE_HEAPS:
+            t.sizes, t.debug_mode = starved(1, heap), 0
+            (t.folder / 'edge.abl').write_text(EDGE_MODULE)
+            if t.init():
+                raise Fail(f'{heap}: init stopped')
+            result, kind = t.preprocess('edge.abl')
+            if not kind or want not in t.last_stop:
+                raise Fail(f'stack heap {heap}: ended {STOPS[kind]} ({t.last_stop.strip()!r}), not {want!r}')
+            t.after_stop()
+        for heap, want in EDGE_LIBRARY_HEAPS:
+            t.sizes, t.debug_mode = starved(1, heap), 0
+            (t.folder / 'edge.abl').write_text(dict((n, text) for n, text, _, _ in CASES)['library_calls'])
+            if t.init():
+                raise Fail(f'{heap}: init stopped')
+            kind = 0
+            for file, library in LIBS['library_calls']:
+                (t.folder / file).write_text(library)
+                result, kind = t.preprocess(file, library=True)
+                if kind:
+                    break
+            if not kind:
+                result, kind = t.preprocess('edge.abl')
+            if not kind or want not in t.last_stop:
+                raise Fail(f'stack heap {heap}: ended {STOPS[kind]} ({t.last_stop.strip()!r}), not {want!r}')
+            t.after_stop()
         stops = set()
         for label, sizes in SWEEPS:
             if os.environ.get('ABL_VERBOSE'):

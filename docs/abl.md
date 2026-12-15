@@ -894,7 +894,7 @@ unit, are `abl_pilots_orders_with_no_pilot` and `abl_pilots_orders_with_no_vehic
   a different order, shows. After every run: the result, the return value, the records, every ABL global and the
   three heaps byte for byte. The game's state (the clock, the time limit, the pilots' statuses, the tick count)
   changes from tick to tick.
-- `tests/differential/test_abl_run_cases.py` (`diff_abl_run_cases`): 56 hand-written scripts for what the disc's
+- `tests/differential/test_abl_run_cases.py` (`diff_abl_run_cases`): 64 hand-written scripts for what the disc's
   don't reach: every one of ABL's own built-ins, the comparisons (each kept as a bit in a string, since only the
   end of a run is compared), the NaN and infinity texts, statics set from outside, module and function
   arguments, a network server's messages, the loop limit, the runtime errors, `fatal`, `assert` and the clashing
@@ -908,7 +908,13 @@ unit, are `abl_pilots_orders_with_no_pilot` and `abl_pilots_orders_with_no_vehic
   bookkeeping calls on no list, `ABLi_close` twice and `ABLi_preProcess` with no counts, each script again with
   the debugger made (`debugMode`: every statement, call, store and fetch asks it first, and what it prints is
   compared) and with the module's trace, entry and exit on, and 362 starts with a heap or table too small for what
-  `ABLi_init`, the registries and a compile ask of it (14 different Fatals).
+  `ABLi_init`, the registries and a compile ask of it (14 different Fatals). MC1-402 settled the last 75 of those
+  branches (each row in `docs/recheck.tsv` now has a case or its reason): a module with no statics, `findFunction`
+  without the library search, `ABLModule::destroy` on several instances, an `if` with an empty or a true branch and
+  an `else`, sources the compiler refuses (a header or a statement missing its `;`), a function that calls itself
+  without end under a 50,000-byte stack so each kind of push crosses the 0xa000 limit, an array parameter and a
+  parameter list too big to allocate, and stack heaps sized to fail just at a module's file name, its source file
+  list, its library list, its statics and a library's.
 - `tests/differential/test_abl_debugger.py` (`diff_abl_debugger`): the debugger's watch and breakpoint lists, eight
   sessions of 300 random operations on each side (adding, removing, the stores and reads turned on and off, lines
   -1 to 9 on lists of a few entries, so they fill), the result and the lists and their variables compared after

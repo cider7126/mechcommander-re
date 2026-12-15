@@ -34,6 +34,7 @@ from test_abl import (I32, LIBRARIES, MISSION_PATH, STOPS, U32, WARRIOR_PATH, Ab
                       s32)
 
 ABLMODULE_EXECUTE, ABLMODULE_EXECUTE_CHILD, ABLMODULE_FIND_FUNCTION = 0x006224d0, 0x006226f0, 0x006229c0
+ABLMODULE_DESTROY = 0x00622cb0
 GET_CODE_TOKEN, EXEC_EXPRESSION, POP, PUSH_INTEGER = 0x00623310, 0x0062ec80, 0x00623300, 0x00623330
 CODE_TOKEN, NUM_MODULE_INSTANCES, MODULE_INSTANCES = 0x007c3e28, 0x007c3df4, 0x007c3de8
 TYPES = {1: 0x007d6ab0, 2: 0x007d6b1c, 3: 0x007d6b18}  # IntegerTypePtr, RealTypePtr, BooleanTypePtr
@@ -196,6 +197,7 @@ SIGNATURES = {
     'probe_abl_find_symbol': ([U32, ctypes.c_char_p, U32, ctypes.c_int, ctypes.POINTER(U32)], ctypes.c_int),
     'probe_abl_set_static': ([U32, ctypes.c_int, ctypes.c_char_p, I32, ctypes.POINTER(U32), ctypes.POINTER(I32)],
                              ctypes.c_int),
+    'probe_abl_destroy': ([U32], ctypes.c_int),
     'probe_abl_find_function': ([U32, ctypes.c_char_p, ctypes.c_int, ctypes.POINTER(U32)], ctypes.c_int),
 }
 
@@ -448,7 +450,7 @@ class AblRun(Abl):
         self.compare(f'{what}: after')
         return kind, calls
 
-    def find_function(self, what, module, name):
+    def find_function(self, what, module, name, search=1):
         o, p = self.o, self.probe
         raw = name.encode('latin-1') + b'\0'
         oname = o.alloc(len(raw) + 0x10)
@@ -456,8 +458,8 @@ class AblRun(Abl):
         pname = ctypes.create_string_buffer(raw, len(raw))
         result, port = [], (U32 * 1)()
         kind, _ = self.both(f'{what}: findFunction({name})',
-                            lambda: result.append(self.call(ABLMODULE_FIND_FUNCTION, ecx=module, args=(oname, 1))),
-                            lambda: p.probe_abl_find_function(module, pname, 1, port))
+                            lambda: result.append(self.call(ABLMODULE_FIND_FUNCTION, ecx=module, args=(oname, search))),
+                            lambda: p.probe_abl_find_function(module, pname, search, port))
         if kind:
             return kind, 0
         self.check(f'{what}: findFunction({name})', result[0], port[0])

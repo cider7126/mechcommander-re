@@ -550,6 +550,11 @@ PROBE int probe_abl_find_function(uint32_t module, char* name, int searchLibrari
   return stopping([&] { out[0] = ABLModule::at(module)->findFunction(name, searchLibraries); });
 }
 
+// ABLModule::destroy on a module instance (the game's pilot->destroy, scenario.cpp).
+PROBE int probe_abl_destroy(uint32_t module) {
+  return stopping([&] { ABLModule::at(module)->destroy(); });
+}
+
 // ===== The debugger's lists (MC1-55, test_abl_debugger.py).
 
 // A heap's malloc (0 the symbol table's, 1 the stack's), and ABL memory written and read.
