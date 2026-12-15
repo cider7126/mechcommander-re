@@ -2446,123 +2446,123 @@ Object	Light::update	0x006748e0	105	yes		debug+ghidra+symbols	Light[6]		0	0	test
 Object	Light::render	0x00674950	67	yes		debug+ghidra+symbols	Light[7]		0	0	test_effects				MC1-374
 Object	Light::destroy	0x006749a0	32	yes		debug+ghidra+symbols	Light[2]		1	1		test_effects			MC1-374
 Object	Light::init	0x006749c0	248	yes		debug+ghidra+symbols	Light[0]		0	0					MC1-374
-Object	loadMechGameSystem	0x00674ac0	741	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-368
-Object	BattleMechType::init	0x00674db0	160	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more		MC1-368
-Object	BattleMechType::init	0x00674e50	1224	yes		debug+ghidra+symbols	BattleMechType[0]		0	0			test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more		MC1-368
+Object	loadMechGameSystem	0x00674ac0	741	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		ca6ee13 MC1-368	MC1-368
+Object	BattleMechType::init	0x00674db0	160	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more	ca6ee13 MC1-368	MC1-368
+Object	BattleMechType::init	0x00674e50	1224	yes		debug+ghidra+symbols	BattleMechType[0]		0	0			test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more	ca6ee13 MC1-368	MC1-368
 object	MechDynamicsType::getDynamicsTypeClass	0x00675320	6	yes		debug+ghidra+symbols	MechDynamicsType[3]		0	0			test_hook_wiring, test_shots_bounds	b60eccc MC1-367	MC1-367
-Object	BattleMechType::destroy	0x00675330	76	yes		debug+ghidra+symbols	BattleMechType[2]		1	1			test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more		MC1-368
-Object	BattleMechType::handleCollision	0x00675380	3012	yes		debug+ghidra+symbols	BattleMechType[4]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMechType::handleDestruction	0x00675f80	287	yes		debug+ghidra+symbols	BattleMechType[5]		0	0			test_mechhits_bounds		MC1-368
-Object	BattleMechType::loadHotSpots	0x006760a0	1912	yes		debug+ghidra+symbols			1	1					MC1-368
-Object	BattleMechType::createInstance	0x00676820	145	yes		debug+ghidra+symbols	BattleMechType[3]		0	0					MC1-368
+Object	BattleMechType::destroy	0x00675330	76	yes		debug+ghidra+symbols	BattleMechType[2]		1	1			test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 2 more	ca6ee13 MC1-368	MC1-368
+Object	BattleMechType::handleCollision	0x00675380	3012	yes		debug+ghidra+symbols	BattleMechType[4]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMechType::handleDestruction	0x00675f80	287	yes		debug+ghidra+symbols	BattleMechType[5]		0	0			test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMechType::loadHotSpots	0x006760a0	1912	yes		debug+ghidra+symbols			1	1				ca6ee13 MC1-368	MC1-368
+Object	BattleMechType::createInstance	0x00676820	145	yes		debug+ghidra+symbols	BattleMechType[3]		0	0				ca6ee13 MC1-368	MC1-368
 object	BattleMech::isCrippled	0x006768c0	23	yes		debug+ghidra+symbols	BattleMech[45]		0	0	test_mechs			b60eccc MC1-367	MC1-367
 object	BattleMech::getWeaponHeat	0x006768e0	48	yes		debug+ghidra+symbols	BattleMech[220]		0	0	test_mechs			b60eccc MC1-367	MC1-367
 object	BattleMech::relViewFacingTo	0x00676910	39	yes		debug+ghidra+symbols	BattleMech[59]		0	0	test_mechhits			b60eccc MC1-367	MC1-367
 object	BattleMech::canMove	0x00676940	15	yes		debug+ghidra+symbols	BattleMech[206]		0	0	test_mechs		test_gvmove_bounds	b60eccc MC1-367	MC1-367
 object	BattleMech::canJump	0x00676950	15	yes		debug+ghidra+symbols	BattleMech[207]		0	0	test_mechs		test_iface_bounds	b60eccc MC1-367	MC1-367
 object	BattleMech::getIfaceName	0x00676960	7	yes		debug+ghidra+symbols	BattleMech[218]		0	0	test_mechs		test_iface_bounds	b60eccc MC1-367	MC1-367
-(object only) Mech.obj	BattleMech::`vector_deleting_destructor'	0x00676970	101	yes		debug+ghidra+symbols	BattleMech[3]		0	0	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more		MC1-368
-Object	BattleMech::handleStaticCollision	0x006769e0	355	yes		debug+ghidra+symbols	BattleMech[16]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::init	0x00676b60	267	yes		debug+ghidra+symbols	BattleMech[1]		1	1	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more		MC1-368
-Object	BattleMech::init	0x00676c70	467	yes		debug+ghidra+symbols	BattleMech[0]		0	0	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more		MC1-368
+(object only) Mech.obj	BattleMech::`vector_deleting_destructor'	0x00676970	101	yes		debug+ghidra+symbols	BattleMech[3]		0	0	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleStaticCollision	0x006769e0	355	yes		debug+ghidra+symbols	BattleMech[16]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::init	0x00676b60	267	yes		debug+ghidra+symbols	BattleMech[1]		1	1	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::init	0x00676c70	467	yes		debug+ghidra+symbols	BattleMech[0]		0	0	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more	ca6ee13 MC1-368	MC1-368
 sprite	MechActor::getAppearanceType	0x00676e50	4	yes		debug+ghidra+symbols	MechActor[5]		0	0					MC1-385
 sprite	MechActor::getFrameNumber	0x00676e60	4	yes		debug+ghidra+symbols	MechActor[11]		0	0					MC1-385
-(object only) Mech.obj	MechActor::`vector_deleting_destructor'	0x00676e70	57	yes		debug+ghidra+symbols	MechActor[2]		0	0	test_appearance_render				MC1-368
-Object	BattleMech::setControl	0x00676eb0	474	yes		debug+ghidra+symbols	BattleMech[24]		0	0	test_mechs				MC1-368
+(object only) Mech.obj	MechActor::`vector_deleting_destructor'	0x00676e70	57	yes		debug+ghidra+symbols	MechActor[2]		0	0	test_appearance_render			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::setControl	0x00676eb0	474	yes		debug+ghidra+symbols	BattleMech[24]		0	0	test_mechs			ca6ee13 MC1-368	MC1-368
 object	MechControlData::getControlDataClass	0x00677090	6	yes		debug+ghidra+symbols	MechControlData[4]		0	0				b60eccc MC1-367	MC1-367
 object	MechAIControl::getControlClass	0x006770a0	6	yes		debug+ghidra+symbols	MechAIControl[3]		0	0				b60eccc MC1-367	MC1-367
 object	MechNetControl::getControlClass	0x006770b0	6	yes		debug+ghidra+symbols	MechNetControl[3]		0	0				b60eccc MC1-367	MC1-367
-Object	BattleMech::init	0x006770c0	4368	yes		debug+ghidra+symbols	BattleMech[18]		0	0	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more		MC1-368
-Object	BattleMech::init	0x00678220	5	yes		debug+ghidra+symbols	BattleMech[219]		0	0	test_mechs		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more		MC1-368
-Object	BattleMech::write	0x00678230	753	yes		debug+ghidra+symbols	BattleMech[53]		0	0	test_mechs		test_mechs_bounds		MC1-368
-Object	BattleMech::calcCV	0x00678530	115	yes		debug+ghidra+symbols	BattleMech[154]		0	0	test_mechs				MC1-368
-Object	BattleMech::calcLegStatus	0x006785b0	124	yes		debug+ghidra+symbols			5	5	test_refit, test_refit_direct				MC1-368
-Object	BattleMech::calcTorsoStatus	0x00678630	42	yes		debug+ghidra+symbols			5	5	test_refit, test_refit_direct				MC1-368
-Object	BattleMech::pilotingCheck	0x00678660	448	yes		debug+ghidra+symbols	BattleMech[123]		0	0	test_mechhits		test_mechhits_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::canPowerUp	0x00678820	6	yes		debug+ghidra+symbols	BattleMech[205]		0	0	test_mechs				MC1-368
-Object	BattleMech::destroy	0x00678830	63	yes		debug+ghidra+symbols	BattleMech[2]		1	1	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more		MC1-368
-Object	BattleMech::mineCheck	0x00678870	995	yes		debug+ghidra+symbols	BattleMech[140]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::updateJump	0x00678c60	524	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::pivotTo	0x00678e70	1620	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::getSpeedState	0x006794d0	20	yes		debug+ghidra+symbols	BattleMech[117]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::updateMoveStateGoal	0x006794f0	511	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::updateMovePath	0x006796f0	1809	yes		debug+ghidra+symbols			1	1	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::setNextMovePath	0x00679e10	76	yes		debug+ghidra+symbols			1	1	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::updateTorso	0x00679e60	299	yes		debug+ghidra+symbols			3	3	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::setControlSettings	0x00679f90	499	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::updateMovement	0x0067a190	687	yes		debug+ghidra+symbols	BattleMech[141]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::netUpdateMovePath	0x0067a440	1351	yes		debug+ghidra+symbols			1	1	test_mechnet		test_gvnet_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::netUpdateMovement	0x0067a990	934	yes		debug+ghidra+symbols	BattleMech[221]		0	0	test_mechnet		test_gvnet_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::getPositionFromHS	0x0067ad50	499	yes		debug+ghidra+symbols	BattleMech[10]		0	0	test_mechs		test_mechmove_bounds, test_mechs_bounds		MC1-368
+Object	BattleMech::init	0x006770c0	4368	yes		debug+ghidra+symbols	BattleMech[18]		0	0	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::init	0x00678220	5	yes		debug+ghidra+symbols	BattleMech[219]		0	0	test_mechs		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	b60eccc MC1-368	MC1-368
+Object	BattleMech::write	0x00678230	753	yes		debug+ghidra+symbols	BattleMech[53]		0	0	test_mechs		test_mechs_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcCV	0x00678530	115	yes		debug+ghidra+symbols	BattleMech[154]		0	0	test_mechs			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcLegStatus	0x006785b0	124	yes		debug+ghidra+symbols			5	5	test_refit, test_refit_direct			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcTorsoStatus	0x00678630	42	yes		debug+ghidra+symbols			5	5	test_refit, test_refit_direct			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::pilotingCheck	0x00678660	448	yes		debug+ghidra+symbols	BattleMech[123]		0	0	test_mechhits		test_mechhits_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::canPowerUp	0x00678820	6	yes		debug+ghidra+symbols	BattleMech[205]		0	0	test_mechs			b60eccc MC1-368	MC1-368
+Object	BattleMech::destroy	0x00678830	63	yes		debug+ghidra+symbols	BattleMech[2]		1	1	test_mechs		test_mechfire_bounds, test_mechhits_bounds, test_mechmove_bounds and 3 more	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::mineCheck	0x00678870	995	yes		debug+ghidra+symbols	BattleMech[140]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::updateJump	0x00678c60	524	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::pivotTo	0x00678e70	1620	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getSpeedState	0x006794d0	20	yes		debug+ghidra+symbols	BattleMech[117]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::updateMoveStateGoal	0x006794f0	511	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::updateMovePath	0x006796f0	1809	yes		debug+ghidra+symbols			1	1	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::setNextMovePath	0x00679e10	76	yes		debug+ghidra+symbols			1	1	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::updateTorso	0x00679e60	299	yes		debug+ghidra+symbols			3	3	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::setControlSettings	0x00679f90	499	yes		debug+ghidra+symbols			2	2	test_mechmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::updateMovement	0x0067a190	687	yes		debug+ghidra+symbols	BattleMech[141]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::netUpdateMovePath	0x0067a440	1351	yes		debug+ghidra+symbols			1	1	test_mechnet		test_gvnet_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::netUpdateMovement	0x0067a990	934	yes		debug+ghidra+symbols	BattleMech[221]		0	0	test_mechnet		test_gvnet_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getPositionFromHS	0x0067ad50	499	yes		debug+ghidra+symbols	BattleMech[10]		0	0	test_mechs		test_mechmove_bounds, test_mechs_bounds	ca6ee13 MC1-368	MC1-368
 lib	frame_of_ref::my_acos	0x0067af50	61	yes		debug+ghidra+symbols			4	4	test_mechs				MC1-384
 (object only) Mech.obj	thunk_FUN_0067afa0	0x0067af90	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-Object	FUN_0067afa0	0x0067afa0	13	yes		debug+ghidra+symbols			1	1		test_mechmove, test_mechs, test_mechupdate and 1 more			MC1-368
+Object	FUN_0067afa0	0x0067afa0	13	yes		debug+ghidra+symbols			1	1		test_mechmove, test_mechs, test_mechupdate and 1 more		ca6ee13 MC1-368	MC1-368
 (object only) Mech.obj	thunk_FUN_0067afc0	0x0067afb0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-Object	FUN_0067afc0	0x0067afc0	13	yes		debug+ghidra+symbols			1	1		test_mechmove, test_mechs, test_mechupdate and 1 more			MC1-368
-Object	BattleMech::onScreen	0x0067afd0	361	yes		debug+ghidra+symbols	BattleMech[19]		0	0	test_mechrender		test_mechmove_bounds, test_mechrender_bounds		MC1-368
-Object	BattleMech::createJumpFX	0x0067b140	98	yes		debug+ghidra+symbols			1	1	test_mechmove, test_mechrender		test_mechmove_bounds		MC1-368
-Object	BattleMech::endJumpFX	0x0067b1b0	73	yes		debug+ghidra+symbols			1	1	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::getJumpPosition	0x0067b200	480	yes		debug+ghidra+symbols			1	1	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::crashAvoidanceSystem	0x0067b3e0	915	yes		debug+ghidra+symbols	BattleMech[138]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::update	0x0067b780	7908	yes		debug+ghidra+symbols	BattleMech[6]		0	0	test_mechupdate		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more		MC1-368
+Object	FUN_0067afc0	0x0067afc0	13	yes		debug+ghidra+symbols			1	1		test_mechmove, test_mechs, test_mechupdate and 1 more		ca6ee13 MC1-368	MC1-368
+Object	BattleMech::onScreen	0x0067afd0	361	yes		debug+ghidra+symbols	BattleMech[19]		0	0	test_mechrender		test_mechmove_bounds, test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::createJumpFX	0x0067b140	98	yes		debug+ghidra+symbols			1	1	test_mechmove, test_mechrender		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::endJumpFX	0x0067b1b0	73	yes		debug+ghidra+symbols			1	1	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getJumpPosition	0x0067b200	480	yes		debug+ghidra+symbols			1	1	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::crashAvoidanceSystem	0x0067b3e0	915	yes		debug+ghidra+symbols	BattleMech[138]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::update	0x0067b780	7908	yes		debug+ghidra+symbols	BattleMech[6]		0	0	test_mechupdate		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more	ca6ee13 MC1-368	MC1-368
 lib	frame_of_ref::operator=	0x0067d670	64	yes		debug+ghidra+symbols			4	4		drawing, test_mechupdate, test_trains			MC1-384
-Object	BattleMech::render	0x0067d6b0	3070	yes		debug+ghidra+symbols	BattleMech[7]		0	0	test_mechrender		test_mechrender_bounds		MC1-368
-Object	BattleMech::relFacingTo	0x0067e2b0	138	yes		debug+ghidra+symbols	BattleMech[58]		0	0	test_mechfire, test_mechmove, test_mechrender				MC1-368
-Object	BattleMech::getBodyState	0x0067e360	20	yes		debug+ghidra+symbols	BattleMech[156]		0	0	test_mechmove		test_mechfire_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::isWeaponReady	0x0067e380	69	yes		debug+ghidra+symbols	BattleMech[179]		0	0	test_mechfire		test_mechfire_bounds		MC1-368
-Object	BattleMech::calcAttackChance	0x0067e3d0	118	yes		debug+ghidra+symbols	BattleMech[192]		0	0	test_mechfire		test_mechfire_bounds		MC1-368
-Object	BattleMech::calcHitLocation	0x0067e450	297	yes		debug+ghidra+symbols	BattleMech[20]		0	0	test_mechfire		test_mechfire_bounds		MC1-368
-Object	BattleMech::transferHitLocation	0x0067e580	51	yes		debug+ghidra+symbols			1	1	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::startJump	0x0067e5c0	46	yes		debug+ghidra+symbols			0	0	test_mechmove				MC1-368
-Object	BattleMech::isJumping	0x0067e5f0	46	yes		debug+ghidra+symbols	BattleMech[209]		0	0	test_mechmove				MC1-368
-Object	BattleMech::getJumpRange	0x0067e620	104	yes		debug+ghidra+symbols	BattleMech[208]		0	0	test_mechmove				MC1-368
-Object	BattleMech::handleFall	0x0067e690	5	yes		debug+ghidra+symbols	BattleMech[223]		0	0		test_appearance_render, test_elemmove			MC1-368
-Object	BattleMech::handleEjection	0x0067e6a0	339	yes		debug+ghidra+symbols	BattleMech[216]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::hitInventoryItem	0x0067e800	1198	yes		debug+ghidra+symbols	BattleMech[194]		0	0	test_mechhits		test_mechhits_bounds, test_mechs_bounds		MC1-368
-Object	BattleMech::destroyBodyLocation	0x0067ed10	367	yes		debug+ghidra+symbols	BattleMech[198]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::calcCriticalHit	0x0067ee80	499	yes		debug+ghidra+symbols	BattleMech[199]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::handleCriticalHit	0x0067f080	69	yes		debug+ghidra+symbols	BattleMech[222]		0	0	test_mechhits		test_mechhits_bounds, test_mechmove_bounds		MC1-368
-Object	BattleMech::updateCriticalHitChunks	0x0067f0d0	127	yes		debug+ghidra+symbols	BattleMech[146]		0	0	test_mechnet		test_mechmove_bounds		MC1-368
-Object	BattleMech::buildStatusChunk	0x0067f150	640	yes		debug+ghidra+symbols	BattleMech[149]		0	0	test_mechnet		test_mechmove_bounds		MC1-368
-Object	BattleMech::handleStatusChunk	0x0067f430	266	yes		debug+ghidra+symbols	BattleMech[150]		0	0	test_mechnet				MC1-368
-Object	BattleMech::buildMoveChunk	0x0067f540	428	yes		debug+ghidra+symbols	BattleMech[152]		0	0	test_mechnet				MC1-368
-Object	BattleMech::handleMoveChunk	0x0067f6f0	282	yes		debug+ghidra+symbols	BattleMech[153]		0	0	test_mechnet		test_mechmove_bounds		MC1-368
-Object	BattleMech::injureBodyLocation	0x0067f810	228	yes		debug+ghidra+symbols	BattleMech[200]		0	0	test_mechhits				MC1-368
-Object	BattleMech::weaponLocked	0x0067f900	62	yes		debug+ghidra+symbols	BattleMech[164]		0	0	test_mechhits				MC1-368
-Object	BattleMech::handleWeaponHit	0x0067f940	1418	yes		debug+ghidra+symbols	BattleMech[23]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::fireWeapon	0x0067ff00	6757	yes		debug+ghidra+symbols	BattleMech[202]		0	0	test_mechfire		test_mechfire_bounds, test_warrior_bounds		MC1-368
-Object	BattleMech::handleWeaponFire	0x00681970	3580	yes		debug+ghidra+symbols	BattleMech[203]		0	0	test_mechfire		test_mechfire_bounds		MC1-368
-Object	BattleMech::calcMaxSpeed	0x00682770	65	yes		debug+ghidra+symbols	BattleMech[211]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::calcSlowSpeed	0x006827c0	45	yes		debug+ghidra+symbols	BattleMech[212]		0	0	test_mechmove				MC1-368
-Object	BattleMech::calcModerateSpeed	0x006827f0	45	yes		debug+ghidra+symbols	BattleMech[213]		0	0	test_mechmove				MC1-368
-Object	BattleMech::calcSpriteSpeed	0x00682820	284	yes		debug+ghidra+symbols	BattleMech[214]		0	0	test_mechmove		test_mechmove_bounds		MC1-368
-Object	BattleMech::openStatusWindow	0x00682940	154	yes		debug+ghidra+symbols	BattleMech[60]		0	0			test_mechrender_bounds		MC1-368
+Object	BattleMech::render	0x0067d6b0	3070	yes		debug+ghidra+symbols	BattleMech[7]		0	0	test_mechrender		test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::relFacingTo	0x0067e2b0	138	yes		debug+ghidra+symbols	BattleMech[58]		0	0	test_mechfire, test_mechmove, test_mechrender			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getBodyState	0x0067e360	20	yes		debug+ghidra+symbols	BattleMech[156]		0	0	test_mechmove		test_mechfire_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::isWeaponReady	0x0067e380	69	yes		debug+ghidra+symbols	BattleMech[179]		0	0	test_mechfire		test_mechfire_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcAttackChance	0x0067e3d0	118	yes		debug+ghidra+symbols	BattleMech[192]		0	0	test_mechfire		test_mechfire_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcHitLocation	0x0067e450	297	yes		debug+ghidra+symbols	BattleMech[20]		0	0	test_mechfire		test_mechfire_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::transferHitLocation	0x0067e580	51	yes		debug+ghidra+symbols			1	1	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::startJump	0x0067e5c0	46	yes		debug+ghidra+symbols			0	0	test_mechmove			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::isJumping	0x0067e5f0	46	yes		debug+ghidra+symbols	BattleMech[209]		0	0	test_mechmove			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getJumpRange	0x0067e620	104	yes		debug+ghidra+symbols	BattleMech[208]		0	0	test_mechmove			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleFall	0x0067e690	5	yes		debug+ghidra+symbols	BattleMech[223]		0	0		test_appearance_render, test_elemmove		b60eccc MC1-368	MC1-368
+Object	BattleMech::handleEjection	0x0067e6a0	339	yes		debug+ghidra+symbols	BattleMech[216]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::hitInventoryItem	0x0067e800	1198	yes		debug+ghidra+symbols	BattleMech[194]		0	0	test_mechhits		test_mechhits_bounds, test_mechs_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::destroyBodyLocation	0x0067ed10	367	yes		debug+ghidra+symbols	BattleMech[198]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcCriticalHit	0x0067ee80	499	yes		debug+ghidra+symbols	BattleMech[199]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleCriticalHit	0x0067f080	69	yes		debug+ghidra+symbols	BattleMech[222]		0	0	test_mechhits		test_mechhits_bounds, test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::updateCriticalHitChunks	0x0067f0d0	127	yes		debug+ghidra+symbols	BattleMech[146]		0	0	test_mechnet		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::buildStatusChunk	0x0067f150	640	yes		debug+ghidra+symbols	BattleMech[149]		0	0	test_mechnet		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleStatusChunk	0x0067f430	266	yes		debug+ghidra+symbols	BattleMech[150]		0	0	test_mechnet			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::buildMoveChunk	0x0067f540	428	yes		debug+ghidra+symbols	BattleMech[152]		0	0	test_mechnet			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleMoveChunk	0x0067f6f0	282	yes		debug+ghidra+symbols	BattleMech[153]		0	0	test_mechnet		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::injureBodyLocation	0x0067f810	228	yes		debug+ghidra+symbols	BattleMech[200]		0	0	test_mechhits			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::weaponLocked	0x0067f900	62	yes		debug+ghidra+symbols	BattleMech[164]		0	0	test_mechhits			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleWeaponHit	0x0067f940	1418	yes		debug+ghidra+symbols	BattleMech[23]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::fireWeapon	0x0067ff00	6757	yes		debug+ghidra+symbols	BattleMech[202]		0	0	test_mechfire		test_mechfire_bounds, test_warrior_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::handleWeaponFire	0x00681970	3580	yes		debug+ghidra+symbols	BattleMech[203]		0	0	test_mechfire		test_mechfire_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcMaxSpeed	0x00682770	65	yes		debug+ghidra+symbols	BattleMech[211]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcSlowSpeed	0x006827c0	45	yes		debug+ghidra+symbols	BattleMech[212]		0	0	test_mechmove			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcModerateSpeed	0x006827f0	45	yes		debug+ghidra+symbols	BattleMech[213]		0	0	test_mechmove			ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcSpriteSpeed	0x00682820	284	yes		debug+ghidra+symbols	BattleMech[214]		0	0	test_mechmove		test_mechmove_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::openStatusWindow	0x00682940	154	yes		debug+ghidra+symbols	BattleMech[60]		0	0			test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
 object	MechStatusWindow::getMech	0x006829e0	7	yes		debug+ghidra+symbols	MechStatusWindow[77]		0	0			test_mechrender_bounds	b60eccc MC1-367	MC1-367
-(object only) Mech.obj	MechStatusWindow::`vector_deleting_destructor'	0x006829f0	46	yes		debug+ghidra+symbols	MechStatusWindow[0]		0	0					MC1-368
-Object	BattleMech::closeStatusWindow	0x00682a20	43	yes		debug+ghidra+symbols	BattleMech[61]		0	0	test_mechrender		test_mechrender_bounds, test_mechs_bounds, test_warrior_bounds		MC1-368
-Object	BattleMech::getVitalInfo	0x00682a50	42	yes		debug+ghidra+symbols	BattleMech[115]		0	0	test_mechrender		test_mechrender_bounds		MC1-368
-Object	BattleMech::isCaptureable	0x00682a80	49	yes		debug+ghidra+symbols	BattleMech[72]		0	0	test_refit		test_warrior_bounds		MC1-368
-Object	BattleMech::calcMaxTargetDamage	0x00682ac0	262	yes		debug+ghidra+symbols	BattleMech[224]		0	0	test_mechs		test_mechs_bounds		MC1-368
-Object	BattleMech::calcExpectedTargetDamage	0x00682bd0	574	yes		debug+ghidra+symbols	BattleMech[225]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::isWeaponWorking	0x00682e10	58	yes		debug+ghidra+symbols	BattleMech[180]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::getTotalEffectiveness	0x00682e50	417	yes		debug+ghidra+symbols	BattleMech[157]		0	0	test_mechhits		test_mechhits_bounds		MC1-368
-Object	BattleMech::damageLoadedComponents	0x00683000	105	yes		debug+ghidra+symbols			1	1	test_mechs		test_mechs_bounds		MC1-368
-Object	MechStatusWindow::init	0x00683070	76	yes		debug+ghidra+symbols			1	1			test_mechrender_bounds		MC1-368
-Object	MechStatusWindow::handleEvent	0x006830c0	43	yes		debug+ghidra+symbols	MechStatusWindow[21]		0	0			test_mechrender_bounds		MC1-368
-Object	MechStatusWindow::resize	0x006830f0	20	yes		debug+ghidra+symbols	MechStatusWindow[8]		0	0			test_mechrender_bounds		MC1-368
-Object	MechStatusWindow::display	0x00683110	1549	yes		debug+ghidra+symbols	MechStatusWindow[50]		0	0	test_mechrender		test_mechrender_bounds		MC1-368
-Object	MechStatusWindow::draw	0x00683720	127	yes		debug+ghidra+symbols	MechStatusWindow[16]		0	0	test_mechrender		test_mechrender_bounds		MC1-368
-Object	MechControlData::init	0x006837a0	5	yes		debug+ghidra+symbols	MechControlData[0]		0	0			test_mechmove_bounds		MC1-368
-Object	MechControlData::destroy	0x006837b0	1	yes		debug+ghidra+symbols	MechControlData[1]		0	0			test_mechmove_bounds		MC1-368
-Object	MechControlData::reset	0x006837c0	45	yes		debug+ghidra+symbols	MechControlData[2]		0	0					MC1-368
-Object	MechControlData::brake	0x006837f0	14	yes		debug+ghidra+symbols	MechControlData[3]		0	0					MC1-368
-Object	MechDynamicsType::destroy	0x00683800	1	yes		debug+ghidra+symbols	MechDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-368
-Object	MechDynamicsType::init	0x00683810	256	yes		debug+ghidra+symbols	MechDynamicsType[0]		0	0			test_mechmove_bounds, test_mechs_bounds		MC1-368
-Object	MechDynamicsType::createInstance	0x00683910	35	yes		debug+ghidra+symbols	MechDynamicsType[2]		0	0					MC1-368
+(object only) Mech.obj	MechStatusWindow::`vector_deleting_destructor'	0x006829f0	46	yes		debug+ghidra+symbols	MechStatusWindow[0]		0	0				ca6ee13 MC1-368	MC1-368
+Object	BattleMech::closeStatusWindow	0x00682a20	43	yes		debug+ghidra+symbols	BattleMech[61]		0	0	test_mechrender		test_mechrender_bounds, test_mechs_bounds, test_warrior_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getVitalInfo	0x00682a50	42	yes		debug+ghidra+symbols	BattleMech[115]		0	0	test_mechrender		test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::isCaptureable	0x00682a80	49	yes		debug+ghidra+symbols	BattleMech[72]		0	0	test_refit		test_warrior_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcMaxTargetDamage	0x00682ac0	262	yes		debug+ghidra+symbols	BattleMech[224]		0	0	test_mechs		test_mechs_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::calcExpectedTargetDamage	0x00682bd0	574	yes		debug+ghidra+symbols	BattleMech[225]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::isWeaponWorking	0x00682e10	58	yes		debug+ghidra+symbols	BattleMech[180]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::getTotalEffectiveness	0x00682e50	417	yes		debug+ghidra+symbols	BattleMech[157]		0	0	test_mechhits		test_mechhits_bounds	ca6ee13 MC1-368	MC1-368
+Object	BattleMech::damageLoadedComponents	0x00683000	105	yes		debug+ghidra+symbols			1	1	test_mechs		test_mechs_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechStatusWindow::init	0x00683070	76	yes		debug+ghidra+symbols			1	1			test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechStatusWindow::handleEvent	0x006830c0	43	yes		debug+ghidra+symbols	MechStatusWindow[21]		0	0			test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechStatusWindow::resize	0x006830f0	20	yes		debug+ghidra+symbols	MechStatusWindow[8]		0	0			test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechStatusWindow::display	0x00683110	1549	yes		debug+ghidra+symbols	MechStatusWindow[50]		0	0	test_mechrender		test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechStatusWindow::draw	0x00683720	127	yes		debug+ghidra+symbols	MechStatusWindow[16]		0	0	test_mechrender		test_mechrender_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechControlData::init	0x006837a0	5	yes		debug+ghidra+symbols	MechControlData[0]		0	0			test_mechmove_bounds	b60eccc MC1-368	MC1-368
+Object	MechControlData::destroy	0x006837b0	1	yes		debug+ghidra+symbols	MechControlData[1]		0	0			test_mechmove_bounds	b60eccc MC1-368	MC1-368
+Object	MechControlData::reset	0x006837c0	45	yes		debug+ghidra+symbols	MechControlData[2]		0	0				ca6ee13 MC1-368	MC1-368
+Object	MechControlData::brake	0x006837f0	14	yes		debug+ghidra+symbols	MechControlData[3]		0	0				ca6ee13 MC1-368	MC1-368
+Object	MechDynamicsType::destroy	0x00683800	1	yes		debug+ghidra+symbols	MechDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	b60eccc MC1-368	MC1-368
+Object	MechDynamicsType::init	0x00683810	256	yes		debug+ghidra+symbols	MechDynamicsType[0]		0	0			test_mechmove_bounds, test_mechs_bounds	ca6ee13 MC1-368	MC1-368
+Object	MechDynamicsType::createInstance	0x00683910	35	yes		debug+ghidra+symbols	MechDynamicsType[2]		0	0				ca6ee13 MC1-368	MC1-368
 object	MechDynamics::getDynamicsClass	0x00683940	6	yes		debug+ghidra+symbols	MechDynamics[4]		0	0				b60eccc MC1-367	MC1-367
-Object	MechDynamics::destroy	0x00683950	1	yes		debug+ghidra+symbols	MechDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-368
-Object	MechDynamics::init	0x00683960	20	yes		debug+ghidra+symbols	MechDynamics[0]		0	0					MC1-368
-Object	MechDynamics::update	0x00683980	994	yes		debug+ghidra+symbols	MechDynamics[2]		0	0					MC1-368
+Object	MechDynamics::destroy	0x00683950	1	yes		debug+ghidra+symbols	MechDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	b60eccc MC1-368	MC1-368
+Object	MechDynamics::init	0x00683960	20	yes		debug+ghidra+symbols	MechDynamics[0]		0	0				ca6ee13 MC1-368	MC1-368
+Object	MechDynamics::update	0x00683980	994	yes		debug+ghidra+symbols	MechDynamics[2]		0	0				ca6ee13 MC1-368	MC1-368
 (object only) MOVER.OBJ	FUN_00683d70	0x00683d70	10	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
 Object	FUN_00683d80	0x00683d80	82	yes		debug+ghidra+symbols			1	1			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	b60eccc MC1-367	MC1-367
 (object only) MOVER.OBJ	FUN_00683de0	0x00683de0	12	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols		MechDynamics::update (ported)	1	1					

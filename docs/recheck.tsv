@@ -572,3 +572,102 @@ address	commit	story	found
 0x006848a0	b60eccc	MC1-367	ok: read against the decompile; diff_wchunk compares the dump's text; FIX (A) no first chunk
 0x00661ee0	b60eccc	MC1-367	ok: read against the decompile; diff_wchunk compares the dump's text; FIX (A) no first chunk
 0x00663550	b60eccc	MC1-367	ok: read against the decompile; diff_wchunk compares the dump's text
+0x00678220	b60eccc	MC1-368	ok: returns 0, as the original
+0x00678820	b60eccc	MC1-368	ok: returns 1, as the original
+0x0067e690	b60eccc	MC1-368	ok: returns 0, as the original
+0x006837a0	b60eccc	MC1-368	ok: returns 0, as the original
+0x006837b0	b60eccc	MC1-368	ok: empty, as the original
+0x00683800	b60eccc	MC1-368	ok: empty, as the original
+0x00683950	b60eccc	MC1-368	ok: empty, as the original
+0x00678630	ca6ee13	MC1-368	ok: read against the instructions
+0x006794d0	ca6ee13	MC1-368	ok: read against the instructions
+0x0067afa0	ca6ee13	MC1-368	ok: read against the instructions
+0x0067afc0	ca6ee13	MC1-368	ok: read against the instructions
+0x0067e360	ca6ee13	MC1-368	ok: read against the instructions
+0x0067e5c0	ca6ee13	MC1-368	ok: read against the instructions
+0x0067e5f0	ca6ee13	MC1-368	ok: read against the instructions
+0x006827c0	ca6ee13	MC1-368	ok: read against the instructions
+0x006827f0	ca6ee13	MC1-368	ok: read against the instructions
+0x006829f0	ca6ee13	MC1-368	ok: read against the instructions
+0x00682a20	ca6ee13	MC1-368	ok: read against the instructions
+0x00682a50	ca6ee13	MC1-368	ok: read against the instructions
+0x00682a80	ca6ee13	MC1-368	ok: read against the instructions
+0x006830c0	ca6ee13	MC1-368	ok: read against the instructions
+0x006830f0	ca6ee13	MC1-368	ok: read against the instructions
+0x006837c0	ca6ee13	MC1-368	ok: read against the instructions
+0x006837f0	ca6ee13	MC1-368	ok: read against the instructions
+0x00683910	ca6ee13	MC1-368	ok: read against the instructions
+0x00683960	ca6ee13	MC1-368	ok: read against the instructions
+0x00675330	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00676970	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00676e70	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00678830	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00679e10	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067b140	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067b1b0	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067e380	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067e580	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067e620	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067f080	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x0067f900	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00682770	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00682e10	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00683000	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00683070	ca6ee13	MC1-368	ok: read against the instructions (compares' NaN senses, the tables' indexing; guards FIX (A) with rows)
+0x00678530	ca6ee13	MC1-368	ok: the chassis BR (fild) plus each counted item's CV, ftol
+0x0067e3d0	ca6ee13	MC1-368	ok: the weapon range, the rank-by-class modifier (FIX (A) past the table), then Mover's
+0x006785b0	ca6ee13	MC1-368	ok: both legs, one leg, the message's repeat quirk; FIX (A) no body or pilot
+0x0067e2b0	ca6ee13	MC1-368	ok: the torso and arm offsets by location, the wrap's NaN sense
+0x0067f0d0	ca6ee13	MC1-368	ok: each byte's location and space through the virtual handleCriticalHit; FIX (A) past the chunks
+0x00683720	ca6ee13	MC1-368	ok: the title from the mech's alignment and names, then aTitleWindow::draw
+0x00676820	ca6ee13	MC1-368	ok: the base inits in the original's order, the type's init, the next id
+0x00682940	ca6ee13	MC1-368	ok: init, back color 0, draw, added to the screen window, the pilot's window +0x1e; FIX (A) guards
+0x00674db0	ca6ee13	MC1-368	ok: every store matches (typeinit), the crash defaults from their globals
+0x0067f810	ca6ee13	MC1-368	ok: the four compares' NaN senses (0x67f839 C0, 0x67f854, 0x67f872, 0x67f88d 0x41), the ratio unrounded, the status and critical calls
+0x00683810	ca6ee13	MC1-368	ok: the reads in order, the 720 floor, the pivot fallback
+0x00682ac0	ca6ee13	MC1-368	ok: clusters, the damage product, 0x682b95's sense, the total kept unrounded
+0x0067f430	ca6ee13	MC1-368	ok: the chunk's clear, the target's part by kind, the last-target skip, the ejection once; FIX (A) roster and object list
+0x00676b60	ca6ee13	MC1-368	ok: every store's value (the body cleared, -100 at 0x8b0, -1 at 0x8c4)
+0x0067f6f0	ca6ee13	MC1-368	ok: the chunk, the step walk back (0x67f7e3: 0x41, the distance rounded first); FIX (A) no pilot or path
+0x00682820	ca6ee13	MC1-368	ok: the five compares' senses (0x682861 C3, 0x682883, 0x6828a8, 0x6828d7 C0, 0x682921), the speeds rounded to floats
+0x00675f80	ca6ee13	MC1-368	ok: the point, sensor, edge exit, alarm, the body's destruction by its signed count, the side flags; FIX (A) rows
+0x0067e450	ca6ee13	MC1-368	ok: the six side compares' NaN senses (0x67e4ae to 0x67e4fe), the actor states, the location roll; FIX (A) source and actor
+0x00679e60	ca6ee13	MC1-368	ok: the wraps and dead band (0x679eed, 0x679f02, 0x679f15, 0x679f22), the rate clamp (0x679f46, 0x679f56); FIX (A) pilot and orders
+0x0067e6a0	ca6ee13	MC1-368	ok: the ejection's order, the chute's hot spot and far point, the side flags; FIX (A) home team
+0x006769e0	ca6ee13	MC1-368	ok: jets or speed (0x676a4f: 0x41), the block's list, the kinds' vertex test; FIX (A)/(bug) rows
+0x0067afd0	ca6ee13	MC1-368	ok: both projections' operations and roundings (the y unrounded to its store), the bounds call; FIX (A) list and terrain
+0x0067ed10	ca6ee13	MC1-368	ok: the spaces hit, the torso's three compares (0x67edd2, 0x67ede5, 0x67edf8: 0x41), the arm and side chains; FIX (A) pilot
+0x00682e50	ca6ee13	MC1-368	ok: the armor ratios, the arms rounded to a float, the product in the asm's order, the wounds' floor and clamp; FIX (A) pilot
+0x00678660	ca6ee13	MC1-368	ok: the roll's adds (0x6786be/0x6786d1: C3), the health's signed compare, the skill compare (C0), the points' unrounded sum; FIX (A) pilot
+0x0067f540	ca6ee13	MC1-368	ok: build, pack, the check copy, the empty rebuild on an unpack error, the Fatal on a mismatch
+0x00676c70	ca6ee13	MC1-368	ok: the type's fields, dynamics, the actor and its type check, the smoke and jets cleared; FIX (A) rows
+0x00676eb0	ca6ee13	MC1-368	ok: the three controls, the data type check, the control data
+0x0067b200	ca6ee13	MC1-368	ok: the jet clamp, the point, the facing's sign (0x67b29a C0), the 45s (C3), the rotation and lift; FIX (A) rows
+0x00679f90	ca6ee13	MC1-368	ok: the jump cases (0x67a07b: 0x41, a NaN distance no new jump), the gesture and throttle; test_mechmove; FIX (A) rows
+0x0067ad50	ca6ee13	MC1-368	ok: the hot spot's table and frame, the facing's sign (C0), the 45s (C3); test_mechs; FIX (A) rows
+0x0067ee80	ca6ee13	MC1-368	ok: the roll's tiers, the space walk by size, the asserts; test_mechhits
+0x006794f0	ca6ee13	MC1-368	ok: the four yaw compares' stack and NaN senses (0x679647, 0x67965e, 0x679695, 0x6796a0); test_mechmove; FIX (A) rows
+0x00678c60	ca6ee13	MC1-368	ok: the pivot dead band (0x678d3c/49/56), the yaw clamps (0x678d7f 0x41, 0x678d98 C0), the 8 m test (0x41); test_mechmove
+0x00682bd0	ca6ee13	MC1-368	ok: the range test (0x682c97 C0), the clusters, the positive sum (0x41)
+0x00683980	ca6ee13	MC1-368	ok: the four rates' product orders, the torso and arm clamps' 15 compares and NaN senses, the turn's roundings (turnMoverFrame)
+0x00674ac0	ca6ee13	MC1-368	ok: the blocks and keys in order (MaxHeavyMech read twice, as the original); TargetMoveModifierTable read in place, not through the original's local (differs only on a read error, fatal at scninit)
+0x00674e50	ca6ee13	MC1-368	ok: the blocks and keys in order, the type byte, the dynamics, MovementSystem (CrashYieldTime takes the last long, as 0x6752de); FIX (A) name, alignment
+0x006760a0	ca6ee13	MC1-368	ok: the four files, Info, the weapons, the table and its size check, each gesture's packets, the jump data; FIX (A) frames list
+0x0067f150	ca6ee13	MC1-368	ok: the state map, the target's kinds and parts, the check copy; test_mechnet; FIX (A) actor
+0x0067a190	ca6ee13	MC1-368	ok: the power gestures and results, the 0x67a31c test (0x41); test_mechmove; FIX (A) rows
+0x00678230	ca6ee13	MC1-368	ok: the fields in write order, the body's spaces, the armor block, the items; test_mechs; FIX (A) rows
+0x0067b3e0	ca6ee13	MC1-368	ok: the wait (0x67b42f) and yield (0x67b69d) tests (0x41), the path locks, the gates, the brake; test_mechmove; FIX (A) rows
+0x0067a990	ca6ee13	MC1-368	ok: the arrival test (0x67aa23 C0), the gestures, the 0x67ac8b test (0x41); test_mechnet; FIX (A) rows
+0x00678870	ca6ee13	MC1-368	ok: the tile bits by side, the mine, the 3x3 levels and clamps, the pause and radio; test_mechmove; FIX (A) tile
+0x0067e800	ca6ee13	MC1-368	ok: the armor tests per location (0x67e8b5..0x67e917: 0x41, case 1 a[8] at +0x40), the messages, the disable, the case; test_mechhits
+0x0067a440	ca6ee13	MC1-368	ok: the margin (C0), the facing band (0x67a657 C0, 0x67a667 0x41), the throttle clamps, the reverse turn (0x67a7d8 C0, 0x67a826/0x67a84f 0x41); test_mechnet; FIX (A) rows
+0x0067f940	ca6ee13	MC1-368	ok: the damage test (0x41), the front/rear tests (0x67fa3a..0x67fa6f, NaN rear), armor, structure (C0) and rear plates (0x41), the alarms; test_mechhits
+0x00683110	ca6ee13	MC1-368	ok: the lines (mechStatusLines), the ready time (0x683554: 0x41, its 80-bit difference stored as a double); test_mechrender
+0x00678e70	ca6ee13	MC1-368	ok: the bands (0x67901d C0, 0x67902d 0x41; 0x679204 0x41, 0x679218 C0), the side byte set from the target's sign (0x67908f, 0x679243), the turns, the rate clamps, mode 5's arc, the resume tests; test_mechmove
+0x006796f0	ca6ee13	MC1-368	ok: hustling (0x679781 C0), the escort's distances (C0), the wait and yield tests, the margin, the facing band, the clamps, the reverse (0x679c74 C0); test_mechmove; FIX (A) rows
+0x00675380	ca6ee13	MC1-368	ok: the free-time tests (C0, NaN not free), both jump windows (C0, field8b0 reset first), the ram and side rules, the bounce (0x41), the tonnage (C0) and deflection (0x41); test_mechhits; FIX (A) pilots
+0x0067d6b0	ca6ee13	MC1-368	ok: the tonnage sizes (0x41), the blip timer (unrounded sum compared, 0x67dba3), the path and order markers' projections; test_mechrender; FIX (A) rows
+0x00681970	ca6ee13	MC1-368	ok: the hit and miss paths, the anti-missile ammo, the damage round asserts (0x681bf3, 0x682358: C3), the sight-range loop (0x6826d5, 0x682721: 0x41 in markShotSeen); test_mechfire; FIX (A) rows
+0x006770c0	ca6ee13	MC1-368	ok: the blocks and keys in order and their defaults, the inventory, ranges and ammo, the locations' spaces, the structure state (0x677cb5 C3, 0x677cca 0x41), the sensors and actuators; test_mechs; FIX (A) rows
+0x0067ff00	ca6ee13	MC1-368	ok: the ready and sight gates, the drone's 2 s (0x67ffae 0x41), the moving penalty (0x68025e 0x41), the rolls, the missile and streak paths, the round asserts (C3), the sight loop; test_mechfire; FIX (A) rows
+0x0067b780	ca6ee13	MC1-368	ok: the smoke and destruction timers (0x67d273, 0x67d4d8, 0x67d520: C0), the sight mark (0x67b855 C0), the selection timer (0x67b8d1 C3, 0x67b8e4 0x41), the warp (0x41), the arms' four throwArm copies (normalize C3, 45s C3, signs C0), the footprints; test_mechupdate; FIX (A) rows
