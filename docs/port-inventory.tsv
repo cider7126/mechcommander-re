@@ -785,194 +785,194 @@ abl	closeSourceFile	0x006266f0	152	yes		debug+ghidra+symbols			2	2		test_abl, te
 abl	printLine	0x00626790	97	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
 abl	initPageHeader	0x00626800	89	yes		debug+ghidra+symbols			0	0					MC1-377
 abl	printPageHeader	0x00626860	36	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
-abl	stdReturn	0x00626890	95	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdPrint	0x006268f0	99	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdConcat	0x00626960	169	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdAbs	0x00626a10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdRound	0x00626a70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdTrunc	0x00626ad0	90	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdSqrt	0x00626b30	90	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdRandom	0x00626b90	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdGetModHandle	0x00626bf0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdGetModName	0x00626c10	22	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdSetModName	0x00626c30	81	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdSetMaxLoops	0x00626c90	76	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdFatal	0x00626ce0	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdAssert	0x00626d70	177	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	stdHandle	0x00626e30	25	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbSetMode	0x00626e50	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetUpdateTime	0x00626ea0	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetId	0x00626ef0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetTime	0x00626f10	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetTimeLeft	0x00626f30	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetTarget	0x00626f50	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetTarget	0x00626fb0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetContacts	0x00627030	183	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetEnemyCount	0x006270f0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetWeapons	0x00627150	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetWeaponShots	0x006271e0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetWeaponRanges	0x00627240	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetMemoryInteger	0x006272d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetMemoryReal	0x00627330	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetAlarmTriggers	0x00627390	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbStartFieldScan	0x006273f0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbStartVehicleScan	0x00627450	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbStartContactScan	0x00627470	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbStartMovePath	0x006274d0	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetMoveGoal	0x00627580	124	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetMemoryInteger	0x00627600	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetMemoryReal	0x00627680	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetChallenger	0x00627700	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetFireRanges	0x00627760	81	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetAttackers	0x006277c0	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetAttackerInfo	0x00627850	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetTimeWithoutOrders	0x006278b0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetChallenger	0x006278d0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSelectUnit	0x00627950	82	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbSelectObject	0x006279b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSelectWarrior	0x00627a10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetWarriorStatus	0x00627a70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSelectContact	0x00627ad0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbIsContact	0x00627b50	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetContactStatus	0x00627c00	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetContactId	0x00627c60	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetContactRelativePosition	0x00627c80	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetPotentialContact	0x00627d00	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetGuardObjective	0x00627d80	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetGuardPoint	0x00627de0	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetGuardRadii	0x00627e40	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetGuardObjective	0x00627ed0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetGuardPoint	0x00627ef0	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetGuardRadii	0x00627f50	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetGuardDistanceTo	0x00627fd0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbHasMoveGoal	0x00628030	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbHasMovePath	0x00628050	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSortWeapons	0x00628070	171	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbTimeToImpact	0x00628120	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbFireWeapon	0x006281a0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetObjectPosition	0x00628200	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetMoveOrder	0x00628290	25	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbGetAttackOrder	0x006282b0	25	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbGetVisualRange	0x006282d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetTacOrder	0x00628330	183	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetLastTacOrder	0x006283f0	183	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetUnitMates	0x006284b0	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetOrderMode	0x00628540	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbWait	0x006285a0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbMoveToPoint	0x00628620	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbMoveToObject	0x006286b0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbMoveToContact	0x00628730	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbOrderPowerUp	0x00628790	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbOrderPowerDown	0x006287b0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbOrderFormation	0x006287d0	82	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbGetFormation	0x00628830	82	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbUseSpeed	0x00628890	82	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbOrderAttackObject	0x006288f0	258	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbOrderAttackContact	0x00628a00	215	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbAttackThreat	0x00628ae0	301	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbOpenFire	0x00628c10	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbUseFireRange	0x00628c30	82	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbUseFireOdds	0x00628c90	82	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbDamageObject	0x00628cf0	344	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetAttackRadius	0x00628e50	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbOrderTest	0x00628eb0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlaySmacker	0x00628f10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectChangeSides	0x00628f70	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbDistanceToObject	0x00628ff0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbDistanceToPosition	0x00629070	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectSuicide	0x00629100	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectCreate	0x00629150	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectExists	0x006291b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectStatus	0x00629210	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectStatusCount	0x00629270	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectVisible	0x00629300	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectSide	0x00629380	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectCommander	0x006293e0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjectClass	0x00629440	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbInArea	0x006294a0	226	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetTimer	0x00629590	133	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbChkTimer	0x00629620	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbEndTimer	0x00629680	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetObjectiveTimer	0x006296d0	133	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbCheckObjectiveTimer	0x00629760	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetObjectiveStatus	0x006297c0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbCheckObjectiveStatus	0x00629840	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetObjectiveType	0x006298a0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbCheckObjectiveType	0x00629920	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlayDigitalMusic	0x00629980	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbStopMusic	0x006299e0	43	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlaySoundEffect	0x00629a10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlayVideo	0x00629a70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbFileExists	0x00629ad0	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlaySpeech	0x00629b30	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlayBetty	0x00629bb0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetRadio	0x00629c10	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetObjActive	0x00629c90	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjWithdraw	0x00629d10	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjInWithdraw	0x00629d30	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbObjTypeId	0x00629d90	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbTerrainObjectId	0x00629df0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbVehicleId	0x00629e70	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetWeaponAmmo	0x00629ef0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetSensors	0x00629f70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetBRValue	0x00629fd0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetBRValue	0x0062a030	113	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	hbGetArmor	0x0062a0b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetMaxArmor	0x0062a110	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetPilotId	0x0062a170	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetPilotWounds	0x0062a1d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetPilotWounds	0x0062a230	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetObjActive	0x0062a2b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetObjDamage	0x0062a310	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetObjDmgPts	0x0062a370	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetObjMaxDmg	0x0062a3d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetObjDamage	0x0062a430	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetObjectivePos	0x0062a4b0	227	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetGlobalValue	0x0062a5a0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetGlobalValue	0x0062a600	121	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetSensorRange	0x0062a680	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetTonnage	0x0062a700	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetExplDmg	0x0062a780	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetExplRad	0x0062a800	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetSalvage	0x0062a880	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetSalvageStatus	0x0062a930	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetAnimation	0x0062a9b0	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbPlayWave	0x0062aa50	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetRevealed	0x0062aad0	179	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetSalvage	0x0062ab90	229	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbRefit	0x0062ac80	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbCaptureObject	0x0062ad00	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetCaptured	0x0062ad80	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetCaptureable	0x0062add0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbIsCaptured	0x0062ae50	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbIsCapturable	0x0062aeb0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbWasEverCapturable	0x0062af10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetBuildingName	0x0062af70	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbCallStrike	0x0062aff0	289	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbCallStrikeEx	0x0062b120	332	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbLoadElementals	0x0062b270	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbDeployElementals	0x0062b2c0	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbAddPrisoner	0x0062b310	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetTrainSpeed	0x0062b390	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbLockGateOpen	0x0062b410	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbLockGateClosed	0x0062b460	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbReleaseGateLock	0x0062b4b0	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbIsGateOpen	0x0062b500	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetRelPosPoint	0x0062b560	267	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetUnitStatus	0x0062b670	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetRelPosObject	0x0062b6d0	257	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbRepair	0x0062b7e0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetFixed	0x0062b860	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetRepairState	0x0062b910	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbIsTeamTargeting	0x0062b970	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSendMessage	0x0062ba20	119	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetMessage	0x0062baa0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetHomeTeam	0x0062bb00	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbGetStrikes	0x0062bb20	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbSetStrikes	0x0062bba0	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbAddStrikes	0x0062bc40	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	hbIsServer	0x0062bce0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
-abl	standardRoutineCall	0x0062bd00	1362	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-376
+abl	stdReturn	0x00626890	95	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdPrint	0x006268f0	99	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdConcat	0x00626960	169	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdAbs	0x00626a10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdRound	0x00626a70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdTrunc	0x00626ad0	90	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdSqrt	0x00626b30	90	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdRandom	0x00626b90	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdGetModHandle	0x00626bf0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdGetModName	0x00626c10	22	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdSetModName	0x00626c30	81	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdSetMaxLoops	0x00626c90	76	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdFatal	0x00626ce0	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdAssert	0x00626d70	177	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	stdHandle	0x00626e30	25	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbSetMode	0x00626e50	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetUpdateTime	0x00626ea0	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetId	0x00626ef0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetTime	0x00626f10	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetTimeLeft	0x00626f30	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetTarget	0x00626f50	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetTarget	0x00626fb0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetContacts	0x00627030	183	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetEnemyCount	0x006270f0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetWeapons	0x00627150	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetWeaponShots	0x006271e0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetWeaponRanges	0x00627240	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetMemoryInteger	0x006272d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetMemoryReal	0x00627330	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetAlarmTriggers	0x00627390	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbStartFieldScan	0x006273f0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbStartVehicleScan	0x00627450	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbStartContactScan	0x00627470	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbStartMovePath	0x006274d0	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetMoveGoal	0x00627580	124	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetMemoryInteger	0x00627600	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetMemoryReal	0x00627680	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetChallenger	0x00627700	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetFireRanges	0x00627760	81	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetAttackers	0x006277c0	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetAttackerInfo	0x00627850	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetTimeWithoutOrders	0x006278b0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetChallenger	0x006278d0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSelectUnit	0x00627950	82	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbSelectObject	0x006279b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSelectWarrior	0x00627a10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetWarriorStatus	0x00627a70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSelectContact	0x00627ad0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbIsContact	0x00627b50	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetContactStatus	0x00627c00	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetContactId	0x00627c60	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetContactRelativePosition	0x00627c80	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetPotentialContact	0x00627d00	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetGuardObjective	0x00627d80	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetGuardPoint	0x00627de0	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetGuardRadii	0x00627e40	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetGuardObjective	0x00627ed0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetGuardPoint	0x00627ef0	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetGuardRadii	0x00627f50	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetGuardDistanceTo	0x00627fd0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbHasMoveGoal	0x00628030	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbHasMovePath	0x00628050	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSortWeapons	0x00628070	171	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbTimeToImpact	0x00628120	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbFireWeapon	0x006281a0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetObjectPosition	0x00628200	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetMoveOrder	0x00628290	25	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbGetAttackOrder	0x006282b0	25	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbGetVisualRange	0x006282d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetTacOrder	0x00628330	183	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetLastTacOrder	0x006283f0	183	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetUnitMates	0x006284b0	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetOrderMode	0x00628540	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbWait	0x006285a0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbMoveToPoint	0x00628620	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbMoveToObject	0x006286b0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbMoveToContact	0x00628730	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbOrderPowerUp	0x00628790	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbOrderPowerDown	0x006287b0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbOrderFormation	0x006287d0	82	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbGetFormation	0x00628830	82	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbUseSpeed	0x00628890	82	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbOrderAttackObject	0x006288f0	258	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbOrderAttackContact	0x00628a00	215	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbAttackThreat	0x00628ae0	301	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbOpenFire	0x00628c10	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbUseFireRange	0x00628c30	82	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbUseFireOdds	0x00628c90	82	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbDamageObject	0x00628cf0	344	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetAttackRadius	0x00628e50	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbOrderTest	0x00628eb0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlaySmacker	0x00628f10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectChangeSides	0x00628f70	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbDistanceToObject	0x00628ff0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbDistanceToPosition	0x00629070	136	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectSuicide	0x00629100	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectCreate	0x00629150	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectExists	0x006291b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectStatus	0x00629210	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectStatusCount	0x00629270	130	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectVisible	0x00629300	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectSide	0x00629380	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectCommander	0x006293e0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjectClass	0x00629440	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbInArea	0x006294a0	226	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetTimer	0x00629590	133	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbChkTimer	0x00629620	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbEndTimer	0x00629680	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetObjectiveTimer	0x006296d0	133	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbCheckObjectiveTimer	0x00629760	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetObjectiveStatus	0x006297c0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbCheckObjectiveStatus	0x00629840	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetObjectiveType	0x006298a0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbCheckObjectiveType	0x00629920	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlayDigitalMusic	0x00629980	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbStopMusic	0x006299e0	43	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlaySoundEffect	0x00629a10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlayVideo	0x00629a70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbFileExists	0x00629ad0	93	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlaySpeech	0x00629b30	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlayBetty	0x00629bb0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetRadio	0x00629c10	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetObjActive	0x00629c90	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjWithdraw	0x00629d10	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjInWithdraw	0x00629d30	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbObjTypeId	0x00629d90	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbTerrainObjectId	0x00629df0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbVehicleId	0x00629e70	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetWeaponAmmo	0x00629ef0	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetSensors	0x00629f70	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetBRValue	0x00629fd0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetBRValue	0x0062a030	113	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	hbGetArmor	0x0062a0b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetMaxArmor	0x0062a110	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetPilotId	0x0062a170	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetPilotWounds	0x0062a1d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetPilotWounds	0x0062a230	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetObjActive	0x0062a2b0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetObjDamage	0x0062a310	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetObjDmgPts	0x0062a370	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetObjMaxDmg	0x0062a3d0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetObjDamage	0x0062a430	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetObjectivePos	0x0062a4b0	227	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetGlobalValue	0x0062a5a0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetGlobalValue	0x0062a600	121	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetSensorRange	0x0062a680	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetTonnage	0x0062a700	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetExplDmg	0x0062a780	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetExplRad	0x0062a800	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetSalvage	0x0062a880	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetSalvageStatus	0x0062a930	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetAnimation	0x0062a9b0	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbPlayWave	0x0062aa50	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetRevealed	0x0062aad0	179	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetSalvage	0x0062ab90	229	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbRefit	0x0062ac80	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbCaptureObject	0x0062ad00	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetCaptured	0x0062ad80	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetCaptureable	0x0062add0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbIsCaptured	0x0062ae50	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbIsCapturable	0x0062aeb0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbWasEverCapturable	0x0062af10	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetBuildingName	0x0062af70	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbCallStrike	0x0062aff0	289	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbCallStrikeEx	0x0062b120	332	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbLoadElementals	0x0062b270	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbDeployElementals	0x0062b2c0	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbAddPrisoner	0x0062b310	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetTrainSpeed	0x0062b390	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbLockGateOpen	0x0062b410	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbLockGateClosed	0x0062b460	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbReleaseGateLock	0x0062b4b0	70	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbIsGateOpen	0x0062b500	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetRelPosPoint	0x0062b560	267	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetUnitStatus	0x0062b670	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetRelPosObject	0x0062b6d0	257	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbRepair	0x0062b7e0	113	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetFixed	0x0062b860	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetRepairState	0x0062b910	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbIsTeamTargeting	0x0062b970	172	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSendMessage	0x0062ba20	119	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetMessage	0x0062baa0	82	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetHomeTeam	0x0062bb00	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbGetStrikes	0x0062bb20	125	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbSetStrikes	0x0062bba0	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbAddStrikes	0x0062bc40	160	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	hbIsServer	0x0062bce0	25	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
+abl	standardRoutineCall	0x0062bd00	1362	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		e9e77cb MC1-376	MC1-376
 abl	assignmentStatement	0x0062c570	58	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
 abl	repeatStatement	0x0062c5b0	100	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
 abl	whileStatement	0x0062c620	135	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-377
@@ -1012,170 +1012,170 @@ abl	execFactor	0x0062e780	354	yes		debug+ghidra+symbols			1	1	test_abl_game				M
 abl	execTerm	0x0062e930	449	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
 abl	execSimpleExpression	0x0062eb40	315	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
 abl	execExpression	0x0062ec80	580	yes		debug+ghidra+symbols			150	150	test_abl_run				MC1-377
-abl	execOrderReturn	0x0062ef30	111	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	execStdReturn	0x0062efa0	283	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdPrint	0x0062f0c0	429	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdConcat	0x0062f270	265	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdAbs	0x0062f380	96	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdRound	0x0062f3e0	89	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdSqrt	0x0062f440	97	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdTrunc	0x0062f4b0	62	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdRandom	0x0062f4f0	50	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdGetModHandle	0x0062f530	25	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdGetModName	0x0062f550	3	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	execStdSetModName	0x0062f560	60	yes		debug+ghidra+symbols			0	0					MC1-376
-abl	execStdSetMaxLoops	0x0062f5a0	42	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdFatal	0x0062f5d0	333	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execStdAssert	0x0062f720	371	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetId	0x0062f8a0	41	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetTime	0x0062f8d0	25	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetTimeLeft	0x0062f8f0	85	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetTarget	0x0062f950	214	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetTarget	0x0062fa30	432	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSelectUnit	0x0062fbe0	37	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbSelectObject	0x0062fc10	103	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSelectWarrior	0x0062fc80	117	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetWarriorStatus	0x0062fd00	92	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetContacts	0x0062fd60	166	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetEnemyCount	0x0062fe10	294	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSelectContact	0x0062ff40	173	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbIsContact	0x0062fff0	226	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetContactId	0x006300e0	35	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetContactStatus	0x00630110	136	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetContactRelativePosition	0x006301a0	226	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetPotentialContact	0x00630290	350	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetWeapons	0x006303f0	256	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetWeaponShots	0x006304f0	85	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetWeaponRanges	0x00630550	300	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetMoveGoal	0x00630680	170	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetChallenger	0x00630730	125	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetFireRanges	0x006307b0	94	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetAttackers	0x00630810	118	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetAttackerInfo	0x00630890	88	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetTimeWithoutOrders	0x006308f0	66	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetChallenger	0x00630940	214	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetMemoryInteger	0x00630a20	73	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetMemoryReal	0x00630a70	83	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbHasMoveGoal	0x00630ad0	78	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbHasMovePath	0x00630b20	83	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSortWeapons	0x00630b80	167	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetObjectPosition	0x00630c30	212	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetVisualRange	0x00630d10	128	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetMemoryInteger	0x00630d90	48	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetMemoryReal	0x00630dc0	48	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetAlarmTriggers	0x00630df0	77	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetUnitMates	0x00630e40	430	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetTacOrder	0x00630ff0	215	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetLastTacOrder	0x006310d0	215	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetOrderMode	0x006311b0	57	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbWait	0x006311f0	147	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetAttackRadius	0x00631290	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbMoveToPoint	0x006312d0	203	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbMoveToObject	0x006313a0	212	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbMoveToContact	0x00631480	129	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbOrderPowerDown	0x00631510	94	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbOrderPowerUp	0x00631570	94	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbOrderAttackObject	0x006315d0	304	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbOrderAttackContact	0x00631700	162	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbOrderTest	0x006317b0	26	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbPlaySmacker	0x006317d0	37	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbObjectChangeSides	0x00631800	138	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbDistanceToObject	0x00631890	647	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbDistanceToPosition	0x00631b20	630	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectSuicide	0x00631da0	371	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectCreate	0x00631f20	138	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectExists	0x00631fb0	284	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectStatus	0x006320d0	372	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectStatusCount	0x00632250	376	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectVisible	0x006323d0	238	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectSide	0x006324c0	106	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectCommander	0x00632530	98	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjectClass	0x006325a0	82	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbInArea	0x00632600	853	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetTimer	0x00632960	119	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbChkTimer	0x006329e0	114	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbEndTimer	0x00632a60	61	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetObjectiveTimer	0x00632aa0	98	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbCheckObjectiveTimer	0x00632b10	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetObjectiveStatus	0x00632b50	79	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbCheckObjectiveStatus	0x00632ba0	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetObjectiveType	0x00632be0	79	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbCheckObjectiveType	0x00632c30	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbPlayDigitalMusic	0x00632c70	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbStopMusic	0x00632cb0	42	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbPlaySoundEffect	0x00632ce0	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbPlayVideo	0x00632d20	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetRadio	0x00632d60	148	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbPlaySpeech	0x00632e00	122	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbPlayBetty	0x00632e80	61	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetObjActive	0x00632ec0	269	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjWithdraw	0x00632fd0	159	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjInWithdraw	0x00633070	194	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbObjTypeId	0x00633140	88	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbTerrainObjectId	0x006331a0	75	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbVehicleId	0x006331f0	52	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetWeaponAmmo	0x00633230	164	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetSensors	0x006332e0	120	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetBRValue	0x00633360	102	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetBRValue	0x006333d0	104	yes		debug+ghidra+symbols			0	0	test_abl_game				MC1-376
-abl	execHbGetArmor	0x00633440	160	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetMaxArmor	0x006334e0	139	yes		debug+ghidra+symbols			0	0	test_abl_game				MC1-376
-abl	execHbGetPilotId	0x00633570	116	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetPilotWounds	0x006335f0	115	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetPilotWounds	0x00633670	148	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetObjActive	0x00633710	196	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetObjDamage	0x006337e0	312	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetObjDmgPts	0x00633950	138	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetMaxDmg	0x006339e0	347	yes		debug+ghidra+symbols			0	0	test_abl_game				MC1-376
-abl	execHbSetObjDamage	0x00633b70	369	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbDamageObject	0x00633d20	788	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetGlobalValue	0x00634040	58	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbSetGlobalValue	0x00634080	87	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbSetObjectivePos	0x006340e0	145	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetTonnage	0x00634180	123	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetSensorRange	0x00634200	256	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetExplDmg	0x00634320	123	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetExplRad	0x006343a0	123	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetSalvage	0x00634420	265	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetSalvageStatus	0x00634530	196	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetAnimation	0x00634600	213	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbPlayWave	0x006346e0	25	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbSetRevealed	0x00634700	223	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetSalvage	0x006347e0	259	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbRefit	0x006348f0	142	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetCaptured	0x00634980	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbCaptureObject	0x006349c0	146	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetCaptureable	0x00634a60	167	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbIsCaptured	0x00634b40	326	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbIsCapturable	0x00634c90	80	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbWasEverCapturable	0x00634ce0	116	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetBuildingName	0x00634d80	513	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbCallStrike	0x00634f90	298	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbCallStrikeEx	0x006350c0	352	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbLoadElementals	0x00635220	108	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbDeployElementals	0x00635290	79	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbAddPrisoner	0x006352e0	259	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetTrainSpeed	0x006353f0	151	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbLockGateOpen	0x00635490	76	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbLockGateClosed	0x006354e0	76	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbReleaseGateLock	0x00635530	70	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbIsGateOpen	0x00635580	128	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetUnitStatus	0x00635600	1409	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbRelPosPoint	0x00635be0	254	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbRelPosObject	0x00635ce0	235	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbRepair	0x00635dd0	423	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetRepairState	0x00635f80	316	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbIsTeamTargeting	0x006360c0	169	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbGetFixed	0x00636170	503	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	DebugMissionScriptMessages	0x00636370	300	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbSendMessage	0x006364a0	205	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetMessage	0x00636570	77	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetStrikes	0x006365c0	194	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbSetStrikes	0x006366a0	199	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbAddStrikes	0x00636780	243	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execHbIsServer	0x00636890	61	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
-abl	execHbGetHomeTeam	0x006368d0	34	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run				MC1-376
-abl	execStandardRoutineCall	0x00636900	2212	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-376
+abl	execOrderReturn	0x0062ef30	111	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	execStdReturn	0x0062efa0	283	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdPrint	0x0062f0c0	429	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdConcat	0x0062f270	265	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdAbs	0x0062f380	96	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdRound	0x0062f3e0	89	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdSqrt	0x0062f440	97	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdTrunc	0x0062f4b0	62	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdRandom	0x0062f4f0	50	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdGetModHandle	0x0062f530	25	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdGetModName	0x0062f550	3	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	execStdSetModName	0x0062f560	60	yes		debug+ghidra+symbols			0	0				e9e77cb MC1-376	MC1-376
+abl	execStdSetMaxLoops	0x0062f5a0	42	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdFatal	0x0062f5d0	333	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execStdAssert	0x0062f720	371	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetId	0x0062f8a0	41	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetTime	0x0062f8d0	25	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetTimeLeft	0x0062f8f0	85	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetTarget	0x0062f950	214	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetTarget	0x0062fa30	432	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSelectUnit	0x0062fbe0	37	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbSelectObject	0x0062fc10	103	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSelectWarrior	0x0062fc80	117	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetWarriorStatus	0x0062fd00	92	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetContacts	0x0062fd60	166	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetEnemyCount	0x0062fe10	294	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSelectContact	0x0062ff40	173	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbIsContact	0x0062fff0	226	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetContactId	0x006300e0	35	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetContactStatus	0x00630110	136	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetContactRelativePosition	0x006301a0	226	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetPotentialContact	0x00630290	350	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetWeapons	0x006303f0	256	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetWeaponShots	0x006304f0	85	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetWeaponRanges	0x00630550	300	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetMoveGoal	0x00630680	170	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetChallenger	0x00630730	125	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetFireRanges	0x006307b0	94	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetAttackers	0x00630810	118	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetAttackerInfo	0x00630890	88	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetTimeWithoutOrders	0x006308f0	66	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetChallenger	0x00630940	214	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetMemoryInteger	0x00630a20	73	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetMemoryReal	0x00630a70	83	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbHasMoveGoal	0x00630ad0	78	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbHasMovePath	0x00630b20	83	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSortWeapons	0x00630b80	167	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetObjectPosition	0x00630c30	212	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetVisualRange	0x00630d10	128	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetMemoryInteger	0x00630d90	48	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetMemoryReal	0x00630dc0	48	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetAlarmTriggers	0x00630df0	77	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetUnitMates	0x00630e40	430	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetTacOrder	0x00630ff0	215	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetLastTacOrder	0x006310d0	215	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetOrderMode	0x006311b0	57	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbWait	0x006311f0	147	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetAttackRadius	0x00631290	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbMoveToPoint	0x006312d0	203	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbMoveToObject	0x006313a0	212	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbMoveToContact	0x00631480	129	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbOrderPowerDown	0x00631510	94	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbOrderPowerUp	0x00631570	94	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbOrderAttackObject	0x006315d0	304	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbOrderAttackContact	0x00631700	162	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbOrderTest	0x006317b0	26	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbPlaySmacker	0x006317d0	37	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbObjectChangeSides	0x00631800	138	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbDistanceToObject	0x00631890	647	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbDistanceToPosition	0x00631b20	630	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectSuicide	0x00631da0	371	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectCreate	0x00631f20	138	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectExists	0x00631fb0	284	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectStatus	0x006320d0	372	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectStatusCount	0x00632250	376	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectVisible	0x006323d0	238	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectSide	0x006324c0	106	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectCommander	0x00632530	98	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjectClass	0x006325a0	82	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbInArea	0x00632600	853	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetTimer	0x00632960	119	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbChkTimer	0x006329e0	114	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbEndTimer	0x00632a60	61	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetObjectiveTimer	0x00632aa0	98	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbCheckObjectiveTimer	0x00632b10	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetObjectiveStatus	0x00632b50	79	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbCheckObjectiveStatus	0x00632ba0	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetObjectiveType	0x00632be0	79	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbCheckObjectiveType	0x00632c30	53	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbPlayDigitalMusic	0x00632c70	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbStopMusic	0x00632cb0	42	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbPlaySoundEffect	0x00632ce0	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbPlayVideo	0x00632d20	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetRadio	0x00632d60	148	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbPlaySpeech	0x00632e00	122	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbPlayBetty	0x00632e80	61	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetObjActive	0x00632ec0	269	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjWithdraw	0x00632fd0	159	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjInWithdraw	0x00633070	194	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbObjTypeId	0x00633140	88	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbTerrainObjectId	0x006331a0	75	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbVehicleId	0x006331f0	52	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetWeaponAmmo	0x00633230	164	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetSensors	0x006332e0	120	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetBRValue	0x00633360	102	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetBRValue	0x006333d0	104	yes		debug+ghidra+symbols			0	0	test_abl_game			e9e77cb MC1-376	MC1-376
+abl	execHbGetArmor	0x00633440	160	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetMaxArmor	0x006334e0	139	yes		debug+ghidra+symbols			0	0	test_abl_game			e9e77cb MC1-376	MC1-376
+abl	execHbGetPilotId	0x00633570	116	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetPilotWounds	0x006335f0	115	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetPilotWounds	0x00633670	148	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetObjActive	0x00633710	196	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetObjDamage	0x006337e0	312	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetObjDmgPts	0x00633950	138	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetMaxDmg	0x006339e0	347	yes		debug+ghidra+symbols			0	0	test_abl_game			e9e77cb MC1-376	MC1-376
+abl	execHbSetObjDamage	0x00633b70	369	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbDamageObject	0x00633d20	788	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetGlobalValue	0x00634040	58	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbSetGlobalValue	0x00634080	87	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbSetObjectivePos	0x006340e0	145	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetTonnage	0x00634180	123	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetSensorRange	0x00634200	256	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetExplDmg	0x00634320	123	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetExplRad	0x006343a0	123	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetSalvage	0x00634420	265	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetSalvageStatus	0x00634530	196	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetAnimation	0x00634600	213	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbPlayWave	0x006346e0	25	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbSetRevealed	0x00634700	223	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetSalvage	0x006347e0	259	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbRefit	0x006348f0	142	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetCaptured	0x00634980	60	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbCaptureObject	0x006349c0	146	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetCaptureable	0x00634a60	167	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbIsCaptured	0x00634b40	326	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbIsCapturable	0x00634c90	80	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbWasEverCapturable	0x00634ce0	116	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetBuildingName	0x00634d80	513	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbCallStrike	0x00634f90	298	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbCallStrikeEx	0x006350c0	352	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbLoadElementals	0x00635220	108	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbDeployElementals	0x00635290	79	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbAddPrisoner	0x006352e0	259	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetTrainSpeed	0x006353f0	151	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbLockGateOpen	0x00635490	76	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbLockGateClosed	0x006354e0	76	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbReleaseGateLock	0x00635530	70	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbIsGateOpen	0x00635580	128	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetUnitStatus	0x00635600	1409	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbRelPosPoint	0x00635be0	254	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbRelPosObject	0x00635ce0	235	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbRepair	0x00635dd0	423	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetRepairState	0x00635f80	316	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbIsTeamTargeting	0x006360c0	169	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbGetFixed	0x00636170	503	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	DebugMissionScriptMessages	0x00636370	300	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbSendMessage	0x006364a0	205	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetMessage	0x00636570	77	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetStrikes	0x006365c0	194	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbSetStrikes	0x006366a0	199	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbAddStrikes	0x00636780	243	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execHbIsServer	0x00636890	61	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
+abl	execHbGetHomeTeam	0x006368d0	34	yes		debug+ghidra+symbols			1	1	test_abl_game, test_abl_run			e9e77cb MC1-376	MC1-376
+abl	execStandardRoutineCall	0x00636900	2212	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more		e9e77cb MC1-376	MC1-376
 abl	execStatement	0x006374c0	300	yes		debug+ghidra+symbols			7	7		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
 abl	execAssignmentStatement	0x00637650	232	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377
 abl	execRoutineCall	0x00637740	34	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 36 more			MC1-377

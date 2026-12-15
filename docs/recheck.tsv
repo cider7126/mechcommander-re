@@ -1806,3 +1806,355 @@ address	commit	story	found
 0x00738030	210abe2	MC1-375	ok: no float compares or casts; the first free objective (-9999) of nine, the bonus (status 1, type 3, the tons left over the divisor times the resources per ton) and its text, as the port; its differential test passes on it
 0x00738100	210abe2	MC1-375	ok: with a handler (+0x1bc), the code and param set, the handler run, both cleared, as the port
 0x00738150	210abe2	MC1-375	ok: warriors 1 to the count: a ready pilot (+0x34 0) whose last target is of another side (vt +0x174 against the byte +0x68, movsx at 0x73819b), not neutral, and not disabled (vt +0xb8) sets inCombat; else 0, as the port
+0x00626890	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (none), compared by script; reached through a differential test
+0x006268f0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1, Char: 1), compared by script; reached through a differential test
+0x00626960	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Char: 2, Integer: 3, Real: 1), compared by script; reached through a differential test
+0x00626a10	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 3), compared by script; reached through a differential test
+0x00626a70	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1, Integer: 2), compared by script; reached through a differential test
+0x00626ad0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1, Integer: 3), compared by script; reached through a differential test
+0x00626b30	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 3, Integer: 1), compared by script; reached through a differential test
+0x00626b90	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00626bf0	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00626c10	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (none), compared by script; reached through a differential test
+0x00626c30	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Char: 1), compared by script; reached through a differential test
+0x00626c90	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00626ce0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Char: 1), compared by script; reached through a differential test
+0x00626d70	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Boolean: 1, Integer: 1, Char: 1), compared by script; reached through a differential test
+0x00626e30	e9e77cb	MC1-376	ok: a "(" is error 0x2a, IntegerTypePtr returned (0x626e43), as the port
+0x00626e50	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00626ea0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1), compared by script; reached through a differential test
+0x00626ef0	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00626f10	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1), compared by script; reached through a differential test
+0x00626f30	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1), compared by script; reached through a differential test
+0x00626f50	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00626fb0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x00627030	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 5), compared by script; reached through a differential test
+0x006270f0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627150	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x006271e0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627240	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x006272d0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627330	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x00627390	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006273f0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627450	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00627470	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006274d0	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 5), compared by script; reached through a differential test
+0x00627580	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x00627600	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x00627680	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x00627700	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627760	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1), compared by script; reached through a differential test
+0x006277c0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Real: 1), compared by script; reached through a differential test
+0x00627850	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x006278b0	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1), compared by script; reached through a differential test
+0x006278d0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00627950	e9e77cb	MC1-376	ok: "(" then an integer expression (0x10 if not) and ")" (7, 0xb), returning at 0x627991; else error 0x2a; the decomp's fall-through into 0x2a is Ghidra's, the asm returns, as the port
+0x006279b0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627a10	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627a70	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627ad0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00627b50	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4, Boolean: 1), compared by script; reached through a differential test
+0x00627c00	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627c60	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00627c80	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 2, Integer: 2), compared by script; reached through a differential test
+0x00627d00	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00627d80	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00627de0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1, Integer: 2), compared by script; reached through a differential test
+0x00627e40	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 2, Integer: 2), compared by script; reached through a differential test
+0x00627ed0	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00627ef0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1, Integer: 2), compared by script; reached through a differential test
+0x00627f50	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 2, Integer: 2), compared by script; reached through a differential test
+0x00627fd0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00628030	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Boolean: 1), compared by script; reached through a differential test
+0x00628050	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Boolean: 1), compared by script; reached through a differential test
+0x00628070	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00628120	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 2), compared by script; reached through a differential test
+0x006281a0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00628200	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Real: 1), compared by script; reached through a differential test
+0x00628290	e9e77cb	MC1-376	ok: anything but ";" (0xe) is error 0x2a, as the port
+0x006282b0	e9e77cb	MC1-376	ok: anything but ";" (0xe) is error 0x2a (the same code as hbGetMoveOrder), as the port
+0x006282d0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x00628330	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4, Real: 1), compared by script; reached through a differential test
+0x006283f0	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4, Real: 1), compared by script; reached through a differential test
+0x006284b0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00628540	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006285a0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1, Boolean: 1, Integer: 2), compared by script; reached through a differential test
+0x00628620	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 1, Boolean: 1, Integer: 2), compared by script; reached through a differential test
+0x006286b0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Boolean: 1), compared by script; reached through a differential test
+0x00628730	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Boolean: 1, Integer: 2), compared by script; reached through a differential test
+0x00628790	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x006287b0	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x006287d0	e9e77cb	MC1-376	ok: the asm is hbSelectUnit's instruction for instruction (diffed), as the port
+0x00628830	e9e77cb	MC1-376	ok: the asm is hbSelectUnit's instruction for instruction (diffed), as the port
+0x00628890	e9e77cb	MC1-376	ok: the asm is hbSelectUnit's instruction for instruction (diffed), as the port
+0x006288f0	e9e77cb	MC1-376	ok: a parser with no floats; its 11 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 6, Boolean: 1), compared by script; reached through a differential test
+0x00628a00	e9e77cb	MC1-376	ok: a parser with no floats; its 9 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 5, Boolean: 1), compared by script; reached through a differential test
+0x00628ae0	e9e77cb	MC1-376	ok: a parser with no floats; its 13 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 7, Boolean: 1), compared by script; reached through a differential test
+0x00628c10	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00628c30	e9e77cb	MC1-376	ok: the asm is hbSelectUnit's instruction for instruction (diffed), as the port
+0x00628c90	e9e77cb	MC1-376	ok: the asm is hbSelectUnit's instruction for instruction (diffed), as the port
+0x00628cf0	e9e77cb	MC1-376	ok: a parser with no floats; its 15 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 6, Real: 3), compared by script; reached through a differential test
+0x00628e50	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 3), compared by script; reached through a differential test
+0x00628eb0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00628f10	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00628f70	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x00628ff0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 2), compared by script; reached through a differential test
+0x00629070	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 3), compared by script; reached through a differential test
+0x00629100	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00629150	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006291b0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629210	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629270	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x00629300	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629380	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006293e0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629440	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006294a0	e9e77cb	MC1-376	ok: a parser with no floats; its 9 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 2, Boolean: 2), compared by script; reached through a differential test
+0x00629590	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4, Real: 1), compared by script; reached through a differential test
+0x00629620	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x00629680	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x006296d0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4, Real: 1), compared by script; reached through a differential test
+0x00629760	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x006297c0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629840	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006298a0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629920	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629980	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x006299e0	e9e77cb	MC1-376	ok: a parser with no floats; its 2 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x00629a10	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629a70	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629ad0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Char: 1, Boolean: 2), compared by script; reached through a differential test
+0x00629b30	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629bb0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629c10	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Boolean: 1), compared by script; reached through a differential test
+0x00629c90	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Boolean: 1), compared by script; reached through a differential test
+0x00629d10	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x00629d30	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629d90	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629df0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629e70	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629ef0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x00629f70	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x00629fd0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a030	e9e77cb	MC1-376	ok: "(" then two integer expressions (0x10) split by "," (0x11, 0x37) and ")" (7, 0xb), returning at 0x62a097; else error 0x2a, as the port
+0x0062a0b0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a110	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a170	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a1d0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x0062a230	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x0062a2b0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a310	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a370	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a3d0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062a430	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x0062a4b0	e9e77cb	MC1-376	ok: a parser with no floats; its 9 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4, Real: 3), compared by script; reached through a differential test
+0x0062a5a0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x0062a600	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 1), compared by script; reached through a differential test
+0x0062a680	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Real: 1), compared by script; reached through a differential test
+0x0062a700	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x0062a780	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x0062a800	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x0062a880	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Boolean: 2), compared by script; reached through a differential test
+0x0062a930	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Boolean: 3), compared by script; reached through a differential test
+0x0062a9b0	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062aa50	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x0062aad0	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 2), compared by script; reached through a differential test
+0x0062ab90	e9e77cb	MC1-376	ok: a parser with no floats; its 9 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x0062ac80	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x0062ad00	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x0062ad80	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062add0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Boolean: 1), compared by script; reached through a differential test
+0x0062ae50	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062aeb0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Boolean: 2), compared by script; reached through a differential test
+0x0062af10	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Boolean: 2), compared by script; reached through a differential test
+0x0062af70	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x0062aff0	e9e77cb	MC1-376	ok: a parser with no floats; its 13 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 3, Boolean: 1), compared by script; reached through a differential test
+0x0062b120	e9e77cb	MC1-376	ok: a parser with no floats; its 15 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 4, Boolean: 1), compared by script; reached through a differential test
+0x0062b270	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062b2c0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062b310	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x0062b390	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x0062b410	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062b460	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062b4b0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062b500	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Boolean: 2), compared by script; reached through a differential test
+0x0062b560	e9e77cb	MC1-376	ok: a parser with no floats; its 11 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Real: 4, Integer: 1), compared by script; reached through a differential test
+0x0062b670	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 2), compared by script; reached through a differential test
+0x0062b6d0	e9e77cb	MC1-376	ok: a parser with no floats; its 11 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2, Real: 3), compared by script; reached through a differential test
+0x0062b7e0	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1, Real: 1), compared by script; reached through a differential test
+0x0062b860	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 5), compared by script; reached through a differential test
+0x0062b910	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062b970	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3, Boolean: 2), compared by script; reached through a differential test
+0x0062ba20	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 2), compared by script; reached through a differential test
+0x0062baa0	e9e77cb	MC1-376	ok: a parser with no floats; its 3 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062bb00	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 1), compared by script; reached through a differential test
+0x0062bb20	e9e77cb	MC1-376	ok: a parser with no floats; its 5 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 4), compared by script; reached through a differential test
+0x0062bba0	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062bc40	e9e77cb	MC1-376	ok: a parser with no floats; its 7 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Integer: 3), compared by script; reached through a differential test
+0x0062bce0	e9e77cb	MC1-376	ok: a parser with no floats; its 1 syntax-error and token-check calls match the asm in order and code, and it tests the same types (Boolean: 1), compared by script; reached through a differential test
+0x0062bd00	e9e77cb	MC1-376	ok: all 186 routine keys go to the same parser as the original's switch (compared by script against the full decomp), the value returned or 0 where the original returns 0, as the port; reached through a differential test
+0x0062ef30	e9e77cb	MC1-376	ok: the routine's frame (level less its level less 1 links up), the value stored there and as returnValue, the debugger's trace, both exit flags set, and anything but 1 jumps to the exit-order code (0x78d330) and reads its token, as the port
+0x0062efa0	e9e77cb	MC1-376	ok: returnValue 0; with a return type: the routine's frame, an integer into a real return made a float, an array copied by its size, else the word; popped, returnValue the frame's word, the debugger's trace, then the exit-routine code and ExitWithReturn, as the port (the decomp's two word-copy branches are the same)
+0x0062f0c0	e9e77cb	MC1-376	ok: an integer, char or real (%.4f) put in text, a char array used as it is; popped; with the debugger the PRINT, MODULE, FILE and LINE lines, else the text to the tactical map's chat window, as the port (FIX (A) the buffer)
+0x0062f270	e9e77cb	MC1-376	ok: the destination, then an integer ("%d"), char ("%c"), real ("%.4f") or char array appended to it, anything else nothing, 0 returned, as the port (FIX (A) the 20-byte buffer and ABL memory's end)
+0x0062f380	e9e77cb	MC1-376	ok: an integer below 0 negated; a real negated (fchs) when below 0 or NaN (C0, 0x62f3c6), as the port's sign flip (a signaling NaN, which fld would quiet, can't come from a script's arithmetic)
+0x0062f3e0	e9e77cb	MC1-376	ok: ordered above 0 (0x41, 0x62f402) adds 0.5, else (NaN too) subtracts 0.5, each through _ftol, as the port
+0x0062f440	e9e77cb	MC1-376	ok: an integer made real (fild, fstp), then below 0 or NaN (C0, 0x62f476) a runtime error 6, else the root stored to a float, as the port
+0x0062f4b0	e9e77cb	MC1-376	ok: a real through _ftol (0x62f4db), as the port
+0x0062f4f0	e9e77cb	MC1-376	ok: one argument, RandomNumber of it in its place, as the port
+0x0062f530	e9e77cb	MC1-376	ok: CurModuleHandle pushed, as the port
+0x0062f550	e9e77cb	MC1-376	ok: returns 0, as the port
+0x0062f560	e9e77cb	MC1-376	ok: one argument (two tokens and an expression), error 6 unless a char array (+4 is 3, +0x14 CharTypePtr), the next token, as the port
+0x0062f5a0	e9e77cb	MC1-376	ok: MaxLoopIterations the argument plus 1, popped, as the port
+0x0062f5d0	e9e77cb	MC1-376	ok: the code and message; with the debugger the FATAL, MODULE (id) name, FILE and LINE lines and debug mode; else Fatal with the message itself (the "ABL FATAL" text it formats goes unused), as the port
+0x0062f720	e9e77cb	MC1-376	ok: the condition, code and message; on a false condition, with the debugger the ASSERT lines and debug mode, else Fatal with "ABL ASSERT: [%d] %s", as the port (FIX (A) snprintf)
+0x0062f8a0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062f8d0	e9e77cb	MC1-376	ok: the time pushed, as the port
+0x0062f8f0	e9e77cb	MC1-376	ok: a limit at or below -1 (signed, 0x62f905) pushes -1; else the limit less the float time, rounded to a float (fst, 0x62f910), and not above 0 or NaN (0x41, 0x62f91b) pushes 0, as the port (its double rounds the same once to the float it pushes)
+0x0062f950	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062fa30	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062fbe0	e9e77cb	MC1-376	ok: one argument, replaced by -1, as the port
+0x0062fc10	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062fc80	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062fd00	e9e77cb	MC1-376	ok: an id above 0 (signed) and not above the warrior count (unsigned) with a warrior: its +0x34; else -1, as the port
+0x0062fd60	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062fe10	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062ff40	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x0062fff0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006300e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630110	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006301a0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630290	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006303f0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006304f0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630550	e9e77cb	MC1-376	ok: the selected weapon's (+0x141) medium range or -1, the optimal range (vt +0x2c0, -1), recalculated (vt +0x2b8) when equal to -1 or NaN (C3, 0x630629), the long range (-2); getFireRange returns a stored float, so the fst and fcomp see the same value; no mover: three zeros, as the port (FIX (A) part past the list)
+0x00630680	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630730	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006307b0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630810	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630890	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006308f0	e9e77cb	MC1-376	ok: 0 pushed; with a pilot whose +0x124 is not below 0 nor NaN (C0, 0x630911), the scenario time less it stored to a float, as the port
+0x00630940	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630a20	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630a70	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630ad0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630b20	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630b80	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630c30	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630d10	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630d90	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630dc0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630df0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630e40	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00630ff0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006310d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006311b0	e9e77cb	MC1-376	ok: one argument, replaced by whether IsUnitOrder was set, which is cleared, as the port
+0x006311f0	e9e77cb	MC1-376	ok: the seconds rounded to an integer by the original's add-and-read trick (fadd 1.5 * 2^52, 0x63124d, the low dword of the double), as the port does in double; no compares; its differential test passes on it
+0x00631290	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006312d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006313a0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631480	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631510	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631570	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006315d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631700	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006317b0	e9e77cb	MC1-376	ok: one argument, left as it is, as the port
+0x006317d0	e9e77cb	MC1-376	ok: one argument, replaced by 0, as the port
+0x00631800	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631890	e9e77cb	MC1-376	ok: -1, then for a unit the nearest awake mover's flat distance (kept when below or NaN, C0 at 0x631a54), written times metersPerWorldUnit when below the limit or NaN (C0, 0x631a73); for one object its distance times the scale, as the port
+0x00631b20	e9e77cb	MC1-376	ok: as execHbDistanceToObject from a position: the nearest kept when below or NaN (C0, 0x631cd3), written when below the limit or NaN (C0, 0x631cf1), as the port
+0x00631da0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631f20	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00631fb0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006320d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632250	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006323d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006324c0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632530	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006325a0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632600	e9e77cb	MC1-376	ok: the three distance tests take "outside" only on an ordered greater (0x41 je at 0x6327cb, 0x63287f, 0x632933), so a NaN distance counts as inside, as the port's "> radius"; the unit cases (all, or a count) and the one object as the port
+0x00632960	e9e77cb	MC1-376	ok: a 16-bit id (cmp si, signed) of 7 to 14: the seconds times 1000 through _ftol (0x6329aa), the timer added with 0x1406; else 0, as the port
+0x006329e0	e9e77cb	MC1-376	ok: the timer's due time less the tick count, unsigned, times 0.001 stored to a float, 0 with no timer, as the port
+0x00632a60	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632aa0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632b10	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632b50	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632ba0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632be0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632c30	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632c70	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632cb0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632ce0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632d20	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632d60	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632e00	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632e80	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632ec0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00632fd0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633070	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633140	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006331a0	e9e77cb	MC1-376	ok: (row times 400 plus column) times 8 plus 0x1000, as the port
+0x006331f0	e9e77cb	MC1-376	ok: two arguments, -1, as the port
+0x00633230	e9e77cb	MC1-376	ok: the weapon number made a float (fild, fstp 0x633269) and back through _ftol (0x633294), the ammo of a mover, else -1, as the port
+0x006332e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633360	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006333d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633440	e9e77cb	MC1-376	ok: the movsx count (+0x110) of armor locations (+0x10c), each one's armor added to the running total through _ftol (0x63349e), as the port
+0x006334e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633570	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006335f0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633670	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633710	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006337e0	e9e77cb	MC1-376	ok: the damage (its stored float, fst 0x63384c), over the object's level by its kind (fild, fdivr) when it has one, times 100, floored, through _ftol (0x6338e1), as the port
+0x00633950	e9e77cb	MC1-376	ok: a damageable object's damage through _ftol (0x6339a9), else 0, as the port
+0x006339e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00633b70	e9e77cb	MC1-376	ok: the percent capped at 100; with a type and an ordered percent above 0 (0x41, 0x633be9), percent times 0.01 times the level (stored as a float, 0x633c73) less the damage, tested unrounded for ordered above 0 (0x41, 0x633c97) and shot as a float, unless a network client, as the port
+0x00633d20	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634040	e9e77cb	MC1-376	ok: 0, or global value 0 to 49, as the port
+0x00634080	e9e77cb	MC1-376	ok: global value 0 to 49 set from the second argument, as the port
+0x006340e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634180	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634200	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634320	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006343a0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634420	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634530	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634600	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006346e0	e9e77cb	MC1-376	ok: one argument, popped, as the port
+0x00634700	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006347e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006348f0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634980	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006349c0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634a60	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634b40	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634c90	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634ce0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634d80	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00634f90	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006350c0	e9e77cb	MC1-376	ok: Fatal in a network game; a time below 0 or NaN (C0, 0x6351c1) made 0; the strike at the part, or at the position on the ground's elevation, as the port
+0x00635220	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00635290	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006352e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006353f0	e9e77cb	MC1-376	ok: a train car (class 0x1d): the train's top speed (+0x14) below |speed| or NaN (C0 after fcompp, 0x635455) clamps to the top speed when the speed is ordered above 0 (0x41, 0x635462), else its negative (fchs); otherwise the speed, into +0x18, as the port (FIX (A) the port's own train)
+0x00635490	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006354e0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00635530	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00635580	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00635600	e9e77cb	MC1-376	ok: a mech's centre the lower of +0x8 and +0x40 (a[8] only on an ordered greater, 0x41 at 0x6356bc), a vehicle's speed 1 when its top speed is 0 or NaN (C3, 0x6357ba) and its fifth location's share 1 when its max is 0 (C3, 0x63586b), the pilot's share by _ftol'd wounds (0x63579e, 0x6358d5), 0 when destroyed or disabled; buildings' left below 0 or NaN made 0 (C0, 0x635947, 0x635ab3); the damage shares by _ftol and an integer compare; a gate of an unknown kind divides 0 by 0 (ecx 0 at 0x635632, 0x635968), the indefinite NaN the port gets from x87Result; times 100, as the port (FIX (A) the frame words, docs/fixes.md). The port's x87Result makes any NaN the indefinite one, where the x87 would carry a NaN armor value's own sign through; only a NaN read as bits would see it
+0x00635be0	e9e77cb	MC1-376	ok: the reference point's x and y with z 0, angle ([ebp-8]), distance ([ebp-4]) and flags (ebx) pushed to relativePositionToPoint (0x6b8fb0; the decomp drops the flags), the result's three words stored, as the port
+0x00635ce0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00635dd0	e9e77cb	MC1-376	ok: a mech (class 2): body then armor locations, each need (full less current, a float) passed over when destroyed or not ordered above 0 (0x41, 0x635e71, 0x635f29); need below the points or NaN (C0 against st(2) and st(1), 0x635e7d, 0x635f35) takes it all, else the rest of the points is added and the body loop ends with 0 points (the armor loop then adds 0 to the next and stops), as the port
+0x00635f80	e9e77cb	MC1-376	ok: a mover's live body (state not 2) and armor locations' current points summed on the stack and their max summed as an integer, times 100 over the max through _ftol (0x63609d; 0 over 0 is the indefinite, low dword 0, as crt_ftol), as the port
+0x006360c0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00636170	e9e77cb	MC1-376	ok: 8 for no refit bay, 1 when its refit points are not ordered above 0 (0x41, 0x6361fd), then 7, 9, 4 or 3, 2, 5, 6 and the pilot's order, as the port (FIX (A) no pilot)
+0x00636370	e9e77cb	MC1-376	ok: the heading and one "line %5d: %5d, %5d" per logged message (strings 0x78d4a4, 0x78d490) built into ChunkDebugMsg, written to scriptmsg.dbg (0x78d480), and ExceptionGameMsg set, as the port (FIX (A) the text stops at the buffer's end and at the log's 1000, docs/fixes.md)
+0x006364a0	e9e77cb	MC1-376	ok: the code and param set; a network server adds the chunk, at 1000 messages dumps the log and asserts, logs the line, code and param as 16-bit words and counts it, as the port (FIX (A) no 1001st entry)
+0x00636570	e9e77cb	MC1-376	ok: the reference argument (execVariable, use 2) given the message's parameter, its code pushed, as the port
+0x006365c0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x006366a0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00636780	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00636890	e9e77cb	MC1-376	ok: 1 for a network server (MPlayer and its +0x2e8), else 0, Boolean, as the port
+0x006368d0	e9e77cb	MC1-376	ok: no float compares or float-to-int casts; its differential test passes on it
+0x00636900	e9e77cb	MC1-376	ok: every routine key reaches the same exec function as the original's switch, directly or through ablGameRoutines (compared by script against the full decomp; 0x2a to 0x2c through execHbGetWeaponsByKey, which passes the key to execHbGetWeapons), the same keys discard the value, 0x57, 0x58, 0x5e, 0x5f, 0x62 and 0x64 return 0, and any other key is the Fatal with the module name and line, as the port; reached through a differential test
