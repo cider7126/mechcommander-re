@@ -308,7 +308,7 @@ class Brief(tb.Bridge):
             return False  # a mech with no warrior at all: the title reads the warrior's callsign (the original reads address 0x1c)
         # The warriors the blocks show.
         for i in range(self.nw):
-            health = r.choice((0.0, 1.5, 5.99, 6.0, 9.0))
+            health = r.choice((0.0, 1.5, 5.99, 6.0, 9.0, float('nan')))
             o.u32(self.warrior(i) + 0x74, f32b(health))
             p.probe_bs_warrior(0, i, f32b(health))
             o.u32(self.warrior(i) + 0x20, self.string('pane0.tga'))
@@ -322,7 +322,7 @@ class Brief(tb.Bridge):
             pilot = r.randrange(0, self.nw) if field84 else r.choice((-1, 0, 1, 2))
             win = r.randrange(0, self.nw)
             for off, size, val in ((0x84, 4, field84), (0xb4, 4, pilot), (0x24, 4, f32b(r.choice((10.0, 25.0, 35.0, 60.5, 100.0)))),
-                                   (0x240, 4, f32b(r.choice((0.0, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0)))),
+                                   (0x240, 4, f32b(r.choice((0.0, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, float('nan'))))),
                                    (0xac, 4, f32b(r.choice((0.0, 5.0, 12.5, 40.0)))), (0xb0, 4, f32b(r.choice((0.0, 3.0, 12.5, 30.0)))),
                                    (0x78, 4, 0), (0x101, 1, 1), (0x103, 1, 1), (0x105, 1, 1), (0x107, 1, 1),
                                    (0x109, 1, 1), (0x10b, 1, 1), (0x10d, 1, 1), (0x10f, 1, 1)):
@@ -511,6 +511,8 @@ class Brief(tb.Bridge):
                 left, top, right, bottom = r.choice(SLOT_RECTS)
                 x, y = r.randrange(left, right), r.randrange(top, bottom)
             b = o.r32(item + (0x24c if kind == 0 else 0xc8))
+            if typ in (1, 3) and b and not o.r32(b + 0x474):
+                return  # a press on a block with no owner: the original reads the owner's port through 0 (0x6ddbd0)
             if typ in (1, 3) and b and self.kind(o.r32(b + 0x474)) == 1:
                 # the screen's slot scan takes the event's point (the original asserts when no slot has it: the game
                 # only sends a click that is on the block, whose slot it is)

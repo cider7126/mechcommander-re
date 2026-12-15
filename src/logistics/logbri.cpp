@@ -7,6 +7,7 @@
 #include "Object/cmponent.h"
 #include "Vfx/vfx.h"
 #include "crt/ftol.h"
+#include "crt/x87cmp.h"
 #include "gui/afont.h"
 #include "gui/aport.h"
 #include "gui/asystem.h"
@@ -171,7 +172,7 @@ void MechBriefBlock::drawBackground() {
       VFX_line_draw(art->frame(), 3, 0xb, end, 0xb, 0, color);
       VFX_line_draw(art->frame(), 3, 0xc, end, 0xc, 0, color);
     }
-    if (pilot != nullptr && pilot->health < 6.0f) {
+    if (pilot != nullptr && x87Below(pilot->health, 6.0f)) {
       VFX_line_draw(art->frame(), crt_ftol(double(pilot->health) * 3.0 + 31.0), 0xb, 0x2f, 0xb, 0, 0x10);
       VFX_line_draw(art->frame(), crt_ftol(double(pilot->health) * 3.0 + 31.0), 0xc, 0x2f, 0xc, 0, 0x10);
     }
@@ -351,13 +352,13 @@ void MechBriefBlock::handleEvent(aEvent* event) {
           old->field24c = nullptr;
           logFields.deployedMech[slot][0] = -1;
           if (m != nullptr) {
-            if (double(maxDeployTonnage) < tonnageAfter(m->curTonnage)) {
+            if (x87Below(double(maxDeployTonnage), tonnageAfter(m->curTonnage))) {
               tooHeavy();
               break;
             }
             addMechTo(row, column, false);
           } else {
-            if (double(maxDeployTonnage) < tonnageAfter(v->curTonnage)) {
+            if (x87Below(double(maxDeployTonnage), tonnageAfter(v->curTonnage))) {
               tooHeavy();
               break;
             }
@@ -393,7 +394,7 @@ void MechBriefBlock::handleEvent(aEvent* event) {
           tooHeavy();
           break;
         }
-        if (double(maxDeployTonnage) < tonnageAfter(m->curTonnage)) {
+        if (x87Below(double(maxDeployTonnage), tonnageAfter(m->curTonnage))) {
           tooHeavy();
           break;
         }

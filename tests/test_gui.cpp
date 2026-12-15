@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -3086,6 +3087,7 @@ TEST(gui_logistics_l11_guards) {
   };
   LogMech* plain = makeMech(20.0f, false);
   LogMech* refused = makeMech(30.0f, true);
+  LogMech* unknown = makeMech(std::numeric_limits<float>::quiet_NaN(), false);
   LogMech* heavy = makeMech(500.0f, false);
   LogMech* pilotless = makeMech(40.0f, false, -1, lab);
   (void)plain;
@@ -3109,9 +3111,22 @@ TEST(gui_logistics_l11_guards) {
     mechBriefDrag = MechBriefDrag();
     application->release();
   }
+  // 0x006de686: a NaN tonnage dropped on an occupied slot is too heavy (C0 set on unordered): the slot's mech is taken
+  // out and the NaN one stays in the pane.
+  for (LogMech* mech : {plain, unknown}) {
+    for (int32_t step = 0; step < 3; ++step) {
+      auto* block = static_cast<MechBriefBlock*>(mech->field24c);
+      if (block == nullptr) break;
+      aEvent e = step == 0 ? at(1, block->globalX() + 3, block->globalY() + 3) : at(step == 1 ? 7 : 4, 20, 220);
+      block->handleEvent(&e);
+    }
+    mechBriefDrag = MechBriefDrag();
+    application->release();
+  }
+  EXPECT(plain->deployed == 0 && unknown->deployed == 0 && logFields.deployedMech[0][0] == -1 && curDeployTonnage == 0);
   EXPECT(logFields.reusableDialog != nullptr);
 
-  for (LogMech* mech : {plain, refused, heavy, pilotless}) {
+  for (LogMech* mech : {plain, refused, unknown, heavy, pilotless}) {
     if (mech->field24c != nullptr) delete static_cast<MechBriefBlock*>(mech->field24c);
     mech->field24c = nullptr;
     delete static_cast<BriefingBox*>(mech->briefingBox);
