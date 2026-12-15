@@ -1905,7 +1905,7 @@ void CompPurchaseBlock::init(LogInventoryItem* data) {
   };
   cLoadString(thisInstance, 0x27f, text, 0xfe);
   char shown[256];
-  std::snprintf(shown, sizeof shown, text, double(master.tonnage));
+  crtTonFormat(shown, sizeof shown, text, double(master.tonnage), "");  // FIX (A): docs/fixes.md (CompPurchaseBlock::init, tonnage)
   put(0x4f7, shown);
   if (form != 7 && form != 8 && form != 9) {
     cLoadString(thisInstance, 0x6c, text, 0xfe);

@@ -1,4 +1,5 @@
 // MC1-247's probe: the mech lab's inventory screen (logistics/logscrn.cpp), on a world the test builds on both sides.
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -744,7 +745,7 @@ PROBE int32_t probe_l17_vehicle(const int32_t* s) {
   v->curTonnage = float(s[0]) / 10.0f;
   v->name = ivbCopy(kIvbText[s[1]]);
   v->nameIndex = s[2];
-  v->armorTonnage = float(s[3]) / 10.0f;
+  v->armorTonnage = s[3] == INT32_MIN ? std::nanf("") : float(s[3]) / 10.0f;
   v->cost = s[4];
   v->assigned = s[5];
   v->required = s[6];

@@ -701,7 +701,7 @@ abl	ABLModule::setStaticInteger	0x00622a50	107	yes		debug+ghidra+symbols			1	1	t
 abl	ABLModule::setStaticReal	0x00622ac0	107	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
 abl	ABLModule::setStaticIntegerArray	0x00622b30	75	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
 abl	ABLModule::setStaticRealArray	0x00622b80	75	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
-abl	ABLModule::getSourceFile	0x00622bd0	29	yes		debug+ghidra+symbols			4	4		test_abl_debug_callback, test_abl_game, test_abl_run and 45 more		1519319 MC1-377	MC1-377
+abl	ABLModule::getSourceFile	0x00622bd0	29	yes		debug+ghidra+symbols			4	4	test_abl_run_cases			1519319 MC1-377	MC1-377
 abl	ABLModule::getSourceDirectory	0x00622bf0	118	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
 abl	ABLModule::getInfo	0x00622c70	60	yes		debug+ghidra+symbols			1	1				1519319 MC1-377	MC1-377
 abl	ABLModule::destroy	0x00622cb0	155	yes		debug+ghidra+symbols			7	7		test_abl, test_abl_game, test_appearance_all and 38 more	test_abl_debugger, test_scninit_bounds, test_warrior_bounds	1519319 MC1-377	MC1-377
@@ -753,7 +753,7 @@ abl	ABLi_createParamList	0x00624c80	84	yes		debug+ghidra+symbols			1	1	test_abl_
 abl	ABLi_setIntegerParam	0x00624ce0	30	yes		debug+ghidra+symbols			0	0	test_abl_run_cases			1519319 MC1-377	MC1-377
 abl	ABLi_setRealParam	0x00624d00	30	yes		debug+ghidra+symbols			0	0	test_abl_run_cases			1519319 MC1-377	MC1-377
 abl	ABLi_deleteParamList	0x00624d20	24	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
-abl	ABLi_getModule	0x00624d40	33	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback		1519319 MC1-377	MC1-377
+abl	ABLi_getModule	0x00624d40	33	yes		debug+ghidra+symbols			1	1	test_abl_run_cases			1519319 MC1-377	MC1-377
 abl	ABLi_enabled	0x00624d70	6	yes		debug+ghidra+symbols			0	0				1519319 MC1-377	MC1-377
 abl	moduleHeader	0x00624d80	359	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more		1519319 MC1-377	MC1-377
 abl	routine	0x00624ef0	395	yes		debug+ghidra+symbols			1	1		test_abl, test_appearance_all, test_logistics_briefscreen and 7 more	test_linkup_bounds	1519319 MC1-377	MC1-377
@@ -3737,39 +3737,39 @@ iface	Parser::TraverseUp	0x006d4090	144	yes		debug+ghidra+symbols			0	0	test_ifa
 iface	Parser::ClearMovePath	0x006d4120	38	yes		debug+ghidra+symbols			0	0					MC1-388
 logistics	MechSellCallback	0x006d4150	551	yes		debug+ghidra+symbols			0	0	test_logistics_invblock				MC1-381
 (object only) invblock.obj	CompInventoryBlock::`vector_deleting_destructor'	0x006d4380	72	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	CompInventoryBlock[0]		0	0					
-(object only) invblock.obj	lObject::`vector_deleting_destructor'	0x006d43d0	46	yes		debug+ghidra+symbols	lObject[0]		0	0					MC1-381
-(object only) invblock.obj	InventoryBlock::`vector_deleting_destructor'	0x006d4400	59	yes		debug+ghidra+symbols	InventoryBlock[0]		0	0					MC1-381
-logistics	PilotSellCallback	0x006d4440	264	yes		debug+ghidra+symbols			0	0	test_logistics_invblock				MC1-381
-logistics	CompSellCallback	0x006d4550	112	yes		debug+ghidra+symbols			0	0	test_logistics_invblock2				MC1-381
-logistics	VehicleSellCallback	0x006d45c0	151	yes		debug+ghidra+symbols			0	0	test_logistics_invblock2				MC1-381
-logistics	InventoryBlock::init	0x006d4660	49	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_campaign, test_logistics_compblock and 20 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	InventoryBlock::destroy	0x006d46a0	5	yes		debug+ghidra+symbols	InventoryBlock[2]		5	9	test_logistics_pilots, test_logistics_purpilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	InventoryBlock::drawBackground	0x006d46b0	61	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_invblock and 11 more	test_gui		MC1-381
-logistics	InventoryBlock::drawDisabled	0x006d46f0	1	yes		debug+ghidra+symbols			2	2					MC1-381
-logistics	InventoryBlock::enableBlock	0x006d4700	21	yes		debug+ghidra+symbols			0	0					MC1-381
-logistics	MechInventoryBlock::init	0x006d4720	74	yes		debug+ghidra+symbols			1	1	test_logistics_invblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	MechInventoryBlock::destroy	0x006d4770	73	yes		debug+ghidra+symbols	MechInventoryBlock[2]		0	1	test_logistics_campaign		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	MechInventoryBlock::draw	0x006d47c0	16	yes		debug+ghidra+symbols	MechInventoryBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	MechInventoryBlock::drawBackground	0x006d47d0	461	yes		debug+ghidra+symbols			1	1	test_logistics_invscreen		test_gui		MC1-381
-logistics	MechInventoryBlock::deleteDiagram	0x006d49a0	56	yes		debug+ghidra+symbols			1	1		test_logistics_repair3	test_gui		MC1-381
-logistics	Logistics::drawMechBodyLoc	0x006d49e0	444	yes		debug+ghidra+symbols			3	3	test_logistics_lab		test_gui		MC1-381
-logistics	MechInventoryBlock::handleEvent	0x006d4ba0	4984	yes		debug+ghidra+symbols	MechInventoryBlock[21]		0	0	test_logistics_invblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
+(object only) invblock.obj	lObject::`vector_deleting_destructor'	0x006d43d0	46	yes		debug+ghidra+symbols	lObject[0]		0	0				1cdabd2 MC1-381	MC1-381
+(object only) invblock.obj	InventoryBlock::`vector_deleting_destructor'	0x006d4400	59	yes		debug+ghidra+symbols	InventoryBlock[0]		0	0				1cdabd2 MC1-381	MC1-381
+logistics	PilotSellCallback	0x006d4440	264	yes		debug+ghidra+symbols			0	0	test_logistics_invblock			1cdabd2 MC1-381	MC1-381
+logistics	CompSellCallback	0x006d4550	112	yes		debug+ghidra+symbols			0	0	test_logistics_invblock2			1cdabd2 MC1-381	MC1-381
+logistics	VehicleSellCallback	0x006d45c0	151	yes		debug+ghidra+symbols			0	0	test_logistics_invblock2			1cdabd2 MC1-381	MC1-381
+logistics	InventoryBlock::init	0x006d4660	49	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_campaign, test_logistics_compblock and 20 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	InventoryBlock::destroy	0x006d46a0	5	yes		debug+ghidra+symbols	InventoryBlock[2]		5	9	test_logistics_pilots, test_logistics_purpilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	InventoryBlock::drawBackground	0x006d46b0	61	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_logistics_campaign, test_logistics_invblock and 11 more	test_gui	1cdabd2 MC1-381	MC1-381
+logistics	InventoryBlock::drawDisabled	0x006d46f0	1	yes		debug+ghidra+symbols			2	2				1cdabd2 MC1-381	MC1-381
+logistics	InventoryBlock::enableBlock	0x006d4700	21	yes		debug+ghidra+symbols			0	0				1cdabd2 MC1-381	MC1-381
+logistics	MechInventoryBlock::init	0x006d4720	74	yes		debug+ghidra+symbols			1	1	test_logistics_invblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	MechInventoryBlock::destroy	0x006d4770	73	yes		debug+ghidra+symbols	MechInventoryBlock[2]		0	1	test_logistics_campaign		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	MechInventoryBlock::draw	0x006d47c0	16	yes		debug+ghidra+symbols	MechInventoryBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	MechInventoryBlock::drawBackground	0x006d47d0	461	yes		debug+ghidra+symbols			1	1	test_logistics_invscreen		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	MechInventoryBlock::deleteDiagram	0x006d49a0	56	yes		debug+ghidra+symbols			1	1		test_logistics_repair3	test_gui	1cdabd2 MC1-381	MC1-381
+logistics	Logistics::drawMechBodyLoc	0x006d49e0	444	yes		debug+ghidra+symbols			3	3	test_logistics_lab		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	MechInventoryBlock::handleEvent	0x006d4ba0	4984	yes		debug+ghidra+symbols	MechInventoryBlock[21]		0	0	test_logistics_invblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
 (object only) invblock.obj	DragIcon::`vector_deleting_destructor'	0x006d5f30	46	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	DragIcon[0]		0	0					
-logistics	PilotInventoryBlock::init	0x006d5f60	187	yes		debug+ghidra+symbols			1	1	test_logistics_invblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	PilotInventoryBlock::destroy	0x006d6020	73	yes		debug+ghidra+symbols	PilotInventoryBlock[2]		0	1	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	PilotInventoryBlock::draw	0x006d6070	16	yes		debug+ghidra+symbols	PilotInventoryBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	PilotInventoryBlock::drawBackground	0x006d6080	680	yes		debug+ghidra+symbols			2	2	test_logistics_invscreen		test_gui		MC1-381
-logistics	PilotInventoryBlock::handleEvent	0x006d6340	4250	yes		debug+ghidra+symbols	PilotInventoryBlock[21]		0	0	test_logistics_invblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	VehicleInventoryBlock::init	0x006d7410	527	yes		debug+ghidra+symbols			1	1	test_logistics_invblock2		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	VehicleInventoryBlock::destroy	0x006d7620	89	yes		debug+ghidra+symbols	VehicleInventoryBlock[2]		0	1	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	VehicleInventoryBlock::handleEvent	0x006d7680	3840	yes		debug+ghidra+symbols	VehicleInventoryBlock[21]		0	0	test_logistics_invblock2		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	VehicleInventoryBlock::draw	0x006d85a0	1	yes		debug+ghidra+symbols	VehicleInventoryBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	VehicleInventoryBlock::drawBackground	0x006d85b0	460	yes		debug+ghidra+symbols			1	1	test_logistics_invscreen		test_gui		MC1-381
-logistics	Logistics::drawVehicleBodyLoc	0x006d8780	405	yes		debug+ghidra+symbols			3	3	test_logistics_lab		test_gui		MC1-381
-logistics	CompInventoryBlock::init	0x006d8920	1540	yes		debug+ghidra+symbols			5	5	test_logistics_invblock2, test_logistics_inventory		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	CompInventoryBlock::destroy	0x006d8f30	122	yes		debug+ghidra+symbols	CompInventoryBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	CompInventoryBlock::handleEvent	0x006d8fb0	4850	yes		debug+ghidra+symbols	CompInventoryBlock[21]		0	0	test_logistics_invblock2		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	CompInventoryBlock::drawBackground	0x006da2c0	486	yes		debug+ghidra+symbols			6	6	test_logistics_invscreen		test_gui		MC1-381
+logistics	PilotInventoryBlock::init	0x006d5f60	187	yes		debug+ghidra+symbols			1	1	test_logistics_invblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	PilotInventoryBlock::destroy	0x006d6020	73	yes		debug+ghidra+symbols	PilotInventoryBlock[2]		0	1	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	PilotInventoryBlock::draw	0x006d6070	16	yes		debug+ghidra+symbols	PilotInventoryBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	PilotInventoryBlock::drawBackground	0x006d6080	680	yes		debug+ghidra+symbols			2	2	test_logistics_invscreen		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	PilotInventoryBlock::handleEvent	0x006d6340	4250	yes		debug+ghidra+symbols	PilotInventoryBlock[21]		0	0	test_logistics_invblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	VehicleInventoryBlock::init	0x006d7410	527	yes		debug+ghidra+symbols			1	1	test_logistics_invblock2		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	VehicleInventoryBlock::destroy	0x006d7620	89	yes		debug+ghidra+symbols	VehicleInventoryBlock[2]		0	1	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	VehicleInventoryBlock::handleEvent	0x006d7680	3840	yes		debug+ghidra+symbols	VehicleInventoryBlock[21]		0	0	test_logistics_invblock2		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	VehicleInventoryBlock::draw	0x006d85a0	1	yes		debug+ghidra+symbols	VehicleInventoryBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	VehicleInventoryBlock::drawBackground	0x006d85b0	460	yes		debug+ghidra+symbols			1	1	test_logistics_invscreen		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	Logistics::drawVehicleBodyLoc	0x006d8780	405	yes		debug+ghidra+symbols			3	3	test_logistics_lab		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	CompInventoryBlock::init	0x006d8920	1540	yes		debug+ghidra+symbols			5	5	test_logistics_invblock2, test_logistics_inventory		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	CompInventoryBlock::destroy	0x006d8f30	122	yes		debug+ghidra+symbols	CompInventoryBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	CompInventoryBlock::handleEvent	0x006d8fb0	4850	yes		debug+ghidra+symbols	CompInventoryBlock[21]		0	0	test_logistics_invblock2		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	CompInventoryBlock::drawBackground	0x006da2c0	486	yes		debug+ghidra+symbols			6	6	test_logistics_invscreen		test_gui	1cdabd2 MC1-381	MC1-381
 logistics	BriefingScreen::init	0x006da4b0	1218	yes		debug+ghidra+symbols			1	1	test_logistics_briefscreen		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
 (object only) logbri.obj	ScrollPane::`vector_deleting_destructor'	0x006da980	59	yes		debug+ghidra+symbols	ScrollPane[0]		0	0					MC1-383
 logistics	BriefingScreen::drawBackground	0x006da9c0	3053	yes		debug+ghidra+symbols			1	1	test_logistics_briefscreen		test_gui		MC1-383
@@ -3809,12 +3809,12 @@ logistics	PurchaseDlg::setCallback	0x006e03f0	16	yes		debug+ghidra+symbols			8	8
 logistics	LogDialogBox::setCallback	0x006e0400	16	yes		debug+ghidra+symbols			0	0			test_gui		MC1-383
 logistics	LogDialogBox::setPort	0x006e0410	16	yes		debug+ghidra+symbols			8	8		test_logistics_compblock, test_logistics_invblock2, test_logistics_purblock and 2 more	test_gui		MC1-383
 logistics	ReusableDialog::init	0x006e0420	609	yes		debug+ghidra+symbols	ReusableDialog[1]		1	1			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
-logistics	lButton::leave	0x006e0690	26	yes		debug+ghidra+symbols	lDialogButton[42] lButton[42] lToolButton[42] and 1 more		0	0			test_gui, test_logsession_bounds		MC1-381
-logistics	lButton::getUpPicture	0x006e06b0	7	yes		debug+ghidra+symbols	lDialogButton[77] lButton[77] lToolButton[77] and 1 more		0	0			test_window		MC1-381
-logistics	lButton::getOverPicture	0x006e06c0	7	yes		debug+ghidra+symbols	lDialogButton[78] lButton[78] lToolButton[78] and 1 more		0	0					MC1-381
-logistics	lButton::getDownPicture	0x006e06d0	7	yes		debug+ghidra+symbols	lDialogButton[79] lButton[79] lToolButton[79] and 1 more		0	0					MC1-381
-logistics	lButton::getGrayPicture	0x006e06e0	7	yes		debug+ghidra+symbols	lDialogButton[80] lButton[80] lToolButton[80] and 1 more		0	0					MC1-381
-logistics	lButton::callback	0x006e06f0	7	yes		debug+ghidra+symbols	lDialogButton[81] lButton[81] lToolButton[81] and 1 more		0	0			test_dpobject, test_gui, test_iface_bounds		MC1-381
+logistics	lButton::leave	0x006e0690	26	yes		debug+ghidra+symbols	lDialogButton[42] lButton[42] lToolButton[42] and 1 more		0	0			test_gui, test_logsession_bounds	1cdabd2 MC1-381	MC1-381
+logistics	lButton::getUpPicture	0x006e06b0	7	yes		debug+ghidra+symbols	lDialogButton[77] lButton[77] lToolButton[77] and 1 more		0	0			test_window	1cdabd2 MC1-381	MC1-381
+logistics	lButton::getOverPicture	0x006e06c0	7	yes		debug+ghidra+symbols	lDialogButton[78] lButton[78] lToolButton[78] and 1 more		0	0				1cdabd2 MC1-381	MC1-381
+logistics	lButton::getDownPicture	0x006e06d0	7	yes		debug+ghidra+symbols	lDialogButton[79] lButton[79] lToolButton[79] and 1 more		0	0				1cdabd2 MC1-381	MC1-381
+logistics	lButton::getGrayPicture	0x006e06e0	7	yes		debug+ghidra+symbols	lDialogButton[80] lButton[80] lToolButton[80] and 1 more		0	0				1cdabd2 MC1-381	MC1-381
+logistics	lButton::callback	0x006e06f0	7	yes		debug+ghidra+symbols	lDialogButton[81] lButton[81] lToolButton[81] and 1 more		0	0			test_dpobject, test_gui, test_iface_bounds	1cdabd2 MC1-381	MC1-381
 (object only) logdlg.obj	lDialogButton::`vector_deleting_destructor'	0x006e0700	72	yes		debug+ghidra+symbols	lDialogButton[0]		0	0					MC1-383
 (object only) logdlg.obj	lButton::`vector_deleting_destructor'	0x006e0750	59	yes		debug+ghidra+symbols	lButton[0]		0	0					MC1-383
 logistics	ReusableDialog::destroy	0x006e0790	230	yes		debug+ghidra+symbols	RefitDialog[2] ReusableDialog[2]		2	2			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-383
@@ -3831,82 +3831,82 @@ logistics	RefitDialog::setText	0x006e0fd0	297	yes		debug+ghidra+symbols			1	1	te
 logistics	RefitDialog::draw	0x006e1100	495	yes		debug+ghidra+symbols	RefitDialog[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-383
 logistics	RefitDialog::wrapText	0x006e12f0	214	yes		debug+ghidra+symbols			1	1	test_logistics_dialogs		test_gui		MC1-383
 logistics	RefitDialog::init	0x006e13d0	42	yes		debug+ghidra+symbols	RefitDialog[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
-logistics	lTextObject::destroy	0x006e1400	87	yes		debug+ghidra+symbols	lTextObject[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	lTextObject::draw	0x006e1460	78	yes		debug+ghidra+symbols	lTextObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	lTextObject::display	0x006e14b0	97	yes		debug+ghidra+symbols	lTextObject[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-381
-logistics	lTextObject::setCursorPos	0x006e1520	65	yes		debug+ghidra+symbols			2	2	test_logistics_controls				MC1-381
-logistics	lTextObject::isValid	0x006e1570	83	yes		debug+ghidra+symbols			1	1	test_logistics_controls				MC1-381
-logistics	lTextObject::handleEvent	0x006e15e0	783	yes		debug+ghidra+symbols	lTextObject[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	lTextObject::initBuffer	0x006e1930	226	yes		debug+ghidra+symbols			5	5	test_logistics_controls		test_gui		MC1-381
-logistics	lTextObject::setStringBuffer	0x006e1a20	184	yes		debug+ghidra+symbols			9	9	test_logistics_controls, test_logistics_menu, test_logistics_session		test_gui		MC1-381
-logistics	FileScrollPane::init	0x006e1ae0	811	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	FileScrollPane::destroy	0x006e1e10	449	yes		debug+ghidra+symbols	FileScrollPane[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	FileScrollPane::draw	0x006e1fe0	563	yes		debug+ghidra+symbols	FileScrollPane[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	FileScrollPane::display	0x006e2220	239	yes		debug+ghidra+symbols	FileScrollPane[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-381
-logistics	FileScrollPane::handleEvent	0x006e2310	754	yes		debug+ghidra+symbols	FileScrollPane[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
+logistics	lTextObject::destroy	0x006e1400	87	yes		debug+ghidra+symbols	lTextObject[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::draw	0x006e1460	78	yes		debug+ghidra+symbols	lTextObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::display	0x006e14b0	97	yes		debug+ghidra+symbols	lTextObject[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::setCursorPos	0x006e1520	65	yes		debug+ghidra+symbols			2	2	test_logistics_controls			1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::isValid	0x006e1570	83	yes		debug+ghidra+symbols			1	1	test_logistics_controls			1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::handleEvent	0x006e15e0	783	yes		debug+ghidra+symbols	lTextObject[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::initBuffer	0x006e1930	226	yes		debug+ghidra+symbols			5	5	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lTextObject::setStringBuffer	0x006e1a20	184	yes		debug+ghidra+symbols			9	9	test_logistics_controls, test_logistics_menu, test_logistics_session		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::init	0x006e1ae0	811	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::destroy	0x006e1e10	449	yes		debug+ghidra+symbols	FileScrollPane[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::draw	0x006e1fe0	563	yes		debug+ghidra+symbols	FileScrollPane[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::display	0x006e2220	239	yes		debug+ghidra+symbols	FileScrollPane[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::handleEvent	0x006e2310	754	yes		debug+ghidra+symbols	FileScrollPane[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
 (object only) loggen.obj	lTextObject::`vector_deleting_destructor'	0x006e2640	59	yes		debug+ghidra+symbols	lTextObject[0]		0	0				896c952 MC1-379	MC1-379
-logistics	FileScrollPane::setUpSlider	0x006e2680	321	yes		debug+ghidra+symbols	FileScrollPane[77]		0	0					MC1-381
-logistics	FileScrollPane::getFileAtPosition	0x006e27d0	144	yes		debug+ghidra+symbols			1	1	test_logistics_screens		test_gui		MC1-381
-logistics	FileScrollPane::setStartDirectory	0x006e2860	110	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_gui		MC1-381
-logistics	FileScrollPane::drawFiles	0x006e28d0	369	yes		debug+ghidra+symbols			4	4		test_logistics_init, test_logistics_menu, test_logistics_netmenu and 3 more			MC1-381
-logistics	FileScrollPane::getAllFiles	0x006e2a50	2381	yes		debug+ghidra+symbols			5	5	test_logistics_screens		test_gui		MC1-381
-logistics	FileScrollPane::setSelectedFile	0x006e33a0	356	yes		debug+ghidra+symbols			7	7	test_logistics_screens		test_gui		MC1-381
-logistics	FileScrollPane::setMultiplayer	0x006e3510	46	yes		debug+ghidra+symbols			3	3	test_logistics_screens		test_gui		MC1-381
-logistics	GenericScreen::ShowGUIWindow	0x006e3540	759	yes		debug+ghidra+symbols	GenericScreen[63]		1	1			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-381
-logistics	GenericScreen::getPaletteFromArt	0x006e3840	453	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_gui		MC1-381
-logistics	GenericScreen::init	0x006e3a10	2143	yes		debug+ghidra+symbols			0	0	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
+logistics	FileScrollPane::setUpSlider	0x006e2680	321	yes		debug+ghidra+symbols	FileScrollPane[77]		0	0				1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::getFileAtPosition	0x006e27d0	144	yes		debug+ghidra+symbols			1	1	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::setStartDirectory	0x006e2860	110	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::drawFiles	0x006e28d0	369	yes		debug+ghidra+symbols			4	4		test_logistics_init, test_logistics_menu, test_logistics_netmenu and 3 more		1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::getAllFiles	0x006e2a50	2381	yes		debug+ghidra+symbols			5	5	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::setSelectedFile	0x006e33a0	356	yes		debug+ghidra+symbols			7	7	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	FileScrollPane::setMultiplayer	0x006e3510	46	yes		debug+ghidra+symbols			3	3	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	GenericScreen::ShowGUIWindow	0x006e3540	759	yes		debug+ghidra+symbols	GenericScreen[63]		1	1			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more	1cdabd2 MC1-381	MC1-381
+logistics	GenericScreen::getPaletteFromArt	0x006e3840	453	yes		debug+ghidra+symbols			2	2	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	GenericScreen::init	0x006e3a10	2143	yes		debug+ghidra+symbols			0	0	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
 (object only) loggen.obj	FileScrollPane::`vector_deleting_destructor'	0x006e42c0	72	yes		debug+ghidra+symbols	FileScrollPane[0]		0	0				896c952 MC1-379	MC1-379
-logistics	GenericScreen::destroy	0x006e4310	197	yes		debug+ghidra+symbols	GenericScreen[2]		3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	GenericScreen::handleEvent	0x006e43e0	49	yes		debug+ghidra+symbols	MCSplashScreen[21] GenericScreen[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	lButton::init	0x006e4420	183	yes		debug+ghidra+symbols	lButton[1]		2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	lButton::destroy	0x006e44e0	285	yes		debug+ghidra+symbols	lDialogButton[2] lButton[2] lToolButton[2] and 1 more		2	4			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	lButton::setUpPicture	0x006e4600	232	yes		debug+ghidra+symbols			43	43	test_logistics_controls, test_logistics_dialogs		test_gui, test_window		MC1-381
-logistics	lButton::setOverPicture	0x006e46f0	186	yes		debug+ghidra+symbols			4	4	test_logistics_controls		test_gui		MC1-381
-logistics	lButton::setGrayPicture	0x006e47b0	186	yes		debug+ghidra+symbols			3	3	test_logistics_controls		test_gui		MC1-381
-logistics	lButton::setDownPicture	0x006e4870	186	yes		debug+ghidra+symbols			43	43	test_logistics_controls, test_logistics_dialogs		test_gui		MC1-381
-logistics	lButton::handleEvent	0x006e4930	152	yes		debug+ghidra+symbols	lButton[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	lButton::draw	0x006e49d0	287	yes		debug+ghidra+symbols	lButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	lButton::enter	0x006e4af0	58	yes		debug+ghidra+symbols	lDialogButton[41] lButton[41] lToolButton[41] and 1 more		0	0			test_gui, test_iface_bounds		MC1-381
-logistics	lCallback::operator_new	0x006e4b30	26	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-381
-logistics	lCallback::operator_delete	0x006e4b50	26	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-381
-logistics	MCSplashScreen::MCSplashScreen	0x006e4b70	210	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-381
+logistics	GenericScreen::destroy	0x006e4310	197	yes		debug+ghidra+symbols	GenericScreen[2]		3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	GenericScreen::handleEvent	0x006e43e0	49	yes		debug+ghidra+symbols	MCSplashScreen[21] GenericScreen[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	lButton::init	0x006e4420	183	yes		debug+ghidra+symbols	lButton[1]		2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	lButton::destroy	0x006e44e0	285	yes		debug+ghidra+symbols	lDialogButton[2] lButton[2] lToolButton[2] and 1 more		2	4			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	lButton::setUpPicture	0x006e4600	232	yes		debug+ghidra+symbols			43	43	test_logistics_controls, test_logistics_dialogs		test_gui, test_window	1cdabd2 MC1-381	MC1-381
+logistics	lButton::setOverPicture	0x006e46f0	186	yes		debug+ghidra+symbols			4	4	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lButton::setGrayPicture	0x006e47b0	186	yes		debug+ghidra+symbols			3	3	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lButton::setDownPicture	0x006e4870	186	yes		debug+ghidra+symbols			43	43	test_logistics_controls, test_logistics_dialogs		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lButton::handleEvent	0x006e4930	152	yes		debug+ghidra+symbols	lButton[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	lButton::draw	0x006e49d0	287	yes		debug+ghidra+symbols	lButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	lButton::enter	0x006e4af0	58	yes		debug+ghidra+symbols	lDialogButton[41] lButton[41] lToolButton[41] and 1 more		0	0			test_gui, test_iface_bounds	1cdabd2 MC1-381	MC1-381
+logistics	lCallback::operator_new	0x006e4b30	26	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	1cdabd2 MC1-381	MC1-381
+logistics	lCallback::operator_delete	0x006e4b50	26	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	1cdabd2 MC1-381	MC1-381
+logistics	MCSplashScreen::MCSplashScreen	0x006e4b70	210	yes		debug+ghidra+symbols			1	1	test_logistics_screens			1cdabd2 MC1-381	MC1-381
 (object only) loggen.obj	MCSplashScreen::`vector_deleting_destructor'	0x006e4c50	33	yes		debug+ghidra+symbols	MCSplashScreen[0]		0	0				896c952 MC1-379	MC1-379
-logistics	MCSplashScreen::~MCSplashScreen	0x006e4c80	203	yes		debug+ghidra+symbols			1	1					MC1-381
+logistics	MCSplashScreen::~MCSplashScreen	0x006e4c80	203	yes		debug+ghidra+symbols			1	1				1cdabd2 MC1-381	MC1-381
 (object only) loggen.obj	GenericScreen::`vector_deleting_destructor'	0x006e4d50	59	yes		debug+ghidra+symbols	GenericScreen[0]		0	0				896c952 MC1-379	MC1-379
-logistics	MCSplashScreen::init	0x006e4d90	4449	yes		debug+ghidra+symbols			1	1	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
+logistics	MCSplashScreen::init	0x006e4d90	4449	yes		debug+ghidra+symbols			1	1	test_logistics_screens		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
 (object only) loggen.obj	lScrollTextObject::`vector_deleting_destructor'	0x006e5fe0	59	yes		debug+ghidra+symbols	lScrollTextObject[0]		0	0				896c952 MC1-379	MC1-379
 (object only) loggen.obj	GameList::`vector_deleting_destructor'	0x006e6020	59	yes		debug+ghidra+symbols	GameList[0]		0	0				896c952 MC1-379	MC1-379
 (object only) loggen.obj	lToolButton::`vector_deleting_destructor'	0x006e6060	59	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	lToolButton[0]		0	0					
-logistics	MCSplashScreen::destroy	0x006e60a0	116	yes		debug+ghidra+symbols	MCSplashScreen[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	MCSplashScreen::ShowGUIWindow	0x006e6120	166	yes		debug+ghidra+symbols	MCSplashScreen[63]		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-381
-logistics	MCSplashScreen::showBlock	0x006e61d0	139	yes		debug+ghidra+symbols			8	8	test_logistics_screens		test_gui		MC1-381
-logistics	LogPaintScrollTab	0x006e6260	134	yes		debug+ghidra+symbols			0	0					MC1-381
-logistics	LogScrollTabEventHandler	0x006e62f0	323	yes		debug+ghidra+symbols			0	0					MC1-381
-logistics	lScrollTextObject::init	0x006e6440	422	yes		debug+ghidra+symbols	lScrollTextObject[1]		1	1			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	lScrollTextObject::destroy	0x006e65f0	90	yes		debug+ghidra+symbols	GameList[2] lScrollTextObject[2]		2	2			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	lScrollTextObject::draw	0x006e6650	562	yes		debug+ghidra+symbols	lScrollTextObject[16]		1	1			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	lScrollTextObject::display	0x006e6990	137	yes		debug+ghidra+symbols	GameList[50] lScrollTextObject[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-381
-logistics	lScrollTextObject::resize	0x006e6a20	175	yes		debug+ghidra+symbols	GameList[8] lScrollTextObject[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-381
-logistics	lScrollTextObject::ResetPortSize	0x006e6ad0	131	yes		debug+ghidra+symbols			0	0	test_logistics_controls				MC1-381
-logistics	lScrollTextObject::Print	0x006e6b60	331	yes		debug+ghidra+symbols	GameList[77] lScrollTextObject[77]		0	0	test_logistics_controls		test_gui, test_window		MC1-381
-logistics	lScrollTextObject::PrintWrapped	0x006e6cb0	193	yes		debug+ghidra+symbols	GameList[78] lScrollTextObject[78]		0	0	test_logistics_controls		test_gui		MC1-381
-logistics	lScrollTextObject::Clear	0x006e6d80	73	yes		debug+ghidra+symbols	GameList[79] lScrollTextObject[79]		0	0	test_logistics_controls		test_gui		MC1-381
-logistics	lScrollTextObject::CalcFirstPixel	0x006e6dd0	117	yes		debug+ghidra+symbols			0	0	test_logistics_controls		test_gui		MC1-381
-logistics	lScrollTextObject::PositionScrollTab	0x006e6e50	275	yes		debug+ghidra+symbols			4	4	test_logistics_controls				MC1-381
-logistics	lScrollTextObject::ReceiveClick	0x006e6f70	284	yes		debug+ghidra+symbols			0	0	test_logistics_controls		test_gui		MC1-381
-logistics	lScrollTextObject::getTextLine	0x006e7090	128	yes		debug+ghidra+symbols			3	3	test_logistics_controls, test_logistics_netmenu		test_gui		MC1-381
-logistics	GameList::init	0x006e7110	70	yes		debug+ghidra+symbols	GameList[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	GameList::draw	0x006e7160	264	yes		debug+ghidra+symbols	GameList[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	IsSessionDeleted	0x006e7270	76	yes		debug+ghidra+symbols			1	1					MC1-381
-logistics	GameList::handleEvent	0x006e72c0	683	yes		debug+ghidra+symbols	GameList[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	GameList::getSelectedGame	0x006e7570	83	yes		debug+ghidra+symbols			3	3	test_logistics_controls		test_gui		MC1-381
-logistics	lSlider::lSlider	0x006e75d0	144	yes		debug+ghidra+symbols			1	1	test_logistics_controls				MC1-381
+logistics	MCSplashScreen::destroy	0x006e60a0	116	yes		debug+ghidra+symbols	MCSplashScreen[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	MCSplashScreen::ShowGUIWindow	0x006e6120	166	yes		debug+ghidra+symbols	MCSplashScreen[63]		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more	1cdabd2 MC1-381	MC1-381
+logistics	MCSplashScreen::showBlock	0x006e61d0	139	yes		debug+ghidra+symbols			8	8	test_logistics_screens		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	LogPaintScrollTab	0x006e6260	134	yes		debug+ghidra+symbols			0	0				1cdabd2 MC1-381	MC1-381
+logistics	LogScrollTabEventHandler	0x006e62f0	323	yes		debug+ghidra+symbols			0	0				1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::init	0x006e6440	422	yes		debug+ghidra+symbols	lScrollTextObject[1]		1	1			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::destroy	0x006e65f0	90	yes		debug+ghidra+symbols	GameList[2] lScrollTextObject[2]		2	2			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::draw	0x006e6650	562	yes		debug+ghidra+symbols	lScrollTextObject[16]		1	1			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::display	0x006e6990	137	yes		debug+ghidra+symbols	GameList[50] lScrollTextObject[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::resize	0x006e6a20	175	yes		debug+ghidra+symbols	GameList[8] lScrollTextObject[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::ResetPortSize	0x006e6ad0	131	yes		debug+ghidra+symbols			0	0	test_logistics_controls			1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::Print	0x006e6b60	331	yes		debug+ghidra+symbols	GameList[77] lScrollTextObject[77]		0	0	test_logistics_controls		test_gui, test_window	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::PrintWrapped	0x006e6cb0	193	yes		debug+ghidra+symbols	GameList[78] lScrollTextObject[78]		0	0	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::Clear	0x006e6d80	73	yes		debug+ghidra+symbols	GameList[79] lScrollTextObject[79]		0	0	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::CalcFirstPixel	0x006e6dd0	117	yes		debug+ghidra+symbols			0	0	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::PositionScrollTab	0x006e6e50	275	yes		debug+ghidra+symbols			4	4	test_logistics_controls			1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::ReceiveClick	0x006e6f70	284	yes		debug+ghidra+symbols			0	0	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lScrollTextObject::getTextLine	0x006e7090	128	yes		debug+ghidra+symbols			3	3	test_logistics_controls, test_logistics_netmenu		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	GameList::init	0x006e7110	70	yes		debug+ghidra+symbols	GameList[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	GameList::draw	0x006e7160	264	yes		debug+ghidra+symbols	GameList[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	IsSessionDeleted	0x006e7270	76	yes		debug+ghidra+symbols			1	1				1cdabd2 MC1-381	MC1-381
+logistics	GameList::handleEvent	0x006e72c0	683	yes		debug+ghidra+symbols	GameList[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	GameList::getSelectedGame	0x006e7570	83	yes		debug+ghidra+symbols			3	3	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lSlider::lSlider	0x006e75d0	144	yes		debug+ghidra+symbols			1	1	test_logistics_controls			1cdabd2 MC1-381	MC1-381
 (object only) loggen.obj	lSlider::`vector_deleting_destructor'	0x006e7660	59	yes		debug+ghidra+symbols	lSlider[0]		0	0				896c952 MC1-379	MC1-379
-logistics	lSlider::init	0x006e76a0	58	yes		debug+ghidra+symbols	lSlider[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	lSlider::destroy	0x006e76e0	63	yes		debug+ghidra+symbols	lSlider[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	lSlider::draw	0x006e7720	142	yes		debug+ghidra+symbols	lSlider[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	lSlider::setCurrentValue	0x006e77b0	68	yes		debug+ghidra+symbols			2	2	test_logistics_controls		test_gui		MC1-381
-logistics	lSlider::handleEvent	0x006e7800	262	yes		debug+ghidra+symbols	lSlider[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
+logistics	lSlider::init	0x006e76a0	58	yes		debug+ghidra+symbols	lSlider[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	lSlider::destroy	0x006e76e0	63	yes		debug+ghidra+symbols	lSlider[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	lSlider::draw	0x006e7720	142	yes		debug+ghidra+symbols	lSlider[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	lSlider::setCurrentValue	0x006e77b0	68	yes		debug+ghidra+symbols			2	2	test_logistics_controls		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	lSlider::handleEvent	0x006e7800	262	yes		debug+ghidra+symbols	lSlider[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
 (root)	logisticsCallback	0x006e7910	1	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
 (root)	CompareLogMechIDs	0x006e7920	39	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
 (root)	CompareLogVehicleIDs	0x006e7950	39	yes		debug+ghidra+symbols			0	0				896c952 MC1-379	MC1-379
@@ -3999,8 +3999,8 @@ logistics	lSlider::handleEvent	0x006e7800	262	yes		debug+ghidra+symbols	lSlider[
 (object only) logistics.obj	BriefingScreen::`vector_deleting_destructor'	0x006f0310	59	yes		debug+ghidra+symbols	BriefingScreen[0]		0	0	test_logistics_briefscreen		test_gui	896c952 MC1-379	MC1-379
 (object only) logistics.obj	RepairScreen::`vector_deleting_destructor'	0x006f0350	59	yes		debug+ghidra+symbols	RepairScreen[0]		0	0	test_logistics_repscreen			896c952 MC1-379	MC1-379
 (object only) logistics.obj	PurchaseScreen::`vector_deleting_destructor'	0x006f0390	59	yes		debug+ghidra+symbols	PurchaseScreen[0]		0	0	test_logistics_purchase			896c952 MC1-379	MC1-379
-logistics	Ticker::draw	0x006f03d0	1	yes		debug+ghidra+symbols	Ticker[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-381
-logistics	Ticker::display	0x006f03e0	1	yes		debug+ghidra+symbols	Ticker[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-381
+logistics	Ticker::draw	0x006f03d0	1	yes		debug+ghidra+symbols	Ticker[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::display	0x006f03e0	1	yes		debug+ghidra+symbols	Ticker[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	1cdabd2 MC1-381	MC1-381
 (object only) logistics.obj	Ticker::`vector_deleting_destructor'	0x006f03f0	33	yes		debug+ghidra+symbols	Ticker[0]		0	0				896c952 MC1-379	MC1-379
 (object only) logistics.obj	ReusableDialog::`vector_deleting_destructor'	0x006f0420	59	yes		debug+ghidra+symbols	ReusableDialog[0]		0	0				896c952 MC1-379	MC1-379
 (object only) logistics.obj	PurchaseDlg::`vector_deleting_destructor'	0x006f0460	72	yes		debug+ghidra+symbols	PurchaseDlg[0]		0	0				896c952 MC1-379	MC1-379
@@ -4112,7 +4112,7 @@ logistics	WriteRegistryVersionNumber	0x00700950	327	yes		debug+ghidra+symbols			
 logistics	NewCampaign	0x00700aa0	941	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-382
 logistics	NewMCXCampaign	0x00700e50	935	yes		debug+ghidra+symbols			1	1	test_logistics_screens				MC1-382
 logistics	SaveScreen	0x00701200	872	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens				MC1-382
-logistics	ConnectScreen	0x00701570	1438	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu, test_logistics_screens				MC1-382
+logistics	ConnectScreen	0x00701570	1438	yes		debug+ghidra+symbols			1	1	test_logistics_netmenu, test_logistics_screens		test_gui		MC1-382
 logistics	LoadScreen	0x00701b10	866	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens				MC1-382
 logistics	SoloLoadScreen	0x00701e80	876	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens				MC1-382
 logistics	ShowPreferences	0x007021f0	1139	yes		debug+ghidra+symbols			1	1	test_logistics_menu, test_logistics_screens		test_logmain_bounds		MC1-382
@@ -4406,7 +4406,7 @@ logistics	VehiclePurchaseBlock::destroy	0x00723a10	134	yes		debug+ghidra+symbols
 logistics	VehiclePurchaseBlock::handleEvent	0x00723aa0	1962	yes		debug+ghidra+symbols	VehiclePurchaseBlock[21]		0	0	test_logistics_purvblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
 logistics	VehiclePurchaseBlock::drawBackground	0x00724270	2370	yes		debug+ghidra+symbols			2	2	test_logistics_invscreen, test_logistics_purvblock, test_logistics_unitcb		test_gui	5ebc83c MC1-380	MC1-380
 logistics	VehiclePurchaseBlock::setBar	0x00724bc0	1	yes		debug+ghidra+symbols			0	0			test_gui	5ebc83c MC1-380	MC1-380
-logistics	CompPurchaseBlock::init	0x00724bd0	1130	yes		debug+ghidra+symbols			1	1	test_logistics_compblock, test_logistics_inventory		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	CompPurchaseBlock::init	0x00724bd0	1130	yes		debug+ghidra+symbols			1	1	test_logistics_compblock, test_logistics_inventory		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-380
 logistics	CompPurchaseBlock::destroy	0x00725040	5	yes		debug+ghidra+symbols	CompPurchaseBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
 logistics	CompPurchaseBlock::handleEvent	0x00725050	2022	yes		debug+ghidra+symbols	CompPurchaseBlock[21]		0	0	test_logistics_compblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
 logistics	CompPurchaseBlock::drawBackground	0x00725860	1136	yes		debug+ghidra+symbols			2	2	test_logistics_compblock, test_logistics_invscreen		test_gui	5ebc83c MC1-380	MC1-380
@@ -4446,19 +4446,19 @@ gui	ScrollPane::getDisplayPort	0x00728120	18	yes		debug+ghidra+symbols			25	25		
 gui	ScrollPane::handleEvent	0x00728140	3148	yes		debug+ghidra+symbols	ScrollPane[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
 gui	ScrollPane::getScrollOffset	0x00728dc0	17	yes		debug+ghidra+symbols			16	16	test_logistics_panes				MC1-387
 gui	ScrollPane::getScrollBottom	0x00728de0	42	yes		debug+ghidra+symbols			0	0	test_logistics_panes				MC1-387
-logistics	SMUTI::init	0x00728e10	186	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 5 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	SMUTI::process	0x00728ed0	1223	yes		debug+ghidra+symbols			13	13	test_smuti		test_gui, test_hook_defaults, test_window		MC1-381
-logistics	SMUTI::checkWrap	0x00729430	237	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run_cases and 64 more			MC1-381
-logistics	Ticker::init	0x00729520	70	yes		debug+ghidra+symbols			1	1	test_logistics_briefscreen, test_logistics_invblock, test_logistics_session and 1 more		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	Ticker::init	0x00729570	64	yes		debug+ghidra+symbols			1	1	test_logistics_session, test_logistics_switch, test_ticker		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-381
-logistics	Ticker::destroy	0x007295b0	171	yes		debug+ghidra+symbols	Ticker[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-381
-logistics	Ticker::handleEvent	0x00729660	346	yes		debug+ghidra+symbols	Ticker[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-381
-logistics	Ticker::setFont	0x007297c0	16	yes		debug+ghidra+symbols			1	1	test_logistics_briefscreen, test_logistics_invblock, test_logistics_session and 1 more		test_gui		MC1-381
-logistics	Ticker::setString	0x007297d0	426	yes		debug+ghidra+symbols			15	15	test_logistics_briefscreen, test_ticker		test_gui		MC1-381
-logistics	Ticker::setPos	0x00729980	25	yes		debug+ghidra+symbols			5	5	test_ticker				MC1-381
-logistics	Ticker::setMaxWidth	0x007299a0	141	yes		debug+ghidra+symbols			1	1	test_ticker		test_gui		MC1-381
-logistics	Ticker::setPort	0x00729a30	16	yes		debug+ghidra+symbols			4	4	test_ticker		test_gui		MC1-381
-logistics	Ticker::setBackPane	0x00729a40	154	yes		debug+ghidra+symbols			1	1	test_ticker		test_gui		MC1-381
+logistics	SMUTI::init	0x00728e10	186	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 5 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	SMUTI::process	0x00728ed0	1223	yes		debug+ghidra+symbols			13	13	test_smuti		test_gui, test_hook_defaults, test_window	1cdabd2 MC1-381	MC1-381
+logistics	SMUTI::checkWrap	0x00729430	237	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run_cases and 64 more		1cdabd2 MC1-381	MC1-381
+logistics	Ticker::init	0x00729520	70	yes		debug+ghidra+symbols			1	1	test_logistics_briefscreen, test_logistics_invblock, test_logistics_session and 1 more		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::init	0x00729570	64	yes		debug+ghidra+symbols			1	1	test_logistics_session, test_logistics_switch, test_ticker		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::destroy	0x007295b0	171	yes		debug+ghidra+symbols	Ticker[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::handleEvent	0x00729660	346	yes		debug+ghidra+symbols	Ticker[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::setFont	0x007297c0	16	yes		debug+ghidra+symbols			1	1	test_logistics_briefscreen, test_logistics_invblock, test_logistics_session and 1 more		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::setString	0x007297d0	426	yes		debug+ghidra+symbols			15	15	test_logistics_briefscreen, test_ticker		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::setPos	0x00729980	25	yes		debug+ghidra+symbols			5	5	test_ticker			1cdabd2 MC1-381	MC1-381
+logistics	Ticker::setMaxWidth	0x007299a0	141	yes		debug+ghidra+symbols			1	1	test_ticker		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::setPort	0x00729a30	16	yes		debug+ghidra+symbols			4	4	test_ticker		test_gui	1cdabd2 MC1-381	MC1-381
+logistics	Ticker::setBackPane	0x00729a40	154	yes		debug+ghidra+symbols			1	1	test_ticker		test_gui	1cdabd2 MC1-381	MC1-381
 mission	playScenario	0x00729ae0	88	yes		debug+ghidra+symbols			0	0	test_mission			210abe2 MC1-375	MC1-375
 mission	RunMission	0x00729b40	77	yes		debug+ghidra+symbols			0	0	test_mission			210abe2 MC1-375	MC1-375
 mission	Mission::init	0x00729b90	3074	yes		debug+ghidra+symbols			1	1	test_mission		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	210abe2 MC1-375	MC1-375

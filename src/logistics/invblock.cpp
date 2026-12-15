@@ -10,6 +10,7 @@
 #include "Lib/Heap.h"
 #include "crt/fixed.h"
 #include "crt/ftol.h"
+#include "crt/x87cmp.h"
 #include "gui/afont.h"
 #include "gui/aport.h"
 #include "gui/asystem.h"
@@ -32,8 +33,8 @@ InvBlockDrag invBlockDrag;
 void crtTonFormat(char* out, size_t size, const char* format, double tons, const char* text) {
   std::string result;
   for (const char* c = format; *c != 0; ++c) {
-    if (c[0] == '%' && c[1] == '.' && c[2] == '0' && c[3] == 'f') {
-      result += crtFixed(tons, 0);
+    if (c[0] == '%' && c[1] == '.' && c[2] >= '0' && c[2] <= '9' && c[3] == 'f') {
+      result += crtFixed(tons, c[2] - '0');
       c += 3;
     } else if (c[0] == '%' && c[1] == 's') {
       result += text;
@@ -597,6 +598,7 @@ void PilotInventoryBlock::handleEvent(aEvent* event) {
     }
     aFont::writeString(guiFonts.yellowDropFont, screen->lport()->frame(), 0x9c, 0x19a, reinterpret_cast<uint8_t*>(rank), -1);
     int32_t x = 0xf;
+    // FIX (bug): docs/fixes.md (PilotInventoryBlock::handleEvent)
     for (int32_t n = 0; 0.0f < pilot->health;) {
       AG_pixel_write(screen->lport()->frame(), x, 0x192, 0xcf);
       AG_pixel_write(screen->lport()->frame(), x + 1, 0x192, 0xcf);
@@ -881,8 +883,10 @@ bool fitComp(CompInventoryBlock* block, LogInvScreen* lab, LogMech* mech) {
     if (invBlockHooks.undeployMech != nullptr) invBlockHooks.undeployMech(mech->repairBlock);
     else static_cast<MechRepairBlock*>(mech->repairBlock)->undeployMech();
   }
-  const float tons = compTonnage(entry);
-  if (double(tons) <= double(mech->curTonnage) - double(mech->weight)) {
+  double sum = double(masterFloat(entry, 0x3c));
+  if (two) sum += double(masterFloat(masterEntry(entry[0x65]), 0x3c));
+  const float tons = float(sum);
+  if (x87BelowOrEqual(sum, double(mech->curTonnage) - double(mech->weight))) {  // 0x6d99ae, 0x6d9f79
     logGenHooks.playSample(0x34);
     InventoryList* list = mech->inventory;
     LogInventoryStat* stat = list->createStat(id, 0, 0, 1, 0, 1, 0xff);
@@ -916,7 +920,7 @@ void VehicleInventoryBlock::init(LogVehicle* newVehicle) {
   cLoadString(thisInstance, id, text, 0xfe);
   weightText = heapText(text);
   const float speed = vehicle->armorTonnage;
-  if (speed <= 2.0f)
+  if (x87BelowOrEqual(speed, 2.0f))  // 0x6d752d
     id = 100;
   else if (7.0f < speed)
     id = speed <= 12.0f ? 0x65 : (speed <= 17.0f ? 0x51 : 0x66);
@@ -1239,7 +1243,7 @@ void CompInventoryBlock::drawBackground() {
   if (logFields.currentScreen != logFields.purchaseScreen) {
     LogMech* mech = static_cast<LogInvScreen*>(logFields.labScreen)->selectedMech;
     off = 1;
-    if (mech != nullptr && !(double(mech->curTonnage) - double(mech->weight) < double(tonnage))) {
+    if (mech != nullptr && !x87Below(double(mech->curTonnage) - double(mech->weight), double(tonnage))) {  // 0x6da399
       off = 0;
       const uint8_t id = item->masterId;
       const int32_t form = masterInt(masterEntry(id), 8);

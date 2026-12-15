@@ -19,6 +19,7 @@ Left out: a missing screen, list or port (the original reads address 0; the port
 gui_logistics_l17_guards under the address sanitizer), a description on a vehicle or an item (the parser has its own tests).
 """
 import ctypes
+import math
 import os
 import random
 import struct
@@ -61,6 +62,9 @@ def tga(path, w, h, made):
     path.write_bytes(bytes(head) + bytes(made.randrange(256) for _ in range(768 + w * h)))
 
 
+NAN_ARMOR = -0x80000000  # the vehicle's armor tonnage is NaN on both sides
+
+
 class L17(bl.Blocks):
     hooks = [h for h in inv.HOOKS if h[1] not in (7, 8, 9, 10)]
 
@@ -87,6 +91,7 @@ class L17(bl.Blocks):
         o.write(OBJECT_PATH, b'\0')
         o.write(OBJECT_DESC, b'desc.fit\0')
         self.masters = bytearray()
+        self.nan_rng = random.Random(31)  # NaN tonnages, mech weights and vehicle armor: the classes' and fits' NaN senses
         for i in range(256):
             e = bytearray(r.randrange(256) for _ in range(0x84))
             struct.pack_into('<iii', e, 0, i, r.randrange(0, 4000), r.choice([2, 7, 8, 9, 0x10, 0x11, 1, 4, 10, 7, 8, 9]))
@@ -94,6 +99,8 @@ class L17(bl.Blocks):
             e[0xc:0x2a] = name.ljust(30, b'\0')[:30]
             e[0x28:0x2a] = b'\0\0'
             struct.pack_into('<f', e, 0x3c, r.choice([0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 12.0]))
+            if self.nan_rng.random() < 0.05:
+                struct.pack_into('<f', e, 0x3c, math.nan)
             e[0x4c] = r.choice([0, 1, 2, 3])
             struct.pack_into('<f', e, 0x50, r.choice([0.0, 10.0, 55.0, 120.0]))
             for off in (0x54, 0x58, 0x5c, 0x74):
@@ -150,6 +157,8 @@ class L17(bl.Blocks):
         for i, a in enumerate(self.mechs):
             cur = struct.unpack('<f', o.read(a + 0x24, 4))[0]
             weight = max(0.0, cur - r.choice([0.0, 0.5, 3.0, 10.0, 40.0, 100.0]))
+            if self.nan_rng.random() < 0.08:
+                weight = math.nan
             wt = r.choice([0.0, 2.5, 8.0])
             deployed = r.choice([0, 0, 1])
             chassis = r.randrange(0, 900)
@@ -171,6 +180,8 @@ class L17(bl.Blocks):
                 repair = self.mkblock(inv.GENERIC, 0xd3, 0x70, 0x600, ((0, r.randrange(0, 6)), (2, r.randrange(0, 3))))
                 spec = [r.randrange(100, 1000), r.randrange(0, 12), r.randrange(0, 8), r.randrange(0, 200), r.randrange(100, 9000),
                         which, r.choice([0, 0, 0, 1]), r.randrange(0, 60), repair, which] + [r.randrange(0, 40) for _ in range(15)]
+                if self.nan_rng.random() < 0.25:
+                    spec[3] = NAN_ARMOR
                 self.make_vehicle(spec, tails, heads[which])
         tails = {}
         chosen = r.sample([r.randrange(0, 256) for _ in range(20)], r.randrange(2, 7)) + r.sample([15, 37, 38, 42, 43, 242], r.randrange(1, 4))
@@ -196,7 +207,7 @@ class L17(bl.Blocks):
         o.write(a + 0x24, struct.pack('<f', spec[0] / 10.0))
         o.u32(a + 0x18, self.heap_text(bl.TEXT[spec[1]]))
         o.u32(a + 0x1c, spec[2])
-        o.write(a + 0x54, struct.pack('<f', spec[3] / 10.0))
+        o.write(a + 0x54, struct.pack('<f', math.nan if spec[3] == NAN_ARMOR else spec[3] / 10.0))
         o.u32(a + 0xb8, spec[4]), o.u32(a + 0x74, spec[5]), o.u32(a + 0x7c, spec[6])
         o.write(a + 0xa5, bytes([spec[7]]))
         o.u32(a + 0xc0, self.addr[spec[8]])
@@ -409,8 +420,8 @@ class L17(bl.Blocks):
         self.l17_event(2, bid, 7, px + 30, py + 30, 0)
         self.l17_event(2, bid, 4 if down == 1 else 6, px + 20 + r.randrange(0, 60), py + 20 + r.randrange(0, 60), 0)
 
-    def scripted_fit(self, r):
-        """A component picked up and dropped on the selected mech in the lab: the fit, or the message that it is too heavy."""
+    def scripted_fit(self, r, down):
+        """A component picked up (button down 1 or 3) and dropped on the selected mech in the lab: the fit, or the message that it is too heavy."""
         o, lg = self.o, self.logistics
         o.u32(lg + 0x4b4, self.lab)
         self.probe.probe_ivs_set(0, 1)
@@ -444,9 +455,9 @@ class L17(bl.Blocks):
         bid = want if want in pool else r.choice(pool)
         (ix, iy), (px, py) = self.at, self.list_at
         row = s32(o.r32(self.addr[bid] + 0x4c0)) * 0x2b
-        self.l17_event(3, bid, r.choice([1, 3]), ix + 20, iy + row + 8, 0)
+        self.l17_event(3, bid, down, ix + 20, iy + row + 8, 0)
         self.l17_event(3, bid, r.choice([7, 7, 4, 6]), px + 20, py + 0x70 * k + 8, 0)
-        self.l17_event(3, bid, r.choice([4, 6]), px + 20, py + 0x70 * k + 8, 0)
+        self.l17_event(3, bid, 4 if down == 1 else 6, px + 20, py + 0x70 * k + 8, 0)
 
     # --- a round ---
     def run(self, r, rnd):
@@ -459,8 +470,9 @@ class L17(bl.Blocks):
             self.invoke(10, 0, 0, 1)
         self.check(f'round {rnd}: shown')
         if mode == 1:
-            self.scripted_fit(r)
-            self.check(f'round {rnd}: scripted fit')
+            for down in (1, 3):
+                self.scripted_fit(r, down)
+                self.check(f'round {rnd}: scripted fit {down}')
         else:
             for _ in range(2):
                 self.scripted_vehicle(r)
