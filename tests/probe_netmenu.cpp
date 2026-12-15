@@ -151,6 +151,7 @@ PROBE void probe_nm_hooks() {
       [](MultiPlayer*, const char* name, const char* player) { push({26, sumOf(name), sumOf(player)}); return nmWorld[5]; },
   };
   logScreenHooks.activateTgaPalette = [](const char*) { push({30}); };
+  logMainHooks.internetDisabled = 0;  // FIX (B): the original enables the button
   logMainHooks.killTheGame = [] { push({1}); };
   logMainHooks.leaveSession = [] { push({2}); };
   sessionScreenHooks.sendPing = [](SessionManager*) { push({3}); };

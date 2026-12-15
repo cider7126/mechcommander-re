@@ -164,6 +164,7 @@ void Logistics::destroy() {
   deleteScreen(reinterpret_cast<aObject*&>(logFields.labScreen));
   deleteScreen(logFields.mainScreen);
   if (InDemo == 0) {
+    logHoverTip = LogHoverTip();  // FIX (B): docs/fixes.md (ConnectScreen): the screen deletes the help's lines
     deleteScreen(logFields.screen4d0);
     deleteScreen(logFields.splashB);
     deleteScreen(logFields.screen4c4);

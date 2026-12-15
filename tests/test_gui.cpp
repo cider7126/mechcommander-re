@@ -1922,6 +1922,148 @@ TEST(gui_logistics_splash_chat_guards) {
   (void)calls;
 }
 
+// MC1-400: the connect screen's Internet button stays grayed out whatever the session manager offers, and its help shows
+// while the mouse is over it and goes when it leaves; a click does nothing but the disabled sound.
+TEST(gui_logistics_internet_button_is_grayed_with_help) {
+  Gui g;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/gui_logistics_internet_button/";
+  std::filesystem::remove_all(dir);
+  std::filesystem::create_directories(dir + "data/tiles");
+  setWriteFolder(dir);
+  writeBytes(dir + "data/tiles/gtiles90.pak", {});
+  writePicture(dir + "g_bg.tga", 60, 40, 5);
+  writePicture(dir + "g_up.tga", 20, 10, 6);
+  {
+    FitIniFile fit;
+    fit.create((dir + "mpscreen.fit").c_str());
+    fit.writeBlock("Elements");
+    fit.writeIdLong("NumElements", 6);
+    for (int32_t k = 0; k < 6; ++k) {
+      char key[16];
+      std::snprintf(key, sizeof key, "Element%d", k);
+      fit.writeBlock(key);
+      fit.writeIdLong("ElementType", k == 0 ? 0 : 1);
+      fit.writeIdLong("Left", k == 0 ? 0 : 390);
+      fit.writeIdLong("Top", k == 0 ? 0 : 109 + 31 * k);
+      fit.writeIdLong("Width", k == 0 ? 60 : 175);
+      fit.writeIdLong("Height", k == 0 ? 40 : 28);
+      fit.writeIdString("NormalArt", k == 0 ? "g_bg.tga" : "g_up.tga");
+      if (k == 0) {
+        fit.writeIdBoolean("UseBackPalette", 0);
+        continue;
+      }
+      fit.writeIdString("GreyArt", "NONE");
+      fit.writeIdString("PressArt", "NONE");
+      fit.writeIdString("OverArt", "NONE");
+      fit.writeIdLong("OverSFX", 1);
+      fit.writeIdLong("PressSFX", 2);
+      fit.writeIdLong("Callback", 0xc);
+    }
+    fit.close();
+  }
+  char savedArt[sizeof artPath];
+  std::memcpy(savedArt, artPath, sizeof artPath);
+  artPath[0] = 0;
+  const std::filesystem::path savedDir = std::filesystem::current_path();
+  std::filesystem::current_path(dir);
+  std::vector<uint8_t> fontData = dotFont();
+  aFont dots;
+  dots.data = fontData.data();
+  for (int i = 0; i < 256; ++i) dots.colors[i] = uint8_t(i);
+  aFont* const savedMed = guiFonts.medWhiteFont;
+  guiFonts.medWhiteFont = &dots;
+  static int asserts = 0, played = 0, lastSample = 0;
+  asserts = played = lastSample = 0;
+  const AssertHooks savedHooks = assertHooks;
+  assertHooks.showDialog = [](const char*, uint32_t) {
+    ++asserts;
+    assertState.errorReturn = ERROR_RETURN_IGNORE;
+  };
+  const LogGenHooks savedLog = logGenHooks;
+  logGenHooks.playSample = [](uint32_t bite) {
+    ++played;
+    lastSample = int(bite);
+    return int32_t(0);
+  };
+  logGenHooks.updateDisplay = [] { return 0; };
+  logGenHooks.activatePalette = [](const uint8_t*, int32_t, int32_t) {};
+  logGenHooks.activateGamePalette = [](int32_t, int32_t) {};
+  const SplashHooks savedSplash = splashHooks;
+  for (auto& m : splashHooks.menu) m = [] {};
+  const LogisticsFields savedFields = logFields;
+  const LogMainHooks savedMain = logMainHooks;
+  const LogNetHooks savedNet = logNetHooks;
+  const LogNetCalls savedCalls = logNetCalls;
+  logNetCalls.isModemAvailable = logNetCalls.isIPXAvailable = logNetCalls.isTCPAvailable = [](SessionManager*) { return 0; };
+  logNetHooks.totalPhysical = [] { return 0xffffffffu; };
+  logisticsHeap = new UserHeap;
+  EXPECT(logisticsHeap->init(0x100000, "LogisticsHeap") == 0);
+  aObject* window = new aObject;
+  EXPECT(window->init(0, 0, 64, 48) == 0);
+  aObject* const savedWindow = events.screenWindow;
+  events.screenWindow = window;
+  const ChatHooks savedChat = chatHooks;
+  chatHooks = ChatHooks{};
+  void* const savedPlayer = events.MPlayer;
+  guiNetwork(0, 1);
+  events.MPlayer = &guiNetwork(0, 1);
+  testSessionManager().connectionTypes = 0x10;  // the original would enable the Internet button here
+  FitIniFile fit;
+  EXPECT(fit.open((dir + "mpscreen.fit").c_str(), READ, 0x32) == 0);
+  MCSplashScreen::genericPortFileName[0] = 0;
+  auto* connect = new MCSplashScreen;
+  connect->init(&fit);
+  fit.close();
+  logFields.mainScreen = nullptr;
+  logFields.screen4d0 = connect;
+  logFields.currentScreen = connect;
+  logHoverTip = LogHoverTip();
+  ConnectScreen();
+  auto* internet = static_cast<lButton*>(connect->elements[5]);
+  EXPECT(internet->disabled != 0);
+  EXPECT(logHoverTip.button == internet);
+  for (lTextObject* line : logHoverTip.lines) EXPECT(line != nullptr && line->showing == 0);
+  const std::string first = logHoverTip.lines[0] != nullptr ? logHoverTip.lines[0]->buffer : "";
+  EXPECT(first.find("Internet") != std::string::npos);
+  const std::string last = logHoverTip.lines[4] != nullptr ? logHoverTip.lines[4]->buffer : "";
+  EXPECT(last.find("directly") != std::string::npos);
+  // The mouse comes over the button, then leaves it; another button's hover shows nothing.
+  internet->enter();
+  for (lTextObject* line : logHoverTip.lines) EXPECT(line->showing != 0);
+  internet->leave();
+  for (lTextObject* line : logHoverTip.lines) EXPECT(line->showing == 0);
+  static_cast<lButton*>(connect->elements[4])->enter();
+  for (lTextObject* line : logHoverTip.lines) EXPECT(line->showing == 0);
+  // A click on it plays the disabled sound and runs nothing.
+  played = 0;
+  aEvent click;
+  click.type = 1;
+  internet->handleEvent(&click);
+  EXPECT(played == 1 && lastSample == 0x33);
+  EXPECT(asserts == 0);
+  logFields.screen4d0 = nullptr;
+  logHoverTip = LogHoverTip();
+  delete connect;
+  delete window;
+  events.screenWindow = savedWindow;
+  chatHooks = savedChat;
+  events.MPlayer = savedPlayer;
+  logisticsHeap->destroy();
+  delete logisticsHeap;
+  logisticsHeap = nullptr;
+  logFields = savedFields;
+  logMainHooks = savedMain;
+  splashHooks = savedSplash;
+  logNetHooks = savedNet;
+  logNetCalls = savedCalls;
+  logGenHooks = savedLog;
+  assertHooks = savedHooks;
+  guiFonts.medWhiteFont = savedMed;
+  std::memcpy(artPath, savedArt, sizeof artPath);
+  std::filesystem::current_path(savedDir);
+}
+
+
 namespace {
 void writeBytes(const std::string& path, const std::vector<uint8_t>& d) {
   std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(d.data()), std::streamsize(d.size()));

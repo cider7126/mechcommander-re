@@ -722,7 +722,31 @@ void SaveUserName(const char* name) {
   if (name != nullptr && logNetHooks.savePlayerName != nullptr) logNetHooks.savePlayerName(name);
 }
 
+// FIX (B): docs/fixes.md (ConnectScreen): the help box under the Internet button, made once, shown while the mouse is over it.
+static void makeInternetTip(aObject* screen, aObject* internet) {
+  static const char* const text[5] = {"The Internet services this", "button used (Mplayer and the", "MSN Gaming Zone) have shut",
+                                      "down. Use Network to host or", "join a game directly."};
+  if (internet == nullptr || screen == nullptr) return;
+  logHoverTip.button = static_cast<lButton*>(internet);
+  const int32_t lineHeight = guiFonts.medWhiteFont->height() + 2;
+  for (int32_t i = 0; i < 5; ++i) {
+    if (logHoverTip.lines[i] != nullptr) continue;
+    auto* line = new lTextObject;
+    line->lObject::init(390, 280 + i * lineHeight, 175, lineHeight, nullptr, nullptr);
+    line->cursor = -1;
+    line->backColorValue = 0xed;
+    line->font = guiFonts.medWhiteFont;
+    line->initBuffer(0x20, 2);
+    line->setStringBuffer(text[i]);
+    VFX_pane_wipe(line->lportValue->frame(), 0xed);
+    line->ShowGUIWindow(0);
+    screen->addChild(line);
+    logHoverTip.lines[i] = line;
+  }
+}
+
 // MCX.EXE 2.99.7.2601 @ 0x00701570 ?ConnectScreen@@YAXXZ (ConnectScreen)
+// FIX (B): docs/fixes.md (ConnectScreen): the Internet button stays grayed out, with help on hover.
 // FIX (A): docs/fixes.md (ConnectScreen): no drive letters to set in the paths; the memory test is a hook.
 void ConnectScreen() {
   if (!checkVersionAndDisc(MPXCampaignCDTester)) return;
@@ -750,7 +774,12 @@ void ConnectScreen() {
     if (logNetCalls.isModemAvailable(manager) != 0) setDisabled(modem, 0);
     if ((manager->connectionTypes & 4) != 0) setDisabled(serial, 0);
     if (logNetCalls.isIPXAvailable(manager) != 0 || logNetCalls.isTCPAvailable(manager) != 0) setDisabled(network, 0);
-    if ((manager->connectionTypes & 0x10) != 0) setDisabled(internet, 0);
+    // FIX (B): docs/fixes.md (ConnectScreen): Mplayer and the Gaming Zone are gone, so the button stays grayed out.
+    if ((manager->connectionTypes & 0x10) != 0 && logMainHooks.internetDisabled == 0) setDisabled(internet, 0);
+  }
+  if (logMainHooks.internetDisabled != 0) {
+    setDisabled(internet, 1);
+    makeInternetTip(main, internet);
   }
   const uint32_t physical = logNetHooks.totalPhysical != nullptr ? logNetHooks.totalPhysical() : 0xffffffffu;
   if (physical < 32000000) {
@@ -948,6 +977,7 @@ void ShowLANScreen() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00704920 ?ShowInternet@@YAXXZ (ShowInternet)
+// no longer reached; preserved (FIX (B): docs/fixes.md, ConnectScreen)
 void ShowInternet() {
   ReusableDialog* dialog = logFields.reusableDialog;
   dialogText(dialog, 0x352, 0xfe, 1);
@@ -960,6 +990,7 @@ void ShowInternet() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00704810 ?DoExitToMplayer@@YAXXZ (DoExitToMplayer)
+// no longer reached; preserved (FIX (B): docs/fixes.md, ConnectScreen)
 // FIX (A): docs/fixes.md (LogNetHooks): CreateProcessA("mplaynow.exe") is a hook; unset it fails.
 void DoExitToMplayer() {
   if (logNetHooks.launchMPlayNow != nullptr && logNetHooks.launchMPlayNow() != 0) {
@@ -974,6 +1005,7 @@ void DoExitToMplayer() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x007046a0 ?DoExitToZone@@YAXXZ (DoExitToZone)
+// no longer reached; preserved (FIX (B): docs/fixes.md, ConnectScreen)
 void DoExitToZone() {
   ReusableDialog* dialog = static_cast<ReusableDialog*>(logFields.dialog18ac);
   dialogText(dialog, 0x4e9, 0xfe, 1);
@@ -1490,6 +1522,7 @@ void zoneWindowMode() {
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00704070 ?DoExitToZone1@@YAXXZ (DoExitToZone1)
+// no longer reached; preserved (FIX (B): docs/fixes.md, ConnectScreen)
 // FIX (A): docs/fixes.md (DoExitToZone1): the registry, CreateProcessA and MessageBoxA are hooks.
 // FIX (bug): docs/fixes.md (DoExitToZone1): the value read is cleared first (the original parses its stack when the read fails);
 // the search of the game's key for a value starting with P stops when the values end (the original loops on).

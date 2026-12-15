@@ -38,6 +38,17 @@ void logActivatePalette(const uint8_t* rgb, int32_t first, int32_t count) { appl
 void logActivateGamePalette(int32_t a, int32_t b) { gamePalette->activate(a, b); }
 
 LogGenHooks logGenHooks;
+
+// FIX (B): docs/fixes.md (ConnectScreen)
+LogHoverTip logHoverTip;
+void logHoverTipShow(lButton* button, int32_t show) {
+  if (button == nullptr || button != logHoverTip.button) return;
+  for (lTextObject* line : logHoverTip.lines) {
+    if (line == nullptr) continue;
+    line->ShowGUIWindow(show);
+    if (show != 0) line->draw();
+  }
+}
 LogisticsFields logFields;
 GenericScreenCallbacks genericScreenCallbacks;
 SplashHooks splashHooks;
@@ -187,11 +198,14 @@ void lButton::enter() {
     over = -1;
     logGenHooks.playSample(enterSound);
     draw();
+  } else {
+    logHoverTipShow(this, 1);  // FIX (B): docs/fixes.md (ConnectScreen)
   }
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x006e0690 lButton::leave
 void lButton::leave() {
+  logHoverTipShow(this, 0);  // FIX (B): docs/fixes.md (ConnectScreen)
   if (over != 0) {
     over = 0;
     draw();

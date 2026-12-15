@@ -396,6 +396,9 @@ struct LogMainHooks {
   void (*gammaCorrect)(int32_t level) = logGamma;                         // aSystem::gammaCorrectCurrentPalette 0x00614da0; a test seam
   int32_t (*loadCampaign)(const char*, const char*, int32_t, int32_t) = logLoadCampaign;  // Logistics::loadCampaign 0x006f4de0; a test seam
   int32_t (*saveCampaign)(const char*) = logSaveCampaign;  // Logistics::saveCampaign 0x006f4dc0; a test seam
+  // FIX (B): docs/fixes.md (ConnectScreen): the Internet button is always grayed out, its services being gone; a test
+  // comparing the screen with the original's turns this off.
+  int32_t internetDisabled = 1;
 };
 extern LogMainHooks logMainHooks;
 
@@ -414,6 +417,16 @@ extern LogGenHooks logGenHooks;
 extern const char* EmptyFile;  // 0x0080864c
 extern uint32_t deletedSessions[64][4];  // 0x008080d0
 extern int32_t nextDeletedSession;       // 0x008080d0's count
+
+// FIX (B): docs/fixes.md (ConnectScreen): the help shown while the mouse is over the grayed-out Internet button.
+class lButton;
+class lTextObject;
+struct LogHoverTip {
+  lButton* button = nullptr;
+  lTextObject* lines[5] = {};
+};
+extern LogHoverTip logHoverTip;
+void logHoverTipShow(lButton* button, int32_t show);
 
 // vtable 0x00781aa4
 class aFont;
