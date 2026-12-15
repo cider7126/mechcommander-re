@@ -3,6 +3,7 @@
 // has a DebugGameSystem block.
 // docs/abl.md, "The debugger". MC1-55.
 #include "abl/abldbug.h"
+#include "crt/atol.h"
 
 #include <cstdarg>
 #include <cstdio>
@@ -426,7 +427,7 @@ void Debugger::sprintDataValue(char* dest, AblAddr data, AblAddr dataType) {
   if (dataType == IntegerTypePtr) {
     format(dest, "%d", ablGet32(data));
   } else if (dataType == RealTypePtr) {
-    format(dest, "%0.6f", static_cast<double>(ablGetReal(data)));
+    format(dest, "%s", crtFixed(static_cast<double>(ablGetReal(data)), 6).c_str());
   } else if (dataType == BooleanTypePtr) {
     format(dest, "%s", ablGet32(data) == 1 ? "true" : "false");
   } else if (dataType == CharTypePtr) {
@@ -486,7 +487,7 @@ int32_t Debugger::sprintArrayValue(char* dest, AblAddr symbol, char* subscriptSt
   AblAddr data = static_cast<AblAddr>(ablGet32(item));
   if (subscriptString != nullptr) {
     for (char* token = strtok(subscriptString + 1, ",]"); token != nullptr; token = strtok(nullptr, ",]")) {
-      int32_t index = atoi(token);
+      int32_t index = crtAtol(token);
       if (index < 0 || index >= typ(type)->info.array.elementCount) return 1;
       type = typ(type)->info.array.elementTypePtr;
       data += static_cast<AblAddr>(typ(type)->size * index);

@@ -1,5 +1,6 @@
 // The original's L:\mcx\HonorB.cpp.
 #include "HonorB.h"
+#include "crt/atol.h"
 #include "logistics/loggen.h"
 
 #include <algorithm>
@@ -182,7 +183,12 @@ void openFastFiles() {
     if (n.size() > 4 && crt_strnicmp(n.c_str() + n.size() - 4, ".fst", 4) == 0) names.push_back(n);
   }
   std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) {
-    return crt_strnicmp(a.c_str(), b.c_str(), std::max(a.size(), b.size()) + 1) < 0;
+    std::string x = a, y = b;
+    for (char& c : x)
+      if (c >= 'a' && c <= 'z') c = char(c - 0x20);
+    for (char& c : y)
+      if (c >= 'a' && c <= 'z') c = char(c - 0x20);
+    return x < y;
   });
   maxFastFiles = int32_t(names.size());
   if (maxFastFiles == 0) return;
@@ -415,11 +421,11 @@ void ABLDebuggerEventRoutine(aObject* object, aEvent* event) {
       }
       break;
     case 'b': {
-      const int32_t number = std::atoi(text + 3);
+      const int32_t number = crtAtol(text + 3);
       if (text[1] == '+') {
         debuggerCommand(3, nullptr, number, 0);
       } else if (text[1] == '-') {
-        debuggerCommand(4, nullptr, std::atoi(text + 3), 0);
+        debuggerCommand(4, nullptr, crtAtol(text + 3), 0);
       }
       break;
     }
@@ -428,14 +434,14 @@ void ABLDebuggerEventRoutine(aObject* object, aEvent* event) {
       break;
     case 'f': {
       MechWarrior* const warrior = debuggedWarrior();
-      const int32_t value = std::atoi(text + 1);
+      const int32_t value = crtAtol(text + 1);
       // FIX (A): docs/fixes.md (ABLDebuggerEventRoutine): no pilot: no store (0x00759fa7 stores through 0).
       if (warrior != nullptr) warrior->debugFlag = value;  // +0x1e44
       break;
     }
     case 'm':
       if (text[1] != 0) {
-        debuggerCommand(0, nullptr, 0, ABLi_getModule(std::atoi(text + 2)));
+        debuggerCommand(0, nullptr, 0, ABLi_getModule(crtAtol(text + 2)));
       } else {
         debuggerCommand(0, nullptr, 0, 0);
       }

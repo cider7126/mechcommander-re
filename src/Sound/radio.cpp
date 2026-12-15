@@ -1,5 +1,6 @@
 // The original's L:\mcx\Sound\radio.cpp.
 #include "Sound/radio.h"
+#include "crt/atol.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -172,7 +173,7 @@ int32_t Radio::playMessage(int32_t type) {
 }
 
 namespace {
-int32_t number(const char* token) { return std::atoi(token); }
+int32_t number(const char* token) { return crtAtol(token); }
 }
 
 int32_t Radio::loadMessageInfo() {

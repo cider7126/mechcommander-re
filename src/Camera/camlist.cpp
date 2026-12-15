@@ -31,7 +31,7 @@ bool sameName(const char* name, const uint8_t* cameraName) {
 
 // FIX (A): docs/fixes.md (CameraList::find).
 void upperName(uint8_t* name) {
-  for (int i = 0; i < 8 && name[i] != 0; i++) name[i] = uint8_t(std::toupper(name[i]));
+  for (int i = 0; i < 8 && name[i] != 0; i++) name[i] = uint8_t(name[i] >= 'a' && name[i] <= 'z' ? name[i] - 0x20 : name[i]);
 }
 
 Camera* cameraOf(Link* l) { return static_cast<CameraNode*>(l)->camera; }
@@ -159,7 +159,7 @@ Camera* CameraList::find(const char* name) {
     char wanted[8];
     std::strncpy(wanted, name, 7);
     wanted[7] = 0;
-    for (char& c : wanted) c = char(std::toupper(uint8_t(c)));
+    for (char& c : wanted) c = char(c >= 'a' && c <= 'z' ? c - 0x20 : c);
     if (sameName(wanted, camera->fieldC8)) return camera;
     more = Traverse(l);
   }

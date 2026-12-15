@@ -5,6 +5,7 @@
 #include <new>
 
 #include "HonorB.h"
+#include "crt/atol.h"
 #include "Lib/Cident.h"
 #include "Lib/Heap.h"
 #include "Lib/Inifile.h"
@@ -653,7 +654,7 @@ int32_t Logistics::loadCampaign(const char* name, const char* ext, int32_t fromS
     if (result != 0) logFields.planningTime = logFields.defaultPlanningTime;
     const int32_t team = networkTeam();  // MPlayer +0x2f8
     const int32_t homeTeam = networkHomeTeamCount();  // 0x006f5371
-    const int32_t points = int32_t(std::atol(campaignHooks.mpResourceText(team)));
+    const int32_t points = int32_t(crtAtol(campaignHooks.mpResourceText(team)));
     // FIX (A): docs/fixes.md (Logistics::loadCampaign): no player on the home team (the original divides by zero)
     ResourcePoints = homeTeam != 0 ? points / homeTeam : points;
     result = file.seekBlock("MPQuickStart");

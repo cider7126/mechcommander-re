@@ -1,5 +1,6 @@
 // The original's L:\mcx\Object\Gvehicl.cpp (the type). docs/objects.md.
 #include "Object/gvehicl.h"
+#include "crt/fixed.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2356,8 +2357,8 @@ int32_t GroundVehicle::handleWeaponHit(_WeaponShotInfo* shot, int32_t addMultipl
       }
     }
     char text[128];
-    std::snprintf(text, sizeof text, "GVehicle.handleWeaponHit: [%s]%d for %.2f at %d", who, shot->masterId,
-                  double(shot->damage), location);
+    std::snprintf(text, sizeof text, "GVehicle.handleWeaponHit: [%s]%d for %s at %d", who, shot->masterId,
+                  crtFixed(double(shot->damage), 2).c_str(), location);
     Fatal(0, text, nullptr);
     return 0;
   }

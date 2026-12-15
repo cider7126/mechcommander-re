@@ -4,6 +4,7 @@
 #include <new>
 
 #include "HonorB.h"
+#include "crt/fixed.h"
 #include "LinkUp/dpplayer.h"
 #include "LinkUp/sessionmanager.h"
 #include "Lib/Cident.h"
@@ -92,16 +93,8 @@ class TextOut {
     std::snprintf(text, sizeof text, "%u", unsigned(value));
     return *this << text;
   }
-  TextOut& operator<<(double value) {  // 0x00777183: "%.6g", the CRT's three-digit exponent
-    char text[64];
-    std::snprintf(text, sizeof text, "%.6g", value);
-    char* e = std::strchr(text, 'e');
-    if (e != nullptr && std::strlen(e + 2) < 3) {
-      char digits[8];
-      std::snprintf(digits, sizeof digits, "%03d", std::atoi(e + 2));
-      std::strcpy(e + 2, digits);
-    }
-    return *this << static_cast<const char*>(text);
+  TextOut& operator<<(double value) {  // 0x00777183: "%.6g"
+    return *this << crtG(value, 6).c_str();
   }
 
  private:

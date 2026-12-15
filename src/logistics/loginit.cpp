@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "upgrades/widescreen/widescreen.h"
+#include "crt/atol.h"
 #include "HonorB.h"
 #include "main.h"
 #include "Lib/Cident.h"
@@ -376,7 +377,7 @@ void Logistics::initFiles(InitPrep& p) {
   file->seek(0, 0);
   for (int32_t i = 0; i < logFields.idCount; ++i) {
     file->readLine(reinterpret_cast<uint8_t*>(p.buf), 0x28);
-    table[i] = uint32_t(std::atol(p.buf));
+    table[i] = uint32_t(crtAtol(p.buf));
   }
   file->close();
   std::sprintf(p.buf, "%sobjsort.rsp", objectPath);
@@ -384,7 +385,7 @@ void Logistics::initFiles(InitPrep& p) {
   Assert(r == 0, 0, " could not open object sort file ", nullptr);
   for (int32_t i = 0; i < 0x100; ++i) {
     file->readLine(reinterpret_cast<uint8_t*>(p.buf), 0xfe);
-    logFields.itemValue[i] = std::atol(p.buf);
+    logFields.itemValue[i] = crtAtol(p.buf);
   }
   file->close();
   delete file;

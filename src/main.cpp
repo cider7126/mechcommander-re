@@ -1,5 +1,6 @@
 // The original's L:\mcx\main.cpp.
 #include "main.h"
+#include "crt/fixed.h"
 
 #include <algorithm>
 #include <chrono>
@@ -400,12 +401,15 @@ void GetGameDetails(FixedLengthString& out) {
   char line[0x100];
   out << "\nInformation returned by Game\n============================\n";
   out << "\n";
-  std::snprintf(line, sizeof line, "ScenarioTime: %06.2f\nScenarioTurn: %d\n", double(events.scenarioTime), events.turn);
+  std::snprintf(line, sizeof line, "ScenarioTime: %s\nScenarioTurn: %d\n",
+                crtFixedZeroPad(double(events.scenarioTime), 6, 2).c_str(), events.turn);
   out << line;
   std::snprintf(line, sizeof line,
-                "MoverUpdateFreq: %06.2f\nTurretUpdateFreq: %06.2f\nWorldStateUpdateFreq: %06.2f\nWeaponFireUpdateFreq: %06.2f\n",
-                double(MultiplayBroadcastFrequencies[0]), double(MultiplayBroadcastFrequencies[1]),
-                double(MultiplayBroadcastFrequencies[2]), double(MultiplayBroadcastFrequencies[3]));
+                "MoverUpdateFreq: %s\nTurretUpdateFreq: %s\nWorldStateUpdateFreq: %s\nWeaponFireUpdateFreq: %s\n",
+                crtFixedZeroPad(double(MultiplayBroadcastFrequencies[0]), 6, 2).c_str(),
+                crtFixedZeroPad(double(MultiplayBroadcastFrequencies[1]), 6, 2).c_str(),
+                crtFixedZeroPad(double(MultiplayBroadcastFrequencies[2]), 6, 2).c_str(),
+                crtFixedZeroPad(double(MultiplayBroadcastFrequencies[3]), 6, 2).c_str());
   out << line;
   out << "MissionAppName : ";
   out << missionAppName;

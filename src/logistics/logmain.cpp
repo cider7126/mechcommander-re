@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "HonorB.h"
+#include "crt/atol.h"
 #include "Lib/Cident.h"
 #include "Lib/File.h"
 #include "Lib/Heap.h"
@@ -705,7 +706,7 @@ int32_t playersInSession(SessionManager* manager) {
 }
 aFont* netFontAt(int32_t index) { return (&guiFonts.fonts[0][0])[index]; }
 int32_t clampPlayers(lTextObject* text) {
-  int32_t players = text != nullptr && text->buffer != nullptr ? int32_t(std::atol(text->buffer)) : 2;  // FIX (A): docs/fixes.md (M1b menus)
+  int32_t players = text != nullptr && text->buffer != nullptr ? int32_t(crtAtol(text->buffer)) : 2;  // FIX (A): docs/fixes.md (M1b menus)
   return players < 2 ? 2 : players > 6 ? 6 : players;
 }
 }
@@ -1067,7 +1068,7 @@ void CreateSerialSession() {
   SessionManager* manager = netManager();
   lTextObject* port = textOf(logFields.screen4bc, 5);
   if (manager == nullptr || port == nullptr || port->buffer == nullptr) return;
-  const int32_t number = int32_t(std::atol(port->buffer));
+  const int32_t number = int32_t(crtAtol(port->buffer));
   if (number <= 0 || number >= 5) return;
   logNetCalls.connectComPort(manager, uint32_t(number), 0xe100, 0, 0, 4);
   lTextObject* nameText = textOf(logFields.screen4bc, 4);
@@ -1089,7 +1090,7 @@ void SerialJoinButtonPressed() {
   whackTimer = 1;
   lTextObject* port = textOf(logFields.screen4bc, 5);
   if (port == nullptr || port->buffer == nullptr) return;
-  const int32_t number = int32_t(std::atol(port->buffer));
+  const int32_t number = int32_t(crtAtol(port->buffer));
   if (number > 0 && number < 5 && netManager() != nullptr &&
       logNetCalls.connectComPort(netManager(), uint32_t(number), 0xe100, 0, 0, 4) == 0)
     JoinSerialSession();
@@ -1386,7 +1387,7 @@ void ComPortTextHandleEvent(aObject* object, aEvent* event) {
   int32_t valid = 0;
   const char* buffer = text->buffer;
   if (buffer != nullptr && buffer[0] != '\0' && event->lParam != 999) {
-    if (std::atol(buffer) < 5 && std::atol(buffer) != 0) {
+    if (crtAtol(buffer) < 5 && crtAtol(buffer) != 0) {
       valid = 1;
     } else {
       aEvent backspace;

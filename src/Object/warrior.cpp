@@ -1,6 +1,7 @@
 // object\warrior: a unit's pilot. Part 1 (MC1-96): made, set in its unit, and its movement. Part 2a (MC1-98): its
 // order queue, alarms, last target, rank and radio, and the tactical order. docs/pilots.md.
 #include "Object/warrior.h"
+#include "crt/fixed.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -2141,8 +2142,8 @@ void MechWarrior::debugOrders() {
     const vector_3d z = curTacOrder.getWayPoint(0);
     const vector_3d y = curTacOrder.getWayPoint(0);
     const vector_3d x = curTacOrder.getWayPoint(0);
-    std::snprintf(text, sizeof text, code == 2 ? "CURRENT ORDERS: Move to (%.2f, %.2f, %.2f)" : "CURRENT ORDERS: Jump to (%.2f, %.2f, %.2f)",
-                  double(x.x), double(y.y), double(z.z));
+    std::snprintf(text, sizeof text, code == 2 ? "CURRENT ORDERS: Move to (%s, %s, %s)" : "CURRENT ORDERS: Jump to (%s, %s, %s)",
+                  crtFixed(double(x.x), 2).c_str(), crtFixed(double(y.y), 2).c_str(), crtFixed(double(z.z), 2).c_str());
   } else if (code == 3) {
     std::snprintf(text, sizeof text, "CURRENT ORDERS: Move To Object %d", targetId);
   } else if (code == 5) {
@@ -3920,9 +3921,9 @@ void printRanges(MechWarrior* pilot) {
     }
   }
   // Quirk (kept): a 30-letter name has no end of its own and runs on into the part's abbreviation (cmponent.h).
-  std::snprintf(line, sizeof line, "Longest Range Weapon = %s (%.4f)", weapon, double(range));
+  std::snprintf(line, sizeof line, "Longest Range Weapon = %s (%s)", weapon, crtFixed(double(range), 4).c_str());
   GameSystemWindow->print(line);
-  std::snprintf(line, sizeof line, "Optimal Range = %.4f", double(unit ? unit->optimalRange : 0.0f));
+  std::snprintf(line, sizeof line, "Optimal Range = %s", crtFixed(double(unit ? unit->optimalRange : 0.0f), 4).c_str());
   GameSystemWindow->print(line);
   GameSystemWindow->print(const_cast<char*>("-----------------------------------"));
 }
@@ -3972,7 +3973,7 @@ void WarriorStatusWindow::display() {
     aPort* port = portValue;
     aFont::writeString(guiFonts.systemFont, port->frame(), 0x7d, 0x14, reinterpret_cast<uint8_t*>(const_cast<char*>("Wounds:")),
                        -1);
-    std::snprintf(text, sizeof text, "%.1f", double(warrior->wounds));
+    std::snprintf(text, sizeof text, "%s", crtFixed(double(warrior->wounds), 1).c_str());
     aFont::writeString(guiFonts.systemFont, port->frame(), 0xbc, 0x14, reinterpret_cast<uint8_t*>(text), -1);
   }
   aObject::display();

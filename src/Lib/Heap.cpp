@@ -1,4 +1,5 @@
 #include "Lib/Heap.h"
+#include "crt/fixed.h"
 
 #include <algorithm>
 #include <cmath>
@@ -616,11 +617,7 @@ int32_t longToText(char* result, int32_t num, uint32_t bufLen) {
 namespace {
 
 std::string vc6Fixed(double v) {
-  char text[400];
-  if (std::isnan(v)) return std::signbit(v) ? "-1.#IND00" : "1.#QNAN0";
-  if (std::isinf(v)) return v < 0 ? "-1.#INF00" : "1.#INF00";
-  std::snprintf(text, sizeof text, "%f", v);
-  return text;
+  return crtFixed(v, 6);
 }
 
 }

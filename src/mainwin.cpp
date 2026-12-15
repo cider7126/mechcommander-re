@@ -1,5 +1,6 @@
 // The original's L:\mcx\main.cpp, the parts that only run on Windows (mainwin.h).
 #include "mainwin.h"
+#include "crt/strnicmp.h"
 
 #include <cstdio>
 #include <cctype>
@@ -410,12 +411,7 @@ void GetDLLVersions(FixedLengthString& out) {
 
 namespace {
 bool sameStart(const char* a, const char* b, size_t count) {  // 0x00778650 __strnicmp
-  for (size_t i = 0; i < count; ++i) {
-    const int x = std::tolower(static_cast<unsigned char>(a[i])), y = std::tolower(static_cast<unsigned char>(b[i]));
-    if (x != y) return false;
-    if (x == 0) return true;
-  }
-  return true;
+  return crt_strnicmp(a, b, count) == 0;
 }
 bool sameText(const char* a, const char* b) {  // 0x00778520 __strcmpi
   return sameStart(a, b, std::strlen(a) + 1) && std::strlen(a) == std::strlen(b);

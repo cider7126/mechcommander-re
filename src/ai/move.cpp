@@ -1917,8 +1917,9 @@ int32_t findPath(MoveMap* m, MovePath* path, vector_3d* goalWorldPos, int32_t* c
       char text[256];
       const double y = (double(Terrain::metersMapSide) * 0.5 - double(m->goalR) * double(MetersPerCell)) -
                        double(MetersPerCell) * 0.5;
-      snprintf(text, sizeof text, " Bad Move Goal: %d [%d(%d), %d(%d)], (%.2f, %.2f, %.2f)", DebugMovePathType,
-               m->goalR, m->cellHeight, m->goalC, m->cellWidth, double(cellX(m->goalC)), y, 0.0);
+      snprintf(text, sizeof text, " Bad Move Goal: %d [%d(%d), %d(%d)], (%s, %s, %s)", DebugMovePathType,
+               m->goalR, m->cellHeight, m->goalC, m->cellWidth, crtFixed(double(cellX(m->goalC)), 2).c_str(),
+               crtFixed(y, 2).c_str(), crtFixed(0.0, 2).c_str());
       Fatal(0, text, nullptr);
     }
     const int32_t distance = wrapAdd(cellDistance(m->goalR, m->startR), cellDistance(m->goalC, m->startC));
@@ -2591,7 +2592,7 @@ int32_t MoveMap::calcEscapePath(MovePath* path, vector_3d* goalWorldPos, int32_t
 // FIX (A): docs/fixes.md (MoveMap::writeDebug).
 void MoveMap::writeDebug(File* file) {
   char line[128];
-  snprintf(line, sizeof line, "Time = %.6f\n\n", double(calcTime));
+  snprintf(line, sizeof line, "Time = %s\n\n", crtFixed(double(calcTime), 6).c_str());
   file->writeString(line);
   snprintf(line, sizeof line, "Start = (%d, %d)\n", startR, startC);
   file->writeString(line);

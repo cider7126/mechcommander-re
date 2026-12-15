@@ -127,22 +127,32 @@ tested); the table below has each one's size and tests.
 
 The game calls 86 runtime functions (below). The port uses its compiler's runtime except where `src/crt` matches
 VC6's (`crt_ftol`, `crt_rand`, `crt_qsort`, `crt_strcmpi`, `crt_strnicmp`, `crt_splitpath`, `crt_clock`,
-`crt_acos`, `crt_assert`). MC1-390 checks where the others could answer differently:
+`crt_acos`, `crt_assert`, `crtAtol`, `crtAtof`, `crtFixed`, `crtG`, `crtFixedZeroPad`, `crtPow10`). MC1-390 checked
+where the others could answer differently (`diff_crt_text` checks the new ones against the original):
 
-- `sprintf` (321 callers), `printf`, `ostream<<`: float formats (`%f`, `%.Nf`, `%g`): VC6 rounds from 17 significant
-  digits; text shown or saved could differ in the last digit;
-- `atol`, `atoi`, `atof`, `sscanf`, `_itoa`: overflow (VC6's `atol` wraps), and `atof`'s rounding;
-- `toupper`, `tolower`, `isspace`, `isalpha`, `isalnum`, `isprint`, `_strlwr`, `_strupr` on bytes above 127;
-- `_findfirst`/`_findnext`: the order files are listed in (saves, missions);
-- `_CIpow`, `_CIfmod`, `floor`: the last bit, and a NaN; and the x87 operations VC6 writes in place (`fsin` 91
-  times in `mcx.asm`, `fcos` 93, `fsqrt` 117, `fpatan` 12), where the port calls `std::sin`, `std::sqrt` and
-  `std::atan2` in double: `fsin` and `fcos` work to 80 bits and can differ from them in a double's last bit, which
-  the differential tests' tolerance hides; MC1-390 measures how far, over the inputs the game gives them;
-- `time`, `localtime`, `asctime`, `_strtime`; `strtok`'s state; `rename`, `remove`, `_mkdir` on the write folder.
+- `sprintf`, `printf`, `ostream<<` float formats: every `%f`, `%.Nf`, `%06.2f` and `%g` the game writes goes through
+  `crtFixed`, `crtFixedZeroPad` or `crtG` (VC6's `_cftof` and `_cftog`), to the character below 1e12; above that
+  VC6's 17th digit comes from 80 bits, and no game value gets there.
+- `atol`, `atoi`, `atof`: `crtAtol` (wraps as VC6's) and `crtAtof` (a zero is never negative) for every caller.
+  `atof` differs from 1e16 up (80-bit rounding); no game file has such a number. `sscanf`'s `%d` reads the
+  component table's four small ids; its `%f` is `diff_alpha_palette`'s. `_itoa` is `%d`, the same text.
+- The ctype functions, `_strlwr`, `_strupr`: VC6's tables answer false above 127 and leave those bytes as they are;
+  the camera list and `__strnicmp` now do the same by hand (the platform's answer depends on its locale). A negative
+  argument reads garbage before VC6's table, but none arises: the FIT reader's high bytes (12 of 860 files) are
+  all after the end marker, and typed text keeps to 0x20 to 0x7e.
+- `_findfirst`/`_findnext`: NTFS's order (by name, lower case made capitals) for the FastFiles, where it decides
+  which file wins a name; the save lists are sorted again with `strcmp`.
+- `_CIpow`: VC6's 10 to the n is a few units in the last place off the platform's; the ABL scanner's 61 values are
+  the original's (`crtPow10`). `pow(2, 32)` is exact on both. `_CIfmod` (`fprem`) and `floor` are exact on both.
+- `fsin`, `fcos`, `fpatan`: Unicorn computes them with the host's libm, so the differential tests can't see the
+  x87's own (sin(pi) is 1.2246063538223773e-16 on an x87, 1.2246467991473532e-16 from libm). Measuring them on a
+  real x87 is MC1-399. `fsqrt` is correctly rounded on both.
+- `time`, `localtime`, `asctime`, `_strtime`: the same text (the clock, the ABL date); `strtok`: the same rules, one
+  thread; `rename`, `remove`, `_mkdir` go through the write folder (docs/fixes.md).
 
 <!-- port_inventory -->
 
-At 94d99e4: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At 1a0a5c5: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
@@ -150,7 +160,7 @@ At 94d99e4: 5935 functions known (symbols.csv, the debug information and Ghidra 
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
 - vtables: 228, 10318 slots; slots whose function is not ported: 0; ported but not seen as virtual in the port: 18 (1 of them overridden elsewhere)
-- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 2536 of 5031 functions
+- ported code by its tests: differential 936.6 KB, reached through one 213.2 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 2538 of 5031 functions
 
 ### Re-check stories
 
@@ -181,7 +191,7 @@ KB of the original's code. Differential: a differential test calls it; reached: 
 | MC1-387 | The GUI | 505 | 88.3 | 33.5 | 5.5 | 39.1 | 10.3 | 0 |
 | MC1-388 | The interface and sound | 161 | 59.7 | 43.9 | 6.5 | 7.4 | 2.0 | 0 |
 | MC1-389 | Multiplayer | 314 | 82.3 | 6.8 | 45.4 | 19.0 | 11.2 | 0 |
-| MC1-390 | The C runtime | 2 | 0.4 | 0.4 | 0.0 | 0.0 | 0.0 | 0 |
+| MC1-390 | The C runtime | 2 | 0.4 | 0.4 | 0.0 | 0.0 | 0.0 | 2 |
 
 ### Not ported, by area
 

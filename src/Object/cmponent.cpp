@@ -1,5 +1,6 @@
 // The original's L:\mcx\Object\Cmponent.cpp. docs/objects.md, "The parts table".
 #include "Object/cmponent.h"
+#include "crt/atol.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -49,7 +50,7 @@ void MasterComponent::destroy() {}
 // form not in ComponentFormString; -2 for the form "Weapon", which has no figures of its own. masterId goes unused.
 // docs/objects.md, "The parts table".
 int32_t MasterComponent::initEXCEL(char* line, uint8_t, float rangeFactor, float sensorFactor) {
-  masterID = std::atoi(column(line));
+  masterID = crtAtol(column(line));
   char* token = column(nullptr);
   if (is(token, "undefined")) {
     masterID = -1;
@@ -64,10 +65,10 @@ int32_t MasterComponent::initEXCEL(char* line, uint8_t, float rangeFactor, float
   while (ComponentFormString[found] != nullptr && !is(token, ComponentFormString[found])) found++;
   if (ComponentFormString[found] == nullptr) return -1;
   form = found;
-  size = int8_t(std::atoi(column(nullptr)));
-  health = int8_t(std::atoi(column(nullptr)));
-  tonnage = float(std::atof(column(nullptr)));
-  resourcePoints = std::atoi(column(nullptr));
+  size = int8_t(crtAtol(column(nullptr)));
+  health = int8_t(crtAtol(column(nullptr)));
+  tonnage = float(crtAtof(column(nullptr)));
+  resourcePoints = crtAtol(column(nullptr));
   token = column(nullptr);
   for (int8_t& spaces : criticalSpacesReq) {
     if (is(token, "No"))
@@ -75,7 +76,7 @@ int32_t MasterComponent::initEXCEL(char* line, uint8_t, float rangeFactor, float
     else if (is(token, "Yes"))
       spaces = 0;
     else
-      spaces = int8_t(std::atoi(token));
+      spaces = int8_t(crtAtol(token));
     token = column(nullptr);
   }
   uses = 0;
@@ -94,9 +95,9 @@ int32_t MasterComponent::initEXCEL(char* line, uint8_t, float rangeFactor, float
     uses |= 0x10;
   else
     uses |= 0x20;
-  art = uint32_t(std::atoi(column(nullptr)));
-  disableLevel = int8_t(std::atoi(column(nullptr)));
-  CV = float(std::atof(column(nullptr)));
+  art = uint32_t(crtAtol(column(nullptr)));
+  disableLevel = int8_t(crtAtol(column(nullptr)));
+  CV = float(crtAtof(column(nullptr)));
   token = column(nullptr);
   switch (form) {
     case COMPONENT_FORM_SIMPLE:
@@ -109,34 +110,34 @@ int32_t MasterComponent::initEXCEL(char* line, uint8_t, float rangeFactor, float
     case COMPONENT_FORM_BULK:
       return 0;
     case COMPONENT_FORM_SENSOR:
-      sensor.range = float(std::atof(token) * double(sensorFactor));
+      sensor.range = float(crtAtof(token) * double(sensorFactor));
       return 0;
     case COMPONENT_FORM_ENGINE:
     case COMPONENT_FORM_HEATSINK:
-      shortValue = int16_t(std::atoi(token));
+      shortValue = int16_t(crtAtol(token));
       return 0;
     case COMPONENT_FORM_AMMO:
-      count.amount = std::atoi(token);
-      count.value = float(std::atof(column(nullptr)));
+      count.amount = crtAtol(token);
+      count.value = float(crtAtof(column(nullptr)));
       return 0;
     case COMPONENT_FORM_JUMPJET:
-      count.amount = std::atoi(token);
+      count.amount = crtAtol(token);
       return 0;
     case COMPONENT_FORM_ECM:
-      sensor.effect = float(std::atof(token));
-      sensor.range = float(std::atof(column(nullptr)));
+      sensor.effect = float(crtAtof(token));
+      sensor.range = float(crtAtof(column(nullptr)));
       return 0;
     case COMPONENT_FORM_PROBE:
     case COMPONENT_FORM_JAMMER:
-      sensor.range = float(std::atof(token));
+      sensor.range = float(crtAtof(token));
       return 0;
     case COMPONENT_FORM_WEAPON_ENERGY:
     case COMPONENT_FORM_WEAPON_BALLISTIC:
     case COMPONENT_FORM_WEAPON_MISSILE: {
-      weapon.damage = float(std::atof(token));
-      weapon.recycleTime = float(std::atof(column(nullptr)));
-      weapon.heat = float(uint32_t(crt_ftol(std::atof(column(nullptr)))));
-      weapon.numMissiles = std::atoi(column(nullptr));
+      weapon.damage = float(crtAtof(token));
+      weapon.recycleTime = float(crtAtof(column(nullptr)));
+      weapon.heat = float(uint32_t(crt_ftol(crtAtof(column(nullptr)))));
+      weapon.numMissiles = crtAtol(column(nullptr));
       token = column(nullptr);
       weapon.missileType = 0;
       if (form == COMPONENT_FORM_WEAPON_BALLISTIC && is(token, "1"))
@@ -147,11 +148,11 @@ int32_t MasterComponent::initEXCEL(char* line, uint8_t, float rangeFactor, float
         weapon.missileType = 2;
       else if (is(token, "ST"))
         weapon.missileType = 3;
-      for (float& range : weapon.range) range = float(std::atof(column(nullptr)) * double(rangeFactor));
-      weapon.type = int16_t(std::atoi(column(nullptr)));
-      weapon.field = uint8_t(std::atoi(column(nullptr)));
-      weapon.ammoMasterId = uint8_t(std::atoi(column(nullptr)));
-      weapon.flags = uint8_t(std::atoi(column(nullptr)));
+      for (float& range : weapon.range) range = float(crtAtof(column(nullptr)) * double(rangeFactor));
+      weapon.type = int16_t(crtAtol(column(nullptr)));
+      weapon.field = uint8_t(crtAtol(column(nullptr)));
+      weapon.ammoMasterId = uint8_t(crtAtol(column(nullptr)));
+      weapon.flags = uint8_t(crtAtol(column(nullptr)));
       return 0;
     }
     default:

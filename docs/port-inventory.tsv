@@ -5124,7 +5124,7 @@ libc.lib	FUN_00760f75	0x00760f75	40	apart	the C runtime (the port uses its own c
 libc.lib	_asctime	0x00760f9d	174	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		initPageHeader (ported)	1	1					
 libc.lib	FUN_0076104b	0x0076104b	40	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	ghidra+symbols		_asctime (not ported)	0	1					
 libc.lib	_localtime	0x00761073	352	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		initPageHeader (ported)	1	1					
-libc.lib	__CIacos	0x007611e0	20	yes		debug+ghidra+symbols			22	22	test_crt_acos				MC1-390
+libc.lib	__CIacos	0x007611e0	20	yes		debug+ghidra+symbols			22	22	test_crt_acos			ad82358 MC1-390	MC1-390
 libc.lib	_acos	0x007611f4	9	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols			0	0					
 libc.lib	FUN_007611fd	0x007611fd	174	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	ghidra+symbols		__CIacos (ported)	1	1					
 libc.lib	_memset	0x007612b0	88	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		HeapManager::VMQuery (ported), UserHeap::init (ported), FIDPSession::FIDPSession (ported), FIDPSession::Initialize (ported), SessionManager::GetSessions (ported), SessionManager::Dial (ported), SessionManager::SendPlayersInGroupMessages (ported), __cftof (not ported), and 4 more	7	12					
@@ -5145,7 +5145,7 @@ libc.lib	__chkstk	0x00761a10	47	apart	the C runtime (the port uses its own compi
 libc.lib	_fmod	0x00761a40	10	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols			0	0					
 libc.lib	__CIfmod	0x00761a4a	10	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		aMainWindow::display (ported), MissionResultsScreen::activate (ported), TacticalMap::display (ported), TacticalMap::draw (ported)	4	4					
 libc.lib	__purecall	0x00761a72	9	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols	Element[0] streambuf[7] streambuf[8]		0	0					
-libc.lib	_qsort	0x00761a7b	340	yes		debug+ghidra+symbols			8	8	test_sort				MC1-390
+libc.lib	_qsort	0x00761a7b	340	yes		debug+ghidra+symbols			8	8	test_sort			ad82358 MC1-390	MC1-390
 libc.lib	FUN_00761bcf	0x00761bcf	78	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	ghidra+symbols		_qsort (ported)	1	1					
 libc.lib	FUN_00761c1d	0x00761c1d	44	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	ghidra+symbols		_qsort (ported)	1	1					
 libc.lib	__splitpath	0x00761c49	327	apart	the C runtime (the port uses its own compiler's, src/crt for what must match)	debug+ghidra+symbols		FileScrollPane::getAllFiles (ported), LogWarriorList::addWarrior (ported), StartMissionCallback (ported), Mission::init (ported), Scenario::init (ported), InitImageHlp (ported), ErrorDialogProc (ported), FindDLL (ported)	8	8					

@@ -1,4 +1,5 @@
 #include "logistics/logsession.h"
+#include "crt/atol.h"
 #include "upgrades/widescreen/widescreen.h"
 
 #include <cstdio>
@@ -44,7 +45,7 @@ bool intersects(const GuiRect& a, const GuiRect& b) {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 }
 
-int32_t pointsOf(lTextObject* object) { return object->buffer != nullptr ? int32_t(std::atol(object->buffer)) : 0; }
+int32_t pointsOf(lTextObject* object) { return object->buffer != nullptr ? int32_t(crtAtol(object->buffer)) : 0; }
 }  // namespace
 
 aObject* newSessionScreen() { return new SessionScreen; }

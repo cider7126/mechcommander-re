@@ -2652,8 +2652,23 @@ PROBE void probe_channel_end(int32_t ch) {
 }
 
 // The runtime's acos with the game's _matherr (src/crt/acos.h).
+#include "crt/atol.h"
+#include "crt/fixed.h"
+#include "crt/pow10.h"
 #include "crt/acos.h"
 PROBE double probe_crt_acos(double x) { return crt_acos(x); }
+PROBE int32_t probe_crt_atol(const char* s) { return crtAtol(s); }
+PROBE double probe_crt_atof(const char* s) { return crtAtof(s); }
+PROBE void probe_crt_fixed(double x, int32_t precision, char* out, int32_t size) {
+  std::snprintf(out, size_t(size), "%s", crtFixed(x, precision).c_str());
+}
+PROBE double probe_crt_pow10(int32_t n) { return crtPow10(n); }
+PROBE void probe_crt_g(double x, int32_t precision, char* out, int32_t size) {
+  std::snprintf(out, size_t(size), "%s", crtG(x, precision).c_str());
+}
+PROBE void probe_crt_fixed_pad(double x, int32_t width, int32_t precision, char* out, int32_t size) {
+  std::snprintf(out, size_t(size), "%s", crtFixedZeroPad(x, width, precision).c_str());
+}
 
 // The Smacker decoder (src/Smacker/): its calls as the game makes them; the movie's fields read by the test at the
 // library's offsets.

@@ -8,6 +8,7 @@
 #include <cstring>
 
 #include "Lib/Heap.h"
+#include "crt/pow10.h"
 #include "Lib/aError.h"
 #include "abl/ablgen.h"
 
@@ -98,4 +99,4 @@ void ablPrintf(const char* format, ...) {
   }
 }
 
-double ablPow10(int32_t n) { return std::pow(10.0, static_cast<double>(n)); }
+double ablPow10(int32_t n) { return crtPow10(n); }

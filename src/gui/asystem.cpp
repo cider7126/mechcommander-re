@@ -1,4 +1,5 @@
 #include "Smacker/smacker.h"
+#include "crt/atol.h"
 #include "gui/asystem.h"
 
 #include "Object/cmponent.h"
@@ -266,13 +267,13 @@ void ParseCommandLine(char* commandLine) {
     }
     if (crt_strcmpi(word, "-mission") == 0) {
       if (hasNext) {
-        shell.globalGameSegment = std::atoi(next);
+        shell.globalGameSegment = crtAtol(next);
         if (shell.globalGameSegment < 1 || shell.globalGameSegment > 99) shell.globalGameSegment = 0;
       }
       ++i;
     } else if (std::strcmp(word, "+") == 0) {
       if (hasNext) {
-        shell.globalGameSegment = std::atoi(next);
+        shell.globalGameSegment = crtAtol(next);
         if (shell.globalGameSegment < 1 || shell.globalGameSegment > 50) shell.globalGameSegment = 0;
       }
       ++i;

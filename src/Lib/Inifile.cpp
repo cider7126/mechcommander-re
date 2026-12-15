@@ -1,5 +1,6 @@
 #include "Lib/Inifile.h"
 
+#include "crt/atol.h"
 #include "crt/fixed.h"
 
 #include <cstdio>
@@ -14,43 +15,9 @@ const char* fitIniFooter = "FITend";
 namespace {
 
 // FIX (A): docs/fixes.md (crtAtol).
-bool crtIsSpace(int c) { return c == ' ' || (c >= 9 && c <= 13); }
-bool crtIsDigit(int c) { return c >= '0' && c <= '9'; }
 bool crtIsAlpha(int c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
 bool crtIsAlnum(int c) { return crtIsAlpha(c) || crtIsDigit(c); }
 int crtToUpper(int c) { return c >= 'a' && c <= 'z' ? c - 0x20 : c; }
-
-int32_t crtAtol(const char* s) {
-  while (crtIsSpace(static_cast<unsigned char>(*s))) s++;
-  char sign = *s;
-  if (*s == '-' || *s == '+') s++;
-  uint32_t total = 0;
-  while (crtIsDigit(static_cast<unsigned char>(*s))) total = total * 10 + uint32_t(*s++ - '0');
-  return int32_t(sign == '-' ? 0u - total : total);
-}
-
-double crtAtof(const char* s) {
-  while (crtIsSpace(static_cast<unsigned char>(*s))) s++;
-  std::string num;
-  if (*s == '-' || *s == '+') num += *s++;
-  size_t digits = 0;
-  while (crtIsDigit(static_cast<unsigned char>(*s))) num += *s++, digits++;
-  if (*s == '.') {
-    num += *s++;
-    while (crtIsDigit(static_cast<unsigned char>(*s))) num += *s++, digits++;
-  }
-  if (!digits) return 0.0;
-  if (*s == 'e' || *s == 'E' || *s == 'd' || *s == 'D') {
-    const char* e = s + 1;
-    std::string exp = "e";
-    if (*e == '-' || *e == '+') exp += *e++;
-    if (crtIsDigit(static_cast<unsigned char>(*e))) {
-      while (crtIsDigit(static_cast<unsigned char>(*e))) exp += *e++;
-      num += exp;
-    }
-  }
-  return std::strtod(num.c_str(), nullptr);
-}
 
 int crtLower(char c) {
   int u = static_cast<unsigned char>(c);

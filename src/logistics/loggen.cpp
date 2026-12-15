@@ -934,13 +934,13 @@ std::vector<std::string> findFiles(const char* directory, const char* extension)
       if (c >= 'A' && c <= 'Z') c = char(c + 0x20);
     if (tail == wanted) names.push_back(name);
   }
-  // FIX (A): docs/fixes.md (findFiles): NTFS lists a folder in name order, ignoring case; the order here is made the same.
+  // FIX (A): docs/fixes.md (findFiles).
   std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) {
     std::string x = a, y = b;
     for (char& c : x)
-      if (c >= 'A' && c <= 'Z') c = char(c + 0x20);
+      if (c >= 'a' && c <= 'z') c = char(c - 0x20);
     for (char& c : y)
-      if (c >= 'A' && c <= 'Z') c = char(c + 0x20);
+      if (c >= 'a' && c <= 'z') c = char(c - 0x20);
     return x < y;
   });
   return names;

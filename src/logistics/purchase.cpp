@@ -1,4 +1,5 @@
 #include "logistics/purchase.h"
+#include "crt/fixed.h"
 #include "upgrades/widescreen/widescreen.h"
 
 #include <cstdio>
@@ -462,7 +463,7 @@ void MechPurchaseBlock::drawBackground(int32_t atRow) {
   char tons[0x20];
   cLoadString(thisInstance, 0x6e, tons, 0x1e);
   v = variants[state];
-  std::snprintf(text, sizeof text, "%.0f %s", double(v->tonnage), tons);
+  std::snprintf(text, sizeof text, "%s %s", crtFixed(double(v->tonnage), 0).c_str(), tons);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x51, 0x23, reinterpret_cast<uint8_t*>(text), -1);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x51, 0x2c, reinterpret_cast<uint8_t*>(weightClass), -1);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7 + wide, 0x23, reinterpret_cast<uint8_t*>(armorClass), -1);
@@ -750,7 +751,7 @@ void MechPurchaseBlock::handleEvent(aEvent* event) {
       char tonnage[0x100], title[0x100];
       cLoadString(thisInstance, classString(v->tonnage, 40.0f, 60.0f, 80.0f), tonnage, 0xfe);
       globalPurchaseMechBlock = this;
-      std::snprintf(title, sizeof title, "%.0f Ton %s 'Mech", double(v->tonnage), tonnage);
+      std::snprintf(title, sizeof title, "%s Ton %s 'Mech", crtFixed(double(v->tonnage), 0).c_str(), tonnage);
       int32_t units = 0x32 - logFields.vehiclesB->count - logFields.mechsB->count - logFields.vehiclesA->count - logFields.mechsA->count;
       if (v->stock < units && v->stock > -1) units = v->stock;
       invBlockDialog(kPurchaseInit, 0, v->cost, units, v->name, title, mask);
@@ -1065,7 +1066,7 @@ void VehiclePurchaseBlock::drawBackground(int32_t atRow) {
   char label[0x100];
   cLoadString(thisInstance, 0x6e, label, 0xfe);
   PurVehicleData* d = vehicle->data;
-  std::snprintf(text, sizeof text, "%.0f %s", double(d->tonnage), label);
+  std::snprintf(text, sizeof text, "%s %s", crtFixed(double(d->tonnage), 0).c_str(), label);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x52, 0x24, reinterpret_cast<uint8_t*>(text), -1);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0x52, 0x2d, reinterpret_cast<uint8_t*>(weightClass), -1);
   aFont::writeString(guiFonts.yellowDropFont, work->frame(), 0xa7 + wide, 0x24, reinterpret_cast<uint8_t*>(armorClass), -1);
@@ -1913,7 +1914,7 @@ void CompPurchaseBlock::init(LogInventoryItem* data) {
     } else {
       float value = 0.0f;  // FIX (A): docs/fixes.md (CompPurchaseBlock)
       if (form == 0x10 || form == 2) value = master.sensor.range;
-      std::snprintf(shown, sizeof shown, "%.1f m", double(value));
+      std::snprintf(shown, sizeof shown, "%s m", crtFixed(double(value), 1).c_str());
       put(0x4c4, shown);
     }
     put(0x55d, text);
@@ -1939,7 +1940,7 @@ void CompPurchaseBlock::init(LogInventoryItem* data) {
     id = 100;
   }
   cLoadString(thisInstance, id, text, 0xfe);
-  std::snprintf(shown, sizeof shown, "%.2f (%s)", double(damage), text);
+  std::snprintf(shown, sizeof shown, "%s (%s)", crtFixed(double(damage), 2).c_str(), text);
   put(0x55d, shown);
   const float recycle = master.weapon.recycleTime;
   if (recycle < 2.0f)
@@ -1949,7 +1950,7 @@ void CompPurchaseBlock::init(LogInventoryItem* data) {
   else
     id = 0x69;
   cLoadString(thisInstance, id, text, 0xfe);
-  std::snprintf(shown, sizeof shown, "%.2f s (%s)", double(recycle), text);
+  std::snprintf(shown, sizeof shown, "%s s (%s)", crtFixed(double(recycle), 2).c_str(), text);
   put(0x52a, shown);
 }
 
