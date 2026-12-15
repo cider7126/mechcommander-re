@@ -2039,14 +2039,14 @@ object	ElementalDynamics::getDynamicsClass	0x0065a5c0	6	yes		debug+ghidra+symbol
 Object	ElementalDynamics::destroy	0x0065a5d0	1	yes		debug+ghidra+symbols	ElementalDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-374
 Object	ElementalDynamics::init	0x0065a5e0	35	yes		debug+ghidra+symbols	ElementalDynamics[0]		0	0					MC1-374
 Object	ElementalDynamics::update	0x0065a610	667	yes		debug+ghidra+symbols	ElementalDynamics[2]		0	0					MC1-374
-Object	loadElementalGameSystem	0x0065a8b0	107	yes		debug+ghidra+symbols			1	1	test_elementals				MC1-371
-Object	ElementalType::destroy	0x0065a920	76	yes		debug+ghidra+symbols	ElementalType[2]		1	1			test_elementals_bounds		MC1-371
+Object	loadElementalGameSystem	0x0065a8b0	107	yes		debug+ghidra+symbols			1	1	test_elementals			c1db8a7 MC1-371	MC1-371
+Object	ElementalType::destroy	0x0065a920	76	yes		debug+ghidra+symbols	ElementalType[2]		1	1			test_elementals_bounds	c1db8a7 MC1-371	MC1-371
 object	DynamicsType::getDynamicsTypeClass	0x0065a970	3	yes		debug+ghidra+symbols	DynamicsType[3]		0	0				b60eccc MC1-367	MC1-367
-Object	ElementalType::init	0x0065a980	614	yes		debug+ghidra+symbols	ElementalType[0]		0	0			test_elementals_bounds		MC1-371
+Object	ElementalType::init	0x0065a980	614	yes		debug+ghidra+symbols	ElementalType[0]		0	0			test_elementals_bounds	c1db8a7 MC1-371	MC1-371
 object	ElementalDynamicsType::getDynamicsTypeClass	0x0065abf0	6	yes		debug+ghidra+symbols	ElementalDynamicsType[3]		0	0				b60eccc MC1-367	MC1-367
-Object	ElementalType::handleCollision	0x0065ac00	1913	yes		debug+ghidra+symbols	ElementalType[4]		0	0	test_elementals				MC1-371
-Object	ElementalType::handleDestruction	0x0065b3b0	243	yes		debug+ghidra+symbols	ElementalType[5]		0	0	test_elementals				MC1-371
-Object	ElementalType::createInstance	0x0065b4b0	145	yes		debug+ghidra+symbols	ElementalType[3]		0	0					MC1-371
+Object	ElementalType::handleCollision	0x0065ac00	1913	yes		debug+ghidra+symbols	ElementalType[4]		0	0	test_elementals			c1db8a7 MC1-371	MC1-371
+Object	ElementalType::handleDestruction	0x0065b3b0	243	yes		debug+ghidra+symbols	ElementalType[5]		0	0	test_elementals			c1db8a7 MC1-371	MC1-371
+Object	ElementalType::createInstance	0x0065b4b0	145	yes		debug+ghidra+symbols	ElementalType[3]		0	0				c1db8a7 MC1-371	MC1-371
 lib	frame_of_ref::reset_to_world_frame	0x0065b550	83	yes		debug+ghidra+symbols			4	4					MC1-384
 ai	MoveChunk::init	0x0065b5b0	25	yes		debug+ghidra+symbols			2	2	test_move		test_move_bounds	bab68a1 MC1-370	MC1-370
 object	StatusChunk::init	0x0065b5d0	41	yes		debug+ghidra+symbols			3	3				b60eccc MC1-367	MC1-367
@@ -2106,53 +2106,53 @@ object	Mover::handleEjection	0x0065bb30	3	yes		debug+ghidra+symbols	Elemental[21
 object	Mover::underPlayerControl	0x0065bb40	6	yes		debug+ghidra+symbols	Elemental[11] Mover[11] GroundVehicle[11] and 1 more		0	0				b60eccc MC1-367	MC1-367
 object	Mover::calcExpectedTargetDamage	0x0065bb50	7	yes		debug+ghidra+symbols	Elemental[217] Mover[217] GroundVehicle[217] and 1 more		0	0			test_mechhits_bounds	b60eccc MC1-367	MC1-367
 object	Mover::getIfaceName	0x0065bb60	6	yes		debug+ghidra+symbols	Elemental[218] Mover[218]		0	0		test_abl_debug_callback, test_abl_game, test_abl_run and 41 more	test_iface_bounds	b60eccc MC1-367	MC1-367
-(object only) ELEMNTL.OBJ	Mover::`vector_deleting_destructor'	0x0065bb70	88	yes		debug+ghidra+symbols	Mover[3]		0	0			test_mover_bounds, test_warrior_bounds		MC1-371
+(object only) ELEMNTL.OBJ	Mover::`vector_deleting_destructor'	0x0065bb70	88	yes		debug+ghidra+symbols	Mover[3]		0	0			test_mover_bounds, test_warrior_bounds	c1db8a7 MC1-371	MC1-371
 object	Elemental::updatePathLock	0x0065bbd0	3	yes		debug+ghidra+symbols	Elemental[134]		0	0	test_elementals		test_mover_bounds	b60eccc MC1-367	MC1-367
 object	Elemental::getThrottle	0x0065bbe0	14	yes		debug+ghidra+symbols	Elemental[225]		0	0	test_elementals		test_elementals_bounds, test_gvmove_bounds	b60eccc MC1-367	MC1-367
 object	Elemental::canFireWeapons	0x0065bbf0	16	yes		debug+ghidra+symbols	Elemental[125]		0	0	test_elementals			b60eccc MC1-367	MC1-367
 object	Elemental::inTransport	0x0065bc00	14	yes		debug+ghidra+symbols	Elemental[71]		0	0	test_elementals, test_refit			b60eccc MC1-367	MC1-367
 object	Elemental::canJump	0x0065bc10	28	yes		debug+ghidra+symbols	Elemental[207]		0	0	test_elementals		test_iface_bounds	b60eccc MC1-367	MC1-367
 object	Elemental::isMarine	0x0065bc30	14	yes		debug+ghidra+symbols	Elemental[107]		0	0	test_elementals			b60eccc MC1-367	MC1-367
-(object only) ELEMNTL.OBJ	Elemental::`vector_deleting_destructor'	0x0065bc40	101	yes		debug+ghidra+symbols	Elemental[3]		0	0	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 1 more		MC1-371
-Object	Elemental::init	0x0065bcb0	95	yes		debug+ghidra+symbols	Elemental[1]		1	1	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 2 more		MC1-371
-Object	Elemental::init	0x0065bd10	347	yes		debug+ghidra+symbols	Elemental[0]		0	0	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 2 more		MC1-371
+(object only) ELEMNTL.OBJ	Elemental::`vector_deleting_destructor'	0x0065bc40	101	yes		debug+ghidra+symbols	Elemental[3]		0	0	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 1 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::init	0x0065bcb0	95	yes		debug+ghidra+symbols	Elemental[1]		1	1	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 2 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::init	0x0065bd10	347	yes		debug+ghidra+symbols	Elemental[0]		0	0	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 2 more	c1db8a7 MC1-371	MC1-371
 sprite	ElementalActor::getAppearanceType	0x0065be70	4	yes		debug+ghidra+symbols	ElementalActor[5]		0	0					MC1-385
 sprite	ElementalActor::setGesture	0x0065be80	21	yes		debug+ghidra+symbols	ElementalActor[8]		0	0	test_appearance_render				MC1-385
 sprite	ElementalActor::getGesture	0x0065bea0	4	yes		debug+ghidra+symbols	ElementalActor[13]		0	0	test_appearance_render				MC1-385
 sprite	ElementalActor::getFrameNumber	0x0065beb0	4	yes		debug+ghidra+symbols	ElementalActor[11]		0	0					MC1-385
-(object only) ELEMNTL.OBJ	ElementalActor::`vector_deleting_destructor'	0x0065bec0	57	yes		debug+ghidra+symbols	ElementalActor[2]		0	0	test_appearance_render				MC1-371
-Object	Elemental::setControl	0x0065bf00	340	yes		debug+ghidra+symbols	Elemental[24]		0	0	test_elementals		test_elementals_bounds		MC1-371
+(object only) ELEMNTL.OBJ	ElementalActor::`vector_deleting_destructor'	0x0065bec0	57	yes		debug+ghidra+symbols	ElementalActor[2]		0	0	test_appearance_render			c1db8a7 MC1-371	MC1-371
+Object	Elemental::setControl	0x0065bf00	340	yes		debug+ghidra+symbols	Elemental[24]		0	0	test_elementals		test_elementals_bounds	c1db8a7 MC1-371	MC1-371
 object	ControlData::brake	0x0065c060	3	yes		debug+ghidra+symbols	ElementalControlData[3]		0	0				b60eccc MC1-367	MC1-367
 object	Control::getControlClass	0x0065c070	3	yes		debug+ghidra+symbols	Control[3]		0	0				b60eccc MC1-367	MC1-367
 object	ElementalControlData::getControlDataClass	0x0065c080	6	yes		debug+ghidra+symbols	ElementalControlData[4]		0	0				b60eccc MC1-367	MC1-367
 object	PlayerControl::getControlClass	0x0065c090	6	yes		debug+ghidra+symbols	PlayerControl[3]		0	0				b60eccc MC1-367	MC1-367
 object	ElementalAIControl::getControlClass	0x0065c0a0	6	yes		debug+ghidra+symbols	ElementalAIControl[3]		0	0				b60eccc MC1-367	MC1-367
-Object	Elemental::init	0x0065c0b0	2247	yes		debug+ghidra+symbols	Elemental[18]		0	0	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 2 more		MC1-371
-Object	Elemental::destroy	0x0065c9b0	1	yes		debug+ghidra+symbols	Elemental[2]		1	1		test_elementals	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-371
-Object	Elemental::calcCV	0x0065c9c0	302	yes		debug+ghidra+symbols	Elemental[154]		0	0	test_elementals		test_elementals_bounds		MC1-371
-Object	Elemental::isJumping	0x0065caf0	46	yes		debug+ghidra+symbols	Elemental[209]		0	0	test_elementals				MC1-371
-Object	Elemental::getJumpRange	0x0065cb20	65	yes		debug+ghidra+symbols	Elemental[208]		0	0	test_elementals				MC1-371
-Object	Elemental::updateJump	0x0065cb70	374	yes		debug+ghidra+symbols	Elemental[219]		0	0	test_elemmove		test_elemmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::pivotTo	0x0065ccf0	1177	yes		debug+ghidra+symbols	Elemental[220]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::updateMoveStateGoal	0x0065d190	49	yes		debug+ghidra+symbols	Elemental[221]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::updateMovePath	0x0065d1d0	1121	yes		debug+ghidra+symbols	Elemental[222]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::setNextMovePath	0x0065d640	93	yes		debug+ghidra+symbols	Elemental[223]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::setControlSettings	0x0065d6a0	334	yes		debug+ghidra+symbols	Elemental[224]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::updateMovement	0x0065d7f0	556	yes		debug+ghidra+symbols	Elemental[141]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::getPositionFromHS	0x0065da20	27	yes		debug+ghidra+symbols	Elemental[10]		0	0	test_elementals		test_mechmove_bounds, test_mechs_bounds		MC1-371
-Object	Elemental::onScreen	0x0065da40	361	yes		debug+ghidra+symbols	Elemental[19]		0	0	test_elemscreen		test_gvupdate_bounds, test_mechmove_bounds, test_mechrender_bounds and 2 more		MC1-371
-Object	Elemental::update	0x0065dbb0	1202	yes		debug+ghidra+symbols	Elemental[6]		0	0	test_elemmove		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more		MC1-371
-Object	Elemental::render	0x0065e070	1289	yes		debug+ghidra+symbols	Elemental[7]		0	0	test_elemrender		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 8 more		MC1-371
-Object	Elemental::getBodyState	0x0065e580	3	yes		debug+ghidra+symbols	Elemental[156]		0	0	test_elementals		test_gvnet_bounds, test_mechfire_bounds, test_mechmove_bounds		MC1-371
-Object	Elemental::calcAttackChance	0x0065e590	79	yes		debug+ghidra+symbols	Elemental[192]		0	0	test_elementals		test_elementals_bounds, test_mechhits_bounds, test_mover_bounds and 1 more		MC1-371
-Object	Elemental::calcHitLocation	0x0065e5e0	5	yes		debug+ghidra+symbols	Elemental[20]		0	0	test_elementals		test_mechfire_bounds		MC1-371
-Object	Elemental::hitInventoryItem	0x0065e5f0	5	yes		debug+ghidra+symbols	Elemental[194]		0	0	test_elementals		test_gvhits_bounds, test_mechhits_bounds, test_mechs_bounds		MC1-371
-Object	Elemental::handleWeaponHit	0x0065e600	293	yes		debug+ghidra+symbols	Elemental[23]		0	0	test_elementals		test_elementals_bounds, test_gvhits_bounds		MC1-371
-Object	Elemental::fireWeapon	0x0065e730	3752	yes		debug+ghidra+symbols	Elemental[202]		0	0	test_elemshoot		test_elementals_bounds, test_mechfire_bounds, test_turrets_bounds and 1 more		MC1-371
+Object	Elemental::init	0x0065c0b0	2247	yes		debug+ghidra+symbols	Elemental[18]		0	0	test_elementals		test_elementals_bounds, test_elemmove_bounds, test_gvhits_bounds and 2 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::destroy	0x0065c9b0	1	yes		debug+ghidra+symbols	Elemental[2]		1	1		test_elementals	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	bab68a1 MC1-371	MC1-371
+Object	Elemental::calcCV	0x0065c9c0	302	yes		debug+ghidra+symbols	Elemental[154]		0	0	test_elementals		test_elementals_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::isJumping	0x0065caf0	46	yes		debug+ghidra+symbols	Elemental[209]		0	0	test_elementals			c1db8a7 MC1-371	MC1-371
+Object	Elemental::getJumpRange	0x0065cb20	65	yes		debug+ghidra+symbols	Elemental[208]		0	0	test_elementals			c1db8a7 MC1-371	MC1-371
+Object	Elemental::updateJump	0x0065cb70	374	yes		debug+ghidra+symbols	Elemental[219]		0	0	test_elemmove		test_elemmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::pivotTo	0x0065ccf0	1177	yes		debug+ghidra+symbols	Elemental[220]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::updateMoveStateGoal	0x0065d190	49	yes		debug+ghidra+symbols	Elemental[221]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::updateMovePath	0x0065d1d0	1121	yes		debug+ghidra+symbols	Elemental[222]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::setNextMovePath	0x0065d640	93	yes		debug+ghidra+symbols	Elemental[223]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::setControlSettings	0x0065d6a0	334	yes		debug+ghidra+symbols	Elemental[224]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::updateMovement	0x0065d7f0	556	yes		debug+ghidra+symbols	Elemental[141]		0	0	test_elemmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::getPositionFromHS	0x0065da20	27	yes		debug+ghidra+symbols	Elemental[10]		0	0	test_elementals		test_mechmove_bounds, test_mechs_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::onScreen	0x0065da40	361	yes		debug+ghidra+symbols	Elemental[19]		0	0	test_elemscreen		test_gvupdate_bounds, test_mechmove_bounds, test_mechrender_bounds and 2 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::update	0x0065dbb0	1202	yes		debug+ghidra+symbols	Elemental[6]		0	0	test_elemmove		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::render	0x0065e070	1289	yes		debug+ghidra+symbols	Elemental[7]		0	0	test_elemrender		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 8 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::getBodyState	0x0065e580	3	yes		debug+ghidra+symbols	Elemental[156]		0	0	test_elementals		test_gvnet_bounds, test_mechfire_bounds, test_mechmove_bounds	bab68a1 MC1-371	MC1-371
+Object	Elemental::calcAttackChance	0x0065e590	79	yes		debug+ghidra+symbols	Elemental[192]		0	0	test_elementals		test_elementals_bounds, test_mechhits_bounds, test_mover_bounds and 1 more	c1db8a7 MC1-371	MC1-371
+Object	Elemental::calcHitLocation	0x0065e5e0	5	yes		debug+ghidra+symbols	Elemental[20]		0	0	test_elementals		test_mechfire_bounds	bab68a1 MC1-371	MC1-371
+Object	Elemental::hitInventoryItem	0x0065e5f0	5	yes		debug+ghidra+symbols	Elemental[194]		0	0	test_elementals		test_gvhits_bounds, test_mechhits_bounds, test_mechs_bounds	bab68a1 MC1-371	MC1-371
+Object	Elemental::handleWeaponHit	0x0065e600	293	yes		debug+ghidra+symbols	Elemental[23]		0	0	test_elementals		test_elementals_bounds, test_gvhits_bounds	c1db8a7 MC1-371	MC1-371
+Object	Elemental::fireWeapon	0x0065e730	3752	yes		debug+ghidra+symbols	Elemental[202]		0	0	test_elemshoot		test_elementals_bounds, test_mechfire_bounds, test_turrets_bounds and 1 more	c1db8a7 MC1-371	MC1-371
 object	Laser::connect	0x0065f5e0	121	yes		debug+ghidra+symbols			7	7	test_shots		test_shots_bounds	b60eccc MC1-367	MC1-367
 object	ProjectileLaser::connect	0x0065f660	115	yes		debug+ghidra+symbols			8	8	test_shots		test_shots_bounds	b60eccc MC1-367	MC1-367
 object	Bullet::connect	0x0065f6e0	52	yes		debug+ghidra+symbols			7	7	test_shots		test_shots_bounds	b60eccc MC1-367	MC1-367
-Object	Elemental::getVitalInfo	0x0065f720	93	yes		debug+ghidra+symbols	Elemental[115]		0	0	test_elementals				MC1-371
+Object	Elemental::getVitalInfo	0x0065f720	93	yes		debug+ghidra+symbols	Elemental[115]		0	0	test_elementals			c1db8a7 MC1-371	MC1-371
 Object	ExplosionType::createInstance	0x0065f780	150	yes		debug+ghidra+symbols	ExplosionType[3]		0	0					MC1-372
 object	Explosion::init	0x0065f820	43	yes		debug+ghidra+symbols	Explosion[1]		0	0	test_effects		test_scninit_bounds	b60eccc MC1-367	MC1-367
 object	Explosion::kill	0x0065f850	3	yes		debug+ghidra+symbols	Explosion[5]		0	0	test_effects		test_effects_bounds	b60eccc MC1-367	MC1-367
@@ -2315,24 +2315,24 @@ Object	GroundVehicleControlData::init	0x00668c20	5	yes		debug+ghidra+symbols	Gro
 Object	GroundVehicleControlData::destroy	0x00668c30	1	yes		debug+ghidra+symbols	GroundVehicleControlData[1]		0	0			test_gvmove_bounds, test_gvnet_bounds		MC1-374
 Object	GroundVehicleControlData::reset	0x00668c40	27	yes		debug+ghidra+symbols	GroundVehicleControlData[2]		0	0					MC1-374
 Object	GroundVehicleControlData::brake	0x00668c60	7	yes		debug+ghidra+symbols	GroundVehicleControlData[3]		0	0					MC1-374
-Object	GroundVehicleDynamicsType::destroy	0x00668c70	1	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-371
-Object	GroundVehicleDynamicsType::init	0x00668c80	202	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[0]		0	0			test_gvehicles_bounds, test_gvhits_bounds, test_gvmove_bounds		MC1-371
-Object	GroundVehicleDynamicsType::createInstance	0x00668d50	38	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[2]		0	0					MC1-371
+Object	GroundVehicleDynamicsType::destroy	0x00668c70	1	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	bab68a1 MC1-371	MC1-371
+Object	GroundVehicleDynamicsType::init	0x00668c80	202	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[0]		0	0			test_gvehicles_bounds, test_gvhits_bounds, test_gvmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleDynamicsType::createInstance	0x00668d50	38	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[2]		0	0				c1db8a7 MC1-371	MC1-371
 object	GroundVehicleDynamics::getVelocity	0x00668d80	4	yes		debug+ghidra+symbols	GroundVehicleDynamics[5]		0	0				b60eccc MC1-367	MC1-367
 object	GroundVehicleDynamics::getDynamicsClass	0x00668d90	6	yes		debug+ghidra+symbols	GroundVehicleDynamics[4]		0	0				b60eccc MC1-367	MC1-367
-Object	GroundVehicleDynamics::destroy	0x00668da0	1	yes		debug+ghidra+symbols	GroundVehicleDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more		MC1-371
-Object	GroundVehicleDynamics::init	0x00668db0	35	yes		debug+ghidra+symbols	GroundVehicleDynamics[0]		0	0			test_gvnet_bounds		MC1-371
-Object	GroundVehicleDynamics::update	0x00668de0	792	yes		debug+ghidra+symbols	GroundVehicleDynamics[2]		0	0					MC1-371
-Object	GroundVehicleDynamics::brake	0x00669100	10	yes		debug+ghidra+symbols	GroundVehicleDynamics[3]		0	0					MC1-371
-Object	loadGroundVehicleGameSystem	0x00669110	459	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-371
-Object	GroundVehicleType::init	0x006692e0	120	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 4 more		MC1-371
-Object	GroundVehicleType::destroy	0x00669360	76	yes		debug+ghidra+symbols	GroundVehicleType[2]		1	1			test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 4 more		MC1-371
-Object	GroundVehicleType::init	0x006693b0	1175	yes		debug+ghidra+symbols	GroundVehicleType[0]		0	0			test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 4 more		MC1-371
+Object	GroundVehicleDynamics::destroy	0x00668da0	1	yes		debug+ghidra+symbols	GroundVehicleDynamics[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 37 more	bab68a1 MC1-371	MC1-371
+Object	GroundVehicleDynamics::init	0x00668db0	35	yes		debug+ghidra+symbols	GroundVehicleDynamics[0]		0	0			test_gvnet_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleDynamics::update	0x00668de0	792	yes		debug+ghidra+symbols	GroundVehicleDynamics[2]		0	0				c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleDynamics::brake	0x00669100	10	yes		debug+ghidra+symbols	GroundVehicleDynamics[3]		0	0				c1db8a7 MC1-371	MC1-371
+Object	loadGroundVehicleGameSystem	0x00669110	459	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleType::init	0x006692e0	120	yes		debug+ghidra+symbols			1	1		objtypes, test_abl_debug_callback, test_abl_game and 44 more	test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 4 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleType::destroy	0x00669360	76	yes		debug+ghidra+symbols	GroundVehicleType[2]		1	1			test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 4 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleType::init	0x006693b0	1175	yes		debug+ghidra+symbols	GroundVehicleType[0]		0	0			test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 4 more	c1db8a7 MC1-371	MC1-371
 object	GroundVehicleDynamicsType::getDynamicsTypeClass	0x00669850	6	yes		debug+ghidra+symbols	GroundVehicleDynamicsType[3]		0	0			test_hook_wiring, test_shots_bounds	b60eccc MC1-367	MC1-367
-Object	GroundVehicleType::handleCollision	0x00669860	2189	yes		debug+ghidra+symbols	GroundVehicleType[4]		0	0	test_gvhits		test_gvhits_bounds, test_gvnet_bounds		MC1-371
-Object	GroundVehicleType::handleDestruction	0x0066a120	232	yes		debug+ghidra+symbols	GroundVehicleType[5]		0	0	test_gvdestroy, test_gvupdate		test_gvdestroy_bounds, test_gvnet_bounds		MC1-371
-Object	GroundVehicleType::loadHotSpots	0x0066a210	5	yes		debug+ghidra+symbols			0	0					MC1-371
-Object	GroundVehicleType::createInstance	0x0066a220	183	yes		debug+ghidra+symbols	GroundVehicleType[3]		0	0					MC1-371
+Object	GroundVehicleType::handleCollision	0x00669860	2189	yes		debug+ghidra+symbols	GroundVehicleType[4]		0	0	test_gvhits		test_gvhits_bounds, test_gvnet_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleType::handleDestruction	0x0066a120	232	yes		debug+ghidra+symbols	GroundVehicleType[5]		0	0	test_gvdestroy, test_gvupdate		test_gvdestroy_bounds, test_gvnet_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleType::loadHotSpots	0x0066a210	5	yes		debug+ghidra+symbols			0	0				bab68a1 MC1-371	MC1-371
+Object	GroundVehicleType::createInstance	0x0066a220	183	yes		debug+ghidra+symbols	GroundVehicleType[3]		0	0				c1db8a7 MC1-371	MC1-371
 object	GroundVehicle::relViewFacingTo	0x0066a2e0	39	yes		debug+ghidra+symbols	GroundVehicle[59]		0	0	test_gvhits			b60eccc MC1-367	MC1-367
 object	GroundVehicle::getBodyState	0x0066a310	10	yes		debug+ghidra+symbols	GroundVehicle[156]		0	0	test_gvnet		test_gvnet_bounds, test_mechfire_bounds, test_mechmove_bounds	b60eccc MC1-367	MC1-367
 object	GroundVehicle::canMove	0x0066a320	7	yes		debug+ghidra+symbols	GroundVehicle[206]		0	0	test_gvmove		test_gvmove_bounds	b60eccc MC1-367	MC1-367
@@ -2341,67 +2341,67 @@ object	GroundVehicle::isCaptureable	0x0066a340	59	yes		debug+ghidra+symbols	Grou
 object	GroundVehicle::getIfaceName	0x0066a380	7	yes		debug+ghidra+symbols	GroundVehicle[218]		0	0	test_gvehicles		test_iface_bounds	b60eccc MC1-367	MC1-367
 object	GroundVehicle::getRefitPoints	0x0066a390	27	yes		debug+ghidra+symbols	GroundVehicle[108]		0	0	test_refit		test_abl_pilots, test_warrior_bounds	b60eccc MC1-367	MC1-367
 object	GroundVehicle::burnRefitPoints	0x0066a3b0	56	yes		debug+ghidra+symbols	GroundVehicle[109]		0	0	test_refit		test_warrior_bounds	b60eccc MC1-367	MC1-367
-(object only) Gvehicl.obj	GroundVehicle::`vector_deleting_destructor'	0x0066a3f0	101	yes		debug+ghidra+symbols	GroundVehicle[3]		0	0	test_gvehicles		test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 7 more		MC1-371
-Object	GroundVehicle::handleStaticCollision	0x0066a460	307	yes		debug+ghidra+symbols	GroundVehicle[16]		0	0	test_gvnet		test_collision_bounds, test_gvnet_bounds, test_mechmove_bounds and 1 more		MC1-371
-Object	GroundVehicle::init	0x0066a5b0	248	yes		debug+ghidra+symbols	GroundVehicle[1]		1	1	test_gvehicles		test_abl_pilots, test_gvdestroy_bounds, test_gvehicles_bounds and 11 more		MC1-371
-Object	GroundVehicle::init	0x0066a6b0	702	yes		debug+ghidra+symbols	GroundVehicle[0]		0	0	test_gvehicles		test_abl_pilots, test_gvdestroy_bounds, test_gvehicles_bounds and 11 more		MC1-371
-Object	GroundVehicle::setControl	0x0066a970	467	yes		debug+ghidra+symbols	GroundVehicle[24]		0	0	test_gvehicles				MC1-371
+(object only) Gvehicl.obj	GroundVehicle::`vector_deleting_destructor'	0x0066a3f0	101	yes		debug+ghidra+symbols	GroundVehicle[3]		0	0	test_gvehicles		test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 7 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::handleStaticCollision	0x0066a460	307	yes		debug+ghidra+symbols	GroundVehicle[16]		0	0	test_gvnet		test_collision_bounds, test_gvnet_bounds, test_mechmove_bounds and 1 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::init	0x0066a5b0	248	yes		debug+ghidra+symbols	GroundVehicle[1]		1	1	test_gvehicles		test_abl_pilots, test_gvdestroy_bounds, test_gvehicles_bounds and 11 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::init	0x0066a6b0	702	yes		debug+ghidra+symbols	GroundVehicle[0]		0	0	test_gvehicles		test_abl_pilots, test_gvdestroy_bounds, test_gvehicles_bounds and 11 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::setControl	0x0066a970	467	yes		debug+ghidra+symbols	GroundVehicle[24]		0	0	test_gvehicles			c1db8a7 MC1-371	MC1-371
 object	GroundVehicleControlData::getControlDataClass	0x0066ab50	6	yes		debug+ghidra+symbols	GroundVehicleControlData[4]		0	0				b60eccc MC1-367	MC1-367
 object	GroundVehicleAIControl::getControlClass	0x0066ab60	6	yes		debug+ghidra+symbols	GroundVehicleAIControl[3]		0	0				b60eccc MC1-367	MC1-367
 object	GroundVehicleNetControl::getControlClass	0x0066ab70	6	yes		debug+ghidra+symbols	GroundVehicleNetControl[3]		0	0				b60eccc MC1-367	MC1-367
-Object	GroundVehicle::init	0x0066ab80	2899	yes		debug+ghidra+symbols	GroundVehicle[18]		0	0	test_gvehicles		test_abl_pilots, test_gvdestroy_bounds, test_gvehicles_bounds and 11 more		MC1-371
-Object	GroundVehicle::calcCV	0x0066b710	393	yes		debug+ghidra+symbols	GroundVehicle[154]		0	0	test_gvehicles, test_gvhits		test_gvehicles_bounds		MC1-371
-Object	GroundVehicle::pilotingCheck	0x0066b8a0	1	yes		debug+ghidra+symbols	GroundVehicle[219]		0	0	test_gvhits		test_mechhits_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::destroy	0x0066b8b0	63	yes		debug+ghidra+symbols	GroundVehicle[2]		1	1	test_gvehicles		test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 9 more		MC1-371
-Object	GroundVehicle::mineCheck	0x0066b8f0	1184	yes		debug+ghidra+symbols	GroundVehicle[140]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds, test_trains_bounds		MC1-371
-Object	GroundVehicle::pivotTo	0x0066bd90	1625	yes		debug+ghidra+symbols			2	2	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::calcThrottleLimits	0x0066c3f0	233	yes		debug+ghidra+symbols			2	2	test_gvmove		test_gvmove_bounds		MC1-371
-Object	GroundVehicle::getSpeedState	0x0066c4e0	20	yes		debug+ghidra+symbols	GroundVehicle[117]		0	0	test_gvmove		test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::updateMoveStateGoal	0x0066c500	483	yes		debug+ghidra+symbols			2	2	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::updateMovePath	0x0066c6f0	1450	yes		debug+ghidra+symbols			1	1	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::setNextMovePath	0x0066cca0	73	yes		debug+ghidra+symbols			1	1	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::setControlSettings	0x0066ccf0	189	yes		debug+ghidra+symbols			2	2	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::updateTurret	0x0066cdb0	299	yes		debug+ghidra+symbols			3	3	test_gvmove		test_gvmove_bounds		MC1-371
+Object	GroundVehicle::init	0x0066ab80	2899	yes		debug+ghidra+symbols	GroundVehicle[18]		0	0	test_gvehicles		test_abl_pilots, test_gvdestroy_bounds, test_gvehicles_bounds and 11 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::calcCV	0x0066b710	393	yes		debug+ghidra+symbols	GroundVehicle[154]		0	0	test_gvehicles, test_gvhits		test_gvehicles_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::pilotingCheck	0x0066b8a0	1	yes		debug+ghidra+symbols	GroundVehicle[219]		0	0	test_gvhits		test_mechhits_bounds, test_mechmove_bounds	bab68a1 MC1-371	MC1-371
+Object	GroundVehicle::destroy	0x0066b8b0	63	yes		debug+ghidra+symbols	GroundVehicle[2]		1	1	test_gvehicles		test_gvdestroy_bounds, test_gvehicles_bounds, test_gvfire_bounds and 9 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::mineCheck	0x0066b8f0	1184	yes		debug+ghidra+symbols	GroundVehicle[140]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds, test_trains_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::pivotTo	0x0066bd90	1625	yes		debug+ghidra+symbols			2	2	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::calcThrottleLimits	0x0066c3f0	233	yes		debug+ghidra+symbols			2	2	test_gvmove		test_gvmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::getSpeedState	0x0066c4e0	20	yes		debug+ghidra+symbols	GroundVehicle[117]		0	0	test_gvmove		test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::updateMoveStateGoal	0x0066c500	483	yes		debug+ghidra+symbols			2	2	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::updateMovePath	0x0066c6f0	1450	yes		debug+ghidra+symbols			1	1	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::setNextMovePath	0x0066cca0	73	yes		debug+ghidra+symbols			1	1	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::setControlSettings	0x0066ccf0	189	yes		debug+ghidra+symbols			2	2	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::updateTurret	0x0066cdb0	299	yes		debug+ghidra+symbols			3	3	test_gvmove		test_gvmove_bounds	c1db8a7 MC1-371	MC1-371
 object	MechWarrior::getAttackTargetPoint	0x0066cee0	36	apart	inline, from a header (warrior.h): folded into its callers	debug+ghidra+symbols		GroundVehicle::updateTurret (ported), BattleMech::updateTorso (ported)	2	2					
-Object	GroundVehicle::updateMovement	0x0066cf10	357	yes		debug+ghidra+symbols	GroundVehicle[141]		0	0	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::netUpdateMovePath	0x0066d080	993	yes		debug+ghidra+symbols			1	1	test_gvnet		test_gvnet_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::netUpdateMovement	0x0066d470	471	yes		debug+ghidra+symbols	GroundVehicle[220]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::getPositionFromHS	0x0066d650	27	yes		debug+ghidra+symbols	GroundVehicle[10]		0	0	test_gvehicles		test_mechmove_bounds, test_mechs_bounds		MC1-371
-Object	GroundVehicle::onScreen	0x0066d670	438	yes		debug+ghidra+symbols	GroundVehicle[19]		0	0	test_gvupdate		test_gvupdate_bounds, test_mechmove_bounds, test_mechrender_bounds and 2 more		MC1-371
-Object	GroundVehicle::disable	0x0066d830	94	yes		debug+ghidra+symbols	GroundVehicle[195]		0	0	test_gvehicles, test_gvhits				MC1-371
-Object	GroundVehicle::crashAvoidanceSystem	0x0066d890	930	yes		debug+ghidra+symbols	GroundVehicle[138]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds		MC1-371
-Object	GroundVehicle::createVehiclePilot	0x0066dc40	658	yes		debug+ghidra+symbols			1	1	test_gvehicles		test_gvehicles_bounds		MC1-371
+Object	GroundVehicle::updateMovement	0x0066cf10	357	yes		debug+ghidra+symbols	GroundVehicle[141]		0	0	test_gvmove		test_elemmove_bounds, test_gvmove_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::netUpdateMovePath	0x0066d080	993	yes		debug+ghidra+symbols			1	1	test_gvnet		test_gvnet_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::netUpdateMovement	0x0066d470	471	yes		debug+ghidra+symbols	GroundVehicle[220]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::getPositionFromHS	0x0066d650	27	yes		debug+ghidra+symbols	GroundVehicle[10]		0	0	test_gvehicles		test_mechmove_bounds, test_mechs_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::onScreen	0x0066d670	438	yes		debug+ghidra+symbols	GroundVehicle[19]		0	0	test_gvupdate		test_gvupdate_bounds, test_mechmove_bounds, test_mechrender_bounds and 2 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::disable	0x0066d830	94	yes		debug+ghidra+symbols	GroundVehicle[195]		0	0	test_gvehicles, test_gvhits			c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::crashAvoidanceSystem	0x0066d890	930	yes		debug+ghidra+symbols	GroundVehicle[138]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::createVehiclePilot	0x0066dc40	658	yes		debug+ghidra+symbols			1	1	test_gvehicles		test_gvehicles_bounds	c1db8a7 MC1-371	MC1-371
 object	Mover::setLastValidPosition	0x0066dee0	34	yes		debug+ghidra+symbols			3	3	test_mover			b60eccc MC1-367	MC1-367
-Object	GroundVehicle::update	0x0066df10	2828	yes		debug+ghidra+symbols	GroundVehicle[6]		0	0	test_gvupdate		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more		MC1-371
+Object	GroundVehicle::update	0x0066df10	2828	yes		debug+ghidra+symbols	GroundVehicle[6]		0	0	test_gvupdate		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 12 more	c1db8a7 MC1-371	MC1-371
 lib	vector_3d::normalize	0x0066ea20	70	yes		debug+ghidra+symbols			5	5	test_gvupdate				MC1-384
-Object	GroundVehicle::render	0x0066ea70	3264	yes		debug+ghidra+symbols	GroundVehicle[7]		0	0	test_gvupdate		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 8 more		MC1-371
-Object	GroundVehicle::relFacingTo	0x0066f730	89	yes		debug+ghidra+symbols	GroundVehicle[58]		0	0	test_gvhits, test_gvnet, test_gvupdate				MC1-371
-Object	GroundVehicle::calcAttackChance	0x0066f790	79	yes		debug+ghidra+symbols	GroundVehicle[192]		0	0	test_gvhits		test_elementals_bounds, test_mechhits_bounds, test_mover_bounds and 1 more		MC1-371
-Object	GroundVehicle::calcHitLocation	0x0066f7e0	252	yes		debug+ghidra+symbols	GroundVehicle[20]		0	0	test_gvhits, test_gvnet		test_mechfire_bounds		MC1-371
-Object	GroundVehicle::hitInventoryItem	0x0066f8e0	22	yes		debug+ghidra+symbols	GroundVehicle[194]		0	0	test_gvhits		test_gvhits_bounds, test_mechhits_bounds, test_mechs_bounds		MC1-371
-Object	GroundVehicle::destroyBodyLocation	0x0066f900	3	yes		debug+ghidra+symbols	GroundVehicle[198]		0	0	test_gvhits		test_mechhits_bounds		MC1-371
-Object	GroundVehicle::calcCriticalHitV	0x0066f910	406	yes		debug+ghidra+symbols	GroundVehicle[221]		0	0	test_gvhits		test_gvhits_bounds		MC1-371
-Object	GroundVehicle::injureBodyLocation	0x0066fad0	129	yes		debug+ghidra+symbols	GroundVehicle[200]		0	0	test_gvhits		test_gvhits_bounds		MC1-371
-Object	GroundVehicle::buildStatusChunk	0x0066fb60	504	yes		debug+ghidra+symbols	GroundVehicle[149]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds, test_multiplayer_bounds		MC1-371
-Object	GroundVehicle::handleStatusChunk	0x0066fd90	266	yes		debug+ghidra+symbols	GroundVehicle[150]		0	0	test_gvnet		test_gvnet_bounds, test_multiplayer_bounds		MC1-371
-Object	GroundVehicle::buildMoveChunk	0x0066fea0	220	yes		debug+ghidra+symbols	GroundVehicle[152]		0	0	test_gvnet		test_gvnet_bounds, test_multiplayer_bounds		MC1-371
-Object	GroundVehicle::handleMoveChunk	0x0066ff80	282	yes		debug+ghidra+symbols	GroundVehicle[153]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds, test_multiplayer_bounds		MC1-371
-Object	GroundVehicle::weaponLocked	0x006700a0	39	yes		debug+ghidra+symbols	GroundVehicle[164]		0	0	test_gvhits				MC1-371
-Object	GroundVehicle::handleWeaponHit	0x006700d0	706	yes		debug+ghidra+symbols	GroundVehicle[23]		0	0	test_gvhits		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 8 more		MC1-371
-Object	GroundVehicle::fireWeapon	0x006703a0	5567	yes		debug+ghidra+symbols	GroundVehicle[202]		0	0	test_gvfire		test_elementals_bounds, test_mechfire_bounds, test_turrets_bounds and 1 more		MC1-371
+Object	GroundVehicle::render	0x0066ea70	3264	yes		debug+ghidra+symbols	GroundVehicle[7]		0	0	test_gvupdate		test_bridges_bounds, test_buildings_bounds, test_effects_bounds and 8 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::relFacingTo	0x0066f730	89	yes		debug+ghidra+symbols	GroundVehicle[58]		0	0	test_gvhits, test_gvnet, test_gvupdate			c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::calcAttackChance	0x0066f790	79	yes		debug+ghidra+symbols	GroundVehicle[192]		0	0	test_gvhits		test_elementals_bounds, test_mechhits_bounds, test_mover_bounds and 1 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::calcHitLocation	0x0066f7e0	252	yes		debug+ghidra+symbols	GroundVehicle[20]		0	0	test_gvhits, test_gvnet		test_mechfire_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::hitInventoryItem	0x0066f8e0	22	yes		debug+ghidra+symbols	GroundVehicle[194]		0	0	test_gvhits		test_gvhits_bounds, test_mechhits_bounds, test_mechs_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::destroyBodyLocation	0x0066f900	3	yes		debug+ghidra+symbols	GroundVehicle[198]		0	0	test_gvhits		test_mechhits_bounds	bab68a1 MC1-371	MC1-371
+Object	GroundVehicle::calcCriticalHitV	0x0066f910	406	yes		debug+ghidra+symbols	GroundVehicle[221]		0	0	test_gvhits		test_gvhits_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::injureBodyLocation	0x0066fad0	129	yes		debug+ghidra+symbols	GroundVehicle[200]		0	0	test_gvhits		test_gvhits_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::buildStatusChunk	0x0066fb60	504	yes		debug+ghidra+symbols	GroundVehicle[149]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds, test_multiplayer_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::handleStatusChunk	0x0066fd90	266	yes		debug+ghidra+symbols	GroundVehicle[150]		0	0	test_gvnet		test_gvnet_bounds, test_multiplayer_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::buildMoveChunk	0x0066fea0	220	yes		debug+ghidra+symbols	GroundVehicle[152]		0	0	test_gvnet		test_gvnet_bounds, test_multiplayer_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::handleMoveChunk	0x0066ff80	282	yes		debug+ghidra+symbols	GroundVehicle[153]		0	0	test_gvnet		test_gvnet_bounds, test_mechmove_bounds, test_multiplayer_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::weaponLocked	0x006700a0	39	yes		debug+ghidra+symbols	GroundVehicle[164]		0	0	test_gvhits			c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::handleWeaponHit	0x006700d0	706	yes		debug+ghidra+symbols	GroundVehicle[23]		0	0	test_gvhits		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 8 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::fireWeapon	0x006703a0	5567	yes		debug+ghidra+symbols	GroundVehicle[202]		0	0	test_gvfire		test_elementals_bounds, test_mechfire_bounds, test_turrets_bounds and 1 more	c1db8a7 MC1-371	MC1-371
 object	WeaponFireChunk::init	0x00671960	50	yes		debug+ghidra+symbols			3	3	test_wchunk		test_gvfire_bounds, test_mechfire_bounds, test_mover_bounds	b60eccc MC1-367	MC1-367
-Object	GroundVehicle::handleWeaponFire	0x006719a0	2594	yes		debug+ghidra+symbols	GroundVehicle[203]		0	0	test_gvfire		test_gvfire_bounds, test_mechfire_bounds, test_mover_bounds and 1 more		MC1-371
-Object	GroundVehicle::openStatusWindow	0x006723d0	154	yes		debug+ghidra+symbols	GroundVehicle[60]		0	0			test_gvupdate_bounds, test_mechrender_bounds		MC1-371
+Object	GroundVehicle::handleWeaponFire	0x006719a0	2594	yes		debug+ghidra+symbols	GroundVehicle[203]		0	0	test_gvfire		test_gvfire_bounds, test_mechfire_bounds, test_mover_bounds and 1 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::openStatusWindow	0x006723d0	154	yes		debug+ghidra+symbols	GroundVehicle[60]		0	0			test_gvupdate_bounds, test_mechrender_bounds	c1db8a7 MC1-371	MC1-371
 object	GroundVehicleStatusWindow::getVehicle	0x00672470	7	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[77]		0	0			test_gvupdate_bounds	b60eccc MC1-367	MC1-367
-(object only) Gvehicl.obj	GroundVehicleStatusWindow::`vector_deleting_destructor'	0x00672480	46	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[0]		0	0					MC1-371
-Object	GroundVehicle::closeStatusWindow	0x006724b0	43	yes		debug+ghidra+symbols	GroundVehicle[61]		0	0	test_gvehicles, test_gvupdate		test_gvehicles_bounds, test_gvupdate_bounds, test_mechrender_bounds and 2 more		MC1-371
-Object	GroundVehicle::getVitalInfo	0x006724e0	60	yes		debug+ghidra+symbols	GroundVehicle[115]		0	0	test_gvupdate		test_gvupdate_bounds, test_mechrender_bounds, test_mover_bounds		MC1-371
-Object	GroundVehicle::getTotalEffectiveness	0x00672520	375	yes		debug+ghidra+symbols	GroundVehicle[157]		0	0	test_gvehicles, test_gvupdate		test_gvehicles_bounds, test_gvupdate_bounds		MC1-371
-Object	GroundVehicleStatusWindow::init	0x006726a0	76	yes		debug+ghidra+symbols			1	1			test_gvupdate_bounds		MC1-371
-Object	GroundVehicleStatusWindow::handleEvent	0x006726f0	43	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[21]		0	0			test_gvupdate_bounds		MC1-371
-Object	GroundVehicleStatusWindow::resize	0x00672720	20	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[8]		0	0			test_gvupdate_bounds		MC1-371
-Object	GroundVehicleStatusWindow::display	0x00672740	154	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[50]		0	0	test_gvupdate		test_gvupdate_bounds		MC1-371
-Object	GroundVehicleStatusWindow::draw	0x006727e0	127	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[16]		0	0	test_gvupdate		test_gvupdate_bounds		MC1-371
+(object only) Gvehicl.obj	GroundVehicleStatusWindow::`vector_deleting_destructor'	0x00672480	46	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[0]		0	0				c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::closeStatusWindow	0x006724b0	43	yes		debug+ghidra+symbols	GroundVehicle[61]		0	0	test_gvehicles, test_gvupdate		test_gvehicles_bounds, test_gvupdate_bounds, test_mechrender_bounds and 2 more	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::getVitalInfo	0x006724e0	60	yes		debug+ghidra+symbols	GroundVehicle[115]		0	0	test_gvupdate		test_gvupdate_bounds, test_mechrender_bounds, test_mover_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicle::getTotalEffectiveness	0x00672520	375	yes		debug+ghidra+symbols	GroundVehicle[157]		0	0	test_gvehicles, test_gvupdate		test_gvehicles_bounds, test_gvupdate_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleStatusWindow::init	0x006726a0	76	yes		debug+ghidra+symbols			1	1			test_gvupdate_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleStatusWindow::handleEvent	0x006726f0	43	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[21]		0	0			test_gvupdate_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleStatusWindow::resize	0x00672720	20	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[8]		0	0			test_gvupdate_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleStatusWindow::display	0x00672740	154	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[50]		0	0	test_gvupdate		test_gvupdate_bounds	c1db8a7 MC1-371	MC1-371
+Object	GroundVehicleStatusWindow::draw	0x006727e0	127	yes		debug+ghidra+symbols	GroundVehicleStatusWindow[16]		0	0	test_gvupdate		test_gvupdate_bounds	c1db8a7 MC1-371	MC1-371
 Object	JetType::createInstance	0x00672860	156	yes		debug+ghidra+symbols	JetType[3]		0	0					MC1-372
 object	Jet::init	0x00672900	1	yes		debug+ghidra+symbols	Jet[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 49 more	b60eccc MC1-367	MC1-367
 object	Jet::kill	0x00672910	3	yes		debug+ghidra+symbols	Jet[5]		0	0			test_effects_bounds	b60eccc MC1-367	MC1-367

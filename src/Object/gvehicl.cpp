@@ -1841,24 +1841,27 @@ int32_t GroundVehicle::update() {
     delete static_cast<Smoke*>(smoke);
     smoke = nullptr;
   };
-  if (isDestroyed() != 0 && field794 < 0.0f) {
+  if (isDestroyed() != 0 && x87Below(double(field794), 0.0)) {  // 0x66e024
     if (appearance != nullptr) {
       appearance->field08 = onScreen();
       appearance->update();
     }
     if (smoke == nullptr) return 1;
     showSmoke();
-    field794 = float(double(field794) - double(shell.frameLength));
-    if (-30.0 < double(field794)) return 1;
+    const double left = double(field794) - double(shell.frameLength);
+    field794 = float(left);
+    if (left > -30.0) return 1;  // 0x66e0c9
     letSmokeGo();
     return 1;
   }
-  if (isDestroyed() == 0 || field794 < 0.0f) {
-    if (getAwake() == 0 || isDisabled() != 0 || field7c8 < Terrain::metersPerVertex) {
-      if (isDisabled() != 0 && field794 != 0.0f && smoke != nullptr) {
+  if (isDestroyed() == 0 || x87Below(double(field794), 0.0)) {  // 0x66e115
+    if (getAwake() == 0 || isDisabled() != 0 ||
+        x87Below(double(field7c8), double(Terrain::metersPerVertex))) {  // 0x66e215
+      if (isDisabled() != 0 && !x87Equal(double(field794), 0.0) && smoke != nullptr) {  // 0x66e2ac
         showSmoke();
-        field794 = float(double(field794) - double(shell.frameLength));
-        if (double(field794) <= -30.0) letSmokeGo();
+        const double left = double(field794) - double(shell.frameLength);
+        field794 = float(left);
+        if (!(left > -30.0)) letSmokeGo();  // 0x66e332
       }
     } else {
       const float sight = artilleryHooks.scenarioSightRange != nullptr ? artilleryHooks.scenarioSightRange() : 0.0f;
@@ -1869,8 +1872,9 @@ int32_t GroundVehicle::update() {
       field7c8 = 0.0f;
     }
   } else {
-    field794 = float(double(field794) - double(shell.frameLength));
-    if (field794 < 0.0f) {
+    const double left = double(field794) - double(shell.frameLength);
+    field794 = float(left);
+    if (x87Below(left, 0.0)) {  // 0x66e138
       if (field8b8 == 0) {
         if (appearance != nullptr) static_cast<PUAppearance*>(appearance)->setDestroyed();  // FIX (A): no appearance
       } else if (appearance != nullptr) {

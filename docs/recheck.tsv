@@ -999,3 +999,106 @@ address	commit	story	found
 0x006c1db0	bab68a1	MC1-370	ok: as the first setUp with the door goal, locked cells at clear cost, danger (no mine or middle terms), markGoalCells (start, goal, then -1 when it marks none), the movers
 0x006c22f0	bab68a1	MC1-370	ok: the door's cells free, the FUDGE asserts, each mover on the door's cells (Inner Sphere then Clan) takes its cell (the bad-index assert), the position's cell: on the door from its side marks that cell and answers 1, else each free cell marked with its cost spread from the middle (half the clear cost a cell), the count; FIX (A) no list, an index outside
 0x006c4c90	bab68a1	MC1-370	ok: time, start, goal, then PARENT (S, ., X, the parent), MAP (G, S, ., blank, o; cost 256 to 9999 repeats the last cell, as the exe), PATH (G, S, *, ., o, blank), each row and section ended; FIX (A) the row buffer
+0x0065c9b0	bab68a1	MC1-371	ok: empty, as the port
+0x0065e580	bab68a1	MC1-371	ok: returns 0, as the port
+0x0065e5e0	bab68a1	MC1-371	ok: returns 0, as the port
+0x0065e5f0	bab68a1	MC1-371	ok: returns 0, as the port
+0x00668c70	bab68a1	MC1-371	ok: empty, as the port
+0x00668da0	bab68a1	MC1-371	ok: empty, as the port
+0x0066a210	bab68a1	MC1-371	ok: returns 0, as the port
+0x0066b8a0	bab68a1	MC1-371	ok: empty, as the port
+0x0066f900	bab68a1	MC1-371	ok: empty, as the port
+0x0065a8b0	c1db8a7	MC1-371	ok: the Collision and Combat blocks, NoJumpRange asserted, as the port
+0x0065a920	c1db8a7	MC1-371	ok: name freed, dynamics destroyed and deleted, as the port
+0x0065a980	c1db8a7	MC1-371	ok: Header, General, Dynamics type 3 and the alignment table (type 0 Inner Sphere, 1 Clan), as the port
+0x0065ac00	c1db8a7	MC1-371	ok: the C0 free-time tests, 0x41 extent and deflection tests, C0 tonnage test, and the 45/135 degree and 0.1 tonnage constants as the port
+0x0065b3b0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065b4b0	c1db8a7	MC1-371	ok: the constructors inline, init(type), next id, as the port
+0x0065bb70	c1db8a7	MC1-371	ok: destroy then the bases' destroys, as the port's destructor chain
+0x0065bc40	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065bcb0	c1db8a7	MC1-371	ok: the fields as the port (+0x8a4 -100.0, health 11, +0x8cc 1)
+0x0065bd10	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065bec0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065bf00	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065c0b0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065c9c0	c1db8a7	MC1-371	ok: its compare as the port; its differential test passes on it
+0x0065caf0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065cb20	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065cb70	c1db8a7	MC1-371	ok: 0x41 yaw limit, C0 -5 and 0x41 5 facing tests, C0 lowest clamp, as the port
+0x0065ccf0	c1db8a7	MC1-371	ok: 15/165 degree tests and the steering clamp (_ftol, cdq abs) as the port
+0x0065d190	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065d1d0	c1db8a7	MC1-371	ok: C0 margin test, C0 -5 / 0x41 5 (test dl,ah) and the mode-2 C0 0.0 test, the steering clamp, as the port
+0x0065d640	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065d6a0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065d7f0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065da20	c1db8a7	MC1-371	ok: the position, as the port
+0x0065da40	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065dbb0	c1db8a7	MC1-371	ok: C3 selection timer, C0 sight distance, the burn-out C0 0.4 and 0.0 tests on the unrounded timer, as the port
+0x0065e070	c1db8a7	MC1-371	ok: 0x41 tonnage 50 and 35 tests, as the port
+0x0065e590	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0065e600	c1db8a7	MC1-371	ok: BadGuy set first, 0x41 damage test, as the port
+0x0065e730	c1db8a7	MC1-371	ok: 0x41 drone start+2, unrounded speed > 0, 0x41 sight range, the Clan and Inner Sphere lists by alignment, as the port
+0x0065f720	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x00668c80	c1db8a7	MC1-371	ok: pivot rate fallback (yaw rate * 0.25, _ftol), max accel = max velocity * 5.0, as the port
+0x00668d50	c1db8a7	MC1-371	ok: 0x1c block, +0xc..+0x18 zeroed, as the port
+0x00668db0	c1db8a7	MC1-371	ok: Dynamics::init, then the type's max accel, as the port
+0x00668de0	c1db8a7	MC1-371	ok: yaw and turret at 0.015625, the turret clamps (0x41 / C0, unrounded), the frame turn, C3 throttle and speed tests, stepVelocity's flip and step, as the port
+0x00669100	c1db8a7	MC1-371	ok: velocity 0, answers 0, as the port
+0x00669110	c1db8a7	MC1-371	ok: the four blocks, the crash defaults, as the port
+0x006692e0	c1db8a7	MC1-371	ok: the crash defaults and zeroed fields at their offsets, as the port
+0x00669360	c1db8a7	MC1-371	ok: name freed, dynamics destroyed and deleted, as the port
+0x006693b0	c1db8a7	MC1-371	ok: Header, General, InternalStructure, Dynamics type 2, MovementSystem, as the port
+0x00669860	c1db8a7	MC1-371	ok: C0 free-time tests, C3 speed, 0x41 extent (45/135), C0 tonnage, unrounded deflection, the bounce order, as the port
+0x0066a120	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066a220	c1db8a7	MC1-371	ok: the constructors inline (the move chunk's init), init(type), next id, as the port
+0x0066a3f0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066a460	c1db8a7	MC1-371	ok: 0x41 speed, the class jump table (0x18 asks its own block), the typeless object's endless loop behind the bug-fix switch, as the port
+0x0066a5b0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066a6b0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066a970	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066ab80	c1db8a7	MC1-371	ok: C3 and 0x41 0.5 structure fraction (a NaN takes the C3 branch first), as the port
+0x0066b710	c1db8a7	MC1-371	ok: C0 move-speed row search, as the port
+0x0066b8b0	c1db8a7	MC1-371	ok: crew freed, the window closed through +0xf4, as the port
+0x0066b8f0	c1db8a7	MC1-371	ok: C3 armor test, as the port
+0x0066bd90	c1db8a7	MC1-371	ok: C0/0x41 45 and 135 tests, the turn side, 360 and 180 adjustments, the pivot clamp, the fire-arc tests, the resume tests, as the port
+0x0066c3f0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066c4e0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066c500	c1db8a7	MC1-371	ok: the turret-yaw tests (0x41, C0 with test cl,ah) in both goals, as the port
+0x0066c6f0	c1db8a7	MC1-371	ok: hustle C0, escort C0 distance and wait tests, margin, both modes' clamps (float limit in mode 1, unrounded in mode 2, throttle -50), the sweep tests, as the port
+0x0066cca0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066ccf0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066cdb0	c1db8a7	MC1-371	ok: C0 -180 / 0x41 180 wrap, C0 -2 / 0x41 2, the clamp, as the port
+0x0066cf10	c1db8a7	MC1-371	ok: 0x41 field170 > -1, as the port
+0x0066d080	c1db8a7	MC1-371	ok: the same tests as updateMovePath's path follow, as the port
+0x0066d470	c1db8a7	MC1-371	ok: C0 margin at the last step, 0x41 field170, as the port
+0x0066d650	c1db8a7	MC1-371	ok: the position, as the port
+0x0066d670	c1db8a7	MC1-371	ok: C0 0 and 0x41 width/height tests on the unrounded x and stored y, as the port
+0x0066d830	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066d890	c1db8a7	MC1-371	ok: 0x41 wait > 999990, 0x41 yield > -1, the brake on both branches, as the port
+0x0066dc40	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066df10	c1db8a7	MC1-371	fixed: the smoke timer's -30 tests (0x66e0c9, 0x66e332) compared the rounded timer, the original the unrounded st0; the C0 and C3 timer tests now as the x87. The rest (C3 length and 90 degrees, 0x41 warp and mine wait) as the port. diff_gvupdate draws a timer on the edge; break shown
+0x0066ea70	c1db8a7	MC1-371	ok: 0x41 tonnage 50 and 35, the unrounded blip time > 0.067, as the port
+0x0066f730	c1db8a7	MC1-371	ok: C0 -180 (NaN too) / 0x41 180, as the port
+0x0066f790	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066f7e0	c1db8a7	MC1-371	ok: the 45 and 135 tests (NaN to location 3), as the port
+0x0066f8e0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066f910	c1db8a7	MC1-371	ok: C0 ready time, 0x41 speed after -10, as the port
+0x0066fad0	c1db8a7	MC1-371	ok: C0 damage test, C3 and 0x41 0.5 fraction, as the port
+0x0066fb60	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066fd90	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066fea0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x0066ff80	c1db8a7	MC1-371	ok: 0x41 cell diagonal on the stored distance, as the port
+0x006700a0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x006700d0	c1db8a7	MC1-371	ok: 0x41 damage, armor and damage-vs-armor tests (a NaN armor never reaches the last), as the port
+0x006703a0	c1db8a7	MC1-371	ok: 0x41 drone start+2, unrounded speed, 0x41 sight range by list, as the port
+0x006719a0	c1db8a7	MC1-371	ok: 0x41 sight range by list, as the port
+0x006723d0	c1db8a7	MC1-371	ok: window made, init, back color, draw, added, the pilot's window at +0x1e, as the port
+0x00672480	c1db8a7	MC1-371	ok: aTitleWindow destroy, aObject destructor, as the port's default destructor
+0x006724b0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x006724e0	c1db8a7	MC1-371	ok: size, field8a4 after it, size + 1, as the port
+0x00672520	c1db8a7	MC1-371	ok: C3 max effectiveness and plate 5, as the port
+0x006726a0	c1db8a7	MC1-371	ok: title init, close button, vehicle, as the port
+0x006726f0	c1db8a7	MC1-371	ok: event 0xd closes through +0xf4, then aObject's, as the port
+0x00672720	c1db8a7	MC1-371	ok: aTitleWindow::resize, as the port
+0x00672740	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it
+0x006727e0	c1db8a7	MC1-371	ok: no float compares; its differential test passes on it

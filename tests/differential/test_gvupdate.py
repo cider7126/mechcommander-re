@@ -98,6 +98,20 @@ NAMES = ('update', 'onScreen', 'render', 'getProbeEffect', 'getVitalInfo', 'wind
          'getTacOrderQueue', 'GVAppearance::drawBars', 'PUAppearance::drawBars')
 
 
+def edge_timer(length):
+    """A destroyed or disabled vehicle's timer (+0x794) that a frame takes to just above -30 unrounded but to -30.0
+    as a float: update's -30 tests (0x66e0c9, 0x66e332) are on the unrounded value. None when no float lands there."""
+    if not length > 0.0:
+        return None
+    bits = struct.unpack('<I', struct.pack('<f', f32(-30.0 + length)))[0]
+    for k in range(-8, 9):
+        timer = struct.unpack('<f', struct.pack('<I', bits + k))[0]
+        left = timer - length
+        if left > -30.0 and f32(left) == -30.0:
+            return timer
+    return None
+
+
 def blocks_of(asm_lo, asm_hi):
     """The basic blocks of a function from the exe's own disassembly (the repo's analysis-output)."""
     path = Path(__file__).resolve().parents[2] / 'analysis-output' / 'mcx.asm'
@@ -531,8 +545,12 @@ class GVUpdate(GVNet):
         self.pilot_write(pilot, 0x34, struct.pack('<i', rng.choice((0, 0, 1, 2))))
         scen = struct.unpack('<f', o.read(SCENARIO_TIME, 4))[0]
         smoke_on = rng.choice((0, 1, 1))
+        timer = [-1.0, -10.0, -40.0, 1.0e9, 1.0e9, 0.0, 0.01, 0.05]
+        edge = edge_timer(self.length)
+        if edge is not None:
+            timer += [edge] * 2
         fields = [(0x79c, struct.pack('<i', rng.choice((0, 0, 0, 1)))),
-                  (0x794, struct.pack('<f', f32(rng.choice((-1.0, -10.0, -40.0, 1.0e9, 1.0e9, 0.0, 0.01, 0.05))))),
+                  (0x794, struct.pack('<f', f32(rng.choice(timer)))),
                   (0x38, struct.pack('<f', f32(rng.choice((0.0, 20.0, 40.0, 60.0, 100.0))))), (0x5c, bytes([rng.choice((5, 5, 5, 4, 7, 6, 1))])),
                   (0x78, struct.pack('<i', rng.choice((0, 1, 2, 5, 60)))), (0x7c, struct.pack('<f', f32(rng.choice((0.0, 0.03, 0.06, 0.2))))),
                   (0x7c8, struct.pack('<f', f32(rng.choice((0.0, 5.0, 100.0, 1000.0))))),
