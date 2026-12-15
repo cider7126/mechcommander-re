@@ -3693,31 +3693,12 @@ void sweepOne(const std::string& mission) {
   sweepRun = SweepRun{};
 }
 
-// Each mission in a process of its own (the test binary again, MCG_SWEEP_ONE naming the mission): a second game in one
-// process reads what the first one's heaps held (docs/testing.md).
-void sweepObjectives(const char* test, const std::vector<std::string>& missions) {
+// Every mission in this process, one game after another (MC1-349: aSystem::stop clears what the original loads once, docs/testing.md).
+// MCG_SWEEP_ONE names a single mission.
+void sweepObjectives(const char*, const std::vector<std::string>& missions) {
   if (const char* one = std::getenv("MCG_SWEEP_ONE")) return sweepOne(one);
-  fs::remove_all(fs::path(MCG_TEST_TMP) / "mission_fst");
   EXPECT(!missionScripts().empty());
-  for (const std::string& mission : missions) {
-#ifdef _WIN32
-    sweepOne(mission);
-#else
-    const std::string cmd = std::string("MCG_TEST=") + test + " MCG_SWEEP_ONE=" + mission + " '" + MCG_SDLTESTS_PROGRAM +
-                            "' 2>&1";
-    std::string out;
-    int status = -1;
-    if (FILE* pipe = popen(cmd.c_str(), "r")) {
-      char buf[512];
-      while (size_t n = fread(buf, 1, sizeof buf, pipe)) out.append(buf, n);
-      status = pclose(pipe);
-    }
-    std::istringstream lines(out);
-    for (std::string line; std::getline(lines, line);)
-      if (line.rfind("  ", 0) == 0) std::printf("%s\n", line.c_str());
-    EXPECT(status == 0 && out.find("1 tests, 0 failed checks") != std::string::npos);
-#endif
-  }
+  for (const std::string& mission : missions) sweepOne(mission);
 }
 
 const std::vector<std::string> kSweepQuick = {"mcx0101", "mis0101", "mis0304", "mis0507", "mcx0304"};

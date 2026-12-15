@@ -286,8 +286,8 @@ move chunk step (`WarpFactor` 0) then warped the mech 30 m and `mechupdate_with_
 tests, which fill them, restore them the same way.
 
 The game starts once per process: the original loads some tables only while their pointer is null and leaves
-pointers into heaps that `aSystem::stop` frees (`MasterComponentList`, now cleared there; the sound system's static
-noise packet). A test that starts a second mission in one process reads the first one's freed memory, which showed as
-"Heap check failed" in the objectives sweep (MC1-332, the address sanitizer named both). The sweep
-(`mcg_campaign_objectives_at_their_targets`, `_all`) runs each mission in a process of its own: the test binary again,
-`MCG_SWEEP_ONE` naming the mission (in-process on Windows, where only the quick one runs).
+pointers into heaps that `aSystem::stop` frees (`MasterComponentList` and the sound system's static noise packet
+`noiseData`, both cleared at stop now, MC1-332 and MC1-349). A second mission in one process used to read the first one's
+freed memory, which showed as "Heap check failed" in the objectives sweep (the address sanitizer named both). The sweep
+(`mcg_campaign_objectives_at_their_targets`, `_all`) now runs every mission in the one process, clean under the address
+sanitizer; `MCG_SWEEP_ONE` still names a single mission.

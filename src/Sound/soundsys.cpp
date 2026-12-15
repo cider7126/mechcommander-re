@@ -151,6 +151,7 @@ void SoundSystem::destroy() {
     freePacketFile(bettyDataFile);
   }
   bettyDataFile = nullptr;
+  noiseData = nullptr;  // FIX (A): docs/fixes.md (SoundSystem::destroy).
   delete soundHeap;
   soundHeap = nullptr;
 }
