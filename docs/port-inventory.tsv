@@ -4186,11 +4186,11 @@ logistics	HardToggle	0x00706230	84	yes		debug+ghidra+symbols			0	0	test_logistic
 logistics	DoExit	0x00706290	59	yes		debug+ghidra+symbols			1	1	test_logistics_menu				MC1-382
 logistics	CheckExit	0x007062d0	317	yes		debug+ghidra+symbols			3	3	test_logistics_briefscreen, test_logistics_menu		test_logmain_bounds		MC1-382
 logistics	SaveUserName	0x00706410	165	yes		debug+ghidra+symbols			6	6	test_logistics_netmenu				MC1-382
-logistics	PurchaseScreen::init	0x007064c0	1002	yes		debug+ghidra+symbols			1	1	test_logistics_purchase		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	PurchaseScreen::destroy	0x007068b0	468	yes		debug+ghidra+symbols	PurchaseScreen[2]		1	1		test_logistics_purchase	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	PurchaseScreen::drawBackground	0x00706a90	177	yes		debug+ghidra+symbols			1	1	test_logistics_purchase, test_logistics_switch		test_gui		MC1-380
-logistics	PurchaseScreen::handleEvent	0x00706b50	2155	yes		debug+ghidra+symbols	PurchaseScreen[21]		0	0	test_logistics_purchase		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	PurchaseScreen::ShowGUIWindow	0x007073d0	49	yes		debug+ghidra+symbols	PurchaseScreen[63]		0	0	test_logistics_purchase		test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-380
+logistics	PurchaseScreen::init	0x007064c0	1002	yes		debug+ghidra+symbols			1	1	test_logistics_purchase		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	PurchaseScreen::destroy	0x007068b0	468	yes		debug+ghidra+symbols	PurchaseScreen[2]		1	1		test_logistics_purchase	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	PurchaseScreen::drawBackground	0x00706a90	177	yes		debug+ghidra+symbols			1	1	test_logistics_purchase, test_logistics_switch		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurchaseScreen::handleEvent	0x00706b50	2155	yes		debug+ghidra+symbols	PurchaseScreen[21]		0	0	test_logistics_purchase		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	PurchaseScreen::ShowGUIWindow	0x007073d0	49	yes		debug+ghidra+symbols	PurchaseScreen[63]		0	0	test_logistics_purchase		test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more	5ebc83c MC1-380	MC1-380
 logistics	RepairScreen::init	0x00707410	459	yes		debug+ghidra+symbols			1	1	test_logistics_repscreen		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-383
 logistics	RepairScreen::destroy	0x007075e0	104	yes		debug+ghidra+symbols	RepairScreen[2]		1	1		test_logistics_repscreen	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-383
 logistics	RepairScreen::selectMech	0x00707650	182	yes		debug+ghidra+symbols			4	4	test_logistics_replists, test_logistics_switch		test_gui		MC1-383
@@ -4319,114 +4319,114 @@ logistics	MissionLogisticsBridge::logisticsWarriorProfileReader	0x00714ce0	5	yes
 logistics	MissionLogisticsBridge::logisticsSaveGame	0x00714cf0	4206	yes		debug+ghidra+symbols			2	2	test_logistics_bridge		test_gui		MC1-382
 logistics	MissionLogisticsBridge::logisticsLoadGame	0x00715d60	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
 logistics	MissionLogisticsBridge::missionToLogisticsBridgeSave	0x00715d70	5	yes		debug+ghidra+symbols			0	0			test_gui		MC1-382
-logistics	RefitItemCallback	0x00715d80	381	yes		debug+ghidra+symbols			0	0	test_logistics_repair				MC1-380
-logistics	MechRepairBlock::init	0x00715f20	604	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	MechRepairBlock::destroy	0x00716180	284	yes		debug+ghidra+symbols	MechRepairBlock[2]		1	1	test_logistics_campaign		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	MechRepairBlock::undeployMech	0x007162a0	161	yes		debug+ghidra+symbols			2	2	test_logistics_repair2				MC1-380
-logistics	MechRepairBlock::handleEvent	0x00716350	11816	yes		debug+ghidra+symbols	MechRepairBlock[21]		0	0	test_logistics_repair3		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	MechRepairBlock::drawBackground	0x007191b0	1151	yes		debug+ghidra+symbols			7	7	test_logistics_brief, test_logistics_invscreen, test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::drawButtons	0x00719630	1046	yes		debug+ghidra+symbols			3	3	test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::drawDamageDiagram	0x00719a50	822	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::drawBR	0x00719db0	1463	yes		debug+ghidra+symbols			4	4	test_logistics_repair				MC1-380
-logistics	MechRepairBlock::drawArmorSlider	0x0071a370	18	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::drawSlider	0x0071a390	1194	yes		debug+ghidra+symbols			3	3	test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::drawInternalSlider	0x0071a840	18	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::drawEngineSlider	0x0071a860	18	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui		MC1-380
-logistics	MechRepairBlock::draw	0x0071a880	35	yes		debug+ghidra+symbols	MechRepairBlock[16]		0	0	test_logistics_repair2		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-380
-logistics	MechRepairBlock::drawInventory	0x0071a8b0	355	yes		debug+ghidra+symbols			3	3	test_logistics_repair		test_gui		MC1-380
-logistics	LogMech::calcStatus	0x0071aa20	778	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_gui		MC1-380
-logistics	MechRepairBlock::setBar	0x0071ad30	878	yes		debug+ghidra+symbols			3	3	test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setEngineSlider	0x0071b0a0	177	yes		debug+ghidra+symbols			3	3	test_logistics_menu, test_logistics_repair, test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setInternalSlider	0x0071b170	101	yes		debug+ghidra+symbols			3	3	test_logistics_menu, test_logistics_repair, test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setArmorSlider	0x0071b1e0	280	yes		debug+ghidra+symbols			3	3	test_logistics_menu, test_logistics_repair, test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::clearPilot	0x0071b300	209	yes		debug+ghidra+symbols			1	1	test_logistics_lab, test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setPilotStats	0x0071b3e0	725	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_invblock, test_logistics_lab and 1 more		test_gui		MC1-380
-logistics	Logistics::drawPilotSkillBar	0x0071b6d0	48	yes		debug+ghidra+symbols			2	2	test_logistics_lab				MC1-380
-logistics	Logistics::drawPilotSkillBar	0x0071b700	568	yes		debug+ghidra+symbols			2	2	test_logistics_lab				MC1-380
-logistics	MechRepairBlock::setPilotHealth	0x0071b940	337	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_invblock, test_logistics_lab and 1 more		test_gui		MC1-380
-logistics	MechRepairBlock::setMechStats	0x0071baa0	1	yes		debug+ghidra+symbols			0	0	test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setWeaponLists	0x0071bab0	1170	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::sortWeaponList	0x0071bf50	320	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::getInvItem	0x0071c090	91	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::repairArmor	0x0071c0f0	1023	yes		debug+ghidra+symbols			2	2	test_logistics_menu, test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::repairInternal	0x0071c510	891	yes		debug+ghidra+symbols			2	2	test_logistics_menu, test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setInventory	0x0071c8b0	3093	yes		debug+ghidra+symbols			5	5	test_logistics_brief, test_logistics_repair, test_logistics_repair2		test_gui		MC1-380
-logistics	VehicleRepairBlock::init	0x0071d4d0	71	yes		debug+ghidra+symbols			1	1	test_logistics_replists		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	VehicleRepairBlock::destroy	0x0071d520	5	yes		debug+ghidra+symbols	VehicleRepairBlock[2]		1	1	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	VehicleRepairBlock::handleEvent	0x0071d530	2153	yes		debug+ghidra+symbols	VehicleRepairBlock[21]		0	0	test_logistics_replists		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	VehicleRepairBlock::drawDamageDiagram	0x0071ddc0	288	yes		debug+ghidra+symbols			1	1	test_logistics_replists		test_gui		MC1-380
-logistics	VehicleRepairBlock::drawBackground	0x0071df00	1284	yes		debug+ghidra+symbols			6	6	test_logistics_brief, test_logistics_invscreen, test_logistics_replists		test_gui		MC1-380
-logistics	VehicleRepairBlock::setBar	0x0071e410	639	yes		debug+ghidra+symbols			1	1	test_logistics_replists		test_gui		MC1-380
-logistics	VehicleRepairBlock::setPilotStats	0x0071e690	1	yes		debug+ghidra+symbols			0	0			test_gui		MC1-380
-logistics	VehicleRepairBlock::setPilotHealth	0x0071e6a0	3	yes		debug+ghidra+symbols			0	0			test_gui		MC1-380
-logistics	VehicleRepairBlock::clearPilot	0x0071e6b0	1	yes		debug+ghidra+symbols			0	0			test_gui		MC1-380
-logistics	BriefingBox::init	0x0071e6c0	186	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_pilots		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	BriefingBox::destroy	0x0071e780	38	yes		debug+ghidra+symbols	BriefingBox[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	BriefingBox::drawBackground	0x0071e7b0	1008	yes		debug+ghidra+symbols			2	2	test_logistics_brief		test_gui		MC1-380
-logistics	BriefingBox::drawVehicleBackground	0x0071eba0	1	yes		debug+ghidra+symbols			0	0					MC1-380
-logistics	BriefingBox::display	0x0071ebb0	1	yes		debug+ghidra+symbols	BriefingBox[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-380
-logistics	BriefingBox::handleEvent	0x0071ebc0	71	yes		debug+ghidra+symbols	BriefingBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	BriefingBox::draw	0x0071ec10	290	yes		debug+ghidra+symbols	BriefingBox[16]		0	0	test_logistics_brief		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-380
-logistics	MechRepairBlock::getItemFromScrollPane	0x0071ed40	243	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui		MC1-380
-logistics	MechRepairBlock::setUpItemDragIcon	0x0071ee40	1433	yes		debug+ghidra+symbols			1	1	test_logistics_repair2				MC1-380
-logistics	MechRepairBlock::DebugFunction1	0x0071f3e0	5	yes		debug+ghidra+symbols			1	1	test_logistics_repair2				MC1-380
-logistics	checkMaxUnits	0x0071f3f0	291	yes		debug+ghidra+symbols			2	2	test_logistics_unitcb				MC1-380
-logistics	checkNumUnits	0x0071f520	323	yes		debug+ghidra+symbols			2	2	test_logistics_unitcb				MC1-380
-logistics	MechPurchaseCallback	0x0071f670	237	yes		debug+ghidra+symbols			0	0	test_logistics_purblock, test_logistics_unitcb				MC1-380
-logistics	PilotPurchaseCallback	0x0071f760	306	yes		debug+ghidra+symbols			0	0	test_logistics_purblocks				MC1-380
-logistics	CompPurchaseCallback	0x0071f8a0	399	yes		debug+ghidra+symbols			0	0	test_logistics_compblock				MC1-380
-logistics	VehiclePurchaseCallback	0x0071fa30	188	yes		debug+ghidra+symbols			0	0	test_logistics_purvblock, test_logistics_unitcb				MC1-380
-logistics	PurMechList::PurMechList	0x0071faf0	12	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purmechs				MC1-380
-logistics	PurMechList::init	0x0071fb00	14	yes		debug+ghidra+symbols			3	3	test_logistics_campaign		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	PurMechList::destroy	0x0071fb10	253	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purmechs		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	PurMechList::addMech	0x0071fc10	3523	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 4 more	test_gui		MC1-380
-logistics	PurMechList::addMech	0x007209e0	273	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purmechs		test_gui		MC1-380
-(object only) purchase.obj	MechPurchaseBlock::`vector_deleting_destructor'	0x00720b00	59	yes		debug+ghidra+symbols	MechPurchaseBlock[0]		0	0					MC1-380
-logistics	PurMechList::modMech	0x00720b40	253	yes		debug+ghidra+symbols			1	1	test_logistics_campaign, test_logistics_purmechs				MC1-380
-logistics	PurMechList::removeMech	0x00720c40	5	yes		debug+ghidra+symbols			0	0	test_logistics_purmechs		test_gui		MC1-380
-logistics	PurMechList::getMechInfo	0x00720c50	43	yes		debug+ghidra+symbols			3	3	test_logistics_purmechs		test_gui		MC1-380
-logistics	PurMechList::getMechCount	0x00720c80	4	yes		debug+ghidra+symbols			1	1	test_logistics_purmechs		test_gui		MC1-380
-logistics	MechPurchaseBlock::init	0x00720c90	102	yes		debug+ghidra+symbols			1	1	test_logistics_purblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	MechPurchaseBlock::destroy	0x00720d00	203	yes		debug+ghidra+symbols	MechPurchaseBlock[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	MechPurchaseBlock::handleEvent	0x00720dd0	2574	yes		debug+ghidra+symbols	MechPurchaseBlock[21]		0	0	test_logistics_purblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	MechPurchaseBlock::draw	0x00721800	1	yes		debug+ghidra+symbols	MechPurchaseBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-380
-logistics	MechPurchaseBlock::drawBackground	0x00721810	5407	yes		debug+ghidra+symbols			4	4	test_logistics_invscreen, test_logistics_purblock, test_logistics_unitcb		test_gui		MC1-380
-logistics	MechPurchaseBlock::setBar	0x00722d50	1	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_invscreen and 7 more	test_gui		MC1-380
-logistics	PurVehicleList::PurVehicleList	0x00722d60	12	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purvehicles				MC1-380
-logistics	PurVehicleList::init	0x00722d70	14	yes		debug+ghidra+symbols			3	3	test_logistics_campaign		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	PurVehicleList::destroy	0x00722d80	220	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purvehicles		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	PurVehicleList::modVehicle	0x00722e60	156	yes		debug+ghidra+symbols			1	1	test_logistics_campaign, test_logistics_purvehicles				MC1-380
-logistics	PurVehicleList::addVehicle	0x00722f00	2131	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purvehicles		test_gui		MC1-380
-(object only) purchase.obj	VehiclePurchaseBlock::`vector_deleting_destructor'	0x00723760	59	yes		debug+ghidra+symbols	VehiclePurchaseBlock[0]		0	0					MC1-380
-logistics	PurVehicleList::removeVehicle	0x007237a0	5	yes		debug+ghidra+symbols			0	0	test_logistics_purvehicles		test_gui		MC1-380
-logistics	PurVehicleList::getVehicleInfo	0x007237b0	43	yes		debug+ghidra+symbols			3	3	test_logistics_purvehicles		test_gui		MC1-380
-logistics	PurVehicleList::getVehicleCount	0x007237e0	4	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles		test_gui		MC1-380
-logistics	VehiclePurchaseBlock::init	0x007237f0	538	yes		debug+ghidra+symbols			1	1	test_logistics_purvblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	VehiclePurchaseBlock::destroy	0x00723a10	134	yes		debug+ghidra+symbols	VehiclePurchaseBlock[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	VehiclePurchaseBlock::handleEvent	0x00723aa0	1962	yes		debug+ghidra+symbols	VehiclePurchaseBlock[21]		0	0	test_logistics_purvblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	VehiclePurchaseBlock::drawBackground	0x00724270	2370	yes		debug+ghidra+symbols			2	2	test_logistics_invscreen, test_logistics_purvblock, test_logistics_unitcb		test_gui		MC1-380
-logistics	VehiclePurchaseBlock::setBar	0x00724bc0	1	yes		debug+ghidra+symbols			0	0			test_gui		MC1-380
-logistics	CompPurchaseBlock::init	0x00724bd0	1130	yes		debug+ghidra+symbols			1	1	test_logistics_compblock, test_logistics_inventory		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	CompPurchaseBlock::destroy	0x00725040	5	yes		debug+ghidra+symbols	CompPurchaseBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	CompPurchaseBlock::handleEvent	0x00725050	2022	yes		debug+ghidra+symbols	CompPurchaseBlock[21]		0	0	test_logistics_compblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	CompPurchaseBlock::drawBackground	0x00725860	1136	yes		debug+ghidra+symbols			2	2	test_logistics_compblock, test_logistics_invscreen		test_gui		MC1-380
-logistics	PilotPurchaseBlock::init	0x00725cd0	58	yes		debug+ghidra+symbols			1	1	test_logistics_purblocks		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-380
-logistics	PilotPurchaseBlock::destroy	0x00725d10	15	yes		debug+ghidra+symbols	PilotPurchaseBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	PilotPurchaseBlock::handleEvent	0x00725d20	2002	yes		debug+ghidra+symbols	PilotPurchaseBlock[21]		0	0	test_logistics_purblocks		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-380
-logistics	PilotPurchaseBlock::drawBackground	0x00726510	1081	yes		debug+ghidra+symbols			1	1	test_logistics_invscreen, test_logistics_purblocks		test_gui		MC1-380
-logistics	PurPilotList::destroy	0x00726960	100	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purpilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-380
-logistics	PurPilotList::addPilot	0x007269d0	1157	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purpilots				MC1-380
+logistics	RefitItemCallback	0x00715d80	381	yes		debug+ghidra+symbols			0	0	test_logistics_repair			5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::init	0x00715f20	604	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::destroy	0x00716180	284	yes		debug+ghidra+symbols	MechRepairBlock[2]		1	1	test_logistics_campaign		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::undeployMech	0x007162a0	161	yes		debug+ghidra+symbols			2	2	test_logistics_repair2			5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::handleEvent	0x00716350	11816	yes		debug+ghidra+symbols	MechRepairBlock[21]		0	0	test_logistics_repair3		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawBackground	0x007191b0	1151	yes		debug+ghidra+symbols			7	7	test_logistics_brief, test_logistics_invscreen, test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawButtons	0x00719630	1046	yes		debug+ghidra+symbols			3	3	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawDamageDiagram	0x00719a50	822	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawBR	0x00719db0	1463	yes		debug+ghidra+symbols			4	4	test_logistics_repair			5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawArmorSlider	0x0071a370	18	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawSlider	0x0071a390	1194	yes		debug+ghidra+symbols			3	3	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawInternalSlider	0x0071a840	18	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawEngineSlider	0x0071a860	18	yes		debug+ghidra+symbols			1	1	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::draw	0x0071a880	35	yes		debug+ghidra+symbols	MechRepairBlock[16]		0	0	test_logistics_repair2		test_drawlist, test_gui, test_gvupdate_bounds and 7 more	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::drawInventory	0x0071a8b0	355	yes		debug+ghidra+symbols			3	3	test_logistics_repair		test_gui	5ebc83c MC1-380	MC1-380
+logistics	LogMech::calcStatus	0x0071aa20	778	yes		debug+ghidra+symbols			2	2	test_logistics_mechs		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setBar	0x0071ad30	878	yes		debug+ghidra+symbols			3	3	test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setEngineSlider	0x0071b0a0	177	yes		debug+ghidra+symbols			3	3	test_logistics_menu, test_logistics_repair, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setInternalSlider	0x0071b170	101	yes		debug+ghidra+symbols			3	3	test_logistics_menu, test_logistics_repair, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setArmorSlider	0x0071b1e0	280	yes		debug+ghidra+symbols			3	3	test_logistics_menu, test_logistics_repair, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::clearPilot	0x0071b300	209	yes		debug+ghidra+symbols			1	1	test_logistics_lab, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setPilotStats	0x0071b3e0	725	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_invblock, test_logistics_lab and 1 more		test_gui	5ebc83c MC1-380	MC1-380
+logistics	Logistics::drawPilotSkillBar	0x0071b6d0	48	yes		debug+ghidra+symbols			2	2	test_logistics_lab			5ebc83c MC1-380	MC1-380
+logistics	Logistics::drawPilotSkillBar	0x0071b700	568	yes		debug+ghidra+symbols			2	2	test_logistics_lab			5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setPilotHealth	0x0071b940	337	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_invblock, test_logistics_lab and 1 more		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setMechStats	0x0071baa0	1	yes		debug+ghidra+symbols			0	0	test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setWeaponLists	0x0071bab0	1170	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::sortWeaponList	0x0071bf50	320	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::getInvItem	0x0071c090	91	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::repairArmor	0x0071c0f0	1023	yes		debug+ghidra+symbols			2	2	test_logistics_menu, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::repairInternal	0x0071c510	891	yes		debug+ghidra+symbols			2	2	test_logistics_menu, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setInventory	0x0071c8b0	3093	yes		debug+ghidra+symbols			5	5	test_logistics_brief, test_logistics_repair, test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::init	0x0071d4d0	71	yes		debug+ghidra+symbols			1	1	test_logistics_replists		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::destroy	0x0071d520	5	yes		debug+ghidra+symbols	VehicleRepairBlock[2]		1	1	test_logistics_pilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::handleEvent	0x0071d530	2153	yes		debug+ghidra+symbols	VehicleRepairBlock[21]		0	0	test_logistics_replists		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::drawDamageDiagram	0x0071ddc0	288	yes		debug+ghidra+symbols			1	1	test_logistics_replists		test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::drawBackground	0x0071df00	1284	yes		debug+ghidra+symbols			6	6	test_logistics_brief, test_logistics_invscreen, test_logistics_replists		test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::setBar	0x0071e410	639	yes		debug+ghidra+symbols			1	1	test_logistics_replists		test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::setPilotStats	0x0071e690	1	yes		debug+ghidra+symbols			0	0			test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::setPilotHealth	0x0071e6a0	3	yes		debug+ghidra+symbols			0	0			test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehicleRepairBlock::clearPilot	0x0071e6b0	1	yes		debug+ghidra+symbols			0	0			test_gui	5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::init	0x0071e6c0	186	yes		debug+ghidra+symbols			2	2	test_logistics_brief, test_logistics_pilots		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::destroy	0x0071e780	38	yes		debug+ghidra+symbols	BriefingBox[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::drawBackground	0x0071e7b0	1008	yes		debug+ghidra+symbols			2	2	test_logistics_brief		test_gui	5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::drawVehicleBackground	0x0071eba0	1	yes		debug+ghidra+symbols			0	0				5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::display	0x0071ebb0	1	yes		debug+ghidra+symbols	BriefingBox[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::handleEvent	0x0071ebc0	71	yes		debug+ghidra+symbols	BriefingBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	BriefingBox::draw	0x0071ec10	290	yes		debug+ghidra+symbols	BriefingBox[16]		0	0	test_logistics_brief		test_drawlist, test_gui, test_gvupdate_bounds and 7 more	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::getItemFromScrollPane	0x0071ed40	243	yes		debug+ghidra+symbols			1	1	test_logistics_repair2		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::setUpItemDragIcon	0x0071ee40	1433	yes		debug+ghidra+symbols			1	1	test_logistics_repair2			5ebc83c MC1-380	MC1-380
+logistics	MechRepairBlock::DebugFunction1	0x0071f3e0	5	yes		debug+ghidra+symbols			1	1	test_logistics_repair2			5ebc83c MC1-380	MC1-380
+logistics	checkMaxUnits	0x0071f3f0	291	yes		debug+ghidra+symbols			2	2	test_logistics_unitcb			5ebc83c MC1-380	MC1-380
+logistics	checkNumUnits	0x0071f520	323	yes		debug+ghidra+symbols			2	2	test_logistics_unitcb			5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseCallback	0x0071f670	237	yes		debug+ghidra+symbols			0	0	test_logistics_purblock, test_logistics_unitcb			5ebc83c MC1-380	MC1-380
+logistics	PilotPurchaseCallback	0x0071f760	306	yes		debug+ghidra+symbols			0	0	test_logistics_purblocks			5ebc83c MC1-380	MC1-380
+logistics	CompPurchaseCallback	0x0071f8a0	399	yes		debug+ghidra+symbols			0	0	test_logistics_compblock			5ebc83c MC1-380	MC1-380
+logistics	VehiclePurchaseCallback	0x0071fa30	188	yes		debug+ghidra+symbols			0	0	test_logistics_purvblock, test_logistics_unitcb			5ebc83c MC1-380	MC1-380
+logistics	PurMechList::PurMechList	0x0071faf0	12	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purmechs			5ebc83c MC1-380	MC1-380
+logistics	PurMechList::init	0x0071fb00	14	yes		debug+ghidra+symbols			3	3	test_logistics_campaign		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	PurMechList::destroy	0x0071fb10	253	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purmechs		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	PurMechList::addMech	0x0071fc10	3523	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 4 more	test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurMechList::addMech	0x007209e0	273	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purmechs		test_gui	5ebc83c MC1-380	MC1-380
+(object only) purchase.obj	MechPurchaseBlock::`vector_deleting_destructor'	0x00720b00	59	yes		debug+ghidra+symbols	MechPurchaseBlock[0]		0	0				5ebc83c MC1-380	MC1-380
+logistics	PurMechList::modMech	0x00720b40	253	yes		debug+ghidra+symbols			1	1	test_logistics_campaign, test_logistics_purmechs			5ebc83c MC1-380	MC1-380
+logistics	PurMechList::removeMech	0x00720c40	5	yes		debug+ghidra+symbols			0	0	test_logistics_purmechs		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurMechList::getMechInfo	0x00720c50	43	yes		debug+ghidra+symbols			3	3	test_logistics_purmechs		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurMechList::getMechCount	0x00720c80	4	yes		debug+ghidra+symbols			1	1	test_logistics_purmechs		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseBlock::init	0x00720c90	102	yes		debug+ghidra+symbols			1	1	test_logistics_purblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseBlock::destroy	0x00720d00	203	yes		debug+ghidra+symbols	MechPurchaseBlock[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseBlock::handleEvent	0x00720dd0	2574	yes		debug+ghidra+symbols	MechPurchaseBlock[21]		0	0	test_logistics_purblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseBlock::draw	0x00721800	1	yes		debug+ghidra+symbols	MechPurchaseBlock[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseBlock::drawBackground	0x00721810	5407	yes		debug+ghidra+symbols			4	4	test_logistics_invscreen, test_logistics_purblock, test_logistics_unitcb		test_gui	5ebc83c MC1-380	MC1-380
+logistics	MechPurchaseBlock::setBar	0x00722d50	1	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_invscreen and 7 more	test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::PurVehicleList	0x00722d60	12	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purvehicles			5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::init	0x00722d70	14	yes		debug+ghidra+symbols			3	3	test_logistics_campaign		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::destroy	0x00722d80	220	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purvehicles		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::modVehicle	0x00722e60	156	yes		debug+ghidra+symbols			1	1	test_logistics_campaign, test_logistics_purvehicles			5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::addVehicle	0x00722f00	2131	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purvehicles		test_gui	5ebc83c MC1-380	MC1-380
+(object only) purchase.obj	VehiclePurchaseBlock::`vector_deleting_destructor'	0x00723760	59	yes		debug+ghidra+symbols	VehiclePurchaseBlock[0]		0	0				5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::removeVehicle	0x007237a0	5	yes		debug+ghidra+symbols			0	0	test_logistics_purvehicles		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::getVehicleInfo	0x007237b0	43	yes		debug+ghidra+symbols			3	3	test_logistics_purvehicles		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurVehicleList::getVehicleCount	0x007237e0	4	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles		test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehiclePurchaseBlock::init	0x007237f0	538	yes		debug+ghidra+symbols			1	1	test_logistics_purvblock		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	VehiclePurchaseBlock::destroy	0x00723a10	134	yes		debug+ghidra+symbols	VehiclePurchaseBlock[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	VehiclePurchaseBlock::handleEvent	0x00723aa0	1962	yes		debug+ghidra+symbols	VehiclePurchaseBlock[21]		0	0	test_logistics_purvblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	VehiclePurchaseBlock::drawBackground	0x00724270	2370	yes		debug+ghidra+symbols			2	2	test_logistics_invscreen, test_logistics_purvblock, test_logistics_unitcb		test_gui	5ebc83c MC1-380	MC1-380
+logistics	VehiclePurchaseBlock::setBar	0x00724bc0	1	yes		debug+ghidra+symbols			0	0			test_gui	5ebc83c MC1-380	MC1-380
+logistics	CompPurchaseBlock::init	0x00724bd0	1130	yes		debug+ghidra+symbols			1	1	test_logistics_compblock, test_logistics_inventory		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	CompPurchaseBlock::destroy	0x00725040	5	yes		debug+ghidra+symbols	CompPurchaseBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	CompPurchaseBlock::handleEvent	0x00725050	2022	yes		debug+ghidra+symbols	CompPurchaseBlock[21]		0	0	test_logistics_compblock		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	CompPurchaseBlock::drawBackground	0x00725860	1136	yes		debug+ghidra+symbols			2	2	test_logistics_compblock, test_logistics_invscreen		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PilotPurchaseBlock::init	0x00725cd0	58	yes		debug+ghidra+symbols			1	1	test_logistics_purblocks		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ebc83c MC1-380	MC1-380
+logistics	PilotPurchaseBlock::destroy	0x00725d10	15	yes		debug+ghidra+symbols	PilotPurchaseBlock[2]		0	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	PilotPurchaseBlock::handleEvent	0x00725d20	2002	yes		debug+ghidra+symbols	PilotPurchaseBlock[21]		0	0	test_logistics_purblocks		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	5ebc83c MC1-380	MC1-380
+logistics	PilotPurchaseBlock::drawBackground	0x00726510	1081	yes		debug+ghidra+symbols			1	1	test_logistics_invscreen, test_logistics_purblocks		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurPilotList::destroy	0x00726960	100	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purpilots		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5ebc83c MC1-380	MC1-380
+logistics	PurPilotList::addPilot	0x007269d0	1157	yes		debug+ghidra+symbols			2	2	test_logistics_campaign, test_logistics_purpilots			5ebc83c MC1-380	MC1-380
 (object only) purchase.obj	PilotPurchaseBlock::`vector_deleting_destructor'	0x00726e60	59	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	PilotPurchaseBlock[0]		0	0					
-logistics	PurPilotList::removePilot	0x00726ea0	92	yes		debug+ghidra+symbols			0	0	test_logistics_purpilots				MC1-380
-logistics	PurPilotList::setPilotStatus	0x00726f00	56	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purpilots				MC1-380
-logistics	PurPilotList::getPilotInfo	0x00726f40	46	yes		debug+ghidra+symbols			3	3	test_logistics_campaign, test_logistics_purpilots				MC1-380
-logistics	PurPilotList::getVisiblePilotCount	0x00726f70	30	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots				MC1-380
-logistics	PurMechData::loadDescription	0x00726f90	422	yes		debug+ghidra+symbols			2	2	test_logistics_purmechs				MC1-380
-logistics	PurMechData::calcBR	0x00727140	90	yes		debug+ghidra+symbols			1	1	test_logistics_purmechs				MC1-380
-logistics	PurPilotData::calcRank	0x007271a0	163	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots				MC1-380
-logistics	PurPilotData::loadDescription	0x00727250	373	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots				MC1-380
-logistics	PurVehicle::calcVehicleCost	0x007273d0	62	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles		test_gui		MC1-380
-logistics	PurVehicleData::loadDescription	0x00727410	364	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles				MC1-380
+logistics	PurPilotList::removePilot	0x00726ea0	92	yes		debug+ghidra+symbols			0	0	test_logistics_purpilots			5ebc83c MC1-380	MC1-380
+logistics	PurPilotList::setPilotStatus	0x00726f00	56	yes		debug+ghidra+symbols			4	4	test_logistics_campaign, test_logistics_purpilots			5ebc83c MC1-380	MC1-380
+logistics	PurPilotList::getPilotInfo	0x00726f40	46	yes		debug+ghidra+symbols			3	3	test_logistics_campaign, test_logistics_purpilots			5ebc83c MC1-380	MC1-380
+logistics	PurPilotList::getVisiblePilotCount	0x00726f70	30	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots			5ebc83c MC1-380	MC1-380
+logistics	PurMechData::loadDescription	0x00726f90	422	yes		debug+ghidra+symbols			2	2	test_logistics_purmechs			5ebc83c MC1-380	MC1-380
+logistics	PurMechData::calcBR	0x00727140	90	yes		debug+ghidra+symbols			1	1	test_logistics_purmechs			5ebc83c MC1-380	MC1-380
+logistics	PurPilotData::calcRank	0x007271a0	163	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots			5ebc83c MC1-380	MC1-380
+logistics	PurPilotData::loadDescription	0x00727250	373	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots			5ebc83c MC1-380	MC1-380
+logistics	PurVehicle::calcVehicleCost	0x007273d0	62	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles		test_gui	5ebc83c MC1-380	MC1-380
+logistics	PurVehicleData::loadDescription	0x00727410	364	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles			5ebc83c MC1-380	MC1-380
 gui	ScrollPane::operator_new	0x00727580	26	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
 gui	ScrollPane::operator_delete	0x007275a0	26	yes		debug+ghidra+symbols			2	2			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
 gui	ScrollPane::init	0x007275c0	90	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387

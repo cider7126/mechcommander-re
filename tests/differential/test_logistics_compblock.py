@@ -15,6 +15,7 @@ item's stock, row and texts, the player's list, every port's pixels (the compone
 Left out: a description on an item (the parser has its own tests).
 """
 import ctypes
+import math
 import random
 import sys
 from pathlib import Path
@@ -60,12 +61,16 @@ class CB(l17.L17):
         for k in range(l17.ICONS, 16):  # the picture of a part the list gets in the callback is by its place in the id table
             l17.tga(art / 'logart' / f'lscicc{k:02d}.tga', 0x1c, 0x1c, made)
         import struct
+        nan_rng = random.Random(23)  # NaN damage, recycle times and ranges: the classes' NaN senses
         edge = random.Random(2562)  # the weapons' figures on the edges of the thresholds the block sorts them by
         for i in range(256):
             struct.pack_into('<f', self.masters, i * 0x84 + 0x58, edge.choice([0.0, 0.99, 1.0, 1.01, 2.5, 2.99, 3.0, 3.01, 4.99, 5.0, 5.01,
                                                                            6.99, 7.0, 7.01, 8.99, 9.0, 9.01, 12.0]))
             struct.pack_into('<f', self.masters, i * 0x84 + 0x5c, edge.choice([0.5, 1.99, 2.0, 2.5, 2.99, 3.0, 4.99, 5.0, 5.01, 7.99, 8.0, 12.0]))
             struct.pack_into('<f', self.masters, i * 0x84 + 0x74, edge.choice([0.0, 75.9, 76.0, 100.0, 150.9, 151.0, 152.0, 300.0]))
+            for at in (0x58, 0x5c, 0x74):
+                if nan_rng.random() < 0.06:
+                    struct.pack_into('<f', self.masters, i * 0x84 + at, math.nan)
         o.write(o.r32(l17.MASTER_LIST), bytes(self.masters))
         p.probe_l17_masters(256, bytes(self.masters))
         callbacks = {bl.MECH_CALLBACK: 1, bl.PILOT_CALLBACK: 2, l17.VEH_CALLBACK: 3, CP_CALLBACK: 4}

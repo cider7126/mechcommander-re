@@ -1943,7 +1943,7 @@ void CompPurchaseBlock::init(LogInventoryItem* data) {
   std::snprintf(shown, sizeof shown, "%s (%s)", crtFixed(double(damage), 2).c_str(), text);
   put(0x55d, shown);
   const float recycle = master.weapon.recycleTime;
-  if (recycle < 2.0f)
+  if (x87Below(recycle, 2.0f))  // 0x724f64
     id = 0x68;
   else if (3.0f <= recycle)
     id = recycle < 5.0f ? 0x65 : recycle < 8.0f ? 0x6a : 0x6b;
