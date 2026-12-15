@@ -18,6 +18,7 @@ After each call: what the function returned (the vectors and the rectangle), the
 and pushed words, the artillery buttons' armed words, which pointers are left, the logs, the timers and the samples.
 """
 import ctypes
+import math
 import random
 import struct
 import sys
@@ -524,6 +525,10 @@ def video_round(t, rng, fn):
     now = f32(rng.choice((0.0, 1.5, rng.uniform(0, 100))))
     shown = f32(now - rng.choice((0.0, 0.3, 0.5, 0.51, 0.7, 2.0, -1.0)))
     blink = rng.choice((0, -1))
+    if NAN_RNG.random() < 0.1:  # the blink timer and the box take a NaN as past and outside (0x7401a3, 0x7402da, 0x7402fd)
+        shown = math.nan
+    if NAN_RNG.random() < 0.1:
+        pos[NAN_RNG.randrange(2)] = math.nan
     anchor = [f32(rng.uniform(0, 200)), f32(rng.uniform(0, 200))]
     pilot_xy = [f32(rng.uniform(0, 200)), f32(rng.uniform(0, 200))]
     gx, gy, w = rng.randrange(-20, 200), rng.randrange(-20, 200), rng.choice((0, 5, 20, 31, 32, 60, 200))
@@ -749,6 +754,9 @@ def step_call(t, rng, fn):
             fn_id, addr = 2, TAC_TO_WORLD
         else:
             args = (f32(rng.uniform(-half, half)), f32(rng.uniform(-half, half)), f32(rng.uniform(-50, 600)), 0)
+            if NAN_RNG.random() < 0.15:  # a NaN goes to the map's edge 0 (0x747638, 0x747667)
+                k = NAN_RNG.randrange(3)
+                args = tuple(math.nan if i == k or k == 2 and i < 2 else a for i, a in enumerate(args))
             fn_id, addr = 3, POSITION_ON_MAP
         t.asserts.clear()
         orig, port = t.vector(fn_id, addr, args, where)
@@ -922,6 +930,7 @@ def step_call(t, rng, fn):
     t.seen[fn] = t.seen.get(fn, 0) + 1
 
 
+NAN_RNG = random.Random(5)  # (its own, so the main sequence's draws stay as they were)
 FUNCS = ('world', 'tac', 'pos', 'scroll', 'setscroll', 'center', 'toggle', 'videorect', 'artillery', 'tmc0', 'tmc1',
          'tmc2', 'tmc3', 'zoomin', 'zoomout', 'hide', 'chat', 'misc', 'destroy', 'setstar', 'datamode', 'orders', 'vdraw', 'vdisplay', 'setid')
 

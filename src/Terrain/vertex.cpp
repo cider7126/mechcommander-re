@@ -5,6 +5,7 @@
 
 #include "Camera/camera.h"
 #include "Color/Color.h"
+#include "crt/x87cmp.h"
 #include "Engine/bitflag.h"
 #include "Engine/celement.h"
 #include "Engine/ceglist.h"
@@ -400,7 +401,7 @@ float MapBlockManager::terrainAngle(vector_3d& pos, vector_3d* normal) {
   const TerrainTriangle t = terrainTriangle(corner, pos);
   vector_3d n{float(t.nx), float(t.ny), float(t.nz)};
   float angle;
-  if (n.z == 0.0f) {
+  if (x87Equal(double(n.z), 0.0)) {  // 0x748a6e (C3)
     angle = t.e00;
   } else {
     float v[3] = {n.x, n.y, n.z};
@@ -425,7 +426,7 @@ vector_3d MapBlockManager::terrainNormal(vector_3d& pos) {
   vector_3d n{float(double(b[1]) * double(a[2]) - double(b[2]) * double(a[1])),
               float(double(b[2]) * double(a[0]) - double(a[2]) * double(b[0])),
               float(double(a[1]) * double(b[0]) - double(b[1]) * double(a[0]))};
-  if (double(n.z) < 0.0) {
+  if (!(double(n.z) >= 0.0)) {  // 0x748f2e (C0)
     // operator& 0x006649e0
     n = vector_3d{float(double(b[2]) * double(a[1]) - double(b[1]) * double(a[2])),
                   float(double(b[0]) * double(a[2]) - double(b[2]) * double(a[0])),

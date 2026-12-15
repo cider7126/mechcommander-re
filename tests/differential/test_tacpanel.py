@@ -58,6 +58,8 @@ SIGNATURES = {
 }
 
 
+NAN_RNG = random.Random(5)  # (its own, so the main sequence's draws stay as they were)
+
 def f32bits(x):
     return struct.unpack('<i', struct.pack('<f', x))[0]
 
@@ -237,6 +239,8 @@ class Panel(Display):
             w[18 + 3 * i] = r.choice([0, 0, 1, 2])
             most = r.randrange(1, 60)
             cur = r.choice([float(most), r.uniform(0, most), 0.0, most * 0.76, most * 0.5, most * 0.26, most * 0.25, most * 0.75])
+            if NAN_RNG.random() < 0.05:  # a NaN armor value draws as gone (0x74650a)
+                cur = float('nan')
             w[64 + 2 * i], w[65 + 2 * i] = f32bits(cur), most
         for i in range(20):
             w[96 + 3 * i] = r.randrange(24)
@@ -256,6 +260,8 @@ class Panel(Display):
             for s in range(4):
                 w[base + 1 + s] = r.choice([0, 1, 20, 50, 99, 100, 120, -5])
             w[base + 5] = f32bits(r.choice([0.0, 0.5, 1.0, 2.5, 3.0, 6.0, 7.0]))
+            if NAN_RNG.random() < 0.1:  # NaN wounds draw no marks (0x746b7e)
+                w[base + 5] = f32bits(float('nan'))
             w[base + 6] = r.randrange(8)
             w[base + 7] = r.randrange(8)
         for k in range(4):

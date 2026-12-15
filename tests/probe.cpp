@@ -3116,6 +3116,7 @@ PROBE int32_t probe_cam_shows(float x, float y, float z) {
   vector_3d p{x, y, z};
   return camProbe.terrainWindow->cameraShowsPosition(p);
 }
+PROBE void probe_cam_set_top_left(float x, float y) { camProbe.terrainWindow->topLeft = {x, y}; }
 PROBE int32_t probe_cam_scale_table(UserHeap* heap, uint8_t* out) {
   cameraHeap = heap;
   scaleTable = nullptr;

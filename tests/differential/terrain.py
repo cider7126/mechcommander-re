@@ -9,6 +9,7 @@ import atexit
 import ctypes
 import math
 import os
+import random
 import struct
 from pathlib import Path
 
@@ -99,6 +100,8 @@ def maps():
     return [Path(e[3].replace('\\', '/')).stem for e in fst_entries(found['TERRAIN.FST'])
             if e[3].lower().startswith('data\\terrain\\') and e[3].lower().endswith('.fit')]
 
+
+NAN_RNG = random.Random(5)  # (its own, so the main sequence's draws stay as they were)
 
 class Fail(Exception):
     pass
@@ -563,6 +566,8 @@ class Terrains(Fits):
         for x, y, z in on[:count]:
             radius = rng.random() < 0.4
             arc = 360.0 if rng.random() < 0.9 else 90.0
+            if NAN_RNG.random() < 0.05:  # a NaN arc marks, as 360 (0x73c3e4, 0x73c616)
+                arc = math.nan
             rng_m = rng.uniform(0, 1500)
             who = rng.choice((1, 1, 0, 2))
             self.call(TER_MARK_RADIUS if radius else TER_MARK_SEEN, ecx=self.land,

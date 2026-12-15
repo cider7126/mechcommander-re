@@ -375,7 +375,7 @@ void Terrain::updateAllObjects() {
 // MCX.EXE 2.99.7.2601 @ 0x0073c3d0 ?markSeen@Terrain@@QAEXAAVvector_3d@@0MME@Z (Terrain::markSeen)
 // FIX (A): docs/fixes.md (Terrain::markSeen).
 void Terrain::markSeen(vector_3d& pos, vector_3d& /*facing*/, float arc, float /*range*/, uint8_t who) {
-  if (arc != 360.0f) return;
+  if (arc < 360.0f || arc > 360.0f) return;  // 0x73c3e4 (C3)
   int32_t col, row;
   vertexOf(pos, col, row);
   uint32_t levels[4];
@@ -395,7 +395,7 @@ void Terrain::markSeen(vector_3d& pos, vector_3d& /*facing*/, float arc, float /
 
 // MCX.EXE 2.99.7.2601 @ 0x0073c600 ?markRadiusSeen@Terrain@@QAEXAAVvector_3d@@0MME@Z (Terrain::markRadiusSeen)
 void Terrain::markRadiusSeen(vector_3d& pos, vector_3d& /*facing*/, float arc, float range, uint8_t who) {
-  if (arc != 360.0f) return;
+  if (arc < 360.0f || arc > 360.0f) return;  // 0x73c616 (C3)
   const float vertices = float(double(worldUnitsPerMeter) * double(range) * double(OneOvermetersPerVertex));
   int32_t col, row;
   vertexOf(pos, col, row);
@@ -550,9 +550,9 @@ int32_t TerrainWindow::getVertexScreenPos(int32_t block, int32_t vertex, vector_
 // MCX.EXE 2.99.7.2601 @ 0x0073c8c0 ?cameraShowsPosition@TerrainWindow@@QAEHAAVvector_3d@@@Z (TerrainWindow::cameraShowsPosition)
 int32_t TerrainWindow::cameraShowsPosition(vector_3d& pos) {
   if (camera == nullptr || camera->active == 0) return 0;
-  const double side = double(float(Terrain::visibleVerticesPerSide)) * double(Terrain::metersPerVertex);
-  return topLeft.x <= pos.x && pos.x <= float(side + double(topLeft.x)) && pos.y <= topLeft.y &&
-                 float(double(topLeft.y) - side) <= pos.y
+  const float side = float(double(Terrain::visibleVerticesPerSide) * double(Terrain::metersPerVertex));  // 0x73c8d5
+  return topLeft.x <= pos.x && double(pos.x) <= double(side) + double(topLeft.x) && !(pos.y > topLeft.y) &&
+                 !(double(topLeft.y) - double(side) > double(pos.y))  // 0x73c90a, 0x73c91a
              ? 1
              : 0;
 }
@@ -731,14 +731,14 @@ void TerrainWindow::render(int32_t hazeLevel, uint8_t pass) {
       if (!(double(dx) > twoX) && movedX > 0) v->moved = 1;
       const int32_t width = globalPane->x1 - globalPane->x0;
       if (dx > width && movedX < 0) v->redraw = 1;
-      if (!(double(dx) < double(width) - twoX) && movedX < 0) v->moved = 1;
+      if (double(dx) >= double(width) - twoX && movedX < 0) v->moved = 1;  // 0x73d25b (C0)
       const int32_t dy = py - movedY;
       if (dy < 0 && movedY > 0) v->redraw = 1;
       const double twoY = double(stepY) + double(stepY);
-      if (!(twoY < double(dy)) && movedY > 0) v->moved = 1;
+      if (double(dy) <= twoY && movedY > 0) v->moved = 1;  // 0x73d28e (C0)
       const int32_t height = globalPane->y1 - globalPane->y0;
-      if (!(double(dy) <= double(height) - double(stepY)) && movedY < 0) v->redraw = 1;
-      if (!(double(dy) < double(height) - twoY) && movedY < 0) v->moved = 1;
+      if (double(dy) > double(height) - double(stepY) && movedY < 0) v->redraw = 1;  // 0x73d2b7 (C0|C3)
+      if (double(dy) >= double(height) - twoY && movedY < 0) v->moved = 1;  // 0x73d2d3 (C0)
       if (v->clipped == 0 && events.drawTerrainGrid != 0 && eye->cameraScale != 1) {
         const double cell = double(Terrain::metersPerVertexDivMAPCELL_DIM) - 5.0;
         Assert(gridRow >= 0 && gridRow < GameMap->height && gridCol >= 0 && gridCol < GameMap->width, 0,

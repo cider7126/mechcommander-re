@@ -309,14 +309,14 @@ vector_3d TacticalMap::positionOnMap(vector_3d position) {
   vector_3d t = position;
   worldToTacMap(t, 0);
   int32_t clamped = 0;
-  if (t.x < 0.0) {
+  if (!(t.x >= 0.0)) {  // 0x747638 (C0)
     t.x = 0.0f;
     clamped = -1;
   } else if (t.x > kMapRight) {
     t.x = kMapRight;
     clamped = -1;
   }
-  if (t.y < 0.0) {
+  if (!(t.y >= 0.0)) {  // 0x747667 (C0)
     t.y = 0.0f;
   } else if (t.y > kMapRight) {
     t.y = kMapRight;
@@ -530,8 +530,8 @@ void zoomCenterOnEye(TacticalMap* map) {
   map->worldToTacMap(v, -1);
   const float y = float(double(v.y) - double(kOffsetY));
   const float x = float((double(v.x) - double(kOffsetX)) * double(sx));
-  const int32_t scrollToY = int32_t(double(y) * double(sy));
-  const int32_t scrollToX = int32_t(double(x));
+  const int32_t scrollToY = crt_ftol(double(y) * double(sy));  // 0x73f286
+  const int32_t scrollToX = crt_ftol(double(x));  // 0x73f28f
   map->setScrollMapPosition(scrollToX, scrollToY);
 }
 }  // namespace
@@ -607,7 +607,7 @@ void VideoWindow::draw() {
     if (backgroundPort != nullptr) backgroundPort->copyTo(portValue->frame(), 0, 0, -1);
     return;
   }
-  if (double(shownAt) + 0.5 < double(events.scenarioTime)) {  // 0x74018a
+  if (!(double(shownAt) + 0.5 >= double(events.scenarioTime))) {  // 0x7401a3 (C0)
     if (blink == 0) {  // 0x7401d1
       blink = -1;
       setPilotIcon(star->vehicle->partId);
@@ -629,7 +629,7 @@ void VideoWindow::draw() {
   pilotX = float(double(map->globalX()) + double(position.x));  // 0x7402aa
   const float y = float(double(map->globalY()) + double(position.y));  // 0x7402bd
   pilotY = y;
-  if (pilotX < 6.0f || pilotX > 136.0f || y < 34.0f || y > 164.0f) {  // 0x7402c6..0x740308
+  if (!(pilotX >= 6.0f) || pilotX > 136.0f || !(y >= 34.0f) || y > 164.0f) {  // 0x7402da, 0x7402fd (C0)
     pilotX = anchorX;
     pilotY = anchorY;
   }
@@ -640,10 +640,10 @@ void VideoWindow::draw() {
 // MCX.EXE 2.99.7.2601 @ 0x00740390 ?display@VideoWindow@@UAEXXZ (VideoWindow::display)
 void VideoWindow::display() {
   if (star != nullptr) {
-    const int32_t y = int32_t(pilotY);  // __ftol 0x7403a7..0x7403cb
-    const int32_t x = int32_t(pilotX);
-    const int32_t baseY = int32_t(anchorY);
-    const int32_t baseX = int32_t(anchorX);
+    const int32_t y = crt_ftol(pilotY);  // 0x7403a7..0x7403cb
+    const int32_t x = crt_ftol(pilotX);
+    const int32_t baseY = crt_ftol(anchorY);
+    const int32_t baseX = crt_ftol(anchorX);
     VFX_line_draw(Terrain::terrainTacticalMap->frame(), baseX, baseY, x, y, 0, 0x1f);  // vtable +0x24
   }
   aObject::display();
@@ -1591,7 +1591,7 @@ void TacticalMap::GetColors() {
   const auto* const armorLocations = static_cast<const MoverArmorLocation*>(mover->armor);  // +0x10c
   for (int32_t i = 0; i < numArmor && i < 0x18; ++i) {  // 0x7464fd
     const MoverArmorLocation& armorPart = armorLocations[i];
-    if (armorPart.cur == 0.0f) {
+    if (x87Equal(double(armorPart.cur), 0.0)) {  // 0x74650a (C3)
       partColors[i] = 0x19;
       continue;
     }
@@ -1667,7 +1667,7 @@ void TacticalMap::drawPilot(MechWarrior* pilot) {
   }
   int32_t at = 0x1b;
   for (int32_t k = 0; k < 6; ++k, at -= 3) {  // 0x746b6e
-    if (!x87Below(double(k), double(pilot->wounds))) break;  // +0x2c
+    if (!(double(pilot->wounds) > double(k))) break;  // +0x2c; 0x746b7e (C0|C3)
     FillBox(int16_t(at), 0x2b, int16_t(at + 1), 0x2c, 0x10);
   }
   aFont::writeString(guiFonts.whiteFont, port()->frame(), 0xa, 0x23, reinterpret_cast<uint8_t*>(pilot->callsign), -1);  // +0x4

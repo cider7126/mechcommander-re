@@ -4577,159 +4577,159 @@ Terrain	FUN_0073b1a0	0x0073b1a0	1	apart	a global's initializer or exit destructo
 Terrain	FUN_0073b1c0	0x0073b1c0	1	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_0073b1a0 (not ported)	0	1					
 (object only) Terrain.obj	thunk_FUN_0073b1e0	0x0073b1d0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
 Terrain	FUN_0073b1e0	0x0073b1e0	1	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		FUN_0073b1c0 (not ported)	0	1					
-Terrain	RevealAll	0x0073b1f0	66	yes		debug+ghidra+symbols			1	1	terrain, test_input				MC1-378
-Terrain	addBlockToList	0x0073b240	49	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
-Terrain	addMoverToList	0x0073b280	49	yes		debug+ghidra+symbols			3	3	terrain				MC1-378
-Terrain	clearList	0x0073b2c0	46	yes		debug+ghidra+symbols			2	2	terrain				MC1-378
-Terrain	clearMoverList	0x0073b2f0	46	yes		debug+ghidra+symbols			2	2	terrain				MC1-378
-Terrain	Terrain::getTerrainWindow	0x0073b320	22	yes		debug+ghidra+symbols			2	2		drawing, test_camera_follow, test_camera_windows and 1 more			MC1-378
-Terrain	Terrain::init	0x0073b340	32	yes		debug+ghidra+symbols	Terrain[1]		1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 22 more		MC1-378
-Terrain	Terrain::init	0x0073b360	2505	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 22 more		MC1-378
-(object only) Terrain.obj	TerrainWindow::`vector_deleting_destructor'	0x0073bd30	114	yes		debug+ghidra+symbols	TerrainWindow[0]		0	0					MC1-378
-Terrain	Terrain::destroy	0x0073bdb0	486	yes		debug+ghidra+symbols	Terrain[2]		0	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 21 more		MC1-378
-Terrain	Terrain::newWindow	0x0073bfa0	87	yes		debug+ghidra+symbols			2	2	drawing				MC1-378
-Terrain	Terrain::killWindow	0x0073c000	46	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	Terrain::update	0x0073c030	16	yes		debug+ghidra+symbols	Terrain[6]		0	0			test_bridges_bounds, test_buildings_bounds, test_elemmove_bounds and 8 more		MC1-378
-Terrain	Terrain::setOverlayTile	0x0073c040	30	yes		debug+ghidra+symbols			1	1	terrain, test_bridges				MC1-378
-Terrain	Terrain::getOverlayTile	0x0073c060	26	yes		debug+ghidra+symbols			2	2	terrain, test_bridges				MC1-378
-Terrain	Terrain::setTile	0x0073c080	30	yes		debug+ghidra+symbols			0	0	terrain				MC1-378
-Terrain	Terrain::getTile	0x0073c0a0	26	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
-Terrain	Terrain::projectTerrain	0x0073c0c0	355	yes		debug+ghidra+symbols			18	18	drawing				MC1-378
-Terrain	Terrain::render	0x0073c230	56	yes		debug+ghidra+symbols			0	0	drawing		test_bridges_bounds, test_buildings_bounds, test_gates_bounds and 6 more		MC1-378
-Terrain	Terrain::renderHaze	0x0073c270	57	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	Terrain::drawTopView	0x0073c2b0	41	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	Terrain::drawVertices	0x0073c2e0	41	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	Terrain::drawLines	0x0073c310	41	yes		debug+ghidra+symbols			1	1	drawing				MC1-378
-Terrain	Terrain::getTerrainElevation	0x0073c340	22	yes		debug+ghidra+symbols			25	25	terrain, test_abl_game				MC1-378
-Terrain	Terrain::getTerrainAngle	0x0073c360	26	yes		debug+ghidra+symbols			0	0	terrain				MC1-378
-Terrain	Terrain::getTerrainNormal	0x0073c380	57	yes		debug+ghidra+symbols			2	2	terrain				MC1-378
-Terrain	Terrain::updateAllObjects	0x0073c3c0	11	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-378
-Terrain	Terrain::markSeen	0x0073c3d0	557	yes		debug+ghidra+symbols			5	5	drawing, terrain				MC1-378
-Terrain	Terrain::markRadiusSeen	0x0073c600	216	yes		debug+ghidra+symbols			9	9	terrain				MC1-378
-Terrain	Terrain::flipBuffers	0x0073c6e0	1	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	Terrain::copyBuffers	0x0073c6f0	3	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	TerrainWindow::operator_new	0x0073c700	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
-Terrain	TerrainWindow::operator_delete	0x0073c720	20	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
-Terrain	TerrainWindow::init	0x0073c740	139	yes		debug+ghidra+symbols			1	1		drawing, test_camera_windows	test_iface_bounds		MC1-378
-Terrain	TerrainWindow::destroy	0x0073c7d0	15	yes		debug+ghidra+symbols			2	2			test_iface_bounds		MC1-378
-Terrain	TerrainWindow::cameraIsActive	0x0073c7e0	17	yes		debug+ghidra+symbols			4	4		drawing, test_camera_render			MC1-378
-Terrain	TerrainWindow::getTerrainElevation	0x0073c800	22	yes		debug+ghidra+symbols			1	1					MC1-378
-Terrain	TerrainWindow::getVertexScreenPos	0x0073c820	107	yes		debug+ghidra+symbols			0	0	drawing				MC1-378
-Terrain	TerrainWindow::markSeen	0x0073c890	46	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	TerrainWindow::cameraShowsPosition	0x0073c8c0	114	yes		debug+ghidra+symbols			0	0	drawing				MC1-378
-Terrain	TerrainWindow::update	0x0073c940	201	yes		debug+ghidra+symbols			6	6	drawing				MC1-378
-Terrain	TerrainWindow::render	0x0073ca10	8425	yes		debug+ghidra+symbols	TerrainWindow[1]		0	0					MC1-378
-Terrain	TerrainWindow::renderHaze	0x0073eb00	46	yes		debug+ghidra+symbols			1	1					MC1-378
-Terrain	TerrainWindow::drawLines	0x0073eb30	55	yes		debug+ghidra+symbols			1	1		drawing, test_camera_render			MC1-378
-Terrain	TerrainWindow::drawTopView	0x0073eb70	139	yes		debug+ghidra+symbols			1	1					MC1-378
-Terrain	TerrainWindow::drawVertices	0x0073ec00	109	yes		debug+ghidra+symbols			1	1					MC1-378
+Terrain	RevealAll	0x0073b1f0	66	yes		debug+ghidra+symbols			1	1	terrain, test_input			d4f712d MC1-378	MC1-378
+Terrain	addBlockToList	0x0073b240	49	yes		debug+ghidra+symbols			1	1	terrain			d4f712d MC1-378	MC1-378
+Terrain	addMoverToList	0x0073b280	49	yes		debug+ghidra+symbols			3	3	terrain			d4f712d MC1-378	MC1-378
+Terrain	clearList	0x0073b2c0	46	yes		debug+ghidra+symbols			2	2	terrain			d4f712d MC1-378	MC1-378
+Terrain	clearMoverList	0x0073b2f0	46	yes		debug+ghidra+symbols			2	2	terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::getTerrainWindow	0x0073b320	22	yes		debug+ghidra+symbols			2	2		drawing, test_camera_follow, test_camera_windows and 1 more		d4f712d MC1-378	MC1-378
+Terrain	Terrain::init	0x0073b340	32	yes		debug+ghidra+symbols	Terrain[1]		1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 22 more	d4f712d MC1-378	MC1-378
+Terrain	Terrain::init	0x0073b360	2505	yes		debug+ghidra+symbols			1	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 22 more	d4f712d MC1-378	MC1-378
+(object only) Terrain.obj	TerrainWindow::`vector_deleting_destructor'	0x0073bd30	114	yes		debug+ghidra+symbols	TerrainWindow[0]		0	0				d4f712d MC1-378	MC1-378
+Terrain	Terrain::destroy	0x0073bdb0	486	yes		debug+ghidra+symbols	Terrain[2]		0	1	terrain		test_bridges_bounds, test_buildings_bounds, test_collision_bounds and 21 more	d4f712d MC1-378	MC1-378
+Terrain	Terrain::newWindow	0x0073bfa0	87	yes		debug+ghidra+symbols			2	2	drawing			d4f712d MC1-378	MC1-378
+Terrain	Terrain::killWindow	0x0073c000	46	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	Terrain::update	0x0073c030	16	yes		debug+ghidra+symbols	Terrain[6]		0	0			test_bridges_bounds, test_buildings_bounds, test_elemmove_bounds and 8 more	d4f712d MC1-378	MC1-378
+Terrain	Terrain::setOverlayTile	0x0073c040	30	yes		debug+ghidra+symbols			1	1	terrain, test_bridges			d4f712d MC1-378	MC1-378
+Terrain	Terrain::getOverlayTile	0x0073c060	26	yes		debug+ghidra+symbols			2	2	terrain, test_bridges			d4f712d MC1-378	MC1-378
+Terrain	Terrain::setTile	0x0073c080	30	yes		debug+ghidra+symbols			0	0	terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::getTile	0x0073c0a0	26	yes		debug+ghidra+symbols			1	1	terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::projectTerrain	0x0073c0c0	355	yes		debug+ghidra+symbols			18	18	drawing			d4f712d MC1-378	MC1-378
+Terrain	Terrain::render	0x0073c230	56	yes		debug+ghidra+symbols			0	0	drawing		test_bridges_bounds, test_buildings_bounds, test_gates_bounds and 6 more	d4f712d MC1-378	MC1-378
+Terrain	Terrain::renderHaze	0x0073c270	57	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	Terrain::drawTopView	0x0073c2b0	41	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	Terrain::drawVertices	0x0073c2e0	41	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	Terrain::drawLines	0x0073c310	41	yes		debug+ghidra+symbols			1	1	drawing			d4f712d MC1-378	MC1-378
+Terrain	Terrain::getTerrainElevation	0x0073c340	22	yes		debug+ghidra+symbols			25	25	terrain, test_abl_game			d4f712d MC1-378	MC1-378
+Terrain	Terrain::getTerrainAngle	0x0073c360	26	yes		debug+ghidra+symbols			0	0	terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::getTerrainNormal	0x0073c380	57	yes		debug+ghidra+symbols			2	2	terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::updateAllObjects	0x0073c3c0	11	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		d4f712d MC1-378	MC1-378
+Terrain	Terrain::markSeen	0x0073c3d0	557	yes		debug+ghidra+symbols			5	5	drawing, terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::markRadiusSeen	0x0073c600	216	yes		debug+ghidra+symbols			9	9	terrain			d4f712d MC1-378	MC1-378
+Terrain	Terrain::flipBuffers	0x0073c6e0	1	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	Terrain::copyBuffers	0x0073c6f0	3	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::operator_new	0x0073c700	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::operator_delete	0x0073c720	20	yes		debug+ghidra+symbols			1	1			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::init	0x0073c740	139	yes		debug+ghidra+symbols			1	1		drawing, test_camera_windows	test_iface_bounds	d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::destroy	0x0073c7d0	15	yes		debug+ghidra+symbols			2	2			test_iface_bounds	d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::cameraIsActive	0x0073c7e0	17	yes		debug+ghidra+symbols			4	4		drawing, test_camera_render		d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::getTerrainElevation	0x0073c800	22	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::getVertexScreenPos	0x0073c820	107	yes		debug+ghidra+symbols			0	0	drawing			d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::markSeen	0x0073c890	46	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::cameraShowsPosition	0x0073c8c0	114	yes		debug+ghidra+symbols			0	0	drawing			d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::update	0x0073c940	201	yes		debug+ghidra+symbols			6	6	drawing			d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::render	0x0073ca10	8425	yes		debug+ghidra+symbols	TerrainWindow[1]		0	0				d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::renderHaze	0x0073eb00	46	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::drawLines	0x0073eb30	55	yes		debug+ghidra+symbols			1	1		drawing, test_camera_render		d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::drawTopView	0x0073eb70	139	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
+Terrain	TerrainWindow::drawVertices	0x0073ec00	109	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
 (object only) terrmap.obj	thunk_FUN_0073ec80	0x0073ec70	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
 Terrain	FUN_0073ec80	0x0073ec80	1	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	debug+ghidra+symbols		TerrainWindow::drawVertices (ported)	1	1					
-Terrain	TogglePalette	0x0073ec90	259	yes		debug+ghidra+symbols			2	2	test_tacbuttons, test_tacinit				MC1-378
-Terrain	BlinkerHandleEvent	0x0073eda0	70	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit		test_tacmap_bounds		MC1-378
-Terrain	TMCUp	0x0073edf0	224	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap				MC1-378
-Terrain	TMCLeft	0x0073eed0	222	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap				MC1-378
-Terrain	TMCDown	0x0073efb0	222	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap				MC1-378
-Terrain	TMCRight	0x0073f090	224	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap				MC1-378
-Terrain	TMCZoomIn	0x0073f170	449	yes		debug+ghidra+symbols			1	1	test_tacinit, test_tacmap				MC1-378
-Terrain	TMCZoomOut	0x0073f340	474	yes		debug+ghidra+symbols			1	1	test_tacinit, test_tacmap				MC1-378
-Terrain	ArmorFrontButton	0x0073f520	16	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	PayloadButton	0x0073f530	16	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	RearButton	0x0073f540	16	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	ToolPalButton::enter	0x0073f550	38	yes		debug+ghidra+symbols	ToolPalButton[41]		0	0	test_tacbuttons		test_gui, test_iface_bounds		MC1-378
-Terrain	ToolPalButton::leave	0x0073f580	36	yes		debug+ghidra+symbols	ToolPalButton[42]		0	0	test_tacbuttons		test_gui, test_logsession_bounds		MC1-378
-Terrain	ArtilleryButton::init	0x0073f5b0	58	yes		debug+ghidra+symbols	ArtilleryButton[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-378
-Terrain	ArtilleryButton::draw	0x0073f5f0	404	yes		debug+ghidra+symbols	ArtilleryButton[16]		0	0	test_tacbuttons		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-378
-Terrain	ArtilleryButton::handleEvent	0x0073f790	1064	yes		debug+ghidra+symbols	ArtilleryButton[21]		0	0	test_tacbuttons		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-378
-Terrain	ArtilleryButton::enter	0x0073fbc0	38	yes		debug+ghidra+symbols	ArtilleryButton[41]		0	0	test_tacbuttons		test_gui, test_iface_bounds		MC1-378
-Terrain	ArtilleryButton::leave	0x0073fbf0	36	yes		debug+ghidra+symbols	ArtilleryButton[42]		0	0	test_tacbuttons		test_gui, test_logsession_bounds		MC1-378
-Terrain	MapSwitch	0x0073fc20	40	yes		debug+ghidra+symbols			1	1	test_tacbuttons				MC1-378
-Terrain	SalvageSwitch	0x0073fc50	171	yes		debug+ghidra+symbols			2	2	test_tacbuttons				MC1-378
-Terrain	InfoSwitch	0x0073fd00	171	yes		debug+ghidra+symbols			1	1	test_tacbuttons				MC1-378
-Terrain	MissionSwitch	0x0073fdb0	171	yes		debug+ghidra+symbols			1	1	test_tacbuttons				MC1-378
-Terrain	ToolPaletteButtonEvent	0x0073fe60	239	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	TabStripEvent	0x0073ff50	325	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	TabTopEvent	0x007400a0	67	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	TabBottomEvent	0x007400f0	74	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit				MC1-378
-Terrain	VideoWindow::init	0x00740140	42	yes		debug+ghidra+symbols	VideoWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-378
-Terrain	VideoWindow::draw	0x00740170	538	yes		debug+ghidra+symbols	VideoWindow[16]		0	0	test_tacmap		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-378
-Terrain	VideoWindow::display	0x00740390	94	yes		debug+ghidra+symbols	VideoWindow[50]		0	0	test_tacmap		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-378
-Terrain	VideoWindow::SetStar	0x007403f0	212	yes		debug+ghidra+symbols			7	7	test_tacmap				MC1-378
-Terrain	TacticalMap::TacticalMap	0x007404d0	191	yes		debug+ghidra+symbols			1	1	test_tacinit, test_tacmap		test_iface_bounds, test_tacmap_bounds		MC1-378
-terrain	TacticalMap::resize	0x00740590	3	yes		debug+ghidra+symbols	TacticalMap[8]		0	0	test_tacmap		test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-378
-terrain	TacticalMap::enter	0x007405a0	11	yes		debug+ghidra+symbols	TacticalMap[41]		0	0	test_tacmap		test_gui, test_iface_bounds		MC1-378
-terrain	TacticalMap::leave	0x007405b0	11	yes		debug+ghidra+symbols	TacticalMap[42]		0	0	test_tacmap		test_gui, test_logsession_bounds		MC1-378
-(object only) terrmap.obj	TacticalMap::`vector_deleting_destructor'	0x007405c0	46	yes		debug+ghidra+symbols	TacticalMap[0]		0	0			test_iface_bounds, test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::setRevealedBitmap	0x007405f0	207	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more			MC1-378
-Terrain	TacticalMap::init	0x007406c0	6477	yes		debug+ghidra+symbols			1	1	test_tacinit		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-378
-(object only) terrmap.obj	aScrollTextObject::`vector_deleting_destructor'	0x00742030	46	yes		debug+ghidra+symbols	aScrollTextObject[0]		0	0					MC1-378
-(object only) terrmap.obj	aChatWindow::`vector_deleting_destructor'	0x00742060	46	yes		debug+ghidra+symbols	aChatWindow[0]		0	0					MC1-378
-(object only) terrmap.obj	ArtilleryButton::`vector_deleting_destructor'	0x00742090	33	yes		debug+ghidra+symbols	ArtilleryButton[0]		0	0					MC1-378
-(object only) terrmap.obj	ToolPalButton::`vector_deleting_destructor'	0x007420c0	33	yes		debug+ghidra+symbols	ToolPalButton[0]		0	0					MC1-378
-(object only) terrmap.obj	VideoWindow::`vector_deleting_destructor'	0x007420f0	33	yes		debug+ghidra+symbols	VideoWindow[0]		0	0					MC1-378
-Terrain	TacticalMap::destroy	0x00742120	1238	yes		debug+ghidra+symbols	TacticalMap[2]		0	0	test_tacmap		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-378
-Terrain	TacticalMap::handleEvent	0x00742600	1634	yes		debug+ghidra+symbols	TacticalMap[21]		0	0	test_tachandle		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-378
-Terrain	TacticalMap::display	0x00742ca0	2567	yes		debug+ghidra+symbols	TacticalMap[50]		0	0	test_tacdisplay		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-378
-Terrain	TacticalMap::worldToTacMap	0x007436d0	246	yes		debug+ghidra+symbols			6	6	test_tacmap				MC1-378
-Terrain	TacticalMap::tacMapToWorld	0x007437d0	241	yes		debug+ghidra+symbols			4	4	test_tacmap				MC1-378
-Terrain	TacticalMap::draw	0x007438d0	1854	yes		debug+ghidra+symbols	TacticalMap[16]		0	0	test_tacpanel		test_hook_wiring, test_iface_bounds, test_missionres_bounds and 1 more		MC1-378
-Terrain	TacticalMap::drawObjects	0x00744010	3569	yes		debug+ghidra+symbols			1	1	test_tacdisplay		test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::SetDisplayType	0x00744e10	1682	yes		debug+ghidra+symbols			7	7	test_tachandle		test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::centerOnObject	0x007454c0	50	yes		debug+ghidra+symbols			0	0	test_tacmap				MC1-378
-Terrain	TacticalMap::scrollMap	0x00745500	242	yes		debug+ghidra+symbols			5	5	test_tacmap				MC1-378
-Terrain	TacticalMap::setScrollMapPosition	0x00745600	356	yes		debug+ghidra+symbols			2	2	test_tacmap				MC1-378
-Terrain	TacticalMap::GetVideoRect	0x00745770	183	yes		debug+ghidra+symbols			1	1	test_tacmap				MC1-378
-Terrain	TacticalMap::AddSalvageString	0x00745830	708	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 39 more	test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::AddSalvage	0x00745b00	212	yes		debug+ghidra+symbols			3	3	test_refit, test_refit_direct		test_warrior_bounds		MC1-378
-Terrain	TacticalMap::RemoveSalvage	0x00745be0	124	yes		debug+ghidra+symbols			5	5	test_refit, test_refit_direct				MC1-378
-Terrain	TacticalMap::UpdateSalvage	0x00745c60	100	yes		debug+ghidra+symbols			1	1		test_tacdisplay			MC1-378
-Terrain	TacticalMap::RefreshSalvage	0x00745cd0	117	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 38 more	test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::HideMe	0x00745d50	364	yes		debug+ghidra+symbols	TacticalMap[66]		0	0	test_tacmap		test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::DrawBar	0x00745ec0	134	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::DrawParts	0x00745f50	646	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::GetColors	0x007463e0	500	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::SetID	0x007465e0	811	yes		debug+ghidra+symbols			4	4	test_tacmap		test_iface_bounds, test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::drawPilot	0x00746910	865	yes		debug+ghidra+symbols			1	1		test_tacpanel			MC1-378
-Terrain	CompareWeapons	0x00746c90	73	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	TacticalMap::drawWeapons	0x00746ce0	1836	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::updateOrderPalette	0x00747410	342	yes		debug+ghidra+symbols			1	1	test_tacmap		test_tacmap_bounds		MC1-378
-Terrain	TacticalMap::SetDataDisplayMode	0x00747570	103	yes		debug+ghidra+symbols			6	6	test_tacmap				MC1-378
-Terrain	TacticalMap::toggleZoom	0x007475e0	30	yes		debug+ghidra+symbols			1	1	test_tacmap				MC1-378
-Terrain	TacticalMap::positionOnMap	0x00747600	224	yes		debug+ghidra+symbols			0	0	test_tacmap				MC1-378
-Terrain	TacticalMap::handleChatMessage	0x007476e0	164	yes		debug+ghidra+symbols			1	1	test_tacmap				MC1-378
-Terrain	TacticalMap::activateArtillery	0x00747790	135	yes		debug+ghidra+symbols			1	1	test_tacmap				MC1-378
-Terrain	TerrainTiles::init	0x00747820	526	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-378
-Terrain	TerrainTiles::preload	0x00747a30	187	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-378
-Terrain	TerrainTiles::destroy	0x00747af0	111	yes		debug+ghidra+symbols			1	1		terrain			MC1-378
-Terrain	TerrainTiles::dumpLRU	0x00747b60	83	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
-Terrain	TerrainTiles::readTile	0x00747bc0	294	yes		debug+ghidra+symbols			3	3	terrain				MC1-378
-Terrain	MapBlockManager::operator_new	0x00747cf0	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
-Terrain	MapBlockManager::operator_delete	0x00747d10	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
-Terrain	MapBlockManager::destroy	0x00747d30	77	yes		debug+ghidra+symbols			1	1		terrain	test_tacmap_bounds		MC1-378
-Terrain	MapBlockManager::init	0x00747d80	487	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_tacmap_bounds		MC1-378
-Terrain	MapBlockManager::blockPtr	0x00747f70	41	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
-Terrain	MapBlockManager::getTopLeftElevation	0x00747fa0	44	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more			MC1-378
-Terrain	MapBlockManager::update	0x00747fd0	550	yes		debug+ghidra+symbols			1	1		drawing, test_camera_follow, test_camera_windows			MC1-378
-Terrain	MapBlockManager::makeLists	0x00748200	899	yes		debug+ghidra+symbols			2	2		drawing, test_camera_follow, test_camera_windows			MC1-378
-Terrain	MapBlockManager::setOverlayTile	0x00748590	28	yes		debug+ghidra+symbols			1	1		terrain, test_bridges			MC1-378
-Terrain	MapBlockManager::getOverlayTile	0x007485b0	24	yes		debug+ghidra+symbols			1	1		terrain, test_bridges			MC1-378
-Terrain	MapBlockManager::setTile	0x007485d0	28	yes		debug+ghidra+symbols			1	1		terrain			MC1-378
-Terrain	MapBlockManager::getTile	0x007485f0	24	yes		debug+ghidra+symbols			1	1		terrain, test_effects, test_elemmove and 4 more			MC1-378
-Terrain	MapBlockManager::markSeen	0x00748610	3	yes		debug+ghidra+symbols			1	1					MC1-378
-Terrain	MapBlockManager::terrainAngle	0x00748620	1204	yes		debug+ghidra+symbols			1	1		terrain			MC1-378
-Terrain	MapBlockManager::terrainNormal	0x00748ae0	1174	yes		debug+ghidra+symbols			1	1		terrain, test_gvupdate, test_mechupdate			MC1-378
-Terrain	MapBlockManager::terrainElevation	0x00748f80	19	yes		debug+ghidra+symbols			2	2		drawing, terrain, test_abl_debug_callback and 54 more			MC1-378
-Terrain	newTerrainElevation	0x00748fa0	1376	yes		debug+ghidra+symbols			1	1	terrain				MC1-378
-Terrain	MapBlockManager::generateRandomBlock	0x00749500	58	yes		debug+ghidra+symbols			0	0					MC1-378
-Terrain	VertexManager::operator_new	0x00749540	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
-Terrain	VertexManager::operator_delete	0x00749560	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
-Terrain	TerrainTileManager::operator_new	0x00749580	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-378
-Terrain	TerrainTileManager::operator_delete	0x007495a0	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-378
-Terrain	TerrainBlock::init	0x007495c0	32	yes		debug+ghidra+symbols			1	1		drawing, test_camera_follow, test_camera_windows			MC1-378
-Terrain	TerrainBlock::draw	0x007495e0	633	yes		debug+ghidra+symbols			1	1					MC1-378
-Terrain	TerrainBlock::drawOverlay	0x00749860	1659	yes		debug+ghidra+symbols			1	1					MC1-378
-Terrain	TerrainBlock::drawLine	0x00749ee0	439	yes		debug+ghidra+symbols			1	1		drawing, test_camera_render			MC1-378
-Terrain	TerrainBlock::drawHaze	0x0074a0a0	3	yes		debug+ghidra+symbols			1	1					MC1-378
+Terrain	TogglePalette	0x0073ec90	259	yes		debug+ghidra+symbols			2	2	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	BlinkerHandleEvent	0x0073eda0	70	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit		test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TMCUp	0x0073edf0	224	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TMCLeft	0x0073eed0	222	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TMCDown	0x0073efb0	222	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TMCRight	0x0073f090	224	yes		debug+ghidra+symbols			0	0	test_tacinit, test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TMCZoomIn	0x0073f170	449	yes		debug+ghidra+symbols			1	1	test_tacinit, test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TMCZoomOut	0x0073f340	474	yes		debug+ghidra+symbols			1	1	test_tacinit, test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	ArmorFrontButton	0x0073f520	16	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	PayloadButton	0x0073f530	16	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	RearButton	0x0073f540	16	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	ToolPalButton::enter	0x0073f550	38	yes		debug+ghidra+symbols	ToolPalButton[41]		0	0	test_tacbuttons		test_gui, test_iface_bounds	d4f712d MC1-378	MC1-378
+Terrain	ToolPalButton::leave	0x0073f580	36	yes		debug+ghidra+symbols	ToolPalButton[42]		0	0	test_tacbuttons		test_gui, test_logsession_bounds	d4f712d MC1-378	MC1-378
+Terrain	ArtilleryButton::init	0x0073f5b0	58	yes		debug+ghidra+symbols	ArtilleryButton[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	d4f712d MC1-378	MC1-378
+Terrain	ArtilleryButton::draw	0x0073f5f0	404	yes		debug+ghidra+symbols	ArtilleryButton[16]		0	0	test_tacbuttons		test_drawlist, test_gui, test_gvupdate_bounds and 7 more	d4f712d MC1-378	MC1-378
+Terrain	ArtilleryButton::handleEvent	0x0073f790	1064	yes		debug+ghidra+symbols	ArtilleryButton[21]		0	0	test_tacbuttons		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	d4f712d MC1-378	MC1-378
+Terrain	ArtilleryButton::enter	0x0073fbc0	38	yes		debug+ghidra+symbols	ArtilleryButton[41]		0	0	test_tacbuttons		test_gui, test_iface_bounds	d4f712d MC1-378	MC1-378
+Terrain	ArtilleryButton::leave	0x0073fbf0	36	yes		debug+ghidra+symbols	ArtilleryButton[42]		0	0	test_tacbuttons		test_gui, test_logsession_bounds	d4f712d MC1-378	MC1-378
+Terrain	MapSwitch	0x0073fc20	40	yes		debug+ghidra+symbols			1	1	test_tacbuttons			d4f712d MC1-378	MC1-378
+Terrain	SalvageSwitch	0x0073fc50	171	yes		debug+ghidra+symbols			2	2	test_tacbuttons			d4f712d MC1-378	MC1-378
+Terrain	InfoSwitch	0x0073fd00	171	yes		debug+ghidra+symbols			1	1	test_tacbuttons			d4f712d MC1-378	MC1-378
+Terrain	MissionSwitch	0x0073fdb0	171	yes		debug+ghidra+symbols			1	1	test_tacbuttons			d4f712d MC1-378	MC1-378
+Terrain	ToolPaletteButtonEvent	0x0073fe60	239	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	TabStripEvent	0x0073ff50	325	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	TabTopEvent	0x007400a0	67	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	TabBottomEvent	0x007400f0	74	yes		debug+ghidra+symbols			0	0	test_tacbuttons, test_tacinit			d4f712d MC1-378	MC1-378
+Terrain	VideoWindow::init	0x00740140	42	yes		debug+ghidra+symbols	VideoWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	d4f712d MC1-378	MC1-378
+Terrain	VideoWindow::draw	0x00740170	538	yes		debug+ghidra+symbols	VideoWindow[16]		0	0	test_tacmap		test_drawlist, test_gui, test_gvupdate_bounds and 7 more	d4f712d MC1-378	MC1-378
+Terrain	VideoWindow::display	0x00740390	94	yes		debug+ghidra+symbols	VideoWindow[50]		0	0	test_tacmap		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	d4f712d MC1-378	MC1-378
+Terrain	VideoWindow::SetStar	0x007403f0	212	yes		debug+ghidra+symbols			7	7	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::TacticalMap	0x007404d0	191	yes		debug+ghidra+symbols			1	1	test_tacinit, test_tacmap		test_iface_bounds, test_tacmap_bounds	d4f712d MC1-378	MC1-378
+terrain	TacticalMap::resize	0x00740590	3	yes		debug+ghidra+symbols	TacticalMap[8]		0	0	test_tacmap		test_gui, test_gvupdate_bounds, test_input and 8 more	d4f712d MC1-378	MC1-378
+terrain	TacticalMap::enter	0x007405a0	11	yes		debug+ghidra+symbols	TacticalMap[41]		0	0	test_tacmap		test_gui, test_iface_bounds	d4f712d MC1-378	MC1-378
+terrain	TacticalMap::leave	0x007405b0	11	yes		debug+ghidra+symbols	TacticalMap[42]		0	0	test_tacmap		test_gui, test_logsession_bounds	d4f712d MC1-378	MC1-378
+(object only) terrmap.obj	TacticalMap::`vector_deleting_destructor'	0x007405c0	46	yes		debug+ghidra+symbols	TacticalMap[0]		0	0			test_iface_bounds, test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::setRevealedBitmap	0x007405f0	207	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more		d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::init	0x007406c0	6477	yes		debug+ghidra+symbols			1	1	test_tacinit		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	d4f712d MC1-378	MC1-378
+(object only) terrmap.obj	aScrollTextObject::`vector_deleting_destructor'	0x00742030	46	yes		debug+ghidra+symbols	aScrollTextObject[0]		0	0				d4f712d MC1-378	MC1-378
+(object only) terrmap.obj	aChatWindow::`vector_deleting_destructor'	0x00742060	46	yes		debug+ghidra+symbols	aChatWindow[0]		0	0				d4f712d MC1-378	MC1-378
+(object only) terrmap.obj	ArtilleryButton::`vector_deleting_destructor'	0x00742090	33	yes		debug+ghidra+symbols	ArtilleryButton[0]		0	0				d4f712d MC1-378	MC1-378
+(object only) terrmap.obj	ToolPalButton::`vector_deleting_destructor'	0x007420c0	33	yes		debug+ghidra+symbols	ToolPalButton[0]		0	0				d4f712d MC1-378	MC1-378
+(object only) terrmap.obj	VideoWindow::`vector_deleting_destructor'	0x007420f0	33	yes		debug+ghidra+symbols	VideoWindow[0]		0	0				d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::destroy	0x00742120	1238	yes		debug+ghidra+symbols	TacticalMap[2]		0	0	test_tacmap		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::handleEvent	0x00742600	1634	yes		debug+ghidra+symbols	TacticalMap[21]		0	0	test_tachandle		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::display	0x00742ca0	2567	yes		debug+ghidra+symbols	TacticalMap[50]		0	0	test_tacdisplay		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::worldToTacMap	0x007436d0	246	yes		debug+ghidra+symbols			6	6	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::tacMapToWorld	0x007437d0	241	yes		debug+ghidra+symbols			4	4	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::draw	0x007438d0	1854	yes		debug+ghidra+symbols	TacticalMap[16]		0	0	test_tacpanel		test_hook_wiring, test_iface_bounds, test_missionres_bounds and 1 more	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::drawObjects	0x00744010	3569	yes		debug+ghidra+symbols			1	1	test_tacdisplay		test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::SetDisplayType	0x00744e10	1682	yes		debug+ghidra+symbols			7	7	test_tachandle		test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::centerOnObject	0x007454c0	50	yes		debug+ghidra+symbols			0	0	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::scrollMap	0x00745500	242	yes		debug+ghidra+symbols			5	5	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::setScrollMapPosition	0x00745600	356	yes		debug+ghidra+symbols			2	2	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::GetVideoRect	0x00745770	183	yes		debug+ghidra+symbols			1	1	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::AddSalvageString	0x00745830	708	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_abl_game, test_abl_run and 39 more	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::AddSalvage	0x00745b00	212	yes		debug+ghidra+symbols			3	3	test_refit, test_refit_direct		test_warrior_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::RemoveSalvage	0x00745be0	124	yes		debug+ghidra+symbols			5	5	test_refit, test_refit_direct			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::UpdateSalvage	0x00745c60	100	yes		debug+ghidra+symbols			1	1		test_tacdisplay		d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::RefreshSalvage	0x00745cd0	117	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 38 more	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::HideMe	0x00745d50	364	yes		debug+ghidra+symbols	TacticalMap[66]		0	0	test_tacmap		test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::DrawBar	0x00745ec0	134	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::DrawParts	0x00745f50	646	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::GetColors	0x007463e0	500	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::SetID	0x007465e0	811	yes		debug+ghidra+symbols			4	4	test_tacmap		test_iface_bounds, test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::drawPilot	0x00746910	865	yes		debug+ghidra+symbols			1	1		test_tacpanel		d4f712d MC1-378	MC1-378
+Terrain	CompareWeapons	0x00746c90	73	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::drawWeapons	0x00746ce0	1836	yes		debug+ghidra+symbols			1	1		test_tacpanel	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::updateOrderPalette	0x00747410	342	yes		debug+ghidra+symbols			1	1	test_tacmap		test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::SetDataDisplayMode	0x00747570	103	yes		debug+ghidra+symbols			6	6	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::toggleZoom	0x007475e0	30	yes		debug+ghidra+symbols			1	1	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::positionOnMap	0x00747600	224	yes		debug+ghidra+symbols			0	0	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::handleChatMessage	0x007476e0	164	yes		debug+ghidra+symbols			1	1	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TacticalMap::activateArtillery	0x00747790	135	yes		debug+ghidra+symbols			1	1	test_tacmap			d4f712d MC1-378	MC1-378
+Terrain	TerrainTiles::init	0x00747820	526	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more		d4f712d MC1-378	MC1-378
+Terrain	TerrainTiles::preload	0x00747a30	187	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more		d4f712d MC1-378	MC1-378
+Terrain	TerrainTiles::destroy	0x00747af0	111	yes		debug+ghidra+symbols			1	1		terrain		d4f712d MC1-378	MC1-378
+Terrain	TerrainTiles::dumpLRU	0x00747b60	83	yes		debug+ghidra+symbols			1	1	terrain			d4f712d MC1-378	MC1-378
+Terrain	TerrainTiles::readTile	0x00747bc0	294	yes		debug+ghidra+symbols			3	3	terrain			d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::operator_new	0x00747cf0	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::operator_delete	0x00747d10	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::destroy	0x00747d30	77	yes		debug+ghidra+symbols			1	1		terrain	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::init	0x00747d80	487	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_tacmap_bounds	d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::blockPtr	0x00747f70	41	yes		debug+ghidra+symbols			1	1	terrain			d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::getTopLeftElevation	0x00747fa0	44	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::update	0x00747fd0	550	yes		debug+ghidra+symbols			1	1		drawing, test_camera_follow, test_camera_windows		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::makeLists	0x00748200	899	yes		debug+ghidra+symbols			2	2		drawing, test_camera_follow, test_camera_windows		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::setOverlayTile	0x00748590	28	yes		debug+ghidra+symbols			1	1		terrain, test_bridges		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::getOverlayTile	0x007485b0	24	yes		debug+ghidra+symbols			1	1		terrain, test_bridges		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::setTile	0x007485d0	28	yes		debug+ghidra+symbols			1	1		terrain		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::getTile	0x007485f0	24	yes		debug+ghidra+symbols			1	1		terrain, test_effects, test_elemmove and 4 more		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::markSeen	0x00748610	3	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::terrainAngle	0x00748620	1204	yes		debug+ghidra+symbols			1	1		terrain		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::terrainNormal	0x00748ae0	1174	yes		debug+ghidra+symbols			1	1		terrain, test_gvupdate, test_mechupdate		d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::terrainElevation	0x00748f80	19	yes		debug+ghidra+symbols			2	2		drawing, terrain, test_abl_debug_callback and 54 more		d4f712d MC1-378	MC1-378
+Terrain	newTerrainElevation	0x00748fa0	1376	yes		debug+ghidra+symbols			1	1	terrain			d4f712d MC1-378	MC1-378
+Terrain	MapBlockManager::generateRandomBlock	0x00749500	58	yes		debug+ghidra+symbols			0	0				d4f712d MC1-378	MC1-378
+Terrain	VertexManager::operator_new	0x00749540	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	d4f712d MC1-378	MC1-378
+Terrain	VertexManager::operator_delete	0x00749560	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	d4f712d MC1-378	MC1-378
+Terrain	TerrainTileManager::operator_new	0x00749580	20	yes		debug+ghidra+symbols			1	1		terrain, test_appearance_all, test_logistics_briefscreen and 7 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	d4f712d MC1-378	MC1-378
+Terrain	TerrainTileManager::operator_delete	0x007495a0	20	yes		debug+ghidra+symbols			1	1		terrain	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	d4f712d MC1-378	MC1-378
+Terrain	TerrainBlock::init	0x007495c0	32	yes		debug+ghidra+symbols			1	1		drawing, test_camera_follow, test_camera_windows		d4f712d MC1-378	MC1-378
+Terrain	TerrainBlock::draw	0x007495e0	633	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
+Terrain	TerrainBlock::drawOverlay	0x00749860	1659	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
+Terrain	TerrainBlock::drawLine	0x00749ee0	439	yes		debug+ghidra+symbols			1	1		drawing, test_camera_render		d4f712d MC1-378	MC1-378
+Terrain	TerrainBlock::drawHaze	0x0074a0a0	3	yes		debug+ghidra+symbols			1	1				d4f712d MC1-378	MC1-378
 LinkUp	ConnectUsingDialog	0x0074a0b0	57	yes		debug+ghidra+symbols			0	0			test_linkup_bounds		MC1-389
 LinkUp	ConnectWndProc	0x0074a0f0	683	yes		debug+ghidra+symbols			0	0					MC1-389
 Linkup	FIDPNetworkProtocol::GetShortName	0x0074a3a0	17	yes		debug+ghidra+symbols			1	1					MC1-389

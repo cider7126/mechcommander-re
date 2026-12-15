@@ -47,7 +47,7 @@ CAM_SIGNATURES = {
     'probe_cam_project': ([F, F, F, ctypes.POINTER(F)], None),
     'probe_cam_vertex_project': ([I32, I32, ctypes.POINTER(F)], I32),
     'probe_cam_inverse': ([F, F, ctypes.POINTER(F)], U32),
-    'probe_cam_screen_pos': ([I32, I32, ctypes.POINTER(F)], I32), 'probe_cam_shows': ([F, F, F], I32),
+    'probe_cam_screen_pos': ([I32, I32, ctypes.POINTER(F)], I32), 'probe_cam_shows': ([F, F, F], I32), 'probe_cam_set_top_left': ([F, F], None),
     'probe_cam_scale_table': ([P, P], I32), 'probe_cam_new_window': ([], I32),
     'probe_cam_window_update': ([I32], I32), 'probe_cam_render': ([I32, I32, I32], None),
     'probe_cam_window': ([ctypes.POINTER(U32)], None), 'probe_cam_list': ([ctypes.POINTER(U32), I32], I32),
@@ -376,6 +376,31 @@ class Drawing(Terrains):
             x, y, z = orig
             a = s32(self.call(TW_SHOWS, ecx=self.window, args=(self.vec(x, y, z),)))
             self.check(f'{what}: cameraShowsPosition({x!r}, {y!r})', a, p.probe_cam_shows(x, y, z))
+        # the view's edges (side as a float, 0x73c8d5; the sums unrounded) and NaNs (0x73c90a, 0x73c91a)
+        saved = o.read(self.window + 0x2c, 8)
+        left, top = struct.unpack('<2f', saved)
+        side = f32(s32(o.r32(0x00809f20)) * struct.unpack('<f', o.read(0x00809f2c, 4))[0])
+        for left, top in ((left, top), (f32(side * 0.3 + 0.1234567), f32(0.1234567)),
+                          (f32(side * 0.3 + 0.7654321), f32(0.7654321)), (f32(side * 0.6 + 0.3), f32(0.3))):
+            self.view_edges(what, left, top, side)
+        o.write(self.window + 0x2c, saved)
+        p.probe_cam_set_top_left(*struct.unpack('<2f', saved))
+
+    def view_edges(self, what, left, top, side):
+        o, p = self.o, self.probe
+        o.write(self.window + 0x2c, struct.pack('<2f', left, top))
+        p.probe_cam_set_top_left(left, top)
+        nan = float('nan')
+        xs = [left, left + side, f32(left + side), nan]
+        ys = [top, top - side, f32(top - side), nan]
+        for x0 in list(xs):
+            xs += [math.nextafter(x0, -math.inf), math.nextafter(x0, math.inf)]
+        for y0 in list(ys):
+            ys += [math.nextafter(y0, -math.inf), math.nextafter(y0, math.inf)]
+        for x in {f32(v) for v in xs if v == v} | {nan}:
+            for y in [f32(v) for v in ys if v == v] + [nan]:
+                a = s32(self.call(TW_SHOWS, ecx=self.window, args=(self.vec(x, y, 0.0),)))
+                self.check(f'{what}: cameraShowsPosition at an edge ({x!r}, {y!r})', a, p.probe_cam_shows(x, y, 0.0))
 
     def scale_table(self):
         """buildScaleTable from a heap of its own on both sides (the camera list's), at the same address."""
