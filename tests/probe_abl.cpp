@@ -148,19 +148,37 @@ PROBE void probe_abl_printed(char* out, uint32_t size) {
   printed.clear();
 }
 
+// The debugger's print callback: each line it is given, kept for the test to compare (the original's stand-in too).
+std::string debugText;
+void debugCallback(char* text) {
+  debugText += text;
+  debugText += '\n';
+}
+PROBE void probe_abl_debug_text(char* out, uint32_t size) {
+  std::snprintf(out, size, "%s", debugText.c_str());
+  debugText.clear();
+}
+
 // ABLi_init as the game calls it (no print callback, no debug information, no debugger, no profile), its heaps
 // from `address` on. sizes: the symbol table, stack and code heaps, the stack, the code buffer, the modules and the
-// static variables.
-PROBE int probe_abl_init(uint32_t address, const uint32_t* sizes) {
+// static variables. debugMode: the debugger made, as ABLi_init's argument.
+PROBE int probe_abl_init(uint32_t address, const uint32_t* sizes, int debugMode) {
   HeapManager::nextHeapAddress = address;
-  return stopping([&] { ABLi_init(sizes[0], sizes[1], sizes[2], sizes[3], sizes[4], sizes[5], sizes[6], nullptr, 0, 0, 0); });
+  return stopping([&] {
+    ABLi_init(sizes[0], sizes[1], sizes[2], sizes[3], sizes[4], sizes[5], sizes[6], debugMode ? debugCallback : nullptr,
+              0, debugMode, 0);
+  });
 }
 
 // ABLi_preProcess(name, ...) with name in a buffer it may change (it lowercases it): out gets its result and
-// numErrors, numLinesProcessed, numFilesProcessed.
-PROBE int probe_abl_preprocess(char* name, int32_t* out) {
+// numErrors, numLinesProcessed, numFilesProcessed. nulls: bit 0, 1, 2 pass no numErrors, numLinesProcessed or
+// numFilesProcessed.
+PROBE int probe_abl_preprocess(char* name, int32_t* out, int nulls) {
   out[0] = out[1] = out[2] = out[3] = -0x55555556;
-  return stopping([&] { out[0] = ABLi_preProcess(name, &out[1], &out[2], &out[3], 0); });
+  return stopping([&] {
+    out[0] = ABLi_preProcess(name, nulls & 1 ? nullptr : &out[1], nulls & 2 ? nullptr : &out[2],
+                             nulls & 4 ? nullptr : &out[3], 0);
+  });
 }
 
 // ABLi_loadLibrary(name, ...) likewise: out gets its result, numErrors and numLinesProcessed (numFilesProcessed
@@ -428,6 +446,30 @@ PROBE int probe_abl_param_list(int32_t n, const int32_t* kinds, const int32_t* i
       if (kinds[i] == 2) ABLi_setRealParam(out[0], i, reals[i]);
     }
   });
+}
+
+// The bookkeeping calls (op 1 ABLi_getModule(a), 2 ABLi_setIntegerParam(none, a, b), 3 ABLi_setRealParam(none, a, b's
+// bits), 4 ABLi_createParamList(a), 5 ABLModule::getSourceFile(file number b) of the module at a): out[0] the address
+// answered.
+PROBE int probe_abl_book(int op, int32_t a, int32_t b, uint32_t* out) {
+  out[0] = 0xaaaaaaaa;
+  return stopping([&] {
+    float real;
+    std::memcpy(&real, &b, 4);
+    if (op == 1) out[0] = ABLi_getModule(a);
+    if (op == 2) ABLi_setIntegerParam(0, a, b);
+    if (op == 3) ABLi_setRealParam(0, a, real);
+    if (op == 4) out[0] = ABLi_createParamList(a);
+    if (op == 5) out[0] = ABLModule::at(a)->getSourceFile(b);
+  });
+}
+
+// A module's trace, step, traceEntry and traceExit (+0x38 to +0x44), set as the debugger's commands set them.
+PROBE void probe_abl_trace(uint32_t module, int32_t trace, int32_t entry, int32_t exit) {
+  ABLModule* m = ABLModule::at(module);
+  m->trace = trace;
+  m->traceEntry = entry;
+  m->traceExit = exit;
 }
 
 // ABLModule::findSymbol(name, function, searchLibraries): out[0] the node.

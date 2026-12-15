@@ -19,11 +19,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from original import finish  # noqa: E402
-from test_abl import I32, STOPS, U32, Fail, s32  # noqa: E402
+from test_abl import I32, SIZES, STOPS, U32, Fail, s32  # noqa: E402
 from test_abl_run import MPLAYER, AblRun  # noqa: E402
 from packfiles import FIT_CLOSE, FIT_CTOR, FIT_OPEN  # noqa: E402
 
 ABLI_CREATE_PARAM_LIST, ABLI_SET_INTEGER_PARAM, ABLI_SET_REAL_PARAM = 0x00624c80, 0x00624ce0, 0x00624d00
+ABLI_GET_MODULE = 0x00624d40
+ABLMODULE_GET_SOURCE_FILE = 0x00622bd0
 ABLMODULE_FIND_SYMBOL = 0x00622910
 ABLMODULE_SET_STATIC = [0x00622a50, 0x00622ac0, 0x00622b30, 0x00622b80]  # integer, real, integer array, real array
 MW_LOAD_BRAIN = 0x006ab200  # MechWarrior::loadBrainParameters (MC1-104)
@@ -291,6 +293,115 @@ BUILTINS = '''    runs = runs + 1;
     return(x + a[2] + e);
 '''
 
+# MC1-395: a return from inside each statement that loops or branches (its ExitWithReturn leaves the statement), a
+# switch on a char and on an enumeration with a label that matches and one that doesn't, a for loop over a char, and
+# the loop limit on a repeat.
+RETURNS = (
+    'function infor (integer v) : integer;\n    var\n        integer k;\n    code\n'
+    '        for k = 1 to 5 do\n            if (k == v) then\n                return(k * 10);\n            endif;\n'
+    '        endfor;\n        return(0);\nendfunction;\n'
+    'function inwhile (integer v) : integer;\n    var\n        integer k;\n    code\n'
+    '        k = 0;\n        while (k < 9) do\n            k = k + 1;\n            if (k == v) then\n'
+    '                return(k * 11);\n            endif;\n        endwhile;\n        return(1);\nendfunction;\n'
+    'function inrepeat (integer v) : integer;\n    var\n        integer k;\n    code\n'
+    '        k = 0;\n        repeat\n            k = k + 1;\n            if (k == v) then\n'
+    '                return(k * 12);\n            endif;\n        until (k > 6);\n        return(2);\nendfunction;\n'
+    'function inswitch (integer v) : integer;\n    code\n'
+    '        switch (v)\n            case 1:\n                return(100);\n            endcase;\n'
+    '            case 2, 3:\n                v = v + 5;\n            endcase;\n        endswitch;\n'
+    '        return(v);\nendfunction;\n'
+    'function inif (integer v) : integer;\n    code\n'
+    '        if (v == 1) then\n            return(5);\n        else\n            if (v == 2) then\n'
+    '                return(6);\n            else\n                v = v + 1;\n            endif;\n'
+    '        endif;\n        return(v);\nendfunction;\n'
+    'function onchar (char ch) : integer;\n    code\n'
+    '        switch (ch)\n            case LA:\n                return(1);\n            endcase;\n'
+    '            case LB, LC:\n                return(2);\n            endcase;\n        endswitch;\n'
+    '        return(0);\nendfunction;\n'
+    'function onenum (color v) : integer;\n    code\n'
+    '        switch (v)\n            case red:\n                return(1);\n            endcase;\n'
+    '            case blue:\n                return(3);\n            endcase;\n        endswitch;\n'
+    '        return(0);\nendfunction;\n')
+RETURNS_BODY = (
+    '    x = 0;\n    for i = 0 to 7 do\n        x = x + infor(i) + inwhile(i) + inrepeat(i) + inswitch(i) + inif(i);\n'
+    '    endfor;\n    c = "a";\n    x = x + onchar(c);\n    c = "c";\n    x = x + onchar(c);\n    c = "z";\n'
+    '    x = x + onchar(c);\n    k = red;\n    x = x + onenum(k);\n    k = green;\n    x = x + onenum(k);\n'
+    '    k = blue;\n    x = x + onenum(k);\n   '
+    '    return(x);\n')
+RETURNS_DECLS = ('const\n    LA = "a";\n    LB = "b";\n    LC = "c";\n    NANBITS = 2143289344;\n    ONEHALF = 1069547520;\ntype\n    triple = integer[3];\n'
+                 '    color = (red, green, blue);\nvar\n    integer x;\n    integer y;\n    integer i;\n    real r;\n'
+                 '    color k;\n    char c;\n    static integer runs;\n') + RETURNS
+
+# MC1-395: arrays in every position (a local, a value parameter copied onto the stack heap, a reference parameter,
+# one or two subscripts, a static or eternal array), a constant of each kind in an expression, an index out of
+# range at each end, and a function entered from a function (a frame's static link).
+ARRAY_DECLS = ('const\n    LETTER = "q";\n    WORD = "hi";\n    BIG = 70000;\n    HALF = 2.5;\n'
+               'type\n    triple = integer[3];\n    grid = real[2,3];\n    color = (red, green, blue);\n'
+               'var\n    integer x;\n    integer i;\n    real r;\n    char c;\n    char[8] s;\n    triple a;\n    grid g;\n'
+               '    color k;\n    static triple st;\n    static grid sg;\n    eternal triple et;\n'
+               'function sum3 (triple t) : integer;\n    var\n        triple local;\n        integer j;\n    code\n'
+               '        for j = 0 to 2 do\n            local[j] = t[j] * 2;\n        endfor;\n'
+               '        t[0] = 99;\n        return(local[0] + local[1] + local[2]);\nendfunction;\n'
+               'function fill (@triple t, integer v);\n    var\n        integer j;\n    code\n'
+               '        for j = 0 to 2 do\n            t[j] = v + j;\n        endfor;\nendfunction;\n'
+               'function inner (integer v) : integer;\n    var\n        triple m;\n    code\n'
+               '        fill(m, v);\n        return(sum3(m));\nendfunction;\n'
+               'function outer (integer v) : integer;\n    code\n        return(inner(v) + inner(v + 1));\nendfunction;\n'
+               'function tail (real v, char ch, color q) : real;\n    code\n'
+               '        if (q == blue) then\n            return(v);\n        endif;\n        return(v * 2);\nendfunction;\n')
+ARRAY_BODY = (
+    '    fill(a, 3);\n    x = sum3(a) + a[0];\n    fill(st, 10);\n    fill(et, 20);\n    x = x + st[1] + et[2];\n'
+    '    g[1,2] = 4.5;\n    g[0][1] = 1.5;\n    sg[1,0] = g[1][2] + g[0,1];\n    r = sg[1,0] + HALF;\n'
+    '    c = LETTER;\n    s = WORD;\n    x = x + BIG + outer(2);\n    k = blue;\n    r = r + tail(1.5, "w", k);\n'
+    '    k = green;\n    r = r + tail(1.5, c, k);\n    x = x + trunc(r);\n')
+
+# MC1-395: every operator on every pair of operand types the compiler lets through (an integer or a real on each
+# side, an enumeration, a char, a char array), the unary signs, and the divisors that make the original's cases
+# (0 and -1).
+def operators():
+    lines = ['    n = 1000000.0;\n    n = n * n * n * n * n * n * n;\n    n = n - n;\n', '    y = 0;\n    z = 0;\n']
+    operands = ['x', 'r', '3', '2.5', '0 - x', 'n']
+    bit = 0
+    for left in operands:
+        for right in operands:
+            for op in ('*', '/', '+', '-'):
+                lines.append(f'    r2 = {left} {op} {right};\n' if ('.' in left + right or 'r' in (left, right) or 'n' in
+                                                                       (left, right)) else f'    y = {left} {op} {right};\n')
+    for left in ('x', 'r', '3', '2.5', 'n'):
+        for right in ('x', 'r', '3', '2.5', 'n'):
+            for op in ('<', '>', '==', '<=', '>=', '<>'):
+                lines.append(f'    if ({left} {op} {right}) then\n        z = z + {1 << (bit % 20)};\n    endif;\n')
+                bit += 1
+    for op in ('<', '>', '==', '<=', '>=', '<>'):
+        lines.append(f'    if (k {op} blue) then\n        z = z + 1;\n    endif;\n')
+        lines.append(f'    if (c {op} "m") then\n        z = z + 2;\n    endif;\n')
+        lines.append(f'    if (s {op} t) then\n        z = z + 4;\n    endif;\n')
+    for k, (left, op, right) in enumerate([('x == 1', 'and', 'r > 1.0'), ('x == 0', 'and', 'r > 1.0'), ('x == 1', 'and', 'r > 9.0'),
+                                           ('x == 0', 'and', 'r > 9.0'), ('x == 1', 'or', 'r > 9.0'),
+                                           ('x == 0', 'or', 'r > 9.0'), ('x == 0', 'or', 'r > 1.0')]):
+        lines.append(f'    b = ({left}) {op} ({right});\n    if (b) then\n        z = z + {1 << (20 + k)};\n    endif;\n')
+    lines.append('    y = x / (0 - 1);\n    y = x mod (0 - 1);\n    y = x / 0;\n    y = x mod 0;\n    y = 0 - x;\n'
+                 '    y = +x;\n    r2 = -r;\n    r2 = +r;\n    r2 = -n;\n    r2 = r / 0.0;\n    r2 = r / n;\n    y = x * x;\n'
+                 '    y = 2000000000;\n    y = y * 3;\n    y = y + y;\n    y = 0 - y - y;\n')
+    return ''.join(lines)
+
+
+OPERATOR_DECLS = ('type\n    color = (red, green, blue);\nvar\n    integer x;\n    integer y;\n    integer z;\n    real r;\n'
+                  '    real r2;\n    real n;\n    boolean b;\n    char c;\n    char[4] s;\n    char[4] t;\n    color k;\n')
+
+# MC1-395: a library (ABLi_loadLibrary) and calls into it: a function of its own (a frame whose static link is
+# nothing), one that calls back into the module's own library, and its static variable and its eternal one.
+LIB_TEXT = ('library Util;\nvar\n    integer v;\n    static integer count;\n    static integer[3] hist;\n'
+            'function bumpit (integer by) : integer;\n    var\n        integer here;\n    code\n'
+            '        here = by * 2;\n        count = count + here;\n        hist[by mod 3] = count;\n'
+            '        return(count + hist[0]);\nendfunction;\n'
+            'function again (integer by) : integer;\n    code\n        return(bumpit(by) + bumpit(by + 1));\nendfunction;\n'
+            'function init;\n    code\n        count = 100;\nendfunction;\n'
+            'code\nendlibrary.\n')
+LIBS = {'library_calls': [('util.abx', LIB_TEXT)]}
+LIB_BODY = ('    x = util.bumpit(2);\n    x = x + util.again(3);\n    x = x + util.count + util.hist[1];\n'
+            '    runs = runs + x;\n    return(runs);\n')
+
 CASES = [
     # (name, source, steps, how the last step ends). Steps: ('run', params), ('child', function, params,
     # function params), ('static', which, name, values), ('symbol', name, function or '', searchLibraries),
@@ -299,11 +410,14 @@ CASES = [
      [('state', 12.5, 600, 3, 101000), ('run', None), ('state', 650.0, 600, 2, 104000), ('run', None),
       ('state', 0.0, -1, 0, 0), ('run', None),
       ('server', True), ('run', None), ('run', None), ('child', 'onalarm', None, [4, 0.5])], None),
+    ('child_first_init', module('    x = 1;\n    return(e);\n'), [('child', 'twice', None, [3]), ('run', None)], None),
+    ('child_init_itself', module('    x = 1;\n    return(e);\n'), [('child', 'init', None, None), ('run', None)], None),
     ('statics', module('    runs = runs + sa[1] + trunc(sr + sra[1]);\n    return(runs);\n'),
      [('static', 0, 'Runs', [7]), ('static', 1, 'sr', [2.5]), ('static', 0, 'sr', [1]), ('static', 1, 'runs', [1.0]),
-      ('static', 0, 'x', [1]), ('static', 0, 'nothere', [1]), ('static', 2, 'SA', [1, 2, 3, 4]),
+      ('static', 0, 'x', [1]), ('static', 0, 'nothere', [1]), ('static', 1, 'r', [1.0]), ('static', 1, 'nothere', [1.0]),
+      ('static', 1, 'sr', [3.5]), ('static', 2, 'SA', [1, 2, 3, 4]),
       ('static', 3, 'sra', [0.25, 8.5]), ('static', 2, 'x', [5]), ('static', 3, 'nothere', [1.0]),
-      ('symbol', 'TWICE', '', 0), ('symbol', 'V', 'twice', 0), ('symbol', 'v', '', 1), ('symbol', 'nothere', '', 1),
+      ('symbol', 'runs', 'twice', 0), ('symbol', 'nothere', 'twice', 1), ('symbol', 'TWICE', '', 0), ('symbol', 'V', 'twice', 0), ('symbol', 'v', '', 1), ('symbol', 'nothere', '', 1),
       ('run', None), ('run', None)], None),
     # MechWarrior::loadBrainParameters (MC1-104), the module the pilot's brain: its cells (+0x2c0 on, past the 50
     # onto the pilot's other fields while inside its plain data) and the statics (a name it lacks, the wrong type,
@@ -364,8 +478,26 @@ CASES = [
      [('run', [5, 2.5, 7, 1.5]), ('run', [5, 3, 7, 1.0]), ('run', [5, 2.5, 7, 1.5]), ('run', [2.5, 1, 1, 1.0]),
       ('child', 'twice', [5, 2.5, 7, 1.5], [21]), ('child', 'twice', [5, 3, 7, 1.0], [4]),
       ('child', 'twice', [2.5, 1, 1, 1.0], [3])], None),
+    ('module_params_unset', module('    return(trunc(m) + k);\n', head='module Cases (real m, integer k) : integer;\n'),
+     [('run', [None, 5]), ('run', [3, 5]), ('run', [2.5, None]), ('child', 'twice', [None, 7], [4])], None),
+    ('module_params_mismatch', module('    return(k);\n', head='module Cases (integer k) : integer;\n'),
+     [('run', [2.5]), ('run', [4]), ('child', 'twice', [2.5], [4])], None),
+    ('module_params_other_types', module('    return(k);\n', head='module Cases (boolean flag, integer k) : integer;\n'),
+     [('run', [1, 7]), ('run', [7]), ('child', 'twice', [1, 7], [4])], None),
+    ('module_params_reference_char', module('    return(1);\n', head='module Cases (@char ch, integer k) : integer;\n'),
+     [('run', [1, 7]), ('child', 'twice', [1, 7], [4])], None),
+    ('module_params_reference_integer', module('    j = j + 1;\n    return(j);\n', head='module Cases (@integer j, @real l) : integer;\n'),
+     [('run', [1, 7]), ('run', [2.5, 7.5]), ('child', 'twice', [2.5, 7.5], [4])], None),
+    # A function reading and writing the module's own variables walks the static link; a module with no init
+    # function entered through a child first finds none.
+    ('outer_variables', module('    x = 3;\n    return(peek(1) + poke(2));\n',
+                               decls=VARS + 'function peek (integer v) : integer;\n    code\n        return(x + v);\nendfunction;\n'
+                               'function poke (integer v) : integer;\n    code\n        x = x + v;\n        i = x;\n        return(i);\nendfunction;\n'),
+     [('run', None), ('run', None)], None),
+    ('child_first_no_init', module('    x = 1;\n', decls=VARS + 'function twice (integer v) : integer;\n    code\n        return(v * 2);\nendfunction;\n'),
+     [('child', 'twice', None, [3]), ('run', None)], None),
     ('function_params', module('    x = 1;\n'),
-     [('run', None), ('child', 'onalarm', [1], [3, 1.5]), ('child', 'onalarm', None, [2, 2]),
+     [('run', [3]), ('run', None), ('child', 'onalarm', [1], [3, 1.5]), ('child', 'onalarm', None, [2, 2]),
       ('child', 'twice', None, [21]), ('child', 'onalarm', None, [1.5, 2.0])], None),
     ('enum_loop_and_constants', module('    x = 0;\n    k = blue;\n    for k = red to blue do\n'
                                        '        x = x * 10 + 1;\n    endfor;\n    if (k == green) then\n        x = x + 5;\n    endif;\n    c = LETTER;\n'
@@ -374,6 +506,24 @@ CASES = [
                                        VARS[6:].replace('type\n', 'type\n    color = (red, green, blue);\n')
                                        .replace('var\n', 'var\n    color k;\n') + FUNCTIONS),
      [('run', None), ('run', None)], None),
+    ('returns_and_labels', module(RETURNS_BODY, decls=RETURNS_DECLS), [('run', None), ('run', None)], None),
+    ('loop_limit_repeat', module('    setmaxloops(4);\n    x = 0;\n    repeat\n        x = x + 1;\n    until (x > 9);\n'),
+     [('run', None)], '(type 1)'),
+    ('arrays_and_frames', module(ARRAY_BODY + '    return(x);\n', decls=ARRAY_DECLS), [('run', None), ('run', None)], None),
+    ('index_high', module(ARRAY_BODY + '    x = a[x - x + 3];\n', decls=ARRAY_DECLS), [('run', None)], '(type 4)'),
+    ('index_negative', module(ARRAY_BODY + '    x = a[x - x - 1];\n', decls=ARRAY_DECLS), [('run', None)], '(type 4)'),
+    ('index_second', module(ARRAY_BODY + '    r = g[1, 3];\n', decls=ARRAY_DECLS), [('run', None)], '(type 4)'),
+    ('operators', module('    x = 5;\n    r = 1.5;\n    k = green;\n    c = "k";\n    s = "abc";\n    t = "abd";\n' + operators() + '    return(z);\n', decls=OPERATOR_DECLS), [('run', None), ('run', None)], None),
+    ('bookkeeping', module('    x = 1;\n'), [('run', None), ('book',), ('compile', 1), ('compile', 2), ('compile', 4), ('compile', 7)], None),
+    ('empty_bodies', module('    x = 1;\n    repeat\n    until (x > 0);\n    while (x < 0) do\n    endwhile;\n    for i = 1 to 3 do\n    endfor;\n    if (x > 0) then\n    endif;\n    if (x > 5) then\n    endif;\n    if (x > 0) then\n    else\n        x = 2;\n    endif;\n    if (x > 5) then\n    else\n    endif;\n    if (x > 5) then\n        x = 3;\n    else\n    endif;\n    switch (x)\n        case 1:\n        endcase;\n        case 2:\n            x = 4;\n        endcase;\n    endswitch;\n    switch (x)\n        case 7:\n            x = 4;\n        endcase;\n    endswitch;\n    return(x);\n'), [('run', None)], None),
+    ('semicolons_and_empty_calls', module('    x = 1;;;\n    if (x > 0) then\n        x = x + 1;\n    else\n        x = 2;\n    endif;;\n'
+                                          '    x = twice(x);\n    init;\n    return(x);\n'), [('run', None)], None),
+    ('loop_limit_empty_while', module('    setmaxloops(5);\n    x = 0;\n    while (x < 3) do\n    endwhile;\n'), [('run', None)], '(type 1)'),
+    ('loop_limit_empty_repeat', module('    setmaxloops(5);\n    x = 0;\n    repeat\n    until (x > 3);\n'), [('run', None)], '(type 1)'),
+    ('library_calls', module(LIB_BODY),
+     [('run', None), ('symbol', 'bumpit', '', 1), ('symbol', 'count', '', 1), ('symbol', 'nothere', '', 1),
+      ('child', 'bumpit', None, [3]), ('child', 'again', None, [1]), ('run', None),
+      ('library', 'util.abx'), ('close',)], None),
     ('sqrt_negative', module('    r = sqrt(-1.0);\n'), [('run', None)], '(type 6)'),
     ('sqrt_nan', module('    r = 1000000.0;\n    r = r * r * r * r * r * r * r;\n    r = sqrt(r - r);\n'),
      [('run', None)], '(type 6)'),
@@ -403,6 +553,39 @@ CASES = [
 ]
 
 
+# The same scripts with the debugger made (ABLi_init's debugMode): every statement, call, store and fetch asks it
+# first, its traces all off.
+DEBUGGED = ('builtins', 'returns_and_labels', 'arrays_and_frames', 'operators', 'empty_bodies', 'library_calls',
+            'module_params', 'function_params', 'enum_loop_and_constants')
+CASES += [('debug_' + name, text, steps, want) for name, text, steps, want in CASES if name in DEBUGGED]
+CASES += [('traced_' + name, text, [('trace', 1, 1, 1)] + steps, want) for name, text, steps, want in CASES
+          if name in ('returns_and_labels', 'arrays_and_frames', 'library_calls', 'module_params', 'empty_bodies')]
+LIBS.update({prefix + name: libs for name, libs in list(LIBS.items()) for prefix in ('debug_', 'traced_')})
+
+
+SWEEP_MODULE = module('    runs = runs + 1;\n    return(runs);\n')
+
+
+MODULE_SOURCE = module
+
+
+def starved(index, value):
+    sizes = list(SIZES)
+    sizes[index] = value
+    return tuple(sizes)
+
+
+# ABLi_init's tables and heaps made too small for what is asked of them: each Fatal the allocations raise.
+SWEEPS = ([(f'stack heap {n}', starved(1, n)) for n in range(24000, 36000, 41)] +
+          [(f'stack heap {n}', starved(1, n)) for n in range(26000, 29000, 7)] +
+          [(f'stack heap {n}', starved(1, n)) for n in range(1000, 24000, 701)] +
+          [(f'code heap {n}', starved(2, n)) for n in range(51000, 52500, 61)] +
+          [(f'stack {n}', starved(3, n)) for n in (0, 600000)] +
+          [(f'code buffer {n}', starved(4, n)) for n in (0, 400000)] +
+          [(f'modules {n}', starved(5, n)) for n in (0, 2, 100000)] +
+          [(f'statics {n}', starved(6, n)) for n in (0, 1, 3, 5000)])
+
+
 class Cases(AblRun):
     def __init__(self):
         super().__init__()
@@ -419,7 +602,7 @@ class Cases(AblRun):
             return 0
         o, p = self.o, self.probe
         n = len(values)
-        kinds = [1 if isinstance(v, int) else 2 for v in values]
+        kinds = [0 if v is None else 1 if isinstance(v, int) else 2 for v in values]
         result, port = [], (U32 * 1)()
 
         def original():
@@ -428,7 +611,7 @@ class Cases(AblRun):
             for i, v in enumerate(values):
                 if kinds[i] == 1:
                     self.call(ABLI_SET_INTEGER_PARAM, args=(lst, i, v & 0xffffffff))
-                else:
+                elif kinds[i] == 2:
                     self.call(ABLI_SET_REAL_PARAM, args=(lst, i, struct.unpack('<I', struct.pack('<f', v))[0]))
         kind, _ = self.both(f'{what}: the parameters', original,
                             lambda: p.probe_abl_param_list(n, (I32 * n)(*kinds),
@@ -440,6 +623,24 @@ class Cases(AblRun):
         self.check(f'{what}: the parameter list', result[0], port[0])
         self.compare(f'{what}: the parameters')
         return result[0]
+
+    def book(self, what, module):
+        """ABLi_getModule on ids on both sides of the registry (below 0, valid, the count, past it), the parameter
+        setters on no list, and a list of none."""
+        p = self.probe
+        for op, a, b, address in [(1, -1, 0, ABLI_GET_MODULE), (1, 0, 0, ABLI_GET_MODULE), (1, 1, 0, ABLI_GET_MODULE),
+                                  (1, 7, 0, ABLI_GET_MODULE), (2, 3, 9, ABLI_SET_INTEGER_PARAM),
+                                  (3, 3, 0x3fc00000, ABLI_SET_REAL_PARAM), (4, 0, 0, ABLI_CREATE_PARAM_LIST),
+                                  (5, module, 0, ABLMODULE_GET_SOURCE_FILE)]:
+            result, port = [], (U32 * 1)()
+            args = (a & 0xffffffff,) if op in (1, 4) else (b,) if op == 5 else (0, a, b)
+            kind, _ = self.both(f'{what}: book {op} {a}', lambda: result.append(self.call(address, ecx=module if op == 5 else 0, args=args)),
+                                lambda: p.probe_abl_book(op, a, b, port))
+            if kind:
+                raise Fail(f'{what}: book {op}: {STOPS[kind]}')
+            if op in (1, 4, 5):
+                self.check(f'{what}: book {op} {a}', result[0], port[0])
+            self.compare(f'{what}: book {op} {a}')
 
     def find_symbol(self, what, module, name, function, search):
         o, p = self.o, self.probe
@@ -572,11 +773,17 @@ def main():
             if os.environ.get('ABL_VERBOSE'):
                 print(name, flush=True)
             (t.folder / f'{name}.abl').write_text(text)
+            t.debug_mode = 1 if name.startswith(('debug_', 'traced_')) else 0
             t.init()
             t.session(number + 1)
+            for file, library in LIBS.get(name, ()):
+                (t.folder / file).write_text(library)
+                result, kind = t.preprocess(file, library=True)
+                if kind or result != 0:
+                    raise Fail(f'{name}: {file}: ABLi_loadLibrary gave {result}, {STOPS[kind]}')
             result, kind = t.preprocess(f'{name}.abl')
             if not kind:
-                kind = t.start_module(name, result, 'Scenario', 1)
+                kind = t.start_module(name, result, 'Scenario', 0 if t.debug_mode else 1)  # (a step module stops at each statement)
             if kind:
                 raise Fail(f'{name}: didn\'t compile: {STOPS[kind]} ({t.last_stop.strip()!r})')
             module = t.last_module()
@@ -598,6 +805,23 @@ def main():
                 elif step[0] == 'brain':
                     kind = t.load_brain(what[:60], module, step[1].replace('SECOND', str(second)), step[2], step[3])
                     brains_loaded += 1
+                elif step[0] == 'compile':
+                    copy = f'{name}_{step[1]}.abl'
+                    (t.folder / copy).write_text(MODULE_SOURCE('    x = 1;\n', decls='var\n    integer x;\n',
+                                                              head=f'module Copy{step[1]} : integer;\n'))
+                    _, kind = t.preprocess(copy, nulls=step[1])
+                    t.compare(f'{what}: compiled')
+                elif step[0] == 'library':
+                    result, kind = t.preprocess(step[1], library=True)
+                    t.compare(f'{what}: loaded again')
+                elif step[0] == 'close':
+                    t.close()
+                elif step[0] == 'trace':
+                    for offset, value in zip((0x38, 0x40, 0x44), step[1:]):
+                        t.o.u32(module + offset, value)
+                    t.probe.probe_abl_trace(module, *step[1:])
+                elif step[0] == 'book':
+                    t.book(what, module)
                 elif step[0] == 'static':
                     t.set_static(what, module, step[1], step[2], step[3])
                     static_results += 1
@@ -628,13 +852,33 @@ def main():
                 t.after_stop()
             else:
                 t.close()
+        stops = set()
+        for label, sizes in SWEEPS:
+            if os.environ.get('ABL_VERBOSE'):
+                print(label, flush=True)
+            t.sizes, t.debug_mode = sizes, 0
+            (t.folder / 'sweep.abl').write_text(SWEEP_MODULE)
+            if t.init():
+                stops.add(t.last_stop.strip())
+                t.after_stop()
+                continue
+            result, kind = t.preprocess('sweep.abl')
+            if not kind:
+                kind = t.start_module(label, result, 'Scenario', 1)
+            if not kind:
+                kind, _ = t.execute(label, t.last_module())
+            if kind:
+                stops.add(t.last_stop.strip())
+                t.after_stop()
+            else:
+                t.close()
     except Fail as e:
         finish(False, f'FAIL: {e}')
     os.chdir(t.folder.parent)
     shutil.rmtree(t.folder, ignore_errors=True)
     finish(True, f'ok: {len(CASES)} hand-written scripts, {steps_run} runs, {static_results} static sets and '
                  f'{brains_loaded} brain parameter loads (answers {sorted(hex(a & 0xffffffff) for a in t.brain_answers)}), '
-                 f'{alarm_calls} checkAlarms ({t.alarm_functions_run} alarm functions run), each '
+                 f'{alarm_calls} checkAlarms ({t.alarm_functions_run} alarm functions run), {len(SWEEPS)} starts with a table or heap too small ({len(stops)} different stops), each '
                  f'ending as the original does, everything compared after each step ({t.calls} calls)')
 
 

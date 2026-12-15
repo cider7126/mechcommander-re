@@ -47,8 +47,9 @@ HEAP_FIELDS = ('memReserved', 'totalSize', 'committedSize', 'heapStart', 'heapEn
 I32, U32, P, S = ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_char_p
 SIGNATURES = {
     'probe_abl_hooks': ([], None), 'probe_abl_stop_text': ([S, U32], None), 'probe_abl_printed': ([S, U32], None),
-    'probe_abl_init': ([U32, ctypes.POINTER(U32)], ctypes.c_int),
-    'probe_abl_preprocess': ([S, ctypes.POINTER(I32)], ctypes.c_int), 'probe_abl_close': ([], ctypes.c_int),
+    'probe_abl_debug_text': ([ctypes.c_char_p, U32], None),
+    'probe_abl_init': ([U32, ctypes.POINTER(U32), ctypes.c_int], ctypes.c_int),
+    'probe_abl_preprocess': ([S, ctypes.POINTER(I32), ctypes.c_int], ctypes.c_int), 'probe_abl_close': ([], ctypes.c_int),
     'probe_abl_load_library': ([S, ctypes.POINTER(I32)], ctypes.c_int), 'probe_abl_module': ([U32], P),
     'probe_abl_start_module': ([I32, S, ctypes.c_int, ctypes.POINTER(U32)], ctypes.c_int),
     'probe_lzdecomp': ([S, S, U32], I32),
@@ -230,17 +231,27 @@ class Abl(Fits):
         self.printed.clear()
         return kind, text
 
+    sizes = SIZES  # ABLi_init's heaps and tables (tests that starve one set their own)
+    debug_mode = 0  # ABLi_init's debugMode: 1 makes the debugger (tests that run with it set it)
+
     def init(self):
         """ABLi_init on both sides, its heaps after systemHeap's."""
+        if self.debug_mode and not hasattr(self, 'debug_callback'):
+            self.debug_lines = []
+            self.debug_callback = self.o.alloc(0x10)
+            self.o.stub_function(self.debug_callback, lambda o: self.debug_lines.append(self.text(o.arg(0))))
         self.next_reserve = self.after_system_heap
         self.reservations.clear()
         self.probe.probe_heap_next_address(self.after_system_heap)
-        sizes = (U32 * 7)(*SIZES)
-        self.both('ABLi_init', lambda: self.call(ABLI_INIT, args=SIZES + (0, 0, 0, 0)),
-                  lambda: self.probe.probe_abl_init(self.after_system_heap, sizes))
+        sizes = (U32 * 7)(*self.sizes)
+        callback = getattr(self, 'debug_callback', 0) if self.debug_mode else 0
+        kind, _ = self.both('ABLi_init', lambda: self.call(ABLI_INIT, args=tuple(self.sizes) +
+                                                           (callback, 0, self.debug_mode, 0)),
+                            lambda: self.probe.probe_abl_init(self.after_system_heap, sizes, self.debug_mode))
         self.compare('after ABLi_init')
+        return kind
 
-    def preprocess(self, name, library=False):
+    def preprocess(self, name, library=False, nulls=0):
         """ABLi_preProcess(name) on both sides (ABLi_loadLibrary with library, numFilesProcessed 0 as the game
         passes); returns (result, how it stopped)."""
         o, p = self.o, self.probe
@@ -260,8 +271,10 @@ class Abl(Fits):
         else:
             kind, _ = self.both(f'{name}: ABLi_preProcess',
                                 lambda: result.append(s32(self.call(ABLI_PREPROCESS,
-                                                                    args=(oname, counts, counts + 4, counts + 8, 0)))),
-                                lambda: p.probe_abl_preprocess(pname, pout))
+                                                                    args=(oname, 0 if nulls & 1 else counts,
+                                                                          0 if nulls & 2 else counts + 4,
+                                                                          0 if nulls & 4 else counts + 8, 0)))),
+                                lambda: p.probe_abl_preprocess(pname, pout, nulls))
         self.check(f'{name}: the name after', o.read(oname, len(raw)), pname.raw[:len(raw)])
         if kind == 0:
             n = 3 if library else 4
@@ -310,6 +323,18 @@ class Abl(Fits):
 
     # Comparing.
     def compare(self, what):
+        o = self.o
+        d = o.r32(0x007bbdd8) if self.debug_mode else 0  # (the debugger's callback: the port keeps its number, 1)
+        if not d:
+            return self.compare_all(what)
+        was = o.r32(d + 0x2c)
+        o.u32(d + 0x2c, 1)
+        try:
+            return self.compare_all(what)
+        finally:
+            o.u32(d + 0x2c, was)
+
+    def compare_all(self, what):
         o, p = self.o, self.probe
         for i, name, address in self.globals:
             n, a = S(), U32()

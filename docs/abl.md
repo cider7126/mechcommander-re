@@ -241,9 +241,12 @@ The code stream is read a token at a time (`getCodeToken`, 0x00623310, a byte in
 a statement's line and a jump's offset are read after their tokens as 4-byte words. Every value on the run-time
 stack is a 4-byte word (an integer, a real's bits, a boolean 0 or 1, a char in its low byte, an address).
 
-The stack: each push checks for 0xa000 bytes, but the game's stack is `system.cfg`'s 20,479 bytes (20,476 used),
-so a deeper stack runs on into the stack heap's next blocks, inside the heap, as in the original. Past 0xa000 a
-push is runtime error 0, after writing its item.
+The stack: each push checks for 0xa000 bytes, but the game's stack is `system.cfg`'s 20,479 bytes (20,476 used), so
+a deeper stack runs on into what the heap holds after it. Past 0xa000 a push is runtime error 0, after writing its
+item. MC1-395 measured where the stack sits in the test's heaps (`system.cfg`'s sizes): 0x20577048 in a stack heap
+that ends at 0x2057d000, so 0xa000 bytes on is past the heap's end. The port stops at the first write past the heap
+("address ... is in none of its heaps", an abort); what the original does there was not run (a differential case
+can't compare it: the run ends at the port's abort).
 
 Expressions work on the stack's top two items as the compiler typed them:
 
@@ -891,12 +894,21 @@ unit, are `abl_pilots_orders_with_no_pilot` and `abl_pilots_orders_with_no_vehic
   a different order, shows. After every run: the result, the return value, the records, every ABL global and the
   three heaps byte for byte. The game's state (the clock, the time limit, the pilots' statuses, the tick count)
   changes from tick to tick.
-- `tests/differential/test_abl_run_cases.py` (`diff_abl_run_cases`): 16 hand-written scripts for what the disc's
+- `tests/differential/test_abl_run_cases.py` (`diff_abl_run_cases`): 56 hand-written scripts for what the disc's
   don't reach: every one of ABL's own built-ins, the comparisons (each kept as a bit in a string, since only the
   end of a run is compared), the NaN and infinity texts, statics set from outside, module and function
   arguments, a network server's messages, the loop limit, the runtime errors, `fatal`, `assert` and the clashing
   one-letter string. `print`'s lines in the chat window are compared too: an integer, a char, a string and reals
-  (infinity and the NaN in VC6's text).
+  (infinity and the NaN in VC6's text). MC1-395 added, for the branches the disc's scripts and these left
+  one-way (`tools/branch_coverage.py`, `docs/recheck.tsv`'s MC1-377 rows): a return from inside every loop and
+  branch, a switch on a char and on an enumeration, empty bodies, `;;`, arrays in every place (a local, a value or
+  reference parameter, one or two subscripts, an index out of range at each end), every operator on every pair
+  of operand types, a library and calls into it (and a library loaded twice), a module and a function run with
+  parameters unset, of the wrong kind or of the other types, a child run before the module's `init`, the
+  bookkeeping calls on no list, `ABLi_close` twice and `ABLi_preProcess` with no counts, each script again with
+  the debugger made (`debugMode`: every statement, call, store and fetch asks it first, and what it prints is
+  compared) and with the module's trace, entry and exit on, and 362 starts with a heap or table too small for what
+  `ABLi_init`, the registries and a compile ask of it (14 different Fatals).
 - `tests/differential/test_abl_debugger.py` (`diff_abl_debugger`): the debugger's watch and breakpoint lists, eight
   sessions of 300 random operations on each side (adding, removing, the stores and reads turned on and off, lines
   -1 to 9 on lists of a few entries, so they fill), the result and the lists and their variables compared after

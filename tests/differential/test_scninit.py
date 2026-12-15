@@ -191,7 +191,7 @@ class Init(Parts):
     def compare_abl(self, what):
         self.globals = self.globals_abl
         try:
-            test_abl.Abl.compare(self, what)
+            test_abl.Abl.compare_all(self, what)
         finally:
             del self.globals
 

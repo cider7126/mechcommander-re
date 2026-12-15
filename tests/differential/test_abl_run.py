@@ -191,6 +191,8 @@ SIGNATURES = {
     'probe_abl_run_server': ([ctypes.c_int], None),
     'probe_abl_param_list': ([I32, ctypes.POINTER(I32), ctypes.POINTER(I32), ctypes.POINTER(ctypes.c_float),
                               ctypes.POINTER(U32)], ctypes.c_int),
+    'probe_abl_trace': ([U32, I32, I32, I32], None),
+    'probe_abl_book': ([ctypes.c_int, I32, I32, ctypes.POINTER(U32)], ctypes.c_int),
     'probe_abl_find_symbol': ([U32, ctypes.c_char_p, U32, ctypes.c_int, ctypes.POINTER(U32)], ctypes.c_int),
     'probe_abl_set_static': ([U32, ctypes.c_int, ctypes.c_char_p, I32, ctypes.POINTER(U32), ctypes.POINTER(I32)],
                              ctypes.c_int),
@@ -391,6 +393,12 @@ class AblRun(Abl):
         calls = self.calls_made - self.calls_before
         self.calls_before = self.calls_made
         self.records.clear()
+        if self.debug_mode:
+            text = ctypes.create_string_buffer(0x10000)
+            self.probe.probe_abl_debug_text(text, len(text))
+            self.check(f'{what}: the debugger\'s lines', ''.join(f'{line}\n' for line in self.debug_lines),
+                       text.value.decode('latin-1'))
+            self.debug_lines.clear()
         return calls
 
     def execute(self, what, module, function=0, params=0, function_params=0):
@@ -409,8 +417,9 @@ class AblRun(Abl):
         calls = self.check_records(what)
         if kind == 0:
             self.check(f'{what}: its result', result[0], port[0])
-            self.check(f'{what}: returnVal', s32(o.r32(module + 0x28)),
-                       s32(struct.unpack('<i', ctypes.string_at(p.probe_abl_module(module), 0x2c)[0x28:])[0]))
+            if result[0]:  # (a run refused for its parameters leaves returnVal as the heap had it)
+                self.check(f'{what}: returnVal', s32(o.r32(module + 0x28)),
+                           s32(struct.unpack('<i', ctypes.string_at(p.probe_abl_module(module), 0x2c)[0x28:])[0]))
         self.compare(f'{what}: after')
         return kind, calls
 
