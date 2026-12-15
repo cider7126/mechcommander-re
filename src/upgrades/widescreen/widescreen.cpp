@@ -274,6 +274,13 @@ bool stretchColumns(const uint8_t* source, int32_t w, int32_t h, int32_t cut, in
   return true;
 }
 
+bool (*&movieView())(Shown*) {
+  static bool (*view)(Shown*) = nullptr;
+  return view;
+}
+
+bool movieShown(Shown* movie) { return movieView() != nullptr && movieView()(movie); }
+
 bool beyondOriginal(int32_t x, int32_t y) { return enabled() && (x >= 640 || y >= 480); }
 
 int ownRand() {

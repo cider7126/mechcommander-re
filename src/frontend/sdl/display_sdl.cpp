@@ -184,14 +184,28 @@ void fewerDrawables() {
 }
 
 // UPGRADE (widescreen): docs/widescreen-screens.md (MC1-337). Off the mission view the 640 screen (the top left of the
-// frame) sits in the middle of up to 854 shown columns; the columns either side are black.
-int32_t sourceW() {
-  if (ws::wholeFrameShown()) return texWidth;
-  return std::min(texWidth, ws::panelScreenUp() ? 640 + ws::panelExtra() : 640);  // MC1-345: a widened screen
+// frame) sits in the middle of up to 854 shown columns; the columns either side are black. MC1-331: docs/widescreen.md.
+struct View {
+  int32_t x = 0, y = 0, w = 0, h = 0;
+  int32_t columns = 0;
+};
+View view() {
+  ws::Shown movie;
+  if (ws::movieShown(&movie)) {
+    movie.x = std::clamp(movie.x, 0, texWidth), movie.y = std::clamp(movie.y, 0, texHeight);
+    movie.w = std::min(movie.w, texWidth - movie.x), movie.h = std::min(movie.h, texHeight - movie.y);
+    if (movie.w > 0 && movie.h > 0) return {movie.x, movie.y, movie.w, movie.h, movie.w};
+  }
+  if (ws::wholeFrameShown()) return {0, 0, texWidth, texHeight, texWidth};
+  const int32_t w = std::min(texWidth, ws::panelScreenUp() ? 640 + ws::panelExtra() : 640);  // MC1-345: a widened screen
+  return {0, 0, w, std::min(texHeight, 480), std::min(texWidth, ws::kScreenColumns)};
 }
-int32_t shownW() { return ws::wholeFrameShown() ? texWidth : std::min(texWidth, ws::kScreenColumns); }
-int32_t shownOffset() { return (shownW() - sourceW()) / 2; }
-int32_t shownH() { return ws::wholeFrameShown() ? texHeight : std::min(texHeight, 480); }
+int32_t shownW() { return view().columns; }
+int32_t shownOffset() {
+  const View v = view();
+  return (v.columns - v.w) / 2;
+}
+int32_t shownH() { return view().h; }
 
 ws::Fit wideFit() {
   int w = 0, h = 0;
@@ -205,7 +219,7 @@ uint32_t sideGeneration = 0;
 
 void drawMenuSides(const ws::Fit& f, double perColumn) {
   const int32_t margin = std::min(shownOffset(), ws::kMenuSide);
-  if (margin <= 0 || sourceW() != 640 || !ws::menuScreenUp() || texWidth < 640) return;
+  if (margin <= 0 || view().w != 640 || !ws::menuScreenUp() || texWidth < 640) return;
   if (ws::menuPainting().size() != size_t(ws::kMenuSide) * 480) return;
   const uint32_t generation = ws::menuPaintingGeneration();
   if (!sideTexture) {
@@ -228,8 +242,9 @@ void drawMenuSides(const ws::Fit& f, double perColumn) {
 
 void presentWide() {
   const ws::Fit f = wideFit();
-  const int32_t sw = sourceW(), sh = shownH();
-  const SDL_FRect from{0.0f, 0.0f, float(sw), float(sh)};
+  const View at = view();
+  const int32_t sw = at.w, sh = at.h;
+  const SDL_FRect from{float(at.x), float(at.y), float(sw), float(sh)};
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
   const double perColumn = shownW() > 0 ? double(f.w) / double(shownW()) : 1.0;
@@ -395,10 +410,12 @@ void toScreen(float wx, float wy, int32_t* x, int32_t* y, bool* margin = nullptr
   float lx = wx, ly = wy;
   if (renderer) SDL_RenderCoordinatesFromWindow(renderer, wx, wy, &lx, &ly);
   if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
-    ws::toFrame(wideFit(), shownW(), shownH(), lx, ly, x, y);
-    *x -= shownOffset();  // UPGRADE (widescreen): the columns beside the 640 screen are not the game's
-    if (margin) *margin = *x < 0 || *x >= sourceW();
-    *x = std::clamp(*x, 0, sourceW() - 1);
+    const View at = view();
+    ws::toFrame(wideFit(), at.columns, at.h, lx, ly, x, y);
+    *x -= (at.columns - at.w) / 2;  // UPGRADE (widescreen): the columns beside the 640 screen are not the game's
+    if (margin) *margin = *x < 0 || *x >= at.w;
+    *x = std::clamp(*x, 0, at.w - 1);
+    *x += at.x, *y += at.y;
     return;
   }
   *x = int32_t(SDL_floorf(lx));
@@ -551,7 +568,10 @@ void warpCursor(int32_t x, int32_t y) {
   if (!window) return;
   float wx = float(x), wy = float(y);
   float rx = float(x) + 0.5f, ry = float(y) + 0.5f;
-  if (wide) ws::toOutput(wideFit(), shownW(), shownH(), x + shownOffset(), y, &rx, &ry);  // UPGRADE (widescreen): docs/widescreen.md
+  if (wide) {  // UPGRADE (widescreen): docs/widescreen.md
+    const View at = view();
+    ws::toOutput(wideFit(), at.columns, at.h, x - at.x + (at.columns - at.w) / 2, y - at.y, &rx, &ry);
+  }
   if (renderer) SDL_RenderCoordinatesToWindow(renderer, rx, ry, &wx, &wy);
   SDL_WarpMouseInWindow(window, wx, wy);
 }

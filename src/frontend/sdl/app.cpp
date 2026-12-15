@@ -349,6 +349,14 @@ bool menuPaintingScreen() {
 bool wideMissionView() { return events.mission == nullptr || (events.mission->state == 7 && events.scenario != nullptr); }
 
 // UPGRADE (widescreen): docs/widescreen.md
+bool wideMovieView(upgrades::widescreen::Shown* movie) {
+  aSmackerWindow* const w = application != nullptr ? application->smackerWindow : nullptr;
+  if (w == nullptr || w->smack == nullptr || w->frame() == nullptr) return false;
+  *movie = {w->frame()->x0, w->frame()->y0, w->width(), w->height()};
+  return true;
+}
+
+// UPGRADE (widescreen): docs/widescreen.md
 void wideSystemInit() {
   systemInit();
   upgrades::widescreen::frameSize(upgrades::widescreen::settings(), &shell.displayWidth, &shell.displayHeight);
@@ -514,6 +522,7 @@ int run_app(const AppOptions& options) {
       upgrades::widescreen::wholeFrameView() = wideMissionView;
       upgrades::widescreen::panelScreenView() = widePanelScreen;
       upgrades::widescreen::menuScreenView() = menuPaintingScreen;
+      upgrades::widescreen::movieView() = wideMovieView;
     }
     framesToRun = options.frames;
     frameHook = options.eachFrame;
@@ -569,6 +578,7 @@ int run_app(const AppOptions& options) {
   upgrades::widescreen::menuScreenView() = nullptr;
   chatHooks.lineShown = nullptr;
   logGenHooks.chatLineShown = nullptr;
+  upgrades::widescreen::movieView() = nullptr;
   scenarioHooks.timeGetTime = nullptr;
   crashHooks = savedCrashHooks;
   logNetHooks = savedNetHooks;

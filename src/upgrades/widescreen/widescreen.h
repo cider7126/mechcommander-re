@@ -59,6 +59,13 @@ bool menuPaintingFrom(const std::string& name, const uint8_t* pixels, const uint
 // A picture made `extra` columns wider: column cut - 1 repeated at cut (a button or a bar made longer; MC1-347).
 bool stretchColumns(const uint8_t* source, int32_t w, int32_t h, int32_t cut, int32_t extra, std::vector<uint8_t>& out);
 
+// MC1-331: docs/widescreen.md
+struct Shown {
+  int32_t x = 0, y = 0, w = 0, h = 0;
+};
+bool (*&movieView())(Shown* movie);
+bool movieShown(Shown* movie);
+
 bool beyondOriginal(int32_t x, int32_t y);
 int ownRand();
 

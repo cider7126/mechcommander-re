@@ -214,6 +214,27 @@ screens' clicks land and the cursor can't leave them. Each present clears the wi
 is remade at a new size, so a switch leaves no stale border; the start noise covers the whole frame as a mission
 begins. The mission results screen shows centered over the mission behind it, as the original's at 640x480.
 
+The screen's movies (MC1-331). `aSystem::startSmackerMovie` (0x00614390) centers a full-screen movie's window on
+the application's width: in the 854 x 480 frame OPENING (640 x 348) sits at x 107 to 746. Before MC1-331 the window
+then showed the frame's top-left 640 x 480, so the movie's right 107 columns were cut, and what remained sat right
+of center at the screen's shape (Owen's "off center video", 12-14). Now, while the application's `smackerWindow` has
+a movie open (`wideMovieView` in `src/frontend/sdl/app.cpp`, through `upgrades::widescreen::movieView`), the output
+shows that window's rectangle alone, fitted whole at its own shape and centered, black in the rest: OPENING at 16:9
+fills the width with bars above and below, at 21:9 the height with bars at the sides. The mouse and the cursor's
+warp map through the same rectangle. LOGOS1, OPENING and CLOSING all play this way; a briefing's movie plays in
+its own window inside the screen, not through `smackerWindow`, and is unchanged. With resolution off the frame is
+640 x 480 and the movie shows where the original puts it.
+
+The test (`mcg_widescreen_full_screen_movies_fill_the_screen`) plays the real start. While a movie has the screen
+`aSystem::run` (0x00614490) runs no callbacks, so the test works from its `peekMessage`, once per pass: it keeps the
+output window at the resolution under test (SDL's dummy desktop is 1024 x 768, and the display may open again between
+movies), and tells movies apart by window, Smack, height and the frame number going back (a new movie can reuse the
+last one's window). At the first present with 30% of the movie's rectangle lit (by frame 20 for LOGOS1, which goes
+dark, 60 for the others) it keeps the frame and its colors as presented and takes the output's shot, then presses
+Escape and clears `escapedSmackerMovie` so the next movie plays. The closing is started the way a won campaign starts
+it (Mission +0x14 = 3, state 10). The setup kit's corner hint draws over movies (MC1-325); `RE_KIT_TEST=1`, as in
+every ledger run, keeps it off.
+
 MC1-337 widens what is shown off the mission view: up to 854 columns (`kScreenColumns`, 16:9 at 480 rows; the whole frame
 when it is narrower), with the 640 screen in the middle at `(shown - 640) / 2` and black beside it. At 16:9 that is
 107 columns a side, at 16:10 (a 768-column frame) 64, at 4:3 none; a 21:9 or wider frame still shows 854 with black

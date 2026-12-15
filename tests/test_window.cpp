@@ -3718,3 +3718,253 @@ TEST(mcg_campaign_objectives_at_their_targets_all) {
     for (int m = 1; m <= 4; ++m) all.push_back("mcx0" + std::to_string(c) + "0" + std::to_string(m));
   sweepObjectives("mcg_campaign_objectives_at_their_targets_all", all);
 }
+
+namespace {
+// MC1-331: a game folder with the movies the installer leaves on the CD (the setup copies them), the rest linked.
+std::string gameWithCdMovies() {
+  const fs::path dir = fs::path(MCG_TEST_TMP) / "game_cd_movies";
+  const fs::path from = install();
+  std::error_code ec;
+  if (!fs::exists(dir / "data/movies/OPENING.SMK", ec)) {
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir);
+    for (auto it = fs::recursive_directory_iterator(from, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+      const fs::path to = dir / fs::relative(it->path(), from);
+      if (it->is_directory()) {
+        fs::create_directories(to);
+      } else {
+        std::error_code e;
+        fs::create_hard_link(it->path(), to, e);
+        if (e) fs::copy_file(it->path(), to, fs::copy_options::overwrite_existing);
+      }
+    }
+    for (const char* m : {"LOGOS1.SMK", "CLOSING.SMK", "OPENING.SMK"}) {
+      const fs::path cd = fs::path(MCG_GAME_DIR) / "disc/DATA/MOVIES" / m, to = dir / "data/movies" / m;
+      std::error_code e;
+      fs::create_hard_link(cd, to, e);
+      if (e) fs::copy_file(cd, to, fs::copy_options::overwrite_existing);
+    }
+  }
+  return dir.string();
+}
+
+struct MovieFill {
+  std::string write;
+  bool wide = true;
+  size_t wantMovies = 2;
+  bool closingAsked = false;
+  bool shotDue = false;
+  bool shotForced = false;
+  int shotAt = 0;
+  const void* shotOf = nullptr;
+  const void* smack = nullptr;
+  int32_t height = 0, lastFrame = -1;
+  bool taking = false, escaped = false;
+  int32_t outW = 0, outH = 0;
+  struct Taken {
+    int32_t x, y, w, h;
+    int32_t fw = 0, fh = 0;
+    std::vector<uint8_t> pixels, colors;
+  };
+  std::vector<Taken> taken;
+};
+MovieFill movieFill;
+bool (*movieFillPeekNext)(DisplayMessage*) = nullptr;
+void (*movieFillPresentNext)(const uint8_t*, int32_t, int32_t, const uint8_t*) = nullptr;
+int movieFillLooks = 0;
+
+void movieFillPresent(const uint8_t* pixels, int32_t w, int32_t h, const uint8_t* colors) {
+  MovieFill& m = movieFill;
+  int32_t lit = 0, all = 0;
+  if (m.shotDue && !m.taken.empty()) {
+    const MovieFill::Taken& t = m.taken.back();
+    for (int32_t y = t.y; y < t.y + t.h && y < h; y += 4)
+      for (int32_t x = t.x; x < t.x + t.w && x < w; x += 4) {
+        const uint8_t* c = &colors[size_t(pixels[size_t(y) * size_t(w) + size_t(x)]) * 4];
+        ++all;
+        lit += (c[0] | c[1] | c[2]) != 0;
+      }
+  }
+  if (m.shotDue && !m.taken.empty() && (lit * 10 >= all * 3 || m.shotForced)) {
+    MovieFill::Taken& t = m.taken.back();
+    t.fw = w, t.fh = h;
+    t.pixels.assign(pixels, pixels + size_t(w) * size_t(h));
+    t.colors.assign(colors, colors + 1024);
+    if (m.wide) sdlfe::requestOutputShot(m.write + "/out" + std::to_string(m.taken.size()) + ".bmp");
+    m.shotDue = false;
+  }
+  movieFillPresentNext(pixels, w, h, colors);
+}
+
+// MC1-331: docs/widescreen.md
+void movieFillWindow() {
+  int n = 0;
+  SDL_Window** all = SDL_GetWindows(&n);
+  if (all != nullptr && n > 0 && movieFill.outW > 0) {
+    int w = 0, h = 0;
+    SDL_GetWindowSize(all[0], &w, &h);
+    if (w != movieFill.outW || h != movieFill.outH || (SDL_GetWindowFlags(all[0]) & SDL_WINDOW_FULLSCREEN) != 0) {
+      SDL_SetWindowFullscreen(all[0], false);
+      SDL_SetWindowSize(all[0], movieFill.outW, movieFill.outH);
+      SDL_SyncWindow(all[0]);
+    }
+  }
+  SDL_free(all);
+}
+
+// MC1-331: docs/widescreen.md. aSystem::run (0x00614490) peekMessage; the closing: Mission +0x14 = 3, state 10.
+void movieFillLook(int frame) {
+  MovieFill& m = movieFill;
+  movieFillWindow();
+  if (display.present != movieFillPresent) movieFillPresentNext = display.present, display.present = movieFillPresent;
+  aSmackerWindow* const w = application != nullptr ? application->smackerWindow : nullptr;
+  if (w != nullptr && w->smack != nullptr) {
+    const Smack* const s = w->smack;
+    if (w != m.shotOf || s != m.smack || int32_t(s->Height) != m.height || int32_t(s->FrameNum) < m.lastFrame) {
+      m.shotOf = w, m.smack = s, m.height = int32_t(s->Height);
+      m.taking = m.escaped = false;
+    }
+    m.lastFrame = int32_t(s->FrameNum);
+    if (!m.taking && s->FrameNum >= 5) {
+      m.taken.push_back({w->frame()->x0, w->frame()->y0, w->width(), w->height()});
+      m.taking = m.shotDue = true, m.shotForced = false;
+      m.shotAt = frame;
+    } else if (m.shotDue) {
+      m.shotAt = frame;
+      m.shotForced = s->FrameNum >= (m.taken.size() == 1 ? 20u : 60u);
+    } else if (m.taking && !m.escaped && frame >= m.shotAt + 3) {
+      winput::key(0x1b, 0, false, true);
+      winput::key(0x1b, 0, false, false);
+      m.escaped = true;
+    }
+  } else if (m.shotOf != nullptr) {
+    shell.escapedSmackerMovie = 0;
+    m.shotOf = nullptr, m.smack = nullptr, m.lastFrame = -1;
+  } else if (m.taken.size() >= m.wantMovies && frame >= m.shotAt + 6) {
+    display.postQuit();
+  } else if (m.wantMovies == 3 && m.taken.size() == 2 && !m.closingAsked && frame >= m.shotAt + 30 && events.mission != nullptr) {
+    shell.escapedSmackerMovie = 0;
+    events.mission->movieId = 3, events.mission->state = 10;
+    m.closingAsked = true;
+  }
+  if (frame > 100000) display.postQuit();
+}
+bool movieFillPeek(DisplayMessage* msg) {
+  const bool got = movieFillPeekNext(msg);
+  if (!got) movieFillLook(++movieFillLooks);
+  return got;
+}
+void movieFillFrame(int) {
+  if (display.peekMessage != movieFillPeek) {
+    movieFillPeekNext = display.peekMessage;
+    display.peekMessage = movieFillPeek;
+  }
+}
+}  // namespace
+
+// MC1-331: at 16:9 (an 854x480 frame) the screen's movies (LOGOS1, the opening, the closing) are blown up to fill
+// the output at their own shape, centered, black in the rest: in each output shot the movie's window, fitted
+// whole, matches the frame's pixels there and the bars are black. At 21:9 the opening fills the height, bars at the
+// sides. With resolution off (the original 640x480) the movie is where the original puts it.
+TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
+  namespace ws = upgrades::widescreen;
+  headless();
+  const std::string game = gameWithCdMovies();
+  const auto run = [&](const std::string& resolution, size_t movies, const char* name) {
+    movieFill = MovieFill{};
+    ws::Settings size;
+    movieFill.write = std::string(MCG_TEST_TMP) + "/" + name;
+    movieFill.wide = resolution != "off";
+    movieFill.wantMovies = movies;
+    if (resolution != "off") ws::parse(resolution, size), movieFill.outW = size.width, movieFill.outH = size.height;
+    movieFillLooks = 0;
+    fs::remove_all(movieFill.write);
+    fs::create_directories(movieFill.write);
+    sdlfe::AppOptions o;
+    o.gameDir = game;
+    o.writeDir = movieFill.write;
+    o.resolution = resolution;
+    o.desktop = resolution == "off" ? "1920x1080" : resolution;
+    o.eachFrame = movieFillFrame;
+    o.frames = 20000;
+    EXPECT(sdlfe::run_app(o) == 0);
+    if (display.peekMessage == movieFillPeek) display.peekMessage = movieFillPeekNext;
+    if (display.present == movieFillPresent) display.present = movieFillPresentNext;
+    EXPECT(movieFill.taken.size() == movies);
+  };
+  // The output's pixels against the frame's in the movie's window, and the bars.
+  const auto check = [](size_t n, int32_t outW, int32_t outH, const MovieFill::Taken& t, const char* what) {
+    SDL_Surface* loaded = SDL_LoadBMP((movieFill.write + "/out" + std::to_string(n) + ".bmp").c_str());
+    const int32_t fw = t.fw, fh = t.fh;
+    EXPECT(loaded != nullptr && fw > 0 && t.pixels.size() == size_t(fw) * size_t(fh) && t.colors.size() == 1024);
+    if (loaded == nullptr || fw <= 0 || t.pixels.size() != size_t(fw) * size_t(fh) || t.colors.size() != 1024) {
+      if (loaded) SDL_DestroySurface(loaded);
+      return;
+    }
+    SDL_Surface* shot = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_XRGB8888);
+    SDL_DestroySurface(loaded);
+    EXPECT(shot != nullptr && shot->w == outW && shot->h == outH);
+    if (shot == nullptr || shot->w != outW || shot->h != outH) {
+      if (shot) SDL_DestroySurface(shot);
+      return;
+    }
+    const auto at = [&](int32_t x, int32_t y) {
+      return reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(shot->pixels) + size_t(y) * shot->pitch)[x] & 0xffffffu;
+    };
+    const auto frame = [&](int32_t x, int32_t y) {
+      const uint8_t* c = &t.colors[size_t(t.pixels[size_t(y) * size_t(fw) + size_t(x)]) * 4];
+      return uint32_t(c[2]) << 16 | uint32_t(c[1]) << 8 | c[0];
+    };
+    const auto near = [](uint32_t a, uint32_t b) {
+      int d = 0;
+      for (int s = 0; s < 24; s += 8) d += std::abs(int(a >> s & 0xff) - int(b >> s & 0xff));
+      return d < 60;
+    };
+    const ws::Fit f = ws::fit(outW, outH, t.w, t.h);
+    int32_t same = 0, tried = 0, lit = 0;
+    for (int32_t my = 2; my < t.h; my += 6)
+      for (int32_t mx = 2; mx < t.w; mx += 6) {
+        float ox = 0, oy = 0;
+        ws::toOutput(f, t.w, t.h, mx, my, &ox, &oy);
+        const uint32_t want = frame(t.x + mx, t.y + my);
+        ++tried;
+        lit += want != 0;
+        same += near(at(int32_t(ox), int32_t(oy)), want);
+      }
+    int32_t bars = 0, barsBlack = 0, lx = outW, ly = outH, hx = -1, hy = -1;
+    for (int32_t y = 0; y < outH; y += 3)
+      for (int32_t x = 0; x < outW; x += 3) {
+        if (x >= f.x - 1 && x <= f.x + f.w && y >= f.y - 1 && y <= f.y + f.h) continue;
+        ++bars;
+        barsBlack += at(x, y) == 0;
+        if (at(x, y) != 0) lx = std::min(lx, x), ly = std::min(ly, y), hx = std::max(hx, x), hy = std::max(hy, y);
+      }
+    std::printf("  %s at %dx%d: the movie %dx%d at %d,%d in the %dx%d frame, out at %d,%d %dx%d; %d of %d pixels in place (%d lit), "
+                "%d of %d bar pixels black (the rest in %d,%d to %d,%d)\n", what, outW, outH, t.w, t.h, t.x, t.y, fw, fh, f.x, f.y, f.w, f.h, same, tried, lit,
+                barsBlack, bars, lx, ly, hx, hy);
+    EXPECT(lit * 10 >= tried && same * 10 >= tried * 9 && barsBlack == bars);
+    SDL_DestroySurface(shot);
+  };
+  run("1920x1080", 3, "movie_fill_16x9");
+  const std::vector<MovieFill::Taken> wide = movieFill.taken;
+  const char* names[] = {"LOGOS1", "the opening", "the closing"};
+  for (size_t i = 0; i < wide.size() && i < 3; ++i) check(i + 1, 1920, 1080, wide[i], names[i]);
+  if (wide.size() >= 2) {
+    const ws::Fit f = ws::fit(1920, 1080, wide[1].w, wide[1].h);
+    EXPECT(wide[1].w == 640 && wide[1].h == 348 && wide[1].x == (854 - 640) / 2 && f.x == 0 && f.w == 1920 && f.y > 0 &&
+           f.y * 2 + f.h == 1080);
+  }
+  run("3440x1440", 2, "movie_fill_21x9");
+  if (movieFill.taken.size() >= 2) {
+    check(2, 3440, 1440, movieFill.taken[1], "the opening");
+    const ws::Fit f = ws::fit(3440, 1440, movieFill.taken[1].w, movieFill.taken[1].h);
+    EXPECT(f.y == 0 && f.h == 1440 && f.x > 0 && f.x * 2 + f.w == 3440);
+  }
+  run("off", 2, "movie_fill_off");
+  if (movieFill.taken.size() >= 2) {
+    const MovieFill::Taken& t = movieFill.taken[1];
+    std::printf("  off: the opening %dx%d at %d,%d\n", t.w, t.h, t.x, t.y);
+    EXPECT(t.x == 0 && t.y == (480 - 348) / 2 && !fs::exists(movieFill.write + "/out2.bmp"));
+  }
+  movieFill = MovieFill{};
+}
