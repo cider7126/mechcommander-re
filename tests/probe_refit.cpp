@@ -3,6 +3,7 @@
 // layout, and DoRefit and the movers' refit functions called directly.
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 #include <cstring>
 #include <new>
@@ -17,6 +18,7 @@
 #include "Object/tbldng.h"
 #include "Object/warrior.h"
 #include "Object/wchunk.h"
+#include "gui/atextbox.h"
 #include "gui/events.h"
 #include "network/multplyr.h"
 #include "abl/ablgame.h"
@@ -182,8 +184,8 @@ TacticalMap* ownMap() {
   if (map->text == nullptr) map->text = makeCountingText(&textCounts);
   useCountingFonts();
   if (MasterComponentList == nullptr) {  // (the salvage strings read their items' components)
-    static std::vector<MasterComponent> components(0x400);
-    MasterComponentList = components.data();
+    static MasterComponent components[0x400];  // (static, not the heap: the systemHeap is compared between the two sides)
+    MasterComponentList = components;
   }
   return map;
 }
@@ -223,16 +225,25 @@ PROBE void probe_rf_activated(int32_t* out) { out[0] = activations, out[1] = act
 
 // TacticalMap::AddSalvage(object) on the probe's map (the list as probe_rf_tmap_set left it).
 namespace {
+uint8_t itemHealth[0x100];  // each inventory slot's health while the salvage strings run (probe_rf_health)
 // A mech made without an inventory gets an empty one while the salvage strings run (they read its sensor's slot).
 struct InventoryScope {
   std::vector<std::pair<Mover*, MoverInventoryItem*>> saved;
+  std::vector<std::pair<MoverInventoryItem*, uint8_t>> healths;
   std::vector<MoverInventoryItem> items = std::vector<MoverInventoryItem>(0x100);
   void give(GameObject* object) {
     if (object == nullptr || object->objectClass != 2) return;
     Mover* const mover = static_cast<Mover*>(object);
-    if (mover->inventory != nullptr) return;
+    if (mover->inventory != nullptr) {  // (its own items' health given the round's, put back after)
+      for (int32_t i = 0; i < mover->numOther + mover->numWeapons + mover->numAmmos; ++i) {
+        healths.emplace_back(&mover->inventory[i], mover->inventory[i].health);
+        mover->inventory[i].health = itemHealth[i];
+      }
+      return;
+    }
     saved.emplace_back(mover, nullptr);
     mover->inventory = items.data();
+    for (int32_t i = 0; i < 0x100; ++i) items[size_t(i)].health = itemHealth[i];
   }
   explicit InventoryScope(GameObject* object) {
     give(object);
@@ -241,9 +252,11 @@ struct InventoryScope {
   }
   ~InventoryScope() {
     for (auto& entry : saved) entry.first->inventory = entry.second;
+    for (auto& entry : healths) entry.first->health = entry.second;
   }
 };
 }  // namespace
+PROBE void probe_rf_health(int32_t slot, int32_t health) { itemHealth[slot & 0xff] = uint8_t(health); }
 PROBE int32_t probe_rf_tmap_add(GameObject* object) {
   TextHeapScope heap;
   InventoryScope inventory(object);
@@ -255,6 +268,54 @@ PROBE int32_t probe_rf_tmap_remove(GameObject* object, int32_t refresh) {
   return ownMap()->RemoveSalvage(object, refresh);
 }
 PROBE int32_t probe_rf_tmap_refreshes() { return textCounts.clears; }
+// AddSalvageString on one object, UpdateSalvage and RefreshSalvage on the probe's map (MC1-412), and what the text window
+// was given: "color,text" a line, the clears, the window's first pixel (+0x4ac).
+PROBE void probe_rf_tmap_string(GameObject* object) {
+  TextHeapScope heap;
+  InventoryScope inventory(object);
+  ownMap()->AddSalvageString(object);
+}
+PROBE void probe_rf_tmap_update() {
+  TextHeapScope heap;
+  InventoryScope inventory(nullptr);
+  ownMap()->UpdateSalvage();
+}
+PROBE void probe_rf_tmap_refresh() {
+  TextHeapScope heap;
+  InventoryScope inventory(nullptr);
+  ownMap()->RefreshSalvage();
+}
+// The name the salvage string prints for a unit (the original's pointer at +0x938 for a mech, +0xc4 a vehicle, +0xec a building,
+// +0x118 a tree): a copy of text, kept.
+PROBE void probe_rf_name(int32_t kind, void* obj, const char* text) {
+  static char kept[64][64];  // (static, not the heap: the systemHeap is compared between the two sides)
+  static size_t next = 0;
+  char* copy = nullptr;
+  if (text != nullptr) {
+    copy = kept[next++ % 64];
+    std::snprintf(copy, 64, "%s", text);
+  }
+  switch (kind) {
+    case MECH: static_cast<BattleMech*>(obj)->ifaceString = copy; break;
+    case VEHICLE: static_cast<GroundVehicle*>(obj)->ifaceName = copy; break;
+    case BUILDING: static_cast<Building*>(obj)->name = copy; break;
+    case TREE: static_cast<TreeBuilding*>(obj)->name = copy; break;
+    default: break;
+  }
+}
+PROBE int32_t probe_rf_tmap_prints(char* buffer, int32_t size) {
+  size_t n = 0;  // (written straight into the caller's buffer: no allocation in the systemHeap the tests compare)
+  for (const auto& line : textCounts.prints) {
+    const int w = std::snprintf(buffer + n, n < size_t(size) ? size_t(size) - n : 0, "%d,%s\n", line.first, line.second.c_str());
+    if (w > 0) n += size_t(w);
+  }
+  return int32_t(n);
+}
+PROBE int32_t probe_rf_tmap_first(int32_t set, int32_t value) {
+  TacticalMap* const map = ownMap();
+  if (set) map->text->firstPixel = value;
+  return map->text->firstPixel;
+}
 // The salvage window's lines since probe_rf_tmap_set in that color, with text (a part's line, not the closing one).
 PROBE int32_t probe_rf_tmap_lines(int32_t color) {
   int32_t n = 0;

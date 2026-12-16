@@ -461,6 +461,28 @@ class Terrains(Fits):
         if not same:
             raise Fail(f'{what}: original {a!r}, port {c!r}')
 
+    def scribble_levels(self, name, rng, on):
+        """Random elevation levels (bits 7..12 of a cell's first word) in every cell, flat runs among them, the same
+        on both sides, then the lookups again: the four-level max and the flat case of newTerrainElevation (MC1-412)."""
+        o, p = self.o, self.probe
+        gm = o.r32(0x00807fd8)
+        cells = s32(o.r32(gm + 4)) * s32(o.r32(gm + 8))
+        base = o.r32(gm)
+        data = bytearray(o.read(base, cells * 8))
+        flat = rng.randrange(0, 64)
+        for i in range(cells):
+            word = struct.unpack_from('<I', data, i * 8)[0] & ~(0x3f << 7)
+            level = flat if rng.random() < 0.4 else rng.randrange(0, 64)
+            struct.pack_into('<I', data, i * 8, word | (level << 7))
+            if rng.random() < 0.3:  # (the overlays 0x25 to 0x28 take newTerrainElevation's four-level path)
+                w1 = struct.unpack_from('<I', data, i * 8 + 4)[0] & ~0x7f
+                struct.pack_into('<I', data, i * 8 + 4, w1 | rng.choice((0x25, 0x26, 0x27, 0x28, 0x24, 0x29)))
+        o.write(base, bytes(data))
+        ctypes.memmove(p.probe_smap_cells(), bytes(data), cells * 8)
+        for pt in on:
+            self.lookups_on_map(name, *pt)
+        self.lookups_anywhere(name, *on[0]) if on else None
+
     def lookups_anywhere(self, name, x, y, z):
         """The lookups that check the map's edges themselves: any point, on the map or off it."""
         o, p = self.o, self.probe
@@ -641,6 +663,7 @@ def run_maps(names, rng, points, tiles, marks, reads, extra=None, made=None, ter
                     b.lookups_anywhere(name, *pt)
                 for pt in on:
                     b.lookups_on_map(name, *pt)
+                b.scribble_levels(name, rng, on)
                 b.tiles(name, rng, tiles)
                 b.seen(name, rng, marks)
                 b.lists(name, rng)

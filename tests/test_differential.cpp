@@ -205,6 +205,7 @@ TEST(diff_mover_frame) { EXPECT(run_script("test_mover_frame.py")); }
 TEST(diff_cmponent) { EXPECT(run_script("test_cmponent.py")); }
 TEST(diff_refit) { EXPECT(run_script("test_refit.py")); }
 TEST(diff_refit_direct) { EXPECT(run_script("test_refit_direct.py")); }
+TEST(diff_salvage_text) { EXPECT(run_script("test_salvage_text.py")); }
 TEST(diff_multiplayer_hits) { EXPECT(run_script("test_multiplayer_hits.py")); }
 TEST(diff_wchunk) { EXPECT(run_script("test_wchunk.py")); }
 TEST(diff_artlry) { EXPECT(run_script("test_artlry.py")); }

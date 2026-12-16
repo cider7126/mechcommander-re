@@ -235,7 +235,7 @@ class Display(Handle):
         have_sensor = {k: r.random() < 0.6 for k in range(UNITS + SHOTS)}
         kinds, parts = {}, {}
         for k in range(UNITS):
-            kinds[k] = r.choice([2, 2, 3, 4, 8, 8, 0x10, 0x14, 9])
+            kinds[k] = r.choice([2, 2, 3, 4, 8, 8, 0x10, 0x14, 9, 1, 0])  # (1 and 0: below the contacts' class test, 0x744594)
             parts[k] = 0x200 + k
         # --- the units
         for k in range(UNITS):
@@ -316,7 +316,7 @@ class Display(Handle):
         everyone = list(range(UNITS + SHOTS))
         for which, (tid, alignment) in enumerate(((1, -1), (0, 1))):
             first = r.randrange(0, 4)
-            count = r.randrange(0, 5)
+            count = r.randrange(-1, 5)  # (-1: the objectives loop's jle, 0x744071)
             sensed = r.sample(everyone, r.randrange(0, 9))
             seen = r.sample(everyone, r.randrange(0, 9))
             sensors = r.sample(everyone, r.randrange(0, 8))

@@ -58,6 +58,17 @@ def main():
     b.call(0x0073b1f0)
     b.probe.probe_ter_reveal_all()
     calls = b.calls
+    # VisibleVerticesPerSide at 5, 10, 50 and 70 (over 20 vertices a block): visibleBlocksPerSide 0 (even, then raised to 1 and
+    # to 3), 1 (odd, raised to 3), 3 (odd, kept) and 4 (even, raised to 5) at 0x73b6ce to 0x73b6e5 (MC1-412).
+    # and VerticesBlockSide 0 (a map of no vertices, 0x73b62d: Terrain::init refuses on both sides).
+    for key, side in (('VisibleVerticesPerSide', 5), ('VisibleVerticesPerSide', 10), ('VisibleVerticesPerSide', 50),
+                      ('VisibleVerticesPerSide', 70), ('VerticesBlockSide', 0)):
+        keys = [(t, i, side if i == key else v) for t, i, v in KEYS]
+        text = fit(('TerrainData', keys), ('TileData', TILES))
+        _, n = run_maps(('Achilles',), rng, points=20, tiles=20, marks=20, reads=40, made={'Achilles': text}, terrains=b)
+        done += n
+    (b.folder / 'data' / 'terrain' / 'Achilles.fit').unlink()
+    calls = b.calls
     # The world's parts refusing: the object blocks' init (0x73bbc7), then the tactical map's (0x73bbf7).
     for kind in ('object_result', 'tactical_result'):
         t = Terrains(**{kind: 7})

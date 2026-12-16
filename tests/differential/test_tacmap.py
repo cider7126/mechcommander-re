@@ -61,9 +61,10 @@ OBJECT_OFFSETS = [0x74c + 4 * i for i in range(4)] + [0x760 + 4 * i for i in ran
                                          0x7a0, 0x7a4, 0x7a8, 0x7ac, 0x7b0, 0x584, 0x588, 0x58c]
 PORT_OFFSETS = [0x55c, 0x560, 0x564, 0x568, 0x56c, 0x570, 0x574, 0x578, 0x57c, 0x580]
 N_OBJECTS, N_PORTS = len(OBJECT_OFFSETS), len(PORT_OFFSETS)
+EDGE_RNG = random.Random(412)  # (its own, so the main sequence's draws stay as they were)
 BUTTONS = 18   # ids 0..17 are aButtons, 0..11 aToolButtons
 SIGNATURES = {
-    'probe_tmap_iface': ([I32, I32], None), 'probe_tmap_answers': ([I32, I32, I32, I32, ctypes.c_float], None),
+    'probe_tmap_stop_clears': ([I32], None), 'probe_tmap_iface': ([I32, I32], None), 'probe_tmap_answers': ([I32, I32, I32, I32, ctypes.c_float], None),
     'probe_tmap_btn': ([I32, I32, I32, I32], None),
     'probe_tmap_art_fast': ([ctypes.c_char_p], I32), 'probe_tmap_artpath': ([ctypes.c_char_p], None),
     'probe_tmap_setid_world': ([I32, I32, I32, I32, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p], None),
@@ -116,7 +117,12 @@ class Tac(Terrains):
         o.stub_import(self.child_vt + 0x54, lambda o_: self.note(0x54, o.r32(o.arg(0)), o.read(o.arg(0) + 0xe, 1)[0]), 4)
         o.stub_import(self.child_vt + 0xfc, lambda o_: self.note(0xfc, s32(o.arg(0))), 4)
         # The movie's: stop (+0x134) and delete (+0).
-        o.stub_import(self.movie_vt + 0x134, lambda o_: self.log.append((0x134, 98, 0, 0)) or 0, 0)
+        def stop(o_):
+            self.log.append((0x134, 98, 0, 0))
+            if self.stop_clears:
+                o.u32(self.radio + 0x98, 0)
+            return 0
+        o.stub_import(self.movie_vt + 0x134, stop, 0)
         o.stub_import(self.movie_vt + 0x0, lambda o_: self.log.append((0, 98, 0, 0)) or 0, 4)
         o.stub_import(self.map_vt + 0x38, lambda o_: self.map_script['gx'], 0)
         o.stub_import(self.map_vt + 0x3c, lambda o_: self.map_script['gy'], 0)
@@ -244,6 +250,9 @@ class Tac(Terrains):
         self.eye = [f32(rng.uniform(-reach, reach)), f32(rng.uniform(-reach, reach)), f32(rng.uniform(0, 800))]
         self.with_sound = int(rng.random() < 0.9)
         self.movie_bits = rng.choice((0, 1, 3, 3))  # (the video window's movie without the radio's is a null read)
+        if getattr(self, 'star_alone', False) and EDGE_RNG.random() < 0.4:
+            self.movie_bits = 2  # (a star without the radio's movie: only the switches' releaseVideoStar reads it so safely)
+        self.stop_clears = EDGE_RNG.random() < 0.25  # (the movie's stop leaves the radio's movie word 0: the tests after it)
         self.strings_on = fresh_strings
         self.scripts = {}
         # The original's map.
@@ -314,6 +323,7 @@ class Tac(Terrains):
         p.probe_tmap_setup(vals, (I32 * N_OBJECTS)(*present), (I32 * N_PORTS)(*ports), f['step'], f['edge'], eye,
                            self.with_sound, self.movie_bits)
         p.probe_tmap_strings(int(fresh_strings))
+        p.probe_tmap_stop_clears(int(self.stop_clears))
         p.probe_tmap_clear_timers()
         self.answer(0, 0, 0, 0x1234, 0.0)
 

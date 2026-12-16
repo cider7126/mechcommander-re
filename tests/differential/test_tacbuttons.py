@@ -34,6 +34,7 @@ CALLING_TEXT, THIS_INSTANCE = 0x0080a378, 0x007aaedc
 SET_DISPLAY_TYPE, PT_IN_RECT, SPRINTF = 0x00744e10, 0x0077a2ac, 0x0075f973  # (__imp__PtInRect@12)
 GRAB, RELEASE, SET_CURSOR, C_LOAD_STRING, CALL_STRIKE, TOGGLE_ZOOM = 0x00614910, 0x006149e0, 0x00615690, 0x0075aa30, \
     0x006d2990, 0x006ad930
+INVERSE_PROJECT = 0x006ae7d0
 HOLDER_VTABLE = 0x0077b0a8  # (any: the stubs below are copied over a vtable of failing slots)
 
 # The functions: (fn id in the probe, original address).
@@ -46,7 +47,7 @@ SIGNATURES = {
     'probe_tmap_buttons_setup': ([I8P], I32), 'probe_tmap_buttons_release': ([], None),
     'probe_tmap_string': ([ctypes.c_char_p], None),
     'probe_tmap_buttons_world': ([I32, I32, I32, ctypes.POINTER(I32), ctypes.POINTER(I32), I8P], None),
-    'probe_tmap_showing': ([I32, I32], None), 'probe_tmap_app': ([I32, I32, I32], None),
+    'probe_tmap_camera': ([I32], None), 'probe_tmap_showing': ([I32, I32], None), 'probe_tmap_app': ([I32, I32, I32], None),
     'probe_tmap_app_current': ([I32], None), 'probe_tmap_app_out': ([ctypes.POINTER(I32)], None),
     'probe_tmap_art_set': ([I32, I32, I32, I32, ctypes.c_char_p], None),
     'probe_tmap_art_out': ([I32, ctypes.POINTER(I32)], None), 'probe_tmap_pal_text': ([I32, I32, ctypes.c_char_p], None),
@@ -87,7 +88,15 @@ class TacB(Tac):
         o.stub_import(self.pane_vt + 0x48, lambda o_: self.log.append(
             (0x48, self.ids[o_.ecx], s32(o_.arg(0)), s32(o_.arg(1)))) or self.pane_words[self.pane_index(o_.ecx)][2], 8)
         o.stub_import(self.pane_vt + 0x54, lambda o_: self.note(0x54, o.r32(o.arg(0)), o.read(o.arg(0) + 0xe, 1)[0]), 4)
-        o.stub_import(self.pane_vt + 0x100, lambda o_: self.note(0x100) and 0, 0)
+        o.stub_import(self.pane_vt + 0x100, lambda o_: self.note(0x100) or (self.camera_block if self.camera_on else 0), 0)
+        self.camera_on, self.camera_block = False, o.alloc(0x40)
+
+        def inverse(o_):  # (Camera::inverseProject: the screen point logged, a point of its own answered)
+            x, y = struct.unpack('<2f', o.read(o_.arg(0), 8))
+            self.log.append((0x101, 0, struct.unpack('<i', struct.pack('<f', x))[0], struct.unpack('<i', struct.pack('<f', y))[0]))
+            o.write(o_.arg(1), struct.pack('<3f', f32(x * 2.0 + 1.0), f32(y * 2.0 - 3.0), 7.0))
+            return 1
+        o.stub_function(INVERSE_PROJECT, inverse, 8)
         self.panes = [o.alloc(0x40) for _ in range(3)]
         for pane in self.panes:
             o.u32(pane, self.pane_vt)
@@ -268,7 +277,7 @@ def present_ids(t, ids):
     return all(t.present[i] for i in ids)
 
 
-def world(t, rng, pals=True):
+def world(t, rng, pals=True, bias=None):
     """The random world around a call, on both sides."""
     o, p = t.o, t.probe
     t.register()
@@ -331,8 +340,12 @@ def world(t, rng, pals=True):
     for k, v in enumerate(strikes):
         o.u32(t.commander + 0x8c + 4 * k, v & 0xffffffff)
     # The screen's answer and the holder's panes.
-    pool = [-1] + [i for i in objects] + [100, 101, 102, 96]
+    pool = [-1] * 3 + [i for i in objects] + [100, 101, 102, 96] + ([bias] * 8 if bias is not None else [])
     screen, active, inactive = rng.choice(pool), rng.choice([-1, 100, 101, 102]), rng.choice([-1, 100, 101, 102])
+    if bias is not None and active >= 0 and rng.random() < 0.4:  # (the cursor over the active pane: the strike by the camera)
+        screen = active
+    t.camera_on = rng.random() < 0.6
+    p.probe_tmap_camera(1 if t.camera_on else 0)
     t.screen_answer = t.address(screen) if screen >= 0 else 0
     t.active = t.address(active) if active >= 0 else 0
     t.inactive = t.address(inactive) if inactive >= 0 else 0
@@ -366,7 +379,10 @@ def run(t, rng, fn):
     where = f'{fn} (zoom {f["zoom"]} f7c4 {f["f7c4"]} hidden {f["hidden"]})'
     # (the same conditions as test_tacmap's hide round: the real HideMe runs on both sides)
     hide_ok = t.with_sound and t.present[20]
-    w = world(t, rng)
+    bias = None
+    if fn == 'artevent':
+        bias = rng.choice([i for i in range(4) if t.present[i]] or [None])
+    w = world(t, rng, bias=bias)
     ex = rng.choice  # (short)
     if fn == 'togglepal':
         if not (present_ids(t, (24, 25)) and pal_ok and t.with_sound):
@@ -454,7 +470,7 @@ def run(t, rng, fn):
         t.seen[fn] = t.seen.get(fn, 0) + 1
         return
     elif fn == 'artevent':
-        ident = rng.choice([i for i in range(4) if t.present[i]] or [None])
+        ident = bias
         if ident is None or not t.with_sound:
             return
         a = t.address(ident)
@@ -471,9 +487,14 @@ def run(t, rng, fn):
         o.write(a + 0x4cc, name + bytes(0x34 - len(name)))
         p.probe_tmap_art_set(ident, kind, disabled, grabbed, name)
         type_ = rng.choice((1, 4, 4, 4, 4, 4, 8, 8, 7, 0x13, 0))
+        if disabled != 0:
+            type_ = rng.choice((1, 1, 4, 8))
+        if rng.random() < 0.4:  # (the button grabbed, as a disabled one lets go of)
+            o.u32(t.app + 0xaa0, a)
+            p.probe_tmap_app(ident, s32(o.r32(t.app + 0xae0)), 0)
         if disabled == 0 and grabbed == -1 and rng.random() < 0.7:
             type_ = 4
-        key = rng.choice((8, 0x1b, 0x1b, 65))
+        key = rng.choice((8, 0x1b, 65))
         if w['screen'] == 96 and type_ != 4:
             return  # (the mech bar's own handleEvent would run on the port's side)
         if type_ == 4 and grabbed != 0 and w['active'] < 0:
@@ -552,7 +573,7 @@ FUNCS = ('togglepal', 'blinker', 'modes', 'palenter', 'artenter', 'artdraw', 'ar
 
 
 def main():
-    steps = int(sys.argv[1]) if len(sys.argv) > 1 else 1200
+    steps = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
     rng = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 206)
     t = None
     try:
@@ -566,6 +587,7 @@ def main():
             run_ctor(t)
             for k in range(steps // 2):
                 fn = FUNCS[k % len(FUNCS)]
+                t.star_alone = fn == 'switch'
                 t.make(rng, False)
                 run(t, rng, fn)
             t.restore()

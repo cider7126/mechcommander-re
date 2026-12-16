@@ -50,6 +50,7 @@
 
 namespace {
 std::vector<int32_t> tmLog;  // records of four: code, id, a, b
+bool tmStopClears = false;  // the movie's stop leaves the radio's movie word 0 (MC1-412)
 void record(int32_t code, int32_t id, int32_t a = 0, int32_t b = 0) {
   tmLog.insert(tmLog.end(), {code, id, a, b});
 }
@@ -396,7 +397,10 @@ PROBE void probe_tmap_setup(const int32_t* v, const int32_t* present, const int3
   tacticalMapHooks = TacticalMapHooks{};
   tacticalMapHooks.draw = [](TacticalMap*) { record(0x40, 99); };
   tacticalMapHooks.sound = [](uint32_t sample) { tmSamples.push_back(int32_t(sample)); };
-  soundGame.stopMessageMovie = [](void*) { record(0x134, 98); };
+  soundGame.stopMessageMovie = [](void*) {
+    record(0x134, 98);
+    if (tmStopClears) tmRadio.movie = nullptr;
+  };
   soundGame.deleteMessageMovie = [](void*) { record(0, 98); };
   events.turn = v[18];
   events.MPlayer = v[19] ? tmInterface : nullptr;
@@ -856,12 +860,15 @@ PROBE int32_t probe_tmap_ctor(int32_t* out) {
   return n;
 }
 
+PROBE void probe_tmap_stop_clears(int32_t on) { tmStopClears = on != 0; }
 PROBE void probe_tmap_arm(int32_t index, int32_t armed) {
   if (tmMap->artilleryButtons[index]) tmMap->artilleryButtons[index]->armed = armed;
 }
 
 // ---- MC1-206: the palette, artillery buttons and tab strip
 namespace {
+bool tmCameraOn = false;
+alignas(16) uint8_t tmCameraStorage[16];
 // An object the test puts under the cursor, in the main holder's panes or the screen: its virtuals log (ids 100..102).
 struct TmPane : aObject {
   int32_t id = 0, gx = 0, gy = 0, inside = 0;
@@ -874,7 +881,7 @@ struct TmPane : aObject {
   }
   Camera* GetCamera() override {
     record(0x100, id);
-    return nullptr;
+    return tmCameraOn ? reinterpret_cast<Camera*>(tmCameraStorage) : nullptr;  // (never read: inverseProject is hooked)
   }
 };
 struct TmHolder : aMainWindow {
@@ -1091,4 +1098,19 @@ PROBE void probe_tmap_btn_call(int32_t fn, int32_t id, int32_t type, int32_t key
 PROBE int32_t probe_tmap_pushed(int32_t id) { return static_cast<aToolButton*>(byId(id))->pushed; }
 PROBE void probe_tmap_maprect(int32_t l, int32_t t, int32_t r, int32_t b) { tmMap->mapRect = GuiRect{l, t, r, b}; }
 PROBE void probe_tmap_holder(int32_t on) { mainHolder = on ? tmHolder : nullptr; }
+// The panes' camera (a block nothing reads): on, Camera::inverseProject is stood in for, logging the screen point and
+// answering a point of its own (x * 2 + 1, y * 2 - 3, 7); MC1-412.
+PROBE void probe_tmap_camera(int32_t on) {
+  tmCameraOn = on != 0;
+  cameraHooks.inverseProject = on ? +[](Camera*, vector_2d& screen, vector_3d& world) -> uint32_t {
+    int32_t a, b;
+    std::memcpy(&a, &screen.x, 4);
+    std::memcpy(&b, &screen.y, 4);
+    record(0x101, 0, a, b);
+    world.x = screen.x * 2.0f + 1.0f;
+    world.y = screen.y * 2.0f - 3.0f;
+    world.z = 7.0f;
+    return 1;
+  } : nullptr;
+}
 PROBE void probe_tmap_type(int32_t v) { tmMap->field7c4 = v; }

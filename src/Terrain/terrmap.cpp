@@ -890,7 +890,7 @@ void releaseVideoStar(VideoWindow* const window) {
   RadioData* const message = soundSystem->currentMessage;  // +0x264
   if (message != nullptr && message->movie != nullptr) {   // FIX (A): no current message
     if (soundGame.stopMessageMovie) soundGame.stopMessageMovie(message->movie);  // vtable +0x134
-    if (soundGame.deleteMessageMovie) soundGame.deleteMessageMovie(message->movie);  // delete, vtable +0
+    if (message->movie != nullptr && soundGame.deleteMessageMovie) soundGame.deleteMessageMovie(message->movie);  // delete, vtable +0; 0x73fcc0
     message->movie = nullptr;
     message->smack = nullptr;
   }
