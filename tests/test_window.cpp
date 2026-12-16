@@ -4676,3 +4676,66 @@ TEST(mcg_mission_turrets_can_fire) {
   std::printf("  %zu turrets made, %d with +0xf0 the heap's fill\n", turretWords.size(), ready);
   EXPECT(!turretWords.empty() && ready == int32_t(turretWords.size()));
 }
+
+// MC1-425: a campaign started from the main menu at 1920x1080, to its first mission. From the click until the briefing
+// first draws (the campaign's load, then the palette fade, 0x00614f90) the frame still holds the 640 menu at its left:
+// shown as the menu, centered with its painted sides. The briefing, once drawn, wide; the mission's load (scninit's
+// noise and bar across the whole frame) and the mission, whole. No frame is shown as another (docs/widescreen.md).
+namespace {
+struct FadeFrame {
+  int32_t left, right;
+  bool panel, menu, whole;
+};
+std::vector<FadeFrame> fadeFrames;
+void (*fadePresentNext)(const uint8_t*, int32_t, int32_t, const uint8_t*) = nullptr;
+void fadePresent(const uint8_t* pixels, int32_t w, int32_t h, const uint8_t* colors) {
+  int32_t left = w, right = -1;
+  for (int32_t y = 0; y < h; y += 4)
+    for (int32_t x = 0; x < w; ++x) {
+      const uint8_t* c = &colors[size_t(pixels[size_t(y) * size_t(w) + size_t(x)]) * 4];
+      if ((c[0] | c[1] | c[2]) != 0) left = std::min(left, x), right = std::max(right, x);
+    }
+  fadeFrames.push_back({left, right, upgrades::widescreen::panelScreenUp(), upgrades::widescreen::menuScreenUp(),
+                        upgrades::widescreen::wholeFrameShown()});
+  fadePresentNext(pixels, w, h, colors);
+}
+void fadeHook(int) {
+  if (display.present != fadePresent) fadePresentNext = display.present, display.present = fadePresent;
+}
+}  // namespace
+
+TEST(mcg_widescreen_campaign_fade_keeps_the_sides) {
+  headless();
+  const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_widescreen_campaign_fade";
+  fs::remove_all(write);
+  fs::create_directories(write);
+  { std::ofstream(write / "fade.txt") << "700 click 480 160\n1200 drag 90 375 260 60\n1400 click 799 337\n"; }
+  fadeFrames.clear();
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = write.string();
+  o.script = (write / "fade.txt").string();
+  o.resolution = "1920x1080";
+  o.desktop = "1920x1080";
+  o.fullColor = "off";
+  o.frames = 2000;
+  o.eachFrame = fadeHook;
+  EXPECT(sdlfe::run_app(o) == 0);
+  if (display.present == fadePresent) display.present = fadePresentNext;
+  int32_t menu = 0, fading = 0, panel = 0, whole = 0, wrong = 0;
+  for (const FadeFrame& f : fadeFrames) {
+    if (f.right < 0) continue;  // black
+    if (f.right < 640) {        // the menu, as drawn or fading
+      ++menu;
+      fading += f.left > 0;
+      wrong += f.whole || f.panel || !f.menu;
+    } else {  // the briefing, the mission's load, the mission
+      panel += f.panel && !f.whole;
+      whole += f.whole;
+      wrong += !f.panel && !f.whole;
+    }
+  }
+  std::printf("  %zu frames: %d of the menu (%d fading), %d the wide briefing, %d whole, %d shown as another\n", fadeFrames.size(),
+              menu, fading, panel, whole, wrong);
+  EXPECT(menu > 0 && fading > 0 && panel > 0 && whole > 0 && wrong == 0);
+}

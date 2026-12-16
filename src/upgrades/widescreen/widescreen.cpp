@@ -161,6 +161,15 @@ bool (*&menuScreenView())() {
 
 bool menuScreenUp() { return enabled() && menuScreenView() != nullptr && menuScreenView()(); }
 
+void (*&screenDrawnView())(bool loading) {
+  static void (*view)(bool) = nullptr;
+  return view;
+}
+
+void screenDrawn(bool loading) {
+  if (screenDrawnView() != nullptr) screenDrawnView()(loading);
+}
+
 // tools/widescreen_screens.py recipe_mirror: the title rows (0 to 95, the logo runs edge to edge) take the edge column's color,
 // the rows below are blurred (sigma 5), both darkened from 30% at the window's edge to 45% at the seam, the copyright rows (444 on) black.
 void menuSide(const uint32_t* frame, int32_t stride, std::vector<uint32_t>& out) {

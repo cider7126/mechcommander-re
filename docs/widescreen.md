@@ -215,6 +215,19 @@ screens' clicks land and the cursor can't leave them. Each present clears the wi
 is remade at a new size, so a switch leaves no stale border; the start noise covers the whole frame as a mission
 begins. The mission results screen shows centered over the mission behind it, as the original's at 640x480.
 
+The screen a view asks about is the one the GUI last drew into the frame (MC1-425), not the current one. A screen
+change makes the new screen current at once, but the frame keeps the old picture until `UpdateDisplay` (0x0061e2e0)
+next draws the screens: through the campaign's load and the palette fade (`fadeDownCurrentPalette` 0x00614f90, which
+presents the old frame as it darkens). Starting a campaign from the main menu showed that stretch with the briefing's
+layout: the whole 854 columns, so the fading menu sat at the left with no sides. `UpdateDisplay` now notes the screen
+after the screens' display (`upgrades::widescreen::screenDrawn`), and the menu and panel views follow that one, so
+the fade keeps the menu centered with its sides and the briefing turns wide when it first draws. What it notes is the
+screen's kind (menu or panel) and whether the draw was a scenario's load: launching a mission, the load's noise and
+connecting bar fill the whole frame while the mission is still state 3, so about 65 frames showed only the middle 640
+columns. A load's draw is now shown whole, as the mission after it. The mission view (state 7 with a scenario) is
+still asked live; the results screen over it stays centered, as above. Loading a mission from the main menu's Load
+screen keeps the menu centered until the briefing draws, with no change needed.
+
 The screen's movies (MC1-331). `aSystem::startSmackerMovie` (0x00614390) centers a full-screen movie's window on
 the application's width: in the 854 x 480 frame OPENING (640 x 348) sits at x 107 to 746. Before MC1-331 the window
 then showed the frame's top-left 640 x 480, so the movie's right 107 columns were cut, and what remained sat right

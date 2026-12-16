@@ -392,26 +392,43 @@ bool peekPastMovies(DisplayMessage* m) {
 }
 
 // UPGRADE (widescreen): docs/widescreen.md
-bool widePanelScreen() {
-  const aObject* screen = logFields.currentScreen;
+bool panelScreen(const aObject* screen) {
   return screen != nullptr && (screen == static_cast<const aObject*>(logFields.briefingScreen) ||
                                screen == static_cast<const aObject*>(logFields.purchaseScreen) ||
                                screen == static_cast<const aObject*>(logFields.labScreen) || screen == logFields.sessionScreen);
 }
 
 // UPGRADE (widescreen): docs/widescreen-screens.md (MC1-339): the nine menu screens (main menu, preferences, load, save, the
-// multiplayer and network menus, the ready room), no movie over them.
-bool menuPaintingScreen() {
-  const aObject* screen = logFields.currentScreen;
-  if (screen == nullptr || application == nullptr || application->smackerMovie != nullptr || application->smackerWindow != nullptr) return false;
+// multiplayer and network menus, the ready room).
+bool menuScreen(const aObject* screen) {
+  if (screen == nullptr) return false;
   for (const aObject* menu : {logFields.mainScreen, logFields.splashA, logFields.splashB, logFields.fileScreenA, logFields.fileScreenB,
                               logFields.fileScreenC, logFields.screen4bc, logFields.screen4c4, logFields.screen4d0})
     if (screen == menu) return true;
   return false;
 }
 
+// UPGRADE (widescreen): docs/widescreen.md (MC1-425): what UpdateDisplay last drew (its screen's kind, or a scenario's load);
+// until it has drawn, the current screen.
+struct DrawnScreen {
+  bool once = false, panel = false, menu = false, loading = false;
+};
+DrawnScreen drawn;
+void noteScreenDrawn(bool loading) {
+  drawn = {true, panelScreen(logFields.currentScreen), menuScreen(logFields.currentScreen), loading};
+}
+
+bool widePanelScreen() { return drawn.once ? drawn.panel : panelScreen(logFields.currentScreen); }
+
+bool menuPaintingScreen() {
+  if (application == nullptr || application->smackerMovie != nullptr || application->smackerWindow != nullptr) return false;
+  return drawn.once ? drawn.menu : menuScreen(logFields.currentScreen);
+}
+
 // UPGRADE (widescreen): docs/widescreen.md
-bool wideMissionView() { return events.mission == nullptr || (events.mission->state == 7 && events.scenario != nullptr); }
+bool wideMissionView() {
+  return events.mission == nullptr || (events.mission->state == 7 && events.scenario != nullptr) || drawn.loading;  // MC1-425: a load's noise
+}
 
 // UPGRADE (widescreen): docs/widescreen.md
 bool wideMovieView(upgrades::widescreen::Shown* movie) {
@@ -626,6 +643,8 @@ int run_app(const AppOptions& options) {
       upgrades::widescreen::wholeFrameView() = wideMissionView;
       upgrades::widescreen::panelScreenView() = widePanelScreen;
       upgrades::widescreen::menuScreenView() = menuPaintingScreen;
+      upgrades::widescreen::screenDrawnView() = noteScreenDrawn;
+      drawn = {};
       upgrades::widescreen::movieView() = wideMovieView;
       terrainHooks.sizes = wideTerrainSizes;  // UPGRADE (widescreen): docs/widescreen-missions.md
       terrainHooks.anySizeWindow = upgrades::widescreen::settings().rows > 480;
@@ -682,6 +701,7 @@ int run_app(const AppOptions& options) {
   upgrades::widescreen::wholeFrameView() = nullptr;
   upgrades::widescreen::panelScreenView() = nullptr;
   upgrades::widescreen::menuScreenView() = nullptr;
+  upgrades::widescreen::screenDrawnView() = nullptr;
   chatHooks.lineShown = nullptr;
   logGenHooks.chatLineShown = nullptr;
   upgrades::widescreen::movieView() = nullptr;

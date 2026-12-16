@@ -157,6 +157,7 @@ int32_t UpdateDisplay(int32_t screenShot, int32_t noise, int32_t noiseOdds, int3
     if (gameHooks.logisticsUp && gameHooks.logisticsUp() && events.screenWindow->frame()->window->buffer)
       VFX_pane_wipe(events.screenWindow->frame(), 0);
     for (int32_t i = 0; i < events.screenWindow->numberOfChildren(); ++i) events.screenWindow->child(i)->display();
+    upgrades::widescreen::screenDrawn(noise != 0 || connecting != 0);  // UPGRADE (widescreen): docs/widescreen.md
   } else {
     // FIX (A): docs/fixes.md (UpdateDisplay).
     aLockScreen();

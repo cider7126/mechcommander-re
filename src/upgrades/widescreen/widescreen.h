@@ -46,6 +46,11 @@ bool widenPanel(const std::string& file, const uint8_t* source, int32_t w, int32
 constexpr int32_t kMenuSide = 107;
 bool (*&menuScreenView())();
 bool menuScreenUp();
+// MC1-425: the screen the GUI last drew into the frame (UpdateDisplay), which the views ask about: between a screen
+// change and the new screen's first draw (a load, the palette fade) the frame still holds the old one.
+// `loading`: the draw was a scenario's load (UpdateDisplay's noise or connecting bar, scninit), across the whole frame.
+void (*&screenDrawnView())(bool loading);
+void screenDrawn(bool loading);
 // `frame` is the 640x480 screen as 0x00RRGGBB pixels `stride` apart; `out` becomes kMenuSide x 480: its last column sits beside the
 // frame's first column (the left side; the right side is it flipped).
 void menuSide(const uint32_t* frame, int32_t stride, std::vector<uint32_t>& out);
