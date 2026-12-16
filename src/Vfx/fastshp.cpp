@@ -41,16 +41,16 @@ int32_t fastShapeDraw(PANE* pane, void* shapeTable, int32_t shapeNumber, int32_t
   const Canvas canvas(w);
   auto literal = [&](int64_t at, uint8_t src) {
     if (!table) {
-      canvas.put(at, alpha ? AlphaTable[uint32_t(src) << 8 | canvas.get(at)] : src);
+      canvas.put(at, alpha ? canvas.blend(at, src) : src);
       return;
     }
     const uint8_t v = table[src];
-    if (v != 0xff) canvas.put(at, alpha ? AlphaTable[uint32_t(v) << 8 | canvas.get(at)] : v);
+    if (v != 0xff) canvas.put(at, alpha ? canvas.blend(at, v) : v);
   };
   auto run = [&](int64_t at, int32_t n, uint8_t color) {
     const uint8_t v = table ? table[color] : color;
     if (v == 0xff) return;
-    for (int32_t k = 0; k < n; ++k) canvas.put(at + k, alpha ? AlphaTable[uint32_t(v) << 8 | canvas.get(at + k)] : v);
+    for (int32_t k = 0; k < n; ++k) canvas.put(at + k, alpha ? canvas.blend(at + k, v) : v);
   };
   int64_t rowStart = off32(uint32_t(top) * uint32_t(stride));
   TPtr entry = shape + 0xc + 2 * int64_t(firstRow);
@@ -76,7 +76,7 @@ int32_t fastShapeDraw(PANE* pane, void* shapeTable, int32_t shapeNumber, int32_t
               for (int32_t k = 0; k < (vis & 0xff); ++k) {
                 const uint8_t v = table[src[k]];
                 const int64_t at = rowStart + cx0 + 1 + k;
-                canvas.put(at, alpha ? AlphaTable[uint32_t(v) << 8 | canvas.get(at)] : v);
+                canvas.put(at, alpha ? canvas.blend(at, v) : v);
               }
             } else {
               for (int32_t k = 0; k < vis; ++k) literal(rowStart + cx0 + k, src[k]);

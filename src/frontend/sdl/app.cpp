@@ -28,6 +28,7 @@
 #include "fixes/fixes.h"
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
+#include "upgrades/fullcolor/fullcolor.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/debugstart.h"
 #include "Engine/Writegif.h"
@@ -478,6 +479,7 @@ int run_app(const AppOptions& options) {
   upgrades::cursor::hardware() = upgrades::cursor::defaultFor(
       !options.videoDriver.empty() ? options.videoDriver.c_str() : SDL_GetHint(SDL_HINT_VIDEO_DRIVER));
   upgrades::filter::kind() = upgrades::filter::Kind::none;  // UPGRADE (pixel filter): docs/pixel-filter.md
+  upgrades::fullcolor::on = false;  // UPGRADE (full color): docs/full-color.md
   if (!writeDir.empty() && !mcfix::readSettings((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be read");
   if (options.original) mcfix::options().bugFixes = false;
@@ -485,6 +487,12 @@ int run_app(const AppOptions& options) {
   if (!options.pixelFilter.empty() && upgrades::filter::parse(options.pixelFilter, &upgrades::filter::kind()) &&
       !writeDir.empty() && !upgrades::filter::save((std::filesystem::path(writeDir) / "mcg.cfg").string(), upgrades::filter::kind()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
+  // UPGRADE (full color): docs/full-color.md
+  if (options.fullColor == "on" || options.fullColor == "off") {
+    upgrades::fullcolor::on = options.fullColor == "on";
+    if (!writeDir.empty() && !upgrades::fullcolor::save((std::filesystem::path(writeDir) / "mcg.cfg").string(), upgrades::fullcolor::on))
+      SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
+  }
   // UPGRADE (widescreen): docs/widescreen.md
   if (!options.resolution.empty() && upgrades::widescreen::parse(options.resolution, upgrades::widescreen::settings()) &&
       !writeDir.empty() && !upgrades::widescreen::save((std::filesystem::path(writeDir) / "mcg.cfg").string()))

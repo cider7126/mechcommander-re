@@ -32,7 +32,7 @@ struct Pixel {
   const Canvas& canvas;
   uint8_t of(uint8_t color, int64_t pos) const {
     if (!alpha) return mode == Mode::Translate ? lookaside[color] : color;
-    const uint8_t blended = AlphaTable[(uint32_t(color) << 8) | canvas.get(pos)];
+    const uint8_t blended = canvas.blend(pos, color);
     return mode == Mode::Translate ? lookaside[blended] : blended;
   }
 };

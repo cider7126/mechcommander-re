@@ -228,7 +228,7 @@ void CopySprite(PANE* pane, void* source, int32_t x, int32_t y, int32_t width, i
   const Canvas canvas(w);
   int64_t to = off32(uint32_t(stride) * uint32_t(y) + uint32_t(x));
   auto blend = [&](int64_t at, int64_t s) {
-    canvas.put(at, AlphaTable[(uint32_t(src[s]) << 8) | canvas.get(at)]);
+    canvas.put(at, canvas.blend(at, src[s]));
   };
   if (fullSize) {
     int64_t s = flip ? from + sourceWidth - 1 : from;

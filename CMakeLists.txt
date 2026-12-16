@@ -303,6 +303,7 @@ add_library(mcgcore STATIC
   src/upgrades/widescreen/widescreen.cpp
   src/upgrades/cursor/cursor.cpp
   src/upgrades/filter/filter.cpp
+  src/upgrades/fullcolor/fullcolor.cpp
 )
 target_include_directories(mcgcore PUBLIC src)
 target_compile_definitions(mcgcore PRIVATE MCG_VERSION="${MCG_VERSION}" MCG_BUILD_NUMBER=${MCG_BUILD_NUMBER})

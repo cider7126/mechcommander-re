@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <cstring>
 
+#include "Vfx/sprites.h"
 #include "Vfx/vfx.h"
+#include "upgrades/fullcolor/fullcolor.h"
 
 namespace sprites {
 
@@ -19,6 +21,14 @@ struct Canvas {
     if (inside(p)) buffer[p] = v;
   }
   uint8_t get(int64_t p) const { return inside(p) ? buffer[p] : 0; }
+  // AlphaTable's blend of row `row` over the pixel at p (what the original's lookup gives); UPGRADE (full color):
+  // docs/full-color.md keeps the exact color beside it when the setting is on.
+  uint8_t blend(int64_t p, uint32_t row) const {
+    const uint8_t dest = get(p);
+    const uint8_t out = AlphaTable[row << 8 | dest];
+    if (upgrades::fullcolor::on && inside(p)) upgrades::fullcolor::record(buffer, p, row, dest, out);
+    return out;
+  }
 };
 
 inline uint32_t u32at(const uint8_t* p) {

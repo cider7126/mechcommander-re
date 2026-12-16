@@ -35,6 +35,8 @@ void usage() {
       "                         write folder)\n"
       "  --pixel-filter NAME    smooth the game's pixels when enlarging (an upgrade): none (the original look), scale2x,\n"
       "                         scale3x or scale4x; saved in the settings file (mcg.cfg in the write folder)\n"
+      "  --full-color on|off    blend explosions, smoke, glows, shadows and status bars in full color (an upgrade, off\n"
+      "                         by default); saved in the settings file (mcg.cfg in the write folder)\n"
       "  --output-size WxH      draw the picture on a surface that size, not a window, for shots (debug)\n"
       "  --host                 host network games on the default port\n"
       "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
@@ -187,6 +189,14 @@ int main(int argc, char** argv) {
         return 2;
       }
       options.pixelFilter = argv[++i];
+      continue;
+    }
+    if (std::strcmp(a, "--full-color") == 0) {  // UPGRADE (full color): docs/full-color.md
+      if (i + 1 >= argc || (std::strcmp(argv[i + 1], "on") != 0 && std::strcmp(argv[i + 1], "off") != 0)) {
+        std::fprintf(stderr, "mcg: --full-color takes on or off (mcg --help)\n");
+        return 2;
+      }
+      options.fullColor = argv[++i];
       continue;
     }
     if (std::strcmp(a, "--frame-rows") == 0) {

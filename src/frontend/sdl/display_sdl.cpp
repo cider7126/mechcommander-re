@@ -28,6 +28,7 @@
 #include "gui/mouse.h"
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
+#include "upgrades/fullcolor/fullcolor.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "frontend/sdl/window_icon.h"
 
@@ -434,6 +435,11 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   }
   const size_t n = size_t(width) * size_t(height);
   for (size_t i = 0; i < n; ++i) argb[i] = lut[pixels[i]];
+  if (upgrades::fullcolor::on) {  // UPGRADE (full color): docs/full-color.md
+    upgrades::fullcolor::bind(pixels, int64_t(n));
+    upgrades::fullcolor::apply(pixels, int64_t(n), colors, argb.data());
+    upgrades::fullcolor::setPalette(colors);
+  }
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
   filterFrame(width, height);  // UPGRADE (pixel filter): docs/pixel-filter.md
   syncHardwareCursor(colors);  // UPGRADE (hardware cursor): docs/hardware-cursor.md

@@ -5,6 +5,7 @@
 #include "Lib/aError.h"
 #include "Vfx/sprites.h"
 #include "crt/ftol.h"
+#include "upgrades/fullcolor/fullcolor.h"
 
 // MCX.EXE 2.99.7.2601 @ 0x007f09d0 ?AlphaTable@@3PADA (AlphaTable)
 uint8_t AlphaTable[ALPHA_COLORS * 256];
@@ -54,6 +55,9 @@ void InitAlphaLookup(VFX_RGB* palette) {
   file->close();
   delete file;
 
+  upgrades::fullcolor::clearRows();  // UPGRADE (full color): docs/full-color.md
+  for (int32_t i = 1; i < ALPHA_COLORS; ++i)
+    if (SpecialColor[i]) upgrades::fullcolor::setRow(i, entries[i].r, entries[i].g, entries[i].b, entries[i].source, entries[i].destination);
   uint8_t* out = AlphaTable;
   for (int32_t i = 0; i < ALPHA_COLORS; ++i) {
     const AlphaEntry& e = entries[i];

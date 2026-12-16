@@ -110,7 +110,6 @@ bool special(int32_t color) {
   // FIX (A): docs/fixes.md (VFX_ellipse_fill).
   return color >= 0 && color < ALPHA_COLORS && SpecialColor[color] == 1;
 }
-uint8_t alpha(int32_t color, uint8_t pixel) { return AlphaTable[uint32_t(uint8_t(color)) << 8 | pixel]; }
 
 }
 
@@ -167,7 +166,7 @@ void AG_ellipse_draw(PANE* pane, int32_t cx, int32_t cy, int32_t a, int32_t b, i
     four(cx, cy, x, y, [&](int32_t px, int32_t py) {
       if (!box.has(px, py)) return;
       const int64_t p = at(pane->window, px, py);
-      c.put(p, translate ? alpha(color, c.get(p)) : uint8_t(color));
+      c.put(p, translate ? c.blend(p, uint8_t(color)) : uint8_t(color));
     });
   });
 }
@@ -187,7 +186,7 @@ void AG_ellipse_fill(PANE* pane, int32_t cx, int32_t cy, int32_t a, int32_t b, i
   walk(a, b, [&](int32_t x, int32_t y) {
     rows(box, cx, cy, x, y, [&](int32_t row, int32_t left, int32_t n) {
       const int64_t p = at(pane->window, left, row);
-      for (int32_t i = 0; i < n; ++i) c.put(p + i, translate ? alpha(color, c.get(p + i)) : uint8_t(color));
+      for (int32_t i = 0; i < n; ++i) c.put(p + i, translate ? c.blend(p + i, uint8_t(color)) : uint8_t(color));
     });
   });
 }

@@ -35,6 +35,7 @@ plain words for players.
   interface and the logistics screens.
 - `pixel-filter.md`: the pixel filter upgrade (ours, off by default): the setting, where it runs in the display, the
   scalers and their sources, the checks.
+- `full-color.md`: the full color blend upgrade (ours, off by default): the setting, the side record, what is left alone.
 - `startup.md`: HonorB.cpp: the real start and shutdown (`systemInit`, `userInit`, `userDestroy`), the CD check and `killTheGame`.
 - `gui.md`: the interface's base: its fonts, the objects every screen is made of (their tree, drawing, states and
   slides), their drawing surfaces and animations, and the timers.

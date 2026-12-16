@@ -68,6 +68,8 @@
 #include "Object/team.h"
 #include "crt/rand.h"
 #include "Sound/soundsys.h"
+#include "Vfx/canvas.h"
+#include "upgrades/fullcolor/fullcolor.h"
 
 namespace {
 
@@ -3688,6 +3690,93 @@ TEST(sdl_pixel_filter_none_is_todays_frame_and_scale2x_changes_only_the_corners)
   std::printf("  filter none: %d pixels off the palette's colors; scale2x changes %d, %d of them away from the edge\n", wrong,
               changed, far);
   pf::kind() = pf::Kind::none;
+  sdlfe::requestOutputSurface(0, 0);
+  display = saved;
+  SDL_Quit();
+}
+
+// MC1-416: full color (docs/full-color.md). A blend keeps its exact color beside the index; the display shows it while the
+// pixel still holds that index, follows the palette of the frame shown, and forgets it after the frame.
+TEST(sdl_full_color_blend_is_exact_and_loses_to_what_is_drawn_after) {
+  headless();
+  namespace fc = upgrades::fullcolor;
+  const Display saved = display;
+  sdlfe::useSdlDisplay();
+  sdlfe::requestOutputSurface(1280, 960);
+  EXPECT(display.open("mcg full color", 640, 480, false));
+  std::vector<uint8_t> pixels(640 * 480, 20), colors(1024, 0);
+  const auto setColor = [&](std::vector<uint8_t>& c, int i, int r, int g, int b) {
+    c[size_t(i) * 4] = uint8_t(b), c[size_t(i) * 4 + 1] = uint8_t(g), c[size_t(i) * 4 + 2] = uint8_t(r);
+  };
+  setColor(colors, 20, 200, 100, 40);  // the screen
+  setColor(colors, 30, 96, 56, 24);    // what the table's nearest color is for half of it: exactly (100, 50, 20)
+  setColor(colors, 40, 10, 240, 10);   // a sprite drawn over
+  fc::clearRows();
+  fc::setRow(5, 0, 0, 0, 0.0f, 0.5f);  // half the screen
+  AlphaTable[(5u << 8) | 20] = 30;
+  WINDOW w{pixels.data(), 639, 479, nullptr, nullptr};
+  const sprites::Canvas canvas(&w);
+  const auto shot = [&](const std::vector<uint8_t>& pal, std::vector<uint32_t>* out) {
+    const std::string path = std::string(MCG_TEST_TMP) + "/full_color_shot.bmp";
+    sdlfe::requestOutputShot(path);
+    display.present(pixels.data(), 640, 480, pal.data());
+    SDL_Surface* s = SDL_LoadBMP(path.c_str());
+    EXPECT(s != nullptr && s->w == 1280 && s->h == 960);
+    out->assign(size_t(640) * 480, 0);
+    if (!s) return;
+    for (int y = 0; y < 480; ++y)
+      for (int x = 0; x < 640; ++x) {
+        Uint8 r = 0, g = 0, b = 0;
+        SDL_ReadSurfacePixel(s, x * 2, y * 2, &r, &g, &b, nullptr);
+        (*out)[size_t(y) * 640 + size_t(x)] = uint32_t(r) << 16 | uint32_t(g) << 8 | b;
+      }
+    SDL_DestroySurface(s);
+  };
+  const auto near = [](uint32_t c, int r, int g, int b) {
+    return std::abs(int(c >> 16 & 255) - r) <= 1 && std::abs(int(c >> 8 & 255) - g) <= 1 && std::abs(int(c & 255) - b) <= 1;
+  };
+  const auto blendRows = [&](int y0, int y1) {  // the screen color again, then the blend over it
+    for (int y = y0; y < y1; ++y)
+      for (int x = 100; x < 140; ++x) {
+        pixels[size_t(y) * 640 + size_t(x)] = 20;
+        pixels[size_t(y) * 640 + size_t(x)] = canvas.blend(int64_t(y) * 640 + x, 5);
+      }
+  };
+  std::vector<uint32_t> img;
+  fc::on = true;
+  shot(colors, &img);  // the first frame binds the side record and the palette
+  blendRows(100, 140);
+  shot(colors, &img);
+  EXPECT(pixels[100 * 640 + 100] == 30);
+  EXPECT(near(img[100 * 640 + 100], 100, 50, 20));  // exact, not the table's (96, 56, 24)
+  EXPECT(near(img[50 * 640 + 50], 200, 100, 40));   // not blended: the palette
+  // a sprite drawn over the lower half of it, and a pixel drawn with the blend's own index
+  blendRows(100, 140);
+  for (int y = 120; y < 140; ++y)
+    for (int x = 100; x < 140; ++x) pixels[size_t(y) * 640 + size_t(x)] = 40;
+  shot(colors, &img);
+  EXPECT(near(img[110 * 640 + 110], 100, 50, 20));
+  EXPECT(near(img[130 * 640 + 110], 10, 240, 10));  // the sprite wins
+  // the record lasts one frame: a blend elsewhere in the next one leaves these pixels to the palette
+  blendRows(200, 210);
+  shot(colors, &img);
+  EXPECT(near(img[205 * 640 + 110], 100, 50, 20));
+  EXPECT(near(img[110 * 640 + 110], 96, 56, 24));
+  // a fade over a blend: the palette is half as bright when the frame is shown
+  blendRows(100, 140);
+  std::vector<uint8_t> dim = colors;
+  for (size_t i = 0; i < dim.size(); ++i) dim[i] = uint8_t(dim[i] / 2);
+  shot(dim, &img);
+  EXPECT(near(img[110 * 640 + 110], 50, 25, 10));
+  // off: the same draws show the palette's colors only, and no record is made
+  fc::on = false;
+  blendRows(100, 140);
+  shot(colors, &img);
+  EXPECT(pixels[100 * 640 + 100] == 30);
+  EXPECT(near(img[110 * 640 + 110], 96, 56, 24));
+  std::printf("  full color: exact (100, 50, 20) against the table's (96, 56, 24); a sprite, a fade and off checked\n");
+  fc::clearRows();
+  std::memset(AlphaTable, 0, sizeof AlphaTable);
   sdlfe::requestOutputSurface(0, 0);
   display = saved;
   SDL_Quit();

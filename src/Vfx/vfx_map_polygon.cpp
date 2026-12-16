@@ -53,20 +53,19 @@ void AG_StatusBar(PANE* pane, int32_t x0, int32_t y0, int32_t x1, int32_t y1, in
   const int32_t width = sub(x1, x0);
   if (width < 3) return;
   const Canvas canvas(pane->window);
-  const uint8_t* frame = AlphaTable + 0x108 * 256;
   // FIX (A): docs/fixes.md (AG_StatusBar).
   if (uint32_t(color) >= uint32_t(ALPHA_COLORS)) fill = 0;
-  const uint8_t* shade = AlphaTable + ((uint32_t(color) % ALPHA_COLORS) << 8);
+  const uint32_t shade = uint32_t(color) % ALPHA_COLORS;
   int64_t row = off32(uint32_t(c.stride) * uint32_t(y0) + uint32_t(x0));
   for (int32_t y = y0; y <= y1; ++y, row += c.stride) {
     if (y == top || y == bottom) {
-      for (int32_t k = 1; k < width; ++k) canvas.put(row + k, frame[canvas.get(row + k)]);
+      for (int32_t k = 1; k < width; ++k) canvas.put(row + k, canvas.blend(row + k, 0x108));
       continue;
     }
-    canvas.put(row, frame[canvas.get(row)]);
-    canvas.put(row + width, frame[canvas.get(row + width)]);
+    canvas.put(row, canvas.blend(row, 0x108));
+    canvas.put(row + width, canvas.blend(row + width, 0x108));
     if (fill)
-      for (int32_t k = 1; k <= fill + 1; ++k) canvas.put(row + k, shade[canvas.get(row + k)]);
+      for (int32_t k = 1; k <= fill + 1; ++k) canvas.put(row + k, canvas.blend(row + k, shade));
   }
 }
 
