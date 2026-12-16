@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "crt/x87cmp.h"
 #include "Camera/camera.h"
 #include "Color/Color.h"
 #include "Engine/ceglist.h"
@@ -202,8 +203,8 @@ int32_t GVAppearance::recalcBounds(Camera* camera) {
     if (frame < 0) frame = 0;
     if (count <= frame) frame = count - 1;
     const int32_t minxy = int32_t(VFX_shape_minxy(frames, frame));
-    if (double(minxy >> 16) < shapeLeft) shapeLeft = float(minxy >> 16);
-    if (double(int16_t(minxy)) < shapeTop) shapeTop = float(int16_t(minxy));
+    if (x87Below(minxy >> 16, shapeLeft)) shapeLeft = float(minxy >> 16);  // 0x0063b85f
+    if (x87Below(int16_t(minxy), shapeTop)) shapeTop = float(int16_t(minxy));  // 0x0063b87f
     const int32_t res = int32_t(VFX_shape_resolution(frames, frame));
     if (double(res >> 16) > shapeWidth) shapeWidth = float(res >> 16);
     if (double(int16_t(res)) > shapeHeight) shapeHeight = float(int16_t(res));

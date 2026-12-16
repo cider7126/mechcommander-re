@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "crt/x87cmp.h"
 #include "Appear/apprtype.h"
 #include "Camera/camera.h"
 #include "Color/Color.h"
@@ -576,7 +577,7 @@ int32_t MechActor::render(int32_t depth) {
   double aWrapped = aRaw;
   if (aWrapped > 180.0) {
     aWrapped = aWrapped - 180.0 - 180.0;
-  } else if (aWrapped < -180.0) {
+  } else if (below(aWrapped, -180.0)) {  // 0x0063e150
     aWrapped = aWrapped + 180.0 + 180.0;
   }
   if (armSym && below(aWrapped, 0.0)) {
@@ -590,7 +591,7 @@ int32_t MechActor::render(int32_t depth) {
   float bWrapped = bF;
   if (bF > 180.0) {
     bWrapped = float(double(bF) - 180.0 - 180.0);
-  } else if (bF < -180.0) {
+  } else if (below(bF, -180.0)) {  // 0x0063e2e6
     bWrapped = float(double(bF) + 180.0 + 180.0);
   }
   if (armSym && below(bWrapped, 0.0)) {
@@ -871,7 +872,7 @@ int32_t MechActor::update() {
         const double x = jumpDirection.x, y = jumpDirection.y, z = jumpDirection.z;
         jumpDistance = float(std::sqrt(x * x + y * y + z * z));
         const double length = std::sqrt(x * x + y * y + z * z);
-        if (!(length == 0.0)) {
+        if (!x87Equal(length, 0.0)) {  // 0x0063f0e2: C3
           jumpDirection.x = float(jumpDirection.x / length);
           jumpDirection.y = float(jumpDirection.y / length);
           jumpDirection.z = float(jumpDirection.z / length);
@@ -1090,7 +1091,7 @@ void MechActor::drawBars() {
   if (obj == nullptr) return;
   const float working = weaponEffectivenessOf(obj);
   if (below(working, 0.0f)) return;
-  if (!(working <= maxWeaponEffectivenessOf(obj))) return;
+  if (working > maxWeaponEffectivenessOf(obj)) return;  // 0x006401a2: neither C0 nor C3
   const float share = totalEffectivenessOf(obj);
   int32_t color;
   if (!below(share, 0.5)) {

@@ -152,7 +152,7 @@ where the others could answer differently (`diff_crt_text` checks the new ones a
 
 <!-- port_inventory -->
 
-At 9fbe92d: 5935 functions known (symbols.csv, the debug information and Ghidra together).
+At e9cb31a: 5935 functions known (symbols.csv, the debug information and Ghidra together).
 - ported: 5031 (1371.9 KB)
 - set apart (runtime, import stubs, compiler-made, thunks): 904 (72.1 KB)
 - not ported: 0 (0.0 KB)
@@ -160,7 +160,7 @@ At 9fbe92d: 5935 functions known (symbols.csv, the debug information and Ghidra 
 - address lines in src/ naming data (a global, a table): 33
 - address lines in src/ in the code but inside no known function: 1 (0x7704cf)
 - vtables: 228, 10318 slots; slots whose function is not ported: 0; ported but not seen as virtual in the port: 18 (1 of them overridden elsewhere)
-- ported code by its tests: differential 936.8 KB, reached through one 213.0 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 3661 of 5031 functions
+- ported code by its tests: differential 936.8 KB, reached through one 213.0 KB, the port's own only 142.1 KB, none 80.1 KB; re-checked: 3915 of 5031 functions
 
 ### Re-check stories
 
@@ -186,7 +186,7 @@ KB of the original's code. Differential: a differential test calls it; reached: 
 | MC1-382 | Logistics: sessions and mission logs | 159 | 60.8 | 51.3 | 2.9 | 5.5 | 1.0 | 159 |
 | MC1-383 | Logistics: briefing and screens | 109 | 46.4 | 34.2 | 3.0 | 8.9 | 0.3 | 109 |
 | MC1-384 | The game's frame and libraries | 433 | 71.4 | 39.5 | 20.0 | 6.1 | 5.8 | 433 |
-| MC1-385 | Camera, sprites and appearances | 254 | 69.0 | 49.3 | 5.8 | 5.8 | 8.0 | 0 |
+| MC1-385 | Camera, sprites and appearances | 254 | 69.0 | 49.3 | 5.8 | 5.8 | 8.0 | 254 |
 | MC1-386 | Drawing (VFX) and color | 135 | 51.0 | 45.4 | 5.2 | 0.0 | 0.3 | 0 |
 | MC1-387 | The GUI | 505 | 88.3 | 33.5 | 5.5 | 39.1 | 10.3 | 0 |
 | MC1-388 | The interface and sound | 161 | 59.7 | 43.9 | 6.5 | 7.4 | 2.0 | 0 |

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "crt/x87cmp.h"
 #include "Lib/Heap.h"
 #include "Lib/Inifile.h"
 #include "Lib/Packet.h"
@@ -178,17 +179,17 @@ void SpriteTree::setGesture(int32_t gesture, int32_t part, float rotation, float
   double r = rotation;
   if (r > 180.0) {
     r = r - 180.0 - 180.0;
-  } else if (r < -180.0) {
+  } else if (x87Below(r, -180.0)) {  // 0x00642281
     r = r + 180.0 + 180.0;
   }
   const bool symmetric = (g.symmetrical != 0 && part == 1) || part == 0 || (g.armSymmetrical != 0 && part > 1);
   int32_t mirrored = 0;
-  if (r < 0.0 && symmetric) {
+  if (x87Below(r, 0.0) && symmetric) {  // 0x006422be
     mirrored = 1;
   }
   frameRate = g.frameRate;
   flip = mirrored;
-  if (g.frameRate < 0.0f) frameRate = -g.frameRate;
+  if (x87Below(g.frameRate, 0.0)) frameRate = -g.frameRate;  // 0x006422f2
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00642340 ?getGesture@SpriteTree@@QAEPAVShape@@JJMMAAHAAMHH@Z (SpriteTree::getGesture)
@@ -200,20 +201,20 @@ Shape* SpriteTree::getGesture(int32_t gesture, int32_t part, float rotation, flo
   if (g.numFrames == 0) return nullptr;
   if (double(rotation) > 180.0) {
     rotation = float(double(rotation) - 180.0 - 180.0);
-  } else if (double(rotation) < -180.0) {
+  } else if (x87Below(rotation, -180.0)) {  // 0x0064239a
     rotation = float(double(rotation) + 180.0 + 180.0);
   }
   const bool symmetric = (g.symmetrical != 0 && part == 1) || part == 0 || (g.armSymmetrical != 0 && part > 1);
   int32_t mirrored = 0;
-  if (double(rotation) < 0.0 && symmetric) {
+  if (x87Below(rotation, 0.0) && symmetric) {  // 0x006423e4
     rotation = -rotation;
     mirrored = 1;
-  } else if (double(rotation) < 0.0 && !symmetric) {
+  } else if (x87Below(rotation, 0.0) && !symmetric) {  // 0x00642407
     rotation = float(double(rotation) + 360.0);
   }
   flip = mirrored;
   frameRate = g.frameRate;
-  if (g.frameRate < 0.0f) frameRate = -g.frameRate;
+  if (x87Below(g.frameRate, 0.0)) frameRate = -g.frameRate;  // 0x00642433
   const uint32_t rotations = g.numRotations[part];
   int32_t frame = int16_t(crt_ftol(std::floor(double(rotations + 1) * double(rotation) * (1.0 / 360.0))));
   if (frame >= 32 && double(rotation) > 180.0 && !symmetric) {

@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "Camera/camera.h"
+#include "crt/x87cmp.h"
 #include "Engine/ceglist.h"
 #include "Engine/cepoly.h"
 #include "Engine/elements.h"
@@ -194,17 +195,17 @@ int32_t VFXBuildingAppearance::recalcBounds(Camera* /*camera*/) {
   upperLeftY = top;
   lowerRightX = float(double(scale) * shapeWidth + left);
   lowerRightY = float(double(scale) * shapeHeight + top);
-  const float minLeft = tileLeft < shapeLeft ? tileLeft : shapeLeft;
-  const float minTop = tileTop < shapeTop ? tileTop : shapeTop;
+  const float minLeft = x87Below(tileLeft, shapeLeft) ? tileLeft : shapeLeft;  // 0x0063a360
+  const float minTop = x87Below(tileTop, shapeTop) ? tileTop : shapeTop;  // 0x0063a371
   const float maxWidth = tileWidth > shapeWidth ? tileWidth : shapeWidth;
   const float maxHeight = tileHeight > shapeHeight ? tileHeight : shapeHeight;
   const float l = float(double(minLeft) * scale + x);
   const float t = float(double(minTop) * scale + y);
   const double r = double(maxWidth) * scale + l;
   const float b = float(double(maxHeight) * scale + t);
-  if (r < 0.0 || b < 0.0f) return result;
-  if (float(int16_t(crt_ftol(std::floor(double(eye->width))))) < l) return result;
-  if (float(int16_t(crt_ftol(std::floor(double(eye->height))))) < t) return result;
+  if (x87Below(r, 0.0) || x87Below(b, 0.0)) return result;  // 0x0063a3d2
+  if (x87Below(int16_t(crt_ftol(std::floor(double(eye->width)))), l)) return result;  // 0x0063a414
+  if (x87Below(int16_t(crt_ftol(std::floor(double(eye->height)))), t)) return result;  // 0x0063a442
   return 1;
 }
 
@@ -328,12 +329,13 @@ void VFXBuildingAppearance::drawBars() {
   data.vertices[1].vy = uint32_t(crt_ftol(double(barY) + height + 1.0));
   const int32_t level = damageLevelOf(obj);
   const float full = float(level);
-  float health = float(double(full) - obj->getDamage());
-  if (health < 0.0f) health = 0.0f;
+  const double remaining = double(full) - obj->getDamage();
+  float health = float(remaining);
+  if (x87Below(remaining, 0.0)) health = 0.0f;  // 0x0063ab50: st0 unrounded, C0
   const double quotient = double(health) / level;
   const float ratio = float(quotient);
   double fill = quotient * width;
-  if (fill < 1.0 && ratio > 0.001) fill = 1.0;
+  if (x87Below(fill, 1.0) && ratio > 0.001) fill = 1.0;  // 0x0063ab77
   data.statusBarFill = crt_ftol(fill);
   if (data.statusBarFill > 0) ElementList->add(new PolygonElement(&data, -50000));
 }

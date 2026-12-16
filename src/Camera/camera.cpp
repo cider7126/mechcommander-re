@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "crt/x87cmp.h"
 #include "Camera/camlist.h"
 #include "Camera/viewwin.h"
 #include "Color/Color.h"
@@ -57,8 +58,6 @@ namespace {
 constexpr double DEGREES_TO_RADIANS = 0.0174532925199;
 constexpr double RADIANS_TO_DEGREES = 57.2957795132;
 constexpr double SIXTY_DEGREES = 1.047197551194;
-
-bool x87Equal(double a, double b) { return a == b || std::isnan(a) || std::isnan(b); }
 
 void darkenScreen() {
   const uint8_t* table = gamePalette->getHazePalette(-7);
@@ -210,7 +209,7 @@ uint32_t Camera::inverseProject(vector_2d& screen, vector_3d& world) {
       float dy = float(double(screen.y) - double(v->py));
       float dz = 0.0f;
       const double m = std::sqrt((double(dx) * dx + double(dz) * dz) + double(dy) * dy);
-      if (m != 0.0) {
+      if (!x87Equal(m, 0.0)) {  // 0x006ae90f: C3 (NaN too)
         dx = float(dx / m);
         dy = float(dy / m);
         dz = float(dz / m);
@@ -220,13 +219,16 @@ uint32_t Camera::inverseProject(vector_2d& screen, vector_3d& world) {
       if (!(dy >= 0.0f)) a[k] = float(360.0 - deg);
     }
     double d1 = double(a[1]) - double(a[0]);
-    if (d1 < 0.0) d1 += 360.0;
-    float d2 = float(double(a[2]) - double(a[1]));
-    if (d2 < 0.0f) d2 = float(double(d2) + 360.0);
-    float d3 = float(double(a[3]) - double(a[2]));
-    if (d3 < 0.0f) d3 = float(double(d3) + 360.0);
-    float d4 = float(double(a[0]) - double(a[3]));
-    if (d4 < 0.0f) d4 = float(double(d4) + 360.0);
+    if (x87Below(d1, 0.0)) d1 += 360.0;  // 0x006ae978
+    const double s2 = double(a[2]) - double(a[1]);
+    float d2 = float(s2);
+    if (x87Below(s2, 0.0)) d2 = float(double(d2) + 360.0);  // 0x006ae994: st0 unrounded
+    const double s3 = double(a[3]) - double(a[2]);
+    float d3 = float(s3);
+    if (x87Below(s3, 0.0)) d3 = float(double(d3) + 360.0);  // 0x006ae9b6: st0 unrounded
+    const double s4 = double(a[0]) - double(a[3]);
+    float d4 = float(s4);
+    if (x87Below(s4, 0.0)) d4 = float(double(d4) + 360.0);  // 0x006ae9d8: st0 unrounded
     auto within = [](double d) { return !(d > 180.0); };
     if (!within(d1) || !within(d2) || !within(d3) || !within(d4)) continue;
     found = &b;
@@ -1017,7 +1019,7 @@ double root(double a, double b, double c) { return std::sqrt(a * a + b * b + c *
 bool x87Same(float a, float b) { return !(a < b || a > b); }
 // A direction scaled as 0x6aedf7.. and 0x6af004..: x and y divided by the length and stored, z kept unrounded.
 void directionOf(vector_3d& d, double length, double& z) {
-  if (length != 0.0) {
+  if (!x87Equal(length, 0.0)) {  // 0x006aeda6, 0x006aefdd, 0x006af119: C3 (NaN too)
     d.x = float(double(d.x) / length);
     d.y = float(double(d.y) / length);
     z = double(d.z) / length;

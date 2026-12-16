@@ -405,8 +405,24 @@ class Renders(Appearances):
             struct.pack_into('<i', img, 0x1a4, r.choice((0, 1, 10, 100, r.randrange(0, 500))))
         if kind == 1:
             self.mech_object(k, img, first)
+        if self.nan and r.random() < self.nan:
+            self.nan_answer(img, kind)
         self.o.write(ob, bytes(img))
         self.probe.probe_ar_object_set(pb, bytes(img))
+
+    def nan_answer(self, img, kind):
+        """A NaN in one of the object's answers (test_appearance_nan.py): where it is on screen, its facing (not a
+        vehicle's: the original's turret loop never ends on a NaN, docs/fixes.md), its damage, a pop-up's bar
+        values, a mech's torso or arm turn or its place (the jump's direction)."""
+        r, nan = self.rng, float('nan')
+        offs = [0x100, 0x104, 0x158, 0x144, 0x148]
+        if kind != 5:
+            offs += [0x110, 0x114, 0x110]
+        if kind == 1:
+            offs += [0x8e0, 0x8e4, 0x8e8, 0x18]
+        off = r.choice(offs)
+        struct.pack_into('<f', img, off, nan)
+        self.nans[off] = self.nans.get(off, 0) + 1
 
     def mech_object(self, k, img, first):
         """A mech's answers: its status (4, which a stop keeps, and 5, a park's), its torso's and arms' turns, the
@@ -779,6 +795,10 @@ class Renders(Appearances):
                 g = 8  # the one way to gesture 0x10 (state 3's fall, transitionArray)
             if g == 6 and r.random() < 0.7:
                 x, y, z = r.uniform(-400, 400), r.uniform(-400, 400), r.choice((0.0, r.uniform(-20, 20)))
+                if self.nan and r.random() < self.nan:
+                    # A NaN goal across: the jump's length NaN, its direction left undivided (0x0063f0e2, C3).
+                    x = float('nan')
+                    self.nans['jump x'] = self.nans.get('jump x', 0) + 1
                 vec = o.floats((x, y, z))
                 a = self.call(MECH_JUMP, ecx=block, args=(vec, 0)) & 0xffffffff
                 c = self.probe.probe_ar_mech_jump(ap['port'], x, y, z) & 0xffffffff
@@ -1090,10 +1110,11 @@ class Renders(Appearances):
 
 
 def run(pick, per_type, count, heaps_every, seed, shape_size=0x400000, data_size=0x200000, heap_size=0x40000,
-        kinds=(2,)):
+        kinds=(2,), nan=0.0):
     start = time.time()
     rng = random.Random(seed)
     t = Renders(rng)
+    t.nan, t.nans = nan, {}
     t.probe.probe_set_heaps(None, None)
     ids = pick([i for i in appearance_ids(t.probe) if i >> 24 in kinds])
     t.probe.probe_set_heaps(t.sys_port, None)
@@ -1149,7 +1170,9 @@ def run(pick, per_type, count, heaps_every, seed, shape_size=0x400000, data_size
                  f'{t.full_heap_users} refused by a full heap'
                  + (f'; pop-up tints {t.tints}, {c["past tables"]} elements past the fade tables not drawn, '
                     f'reopened mid-close {t.reopened}'
-                    if 9 in kinds else '') + arms + f'; {time.time() - start:.0f}s')
+                    if 9 in kinds else '') + arms
+           + (f'; NaN answers by offset {dict(sorted((hex(k) if isinstance(k, int) else k, v) for k, v in t.nans.items()))}' if nan else '')
+           + f'; {time.time() - start:.0f}s')
 
 
 def main():

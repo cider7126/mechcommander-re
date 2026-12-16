@@ -25,13 +25,17 @@ def unit(rng):
     return [f32(x / n) for x in v]
 
 
-def follow(b, rng, h, count):
+def follow(b, rng, h, count, nan=False):
     for scale in (100, 1):
         b.new_camera(scale=scale)
         b.new_window(f'follow zoom {scale}')
         for k in range(count):
-            what = f'zoom {scale} case {k}'
+            what = f'zoom {scale} case {k}' + (' (a NaN target)' if nan else '')
             at = [f32(rng.uniform(-0.6 * h, 0.6 * h)), f32(rng.uniform(-0.6 * h, 0.6 * h)), f32(rng.uniform(0, 300))]
+            if nan:
+                # A NaN in the target's place: the scroll's length NaN, its direction left undivided (0x006aeda6,
+                # 0x006aefdd: C3).
+                at[rng.randrange(3)] = NAN
             cam = [f32(a + rng.choice((0, 0, rng.uniform(-3, 3), rng.uniform(-900, 900)))) for a in at]
             frame = unit(rng) + unit(rng) + unit(rng)
             vel = rng.choice(([0.0] * 3, [f32(rng.uniform(-9, 9)) for _ in range(3)]))
@@ -83,6 +87,7 @@ def main():
             finish(False, f'FAIL: {name} did not load')
         b.world(revealed=1)
         follow(b, rng, b.half(), 600)
+        follow(b, random.Random(225), b.half(), 150, nan=True)
         b.unload(name, True)
     except Fail as e:
         finish(False, f'FAIL: {e}')

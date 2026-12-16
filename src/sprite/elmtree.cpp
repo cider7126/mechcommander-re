@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "crt/x87cmp.h"
 #include "Camera/camera.h"
 #include "Lib/Inifile.h"
 #include "Lib/Packet.h"
@@ -80,7 +81,7 @@ void ElementalTree::setGesture(int32_t gesture, float, float& frameRate) {
   const ElementalGesture& g = gestures[gesture];
   if (g.numFrames == 0) return;
   frameRate = g.frameRate;
-  if (g.frameRate < 0.0f) frameRate = -g.frameRate;
+  if (x87Below(g.frameRate, 0.0)) frameRate = -g.frameRate;  // 0x0063afd3
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0063b010 ?getGesture@ElementalTree@@QAEPAVShape@@JMAAMH@Z (ElementalTree::getGesture)
@@ -92,12 +93,12 @@ Shape* ElementalTree::getGesture(int32_t gesture, float rotation, float& frameRa
   double r = rotation;
   if (r > 180.0) {
     r = r - 180.0 - 180.0;
-  } else if (r < -180.0) {
+  } else if (x87Below(r, -180.0)) {  // 0x0063b066
     r = r + 180.0 + 180.0;
   }
-  if (r < 0.0) r += 360.0;
+  if (x87Below(r, 0.0)) r += 360.0;  // 0x0063b07f
   frameRate = g.frameRate;
-  if (g.frameRate < 0.0f) frameRate = -g.frameRate;
+  if (x87Below(g.frameRate, 0.0)) frameRate = -g.frameRate;  // 0x0063b095
   const int32_t rotations = g.numRotations;
   int32_t frame = int16_t(crt_ftol(std::floor(r * double(rotations + 1) * (1.0 / 360.0))));
   if (frame >= rotations) frame = rotations - 1;

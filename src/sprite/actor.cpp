@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "Camera/camera.h"
+#include "crt/x87cmp.h"
 #include "Engine/ceglist.h"
 #include "Engine/cepoly.h"
 #include "Engine/elements.h"
@@ -225,13 +226,14 @@ int32_t VFXAppearance::recalcBounds(Camera* camera) {
   const float top = float(double(scale) * shapeTop + y);
   upperLeftX = left;
   upperLeftY = top;
-  const float right = float(double(scale) * shapeWidth + left);
+  const double rightSum = double(scale) * shapeWidth + left;
+  const float right = float(rightSum);
   lowerRightX = right;
   const float bottom = float(double(scale) * shapeHeight + top);
   lowerRightY = bottom;
-  if (right < 0.0f || bottom < 0.0f) return result;
-  if (float(int16_t(crt_ftol(std::floor(double(camera->width))))) < left) return result;
-  if (float(int16_t(crt_ftol(std::floor(double(camera->height))))) < top) return result;
+  if (x87Below(rightSum, 0.0) || x87Below(bottom, 0.0)) return result;  // 0x006388f9: st0 unrounded, C0
+  if (x87Below(int16_t(crt_ftol(std::floor(double(camera->width)))), left)) return result;  // 0x00638935
+  if (x87Below(int16_t(crt_ftol(std::floor(double(camera->height)))), top)) return result;  // 0x0063895e
   return 1;
 }
 
@@ -239,11 +241,12 @@ int32_t VFXAppearance::render(int32_t depth) {
   ObjectStandIn* obj = object;
   screenPos = obj->getScreenPos(eye->id - 1);
   const frame_of_ref f = obj->getFrame();
-  float dot = float(double(UnitX.z) * f.i.z + double(UnitX.y) * f.i.y + double(UnitX.x) * f.i.x);
-  if (dot < -1.0) dot = -1.0f;
-  if (!(dot <= 1.0)) dot = 1.0f;
+  const double sum = double(UnitX.z) * f.i.z + double(UnitX.y) * f.i.y + double(UnitX.x) * f.i.x;
+  float dot = float(sum);
+  if (x87Below(sum, -1.0)) dot = -1.0f;  // 0x006389e6: st0 unrounded, C0
+  if (!x87BelowOrEqual(dot, 1.0)) dot = 1.0f;  // 0x006389fd
   double degrees = crt_acos(dot) * 57.2957795132;
-  if (f.i.y < 0.0) degrees = -degrees;
+  if (x87Below(f.i.y, 0.0)) degrees = -degrees;  // 0x00638a22
   float rate = 0;
   int32_t flip = 0;
   const uint8_t sub = subState;
@@ -277,7 +280,7 @@ int32_t VFXAppearance::render(int32_t depth) {
   }
   if (object->selected == 1 || object->getNumAttackers() > 0) drawBars();
   if (flashing != 0) {
-    if (flashTime <= 0.0f) {
+    if (x87BelowOrEqual(flashTime, 0.0)) {  // 0x00638d10
       flashed = 1;
     } else {
       flashTime = float(double(flashTime) - shell.frameLength);
@@ -337,7 +340,7 @@ int32_t VFXAppearance::update() {
     framesAdvanced = float(crt_ftol(whole) - count);
     frameCount = crt_ftol(whole);
   }
-  if (framesAdvanced == 0.0f) return 1;
+  if (x87Equal(framesAdvanced, 0.0)) return 1;  // 0x00638f3b
   currentFrame = crt_ftol(double(uint32_t(currentFrame)) + framesAdvanced);
   if (first != 0 && type->delta != 0) currentFrame = 0;
   const ActorData& a = animation();
@@ -400,12 +403,13 @@ void VFXAppearance::drawBars() {
   data.vertices[1].vy = uint32_t(crt_ftol(double(barY) + height + 1.0));
   const int32_t level = damageLevelOf(obj);
   const float full = float(level);
-  float health = float(double(full) - obj->getDamage());
-  if (health < 0.0f) health = 0.0f;
+  const double remaining = double(full) - obj->getDamage();
+  float health = float(remaining);
+  if (x87Below(remaining, 0.0)) health = 0.0f;  // 0x0063923c: st0 unrounded, C0
   const double quotient = double(health) / level;
   const float ratio = float(quotient);
   double fill = quotient * width;
-  if (fill < 1.0 && ratio > 0.001) fill = 1.0;
+  if (x87Below(fill, 1.0) && ratio > 0.001) fill = 1.0;  // 0x00639263
   data.statusBarFill = crt_ftol(fill);
   if (data.statusBarFill > 0) ElementList->add(new PolygonElement(&data, -50000));
 }

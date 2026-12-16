@@ -182,6 +182,7 @@ TEST(diff_objtypes) { EXPECT(run_script("test_objtypes.py")); }
 TEST(diff_objtypes_all) { EXPECT(run_script("test_objtypes_all.py")); }
 TEST(diff_gv_render) { EXPECT(run_script("test_gv_render.py")); }
 TEST(diff_pu_render) { EXPECT(run_script("test_pu_render.py")); }
+TEST(diff_appearance_nan) { EXPECT(run_script("test_appearance_nan.py")); }
 TEST(diff_arm_render) { EXPECT(run_script("test_arm_render.py")); }
 TEST(diff_building_render) { EXPECT(run_script("test_building_render.py")); }
 TEST(diff_elemental_render) { EXPECT(run_script("test_elemental_render.py")); }
