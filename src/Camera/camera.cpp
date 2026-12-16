@@ -314,6 +314,7 @@ void Camera::render() {
   }
   ElementList->sort();
   ElementList->draw();
+  if (cameraHooks.afterList) cameraHooks.afterList(this);  // UPGRADE (sharp ground): docs/sharp-terrain.md
   if (drawCameraCircle != 0) {
     vector_2d point{0, 0};
     int32_t px, py;

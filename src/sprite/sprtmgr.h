@@ -11,6 +11,9 @@ class UserHeap;
 
 using PacketFileTable = HeapTable<PacketFile>;
 
+// UPGRADE (sharp ground): docs/sharp-terrain.md
+extern void (*shapeReadHook)(const uint8_t* frames, int32_t fileNum, int32_t packet, int32_t part, int32_t from90);
+
 class SpriteManager {
  public:
   UserHeap* shapeHeap = nullptr;   // +0x00

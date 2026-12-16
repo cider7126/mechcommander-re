@@ -2024,3 +2024,11 @@ sends the units' damage only every three-quarters of a second and their states a
 from the player's `prefs.cfg`, `WorldStateUpdateFrequency`, `MoverUpdateFrequency`). The joiner stops playing the moment
 the result arrives, so what the host would have sent next never reaches the screen.
 
+
+## Drawing the battlefield changes the battle (MC1-415)
+
+Drawing the battlefield does more than draw. Some drawing code also plays sounds, makes the craters and smoke of
+laser hits, and moves units' flashes along. The game advances in steps of 1/30 of a second by the real
+clock, and draws the battlefield between them. A slower PC fits fewer drawings between steps, so the same mission
+with the same orders can play out a little differently on a slower PC than on a faster one. Nothing is wrong when
+this happens: it is how the original works. (docs/sharp-terrain.md has the list.)

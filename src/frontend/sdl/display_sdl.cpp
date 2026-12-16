@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <chrono>
 #include <atomic>
 #include <cstring>
 #include <string>
@@ -29,6 +30,7 @@
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
 #include "upgrades/fullcolor/fullcolor.h"
+#include "upgrades/sharp/sharp.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "frontend/sdl/window_icon.h"
 
@@ -406,6 +408,23 @@ void filterFrame(int32_t width, int32_t height) {
   filterShown = true;
 }
 
+// UPGRADE (sharp ground): docs/sharp-terrain.md
+std::vector<uint32_t> sharpArgb;
+void sharpFrame(const uint8_t* pixels, int32_t width, int32_t height, const uint32_t* lut, const uint8_t* colors) {
+  const auto start = std::chrono::steady_clock::now();
+  if (!upgrades::sharp::compose(pixels, width, height, argb.data(), lut, colors, sharpArgb)) return;
+  if (!filtered || filteredFactor != 2) {
+    if (filtered) SDL_DestroyTexture(filtered);
+    filtered = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width * 2, height * 2);
+    filteredFactor = filtered ? 2 : 0;
+    if (!filtered) return;
+    SDL_SetTextureScaleMode(filtered, SDL_SCALEMODE_LINEAR);
+  }
+  SDL_UpdateTexture(filtered, nullptr, sharpArgb.data(), width * 2 * 4);
+  filterShown = true;
+  upgrades::sharp::noteShown(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+}
+
 void showFrame() {
   if (wide && texture) {  // UPGRADE (widescreen): docs/widescreen.md
     presentWide();
@@ -438,10 +457,11 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   if (upgrades::fullcolor::on) {  // UPGRADE (full color): docs/full-color.md
     upgrades::fullcolor::bind(pixels, int64_t(n));
     upgrades::fullcolor::apply(pixels, int64_t(n), colors, argb.data());
-    upgrades::fullcolor::setPalette(colors);
   }
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
   filterFrame(width, height);  // UPGRADE (pixel filter): docs/pixel-filter.md
+  if (upgrades::sharp::enabled()) sharpFrame(pixels, width, height, lut, colors);  // UPGRADE (sharp ground): docs/sharp-terrain.md
+  if (upgrades::fullcolor::on) upgrades::fullcolor::setPalette(colors);  // UPGRADE (full color): docs/full-color.md
   syncHardwareCursor(colors);  // UPGRADE (hardware cursor): docs/hardware-cursor.md
   showFrame();
   kitmenu::applyPending();  // MC1-322: docs/setup-menu.md

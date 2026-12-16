@@ -141,6 +141,7 @@ struct CameraHooks {
   void (*scenarioRender)(aObject* window) = cameraScenarioRender;  // stands for Scenario::render 0x0072fc30
   void* (*session)() = cameraSession;  // inline in 0x006ad680 (viewWindow::display)
   uint32_t (*inverseProject)(Camera* camera, vector_2d& screen, vector_3d& world) = nullptr;  // stands for Camera::inverseProject 0x006ae7d0 (the callers' tests)
+  void (*afterList)(Camera* camera) = nullptr;  // UPGRADE (sharp ground): docs/sharp-terrain.md
 };
 extern CameraHooks cameraHooks;
 

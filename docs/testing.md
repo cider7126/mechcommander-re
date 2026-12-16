@@ -255,7 +255,8 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
   mission's flow, `Mission` +0x00: 3 the front end, 7 in the mission, 6 the results), `screen` (logistics'
   `screenState`: 1 the main menu, 8 the lobby, 14 the ready room), `games` (the sessions found) or `players` (the
   players in the session or the sessions found). After 3600 frames the run prints "mcg script: wait timed out" and quits.
-- `STEP key VK` presses the Windows virtual key `VK` (27 Escape, 13 Enter) and lets it go two frames later.
+- `STEP key VK [SCAN]` presses the Windows virtual key `VK` (27 Escape, 13 Enter), with the scan code `SCAN` (0 when
+  left out; the mission's keys are read by scan code: 109 74 zooms out, 107 78 in), and lets it go two frames later.
 - `STEP chat TEXT` (MC1-350) types the rest of the line into the chat input and sends it: if no field has the keyboard it
   presses Return first (a mission opens its chat window that way; in logistics a click on the input gives it the
   keyboard first), then the text as typed characters, then Return. `STEP chatlog` prints `chatlog F: LINE`, the last line either chat
@@ -287,6 +288,15 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
 - `STEP world` prints every object that counts (not smoke, debris, lights or explosions), from the object list: its
   part, class, place, status and damage, and for a mover its pilot's order and its sensor's contacts; then camera 1's
   place, and `world F: turn T rand SEED objects N hash H`. `mcg_widescreen_battlefield_plays_the_same` compares them.
+  Then `sharp F: hooks A B replays R squares S sprites P enlarged E ms M N`: the sharp ground's hooks (1 when set),
+  what its replay drew, and its average milliseconds per replay and per shown picture (docs/sharp-terrain.md).
+- `STEP lockstep` (MC1-415) gives the run loop one game step for each frame drawn: the display's performance counter
+  advances 1/30 s a frame (and a count a read, so a loop waiting on it ends). Without it the loop's steps follow the
+  real clock, and since the render pass changes the game, a slower frame alone changes play.
+- `STEP states` (MC1-415) prints a line every frame from then on: `state F: turn T rand R objects N hash H sounds S
+  heaps h0 h1 ...`, the objects' hash as `world`'s, the sounds asked for (`SoundSystem::samplesAsked`), and each heap's
+  bytes hashed (each aligned 8-byte word that reads as a host address left out). `mcg_sharp_ground_plays_the_same` compares them.
+- `STEP slow MS` (MC1-415) sleeps MS milliseconds every frame: a slower machine, for a control run.
 
 Each change of the four states is printed to stderr (`mcg script: step S (frame F): mission M, screen S, games G,
 players P`), which is what `mcg_network_game_two_rebuilds` (`docs/multiplayer-port.md`, N12) reads.

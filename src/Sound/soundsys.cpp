@@ -787,6 +787,7 @@ int32_t SoundSystem::isChannelPlaying(int32_t channel) {
 }
 
 int32_t SoundSystem::playDigitalSample(uint32_t bite, uint32_t, void* object, int32_t ambient, int32_t farther) {
+  ++samplesAsked;  // MC1-415: docs/testing.md
   if (useSound == 0 || isPlayingSample(int32_t(bite)) != 0 || bite >= numSoundBites) return -1;
   float eyeX = 0.0f, eyeY = 0.0f;
   if (events.scenario && soundGame.eyePosition) soundGame.eyePosition(&eyeX, &eyeY);

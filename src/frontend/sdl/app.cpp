@@ -11,6 +11,8 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <thread>
+#include <chrono>
 #include <typeinfo>
 #include <vector>
 
@@ -29,6 +31,10 @@
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
 #include "upgrades/fullcolor/fullcolor.h"
+#include "upgrades/sharp/sharp.h"
+#include "Lib/Heap.h"
+#include "sprite/sprtmgr.h"
+#include "Sound/soundsys.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/debugstart.h"
 #include "Engine/Writegif.h"
@@ -67,6 +73,8 @@ namespace {
 int32_t framesToRun = 0;
 std::function<void(int)> frameHook;  // MC1-322: docs/setup-menu.md
 int32_t framesRun = 0;
+bool stateLines = false;  // MC1-415: docs/testing.md
+int32_t slowFrames = 0;   // MC1-415: docs/testing.md
 int32_t shotFrame = 0, shotEvery = 0;  // FIX (A): docs/fixes.md (AppOptions::mission): screenshots of a real start
 std::string startMission;
 aCallback* frameLimit = nullptr;
@@ -145,6 +153,40 @@ void dumpRects(aObject* object, int32_t depth) {
   for (int32_t i = 0; i < object->numberOfChildren(); ++i) dumpRects(object->childList[i], depth + 1);
 }
 
+// MC1-312, MC1-415: docs/testing.md (world, states)
+uint64_t objectsHash(bool print, int32_t* count) {
+  uint64_t hash = 1469598103934665603ull;
+  const auto mix = [&](const void* p, size_t n) {
+    for (size_t i = 0; i < n; i++) hash = (hash ^ static_cast<const uint8_t*>(p)[i]) * 1099511628211ull;
+  };
+  int32_t objects = 0;
+  for (ObjectQueueNode* list = objectList != nullptr ? objectList->head : nullptr; list != nullptr; list = list->next)
+    for (BaseObject* at = list->head; at != nullptr; at = at->queueNext) {
+      auto* o = dynamic_cast<GameObject*>(at);
+      if (o == nullptr || dynamic_cast<Smoke*>(at) || dynamic_cast<Debris*>(at) || dynamic_cast<Light*>(at) ||
+          dynamic_cast<Explosion*>(at))
+        continue;
+      ++objects;
+      const vector_3d p = o->getPosition();
+      const float damage = o->getDamage();
+      mix(&o->partId, sizeof o->partId), mix(&p, sizeof p), mix(&o->status, sizeof o->status), mix(&damage, sizeof damage);
+      if (auto* m = dynamic_cast<Mover*>(o)) {
+        const int32_t order = m->pilot != nullptr ? m->pilot->curTacOrder.code : -1;
+        mix(&order, sizeof order);
+        const int32_t seen = m->sensor != nullptr ? m->sensor->numContacts : -1;
+        const int32_t found = m->sensor != nullptr ? m->sensor->totalContacts : -1;
+        mix(&seen, sizeof seen), mix(&found, sizeof found);
+        if (seen > 0) mix(m->sensor->contacts, size_t(seen) * sizeof m->sensor->contacts[0]);
+        if (print)
+          std::fprintf(stderr, "  mover %d class %d at %.3f %.3f %.3f status %d damage %.3f order %d contacts %d found %d\n",
+                       int(o->partId), int(o->objectClass), double(p.x), double(p.y), double(p.z), int(o->status),
+                       double(damage), int(order), int(seen), int(found));
+      }
+    }
+  *count = objects;
+  return hash;
+}
+
 void runScript(int32_t frame) {
   reportScriptStates(frame);
   if (scriptWaiting(frame - scriptHeld)) {
@@ -166,9 +208,9 @@ void runScript(int32_t frame) {
     } else if (s.command == "rclick" && s.frame + 4 == frame) {
       winput::mouseButton(MouseButton::right, false, 1);
     } else if (s.command == "key" && s.frame == frame) {
-      winput::key(uint8_t(s.a), 0, false, true);
+      winput::key(uint8_t(s.a), uint8_t(s.b), false, true);
     } else if (s.command == "key" && s.frame + 2 == frame) {
-      winput::key(uint8_t(s.a), 0, false, false);
+      winput::key(uint8_t(s.a), uint8_t(s.b), false, false);
     } else if (s.command == "chat" && s.frame == frame) {  // MC1-350: docs/testing.md
       chatOpens = application->textObject() == nullptr;
       if (chatOpens) winput::key(0x0d, 0x1c, false, true);
@@ -267,49 +309,67 @@ void runScript(int32_t frame) {
     } else if (s.command == "steady") {  // MC1-312: docs/testing.md
       scenarioHooks.timeGetTime = [] { return uint32_t(events.turn) * 100u / 3u; };
       ::display.tickCount = [] { return uint32_t(framesRun) * 100u / 3u; };
+    } else if (s.command == "lockstep") {  // MC1-415: docs/testing.md
+      static uint64_t base = 0, calls = 0;
+      base = ::display.counter() - uint64_t(framesRun) * (::display.frequency() / 30);
+      ::display.counter = [] { return base + uint64_t(framesRun) * (::display.frequency() / 30) + ++calls; };
     } else if (s.command == "seed") {  // MC1-312: docs/testing.md
       crt_srand(uint32_t(s.a));
+    } else if (s.command == "states") {  // MC1-415: docs/testing.md
+      stateLines = true;
+    } else if (s.command == "slow") {  // MC1-415: docs/testing.md
+      slowFrames = s.a;
     } else if (s.command == "world") {  // MC1-312: docs/testing.md
-      uint64_t hash = 1469598103934665603ull;
-      const auto mix = [&](const void* p, size_t n) {
-        for (size_t i = 0; i < n; i++) hash = (hash ^ static_cast<const uint8_t*>(p)[i]) * 1099511628211ull;
-      };
       int32_t objects = 0;
-      for (ObjectQueueNode* list = objectList != nullptr ? objectList->head : nullptr; list != nullptr; list = list->next)
-        for (BaseObject* at = list->head; at != nullptr; at = at->queueNext) {
-          auto* o = dynamic_cast<GameObject*>(at);
-          if (o == nullptr || dynamic_cast<Smoke*>(at) || dynamic_cast<Debris*>(at) || dynamic_cast<Light*>(at) ||
-              dynamic_cast<Explosion*>(at))
-            continue;
-          ++objects;
-          const vector_3d p = o->getPosition();
-          const float damage = o->getDamage();
-          mix(&o->partId, sizeof o->partId), mix(&p, sizeof p), mix(&o->status, sizeof o->status), mix(&damage, sizeof damage);
-          if (auto* m = dynamic_cast<Mover*>(o)) {
-            const int32_t order = m->pilot != nullptr ? m->pilot->curTacOrder.code : -1;
-            mix(&order, sizeof order);
-            const int32_t seen = m->sensor != nullptr ? m->sensor->numContacts : -1;
-            const int32_t found = m->sensor != nullptr ? m->sensor->totalContacts : -1;
-            mix(&seen, sizeof seen), mix(&found, sizeof found);
-            if (seen > 0) mix(m->sensor->contacts, size_t(seen) * sizeof m->sensor->contacts[0]);
-            std::fprintf(stderr, "  mover %d class %d at %.3f %.3f %.3f status %d damage %.3f order %d contacts %d found %d\n",
-                         int(o->partId), int(o->objectClass), double(p.x), double(p.y), double(p.z), int(o->status), double(damage),
-                         int(order), int(seen), int(found));
-          }
-        }
+      const uint64_t hash = objectsHash(true, &objects);
       if (Camera* eye = cameraList != nullptr ? cameraList->findCameraFromIDNumber(1) : nullptr)
         std::fprintf(stderr, "  camera at %.3f %.3f %.3f\n", double(eye->position.x), double(eye->position.y),
                      double(eye->position.z));
       std::fprintf(stderr, "world %d: turn %d rand %u objects %d hash %016llx\n", frame, events.turn,
                    unsigned(crt::randSeed()), int(objects), static_cast<unsigned long long>(hash));
+      const upgrades::sharp::Counts& sharp = upgrades::sharp::counts();  // MC1-415: docs/testing.md
+      std::fprintf(stderr, "sharp %d: hooks %d %d replays %d squares %d sprites %d enlarged %d ms %.2f %.2f\n", frame,
+                   cameraHooks.afterList != nullptr, shapeReadHook != nullptr, sharp.replays, sharp.squares,
+                   sharp.sprites, sharp.enlarged, sharp.replays ? sharp.replayMs / sharp.replays : 0.0,
+                   sharp.shows ? sharp.showMs / sharp.shows : 0.0);
     } else if (s.command == "quit") {
       ::display.postQuit();
     }
   }
 }
 
+// MC1-415: docs/testing.md (states)
+void printState() {
+  int32_t objects = 0;
+  const uint64_t hash = objectsHash(false, &objects);
+  char head[160];
+  std::snprintf(head, sizeof head, "state %d: turn %d rand %u objects %d hash %016llx sounds %u heaps", framesRun,
+                events.turn, unsigned(crt::randSeed()), int(objects), static_cast<unsigned long long>(hash),
+                unsigned(SoundSystem::samplesAsked));
+  std::string line = head;
+  std::vector<uint8_t> kept;
+  for (HeapManager* h : HeapManager::all()) {
+    const uint8_t* p = h->getHeapPtr();
+    const size_t n = p ? h->committedSize : 0;
+    kept.assign(p, p + n);
+    for (size_t i = 0; i + 8 <= n; i += 8) {
+      uint64_t word;
+      std::memcpy(&word, p + i, 8);
+      if (word >= (1ull << 32) && word < (1ull << 47)) std::memset(kept.data() + i, 0, 8);
+    }
+    uint64_t one = 1469598103934665603ull;
+    for (size_t i = 0; i < n; ++i) one = (one ^ kept[i]) * 1099511628211ull;
+    char text[16];
+    std::snprintf(text, sizeof text, " %08x", unsigned(one ^ one >> 32));
+    line += text;
+  }
+  std::fprintf(stderr, "%s\n", line.c_str());
+}
+
 void countFrame() {
   ++framesRun;
+  if (stateLines) printState();
+  if (slowFrames > 0) std::this_thread::sleep_for(std::chrono::milliseconds(slowFrames));  // MC1-415: docs/testing.md
   if (!script.empty()) runScript(framesRun);
   if (frameHook) frameHook(framesRun);
   if ((shotFrame != 0 && framesRun == shotFrame) || (shotEvery != 0 && framesRun % shotEvery == 0))
@@ -402,6 +462,8 @@ int32_t userInitLimited() {
   }
   if (result == 0 && (framesToRun > 0 || shotFrame != 0 || shotEvery != 0 || !script.empty())) {
     framesRun = 0;
+    stateLines = false;
+    slowFrames = 0;
     frameLimit = new aCallback;
     frameLimit->setExec(countFrame);
     application->addCallback(frameLimit);
@@ -480,6 +542,8 @@ int run_app(const AppOptions& options) {
       !options.videoDriver.empty() ? options.videoDriver.c_str() : SDL_GetHint(SDL_HINT_VIDEO_DRIVER));
   upgrades::filter::kind() = upgrades::filter::Kind::none;  // UPGRADE (pixel filter): docs/pixel-filter.md
   upgrades::fullcolor::on = false;  // UPGRADE (full color): docs/full-color.md
+  upgrades::sharp::enabled() = false;  // UPGRADE (sharp ground): docs/sharp-terrain.md
+  upgrades::sharp::reset();
   if (!writeDir.empty() && !mcfix::readSettings((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be read");
   if (options.original) mcfix::options().bugFixes = false;
@@ -493,6 +557,12 @@ int run_app(const AppOptions& options) {
     if (!writeDir.empty() && !upgrades::fullcolor::save((std::filesystem::path(writeDir) / "mcg.cfg").string(), upgrades::fullcolor::on))
       SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
   }
+  // UPGRADE (sharp ground): docs/sharp-terrain.md
+  if (!options.sharpGround.empty() && upgrades::sharp::parse(options.sharpGround, &upgrades::sharp::enabled()) &&
+      !writeDir.empty() && !upgrades::sharp::save((std::filesystem::path(writeDir) / "mcg.cfg").string(), upgrades::sharp::enabled()))
+    SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
+  cameraHooks.afterList = upgrades::sharp::enabled() ? upgrades::sharp::afterList : nullptr;
+  upgrades::sharp::reset();
   // UPGRADE (widescreen): docs/widescreen.md
   if (!options.resolution.empty() && upgrades::widescreen::parse(options.resolution, upgrades::widescreen::settings()) &&
       !writeDir.empty() && !upgrades::widescreen::save((std::filesystem::path(writeDir) / "mcg.cfg").string()))

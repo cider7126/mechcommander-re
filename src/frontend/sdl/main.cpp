@@ -13,6 +13,7 @@
 #include "frontend/sdl/launcher.h"
 #include "frontend/sdl/setup.h"
 #include "upgrades/filter/filter.h"
+#include "upgrades/sharp/sharp.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "network/transport.h"
 
@@ -37,6 +38,8 @@ void usage() {
       "                         scale3x or scale4x; saved in the settings file (mcg.cfg in the write folder)\n"
       "  --full-color on|off    blend explosions, smoke, glows, shadows and status bars in full color (an upgrade, off\n"
       "                         by default); saved in the settings file (mcg.cfg in the write folder)\n"
+      "  --sharp-ground on|off  zoomed out, the battlefield drawn from the full-size art at twice the size (an upgrade,\n"
+      "                         a prototype); saved in the settings file\n"
       "  --output-size WxH      draw the picture on a surface that size, not a window, for shots (debug)\n"
       "  --host                 host network games on the default port\n"
       "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
@@ -197,6 +200,15 @@ int main(int argc, char** argv) {
         return 2;
       }
       options.fullColor = argv[++i];
+      continue;
+    }
+    if (std::strcmp(a, "--sharp-ground") == 0) {  // UPGRADE (sharp ground): docs/sharp-terrain.md
+      bool on;
+      if (i + 1 >= argc || !upgrades::sharp::parse(argv[i + 1], &on)) {
+        std::fprintf(stderr, "mcg: --sharp-ground takes on or off (mcg --help)\n");
+        return 2;
+      }
+      options.sharpGround = argv[++i];
       continue;
     }
     if (std::strcmp(a, "--frame-rows") == 0) {

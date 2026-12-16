@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 class UserHeap;
 
@@ -74,6 +75,8 @@ class HeapManager {
 
   HeapManager();
   virtual ~HeapManager();
+  // MC1-415: docs/testing.md (states)
+  static std::vector<HeapManager*>& all();
   // MCX.EXE 2.99.7.2601 @ 0x00646f40 ?heapType@HeapManager@@UAEEXZ (HeapManager::heapType)
   virtual uint8_t heapType() { return 0; }
 

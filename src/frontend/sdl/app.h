@@ -21,6 +21,7 @@ struct AppOptions {
   std::string outputSize;   // UPGRADE (pixel filter): docs/pixel-filter.md (debug: WxH, the picture drawn on a surface that size)
   std::string pixelFilter;  // UPGRADE (pixel filter): docs/pixel-filter.md
   std::string fullColor;    // UPGRADE (full color): docs/full-color.md
+  std::string sharpGround;  // UPGRADE (sharp ground): docs/sharp-terrain.md
   int frameRows = 0;        // UPGRADE (widescreen): docs/widescreen-missions.md
   std::function<void(int)> eachFrame;  // MC1-322: docs/setup-menu.md (for the tests)
   std::string videoDriver;  // UPGRADE (hardware cursor): docs/hardware-cursor.md (the driver the default follows, for the tests)

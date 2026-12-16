@@ -4312,3 +4312,207 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");
   }
 }
+
+// MC1-415: the sharp ground plays the same. The first campaign's mission 3 with combat, zoomed out, on the steady
+// clocks, one game step for each frame drawn (lockstep: the run loop's steps follow the real counter, and the render
+// pass changes the game, so a slower frame alone would change play) and the same seed; the same selection and order,
+// then zoomed out. Off, on, off with each frame slowed by 40 ms, and off again (the controls). Every frame from 460: the
+// random numbers, the objects' hash and the sounds asked for are the same; a heap that differs with the setting on is
+// one a control changes too. The game's own 8-bit
+// frame is the same but where the control's differs too; on, the replay ran; off, its hooks are not set and it never ran.
+TEST(mcg_sharp_ground_plays_the_same) {
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  std::ifstream systemIn(install() + "/system.cfg", std::ios::binary);
+  std::string system((std::istreambuf_iterator<char>(systemIn)), std::istreambuf_iterator<char>());
+  for (const char* block : {"[UseSound]", "[UseMusic]"}) {
+    const size_t at = system.find(block);
+    EXPECT(at != std::string::npos);
+    if (at != std::string::npos) system.replace(at + 1, 3, "Not");
+  }
+  const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_sharp_play";
+  struct Run {
+    std::vector<std::vector<std::string>> states;
+    std::string world, sharp;
+    std::vector<uint8_t> frame;
+  };
+  const auto play = [&](const std::string& name, const std::string& sharp, int32_t slow) {
+    const fs::path write = root / name;
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    std::ofstream(write / "system.cfg", std::ios::binary) << system;
+    std::ofstream(write / "s.txt") << "1 steady\n1 lockstep\n2 seed 7\n" << (slow ? "2 slow " + std::to_string(slow) + "\n" : "")
+                                   << "400 drag 287 150 607 400\n450 click 527 300\n455 key 109 74\n460 states\n"
+                                   << "1400 shot\n2000 world\n2001 quit\n";
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
+                                           "' --mission mis0103 --resolution 1920x1080 --sharp-ground " + sharp +
+                                           " --script '" + (write / "s.txt").string() + "'",
+                                       status);
+    EXPECT(status == 0);
+    Run run;
+    std::istringstream lines(out);
+    std::string line;
+    while (std::getline(lines, line))
+      if (line.rfind("state ", 0) == 0) {
+        std::istringstream words(line);
+        std::vector<std::string> w;
+        for (std::string word; words >> word;) w.push_back(word);
+        run.states.push_back(w);
+      } else if (line.rfind("world ", 0) == 0 || line.rfind("  mover ", 0) == 0) {
+        run.world += line + "\n";
+      } else if (line.rfind("sharp ", 0) == 0) {
+        run.sharp = line;
+      }
+    run.frame = readAll((write / "scrn0001.tga").string());
+    return run;
+  };
+  const Run off = play("off", "off", 0);
+  const Run on = play("on", "on", 0);
+  const Run slow = play("slow", "off", 40);
+  const Run again = play("again", "off", 0);
+  // state F: turn T rand R objects N hash H sounds S heaps h0 h1 ...: the game in words 0 to 11, the heaps from 13
+  const auto same = [](const std::vector<std::string>& a, const std::vector<std::string>& b) {
+    return a.size() == b.size() && a.size() > 13 && std::equal(a.begin(), a.begin() + 12, b.begin());
+  };
+  EXPECT(off.states.size() >= 700 && on.states.size() == off.states.size() && slow.states.size() == off.states.size() &&
+         again.states.size() == off.states.size());
+  // the heaps the controls change: a slower frame, or only another run (blocks the heaps' history leaves differently)
+  std::set<size_t> moved;
+  for (const Run* control : {&slow, &again})
+    for (size_t f = 0; f < off.states.size() && f < control->states.size(); ++f)
+      for (size_t h = 13; h < off.states[f].size() && h < control->states[f].size(); ++h)
+        if (off.states[f][h] != control->states[f][h]) moved.insert(h - 13);
+  int32_t sameGame = 0, heapsOff = 0;
+  std::set<size_t> alone;
+  for (size_t f = 0; f < off.states.size() && f < on.states.size() && f < slow.states.size(); ++f) {
+    if (same(off.states[f], on.states[f]) && same(off.states[f], slow.states[f]) && f < again.states.size() &&
+        same(off.states[f], again.states[f]))
+      ++sameGame;
+    else if (sameGame == int32_t(f))
+      std::printf("  first differs at frame %zu: off rand %s on %s slow %s\n", f + 460, off.states[f][5].c_str(),
+                  on.states[f][5].c_str(), slow.states[f][5].c_str());
+    for (size_t h = 13; h < off.states[f].size() && h < on.states[f].size(); ++h)
+      if (off.states[f][h] != on.states[f][h]) {
+        ++heapsOff;
+        if (!moved.count(h - 13)) alone.insert(h - 13);
+      }
+  }
+  EXPECT(sameGame == int32_t(off.states.size()));
+  EXPECT(alone.empty());
+  for (size_t h : alone) std::printf("  heap %zu changed by the setting alone\n", h);
+  std::printf("  %d frames compared; %d heap differences, in %zu heaps the control changes too\n", int(off.states.size()),
+              heapsOff, moved.size());
+  EXPECT(off.world.find("world 2000") != std::string::npos && off.world.find(" status 2 ") != std::string::npos);
+  EXPECT(on.world == off.world);
+  // the game's own frame: a pixel the setting changes is one a control changes too (a few single pixels follow the
+  // wall clock at the start, docs/sharp-terrain.md)
+  EXPECT(on.frame.size() == off.frame.size() && slow.frame.size() == off.frame.size() && off.frame.size() > 18 + 768);
+  int32_t framePixels = 0, frameAlone = 0;
+  for (size_t i = 0; i < on.frame.size() && i < off.frame.size() && i < slow.frame.size(); ++i)
+    if (on.frame[i] != off.frame[i]) {
+      ++framePixels;
+      if (slow.frame[i] == off.frame[i] && again.frame[i] == off.frame[i]) {
+        ++frameAlone;
+        std::printf("  frame byte %zu changed by the setting alone: off %d on %d\n", i, off.frame[i], on.frame[i]);
+      }
+    }
+  EXPECT(frameAlone == 0);
+  std::printf("  the game's frame: %d pixels differ, all in the control too\n", framePixels);
+  EXPECT(off.sharp.find(": hooks 0 0 replays 0 ") != std::string::npos);
+  EXPECT(on.sharp.find(": hooks 1 1 replays ") != std::string::npos && on.sharp.find(" replays 0 ") == std::string::npos);
+  std::printf("  off: %s\n  on: %s\n", off.sharp.c_str(), on.sharp.c_str());
+}
+
+// MC1-415: with the sharp ground on, what the game draws over the battlefield after its list still shows, and the
+// mouse picks the same cell. The first campaign's first mission at 1920x1080, zoomed out, a mech's name tag and the
+// cursor over it: each of their pixels (the tag's green text, the cursor's white) is in the same place in the picture
+// on and off. Then a drag selects and a click sends a mech while zoomed out: it has the order at 380, and every mover's
+// place and order are the same on and off at 380 and 900.
+TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_sharp_over";
+  const auto play = [&](const std::string& sharp, const std::string& extra = "") {
+    const fs::path write = root / (sharp + (extra.empty() ? "" : "-full"));
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    std::ofstream(write / "s.txt") << "1 steady\n1 lockstep\n2 seed 7\n60 key 109 74\n300 shot\n"
+                                   << "320 drag 200 100 700 420\n360 click 650 150\n380 world\n900 world\n901 quit\n";
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
+                                           "' --mission mis0101 --resolution 1920x1080 --output-size 1920x1080 "
+                                           "--sharp-ground " + sharp + extra + " --script '" + (write / "s.txt").string() + "'",
+                                       status);
+    EXPECT(status == 0);
+    std::istringstream lines(out);
+    std::string line, world, counts;
+    while (std::getline(lines, line))
+      if (line.rfind("world ", 0) == 0 || line.rfind("  mover ", 0) == 0) world += line + "\n";
+      else if (line.rfind("sharp ", 0) == 0) counts = line;
+    return std::tuple{world, counts, (write / "out0001.bmp").string()};
+  };
+  const auto [offWorld, offCounts, offShot] = play("off");
+  const auto [onWorld, onCounts, onShot] = play("on");
+  const auto [fullWorld, fullCounts, fullShot] = play("on", " --full-color on");  // MC1-416's blends in the replay
+  EXPECT(fullWorld == offWorld);
+  EXPECT(onCounts.find(" replays 0 ") == std::string::npos && onCounts.find(": hooks 1 1 ") != std::string::npos);
+  EXPECT(offWorld.find("world 900") != std::string::npos && onWorld == offWorld);
+  int32_t sent = 0;  // a mover with an order: the click reached the map
+  std::istringstream movers(offWorld);
+  for (std::string m; std::getline(movers, m);)
+    if (m.rfind("  mover ", 0) == 0 && m.find(" order 0 ") == std::string::npos && m.find(" order -1 ") == std::string::npos) ++sent;
+  EXPECT(sent > 0);
+  if (onWorld != offWorld) std::printf("off:\n%s\non:\n%s", offWorld.c_str(), onWorld.c_str());
+  SDL_Surface* today = SDL_LoadBMP(offShot.c_str());
+  SDL_Surface* sharp = SDL_LoadBMP(onShot.c_str());
+  EXPECT(today != nullptr && sharp != nullptr);
+  if (today == nullptr || sharp == nullptr) return;
+  EXPECT(today->w == 1920 && today->h == 1080 && sharp->w == 1920 && sharp->h == 1080);
+  SDL_Surface* full = SDL_LoadBMP(fullShot.c_str());
+  EXPECT(full != nullptr && full->w == 1920 && full->h == 1080);
+  // the sharp picture is the 2x battlefield shown at 1.125 with smoothing, today's frame at 2.25: an edge moves by
+  // up to a pixel, so each tag or cursor pixel is looked for within one pixel
+  const auto rgb = [](SDL_Surface* s, int32_t x, int32_t y) {
+    uint8_t r = 0, g = 0, b = 0;
+    if (x >= 0 && y >= 0 && x < s->w && y < s->h) SDL_ReadSurfacePixel(s, x, y, &r, &g, &b, nullptr);
+    return std::array<int32_t, 3>{r, g, b};
+  };
+  const auto isText = [](const std::array<int32_t, 3>& c) { return c[1] > 200 && c[0] < 90 && c[2] < 90; };
+  const auto isCursor = [](const std::array<int32_t, 3>& c) { return c[0] > 230 && c[1] > 230 && c[2] > 230; };
+  const auto check = [&](SDL_Surface* sharp, const char* name) {
+  int32_t text = 0, textSame = 0, cursor = 0, cursorSame = 0, changed = 0;
+  for (int32_t y = 0; y < today->h; ++y)
+    for (int32_t x = 0; x < today->w; ++x) {
+      const auto c = rgb(today, x, y);
+      if (c != rgb(sharp, x, y)) ++changed;
+      for (int32_t kind = 0; kind < 2; ++kind) {
+        if (!(kind == 0 ? isText(c) : isCursor(c))) continue;
+        bool near = false;
+        for (int32_t dy = -1; dy <= 1 && !near; ++dy)
+          for (int32_t dx = -1; dx <= 1 && !near; ++dx) near = kind == 0 ? isText(rgb(sharp, x + dx, y + dy)) : isCursor(rgb(sharp, x + dx, y + dy));
+        (kind == 0 ? text : cursor)++;
+        (kind == 0 ? textSame : cursorSame) += near;
+      }
+    }
+  std::printf("  %s: tag %d of %d pixels, cursor %d of %d in place; %d pixels changed\n", name, textSame, text, cursorSame,
+              cursor, changed);
+  EXPECT(text > 100 && textSame * 100 >= text * 98);
+  EXPECT(cursor > 50 && cursorSame * 100 >= cursor * 98);
+  EXPECT(changed > 1920 * 1080 / 4);  // the battlefield is drawn anew
+  };
+  check(sharp, "sharp");
+  if (full != nullptr) {
+    check(full, "sharp and full color");
+    int32_t exact = 0;  // the replay's blends take their exact colors
+    for (int32_t y = 0; y < full->h; ++y)
+      for (int32_t x = 0; x < full->w; ++x) exact += rgb(full, x, y) != rgb(sharp, x, y);
+    std::printf("  full color changed %d pixels of the sharp picture\n", exact);
+    EXPECT(exact > 1000);
+    SDL_DestroySurface(full);
+  }
+  SDL_DestroySurface(today);
+  SDL_DestroySurface(sharp);
+}

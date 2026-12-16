@@ -47,6 +47,10 @@ struct TerrainBlock {
   void drawLine(int32_t color, int32_t pass);
   void drawHaze(int32_t hazeLevel, uint8_t pass);
 };
+
+// UPGRADE (sharp ground): docs/sharp-terrain.md
+uint32_t terrainCornersSeen(TerrainBlock& b);
+uint8_t* terrainHazeTable(int32_t hazeLevel, uint32_t visible);
 static_assert(sizeof(TerrainBlock) == 0x1c, "the original's size");
 
 class MapBlockManager : public HeapManager {

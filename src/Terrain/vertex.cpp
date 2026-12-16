@@ -545,6 +545,10 @@ uint8_t* hazeTable(int32_t hazeLevel, uint32_t visible) {
 uint8_t* const FOGGED = reinterpret_cast<uint8_t*>(intptr_t(-1));
 }
 
+// UPGRADE (sharp ground): docs/sharp-terrain.md
+uint32_t terrainCornersSeen(TerrainBlock& b) { return visibleCorners(b); }
+uint8_t* terrainHazeTable(int32_t hazeLevel, uint32_t visible) { return hazeTable(hazeLevel, visible); }
+
 // MCX.EXE 2.99.7.2601 @ 0x007495c0 ?init@TerrainBlock@@QAEJPAVVertex@@000@Z (TerrainBlock::init)
 int32_t TerrainBlock::init(Vertex* topLeft, Vertex* topRight, Vertex* bottomRight, Vertex* bottomLeft) {
   VertexManager* m = Terrain::vertexManager;

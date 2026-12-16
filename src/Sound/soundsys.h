@@ -24,6 +24,9 @@ constexpr int32_t RADIO_CHANNEL = 0, BETTY_CHANNEL = 14, FIRE_CHANNEL = 15, STRE
 
 class SoundSystem {
  public:
+  static inline uint32_t samplesAsked = 0;  // MC1-415: docs/testing.md (states)
+
+ public:
   // MCX.EXE 2.99.7.2601 @ 0x00738200 ??0SoundSystem@@QAE@XZ (SoundSystem::SoundSystem): nothing set.
   SoundSystem() = default;
   // MCX.EXE 2.99.7.2601 @ 0x00738240 ??1SoundSystem@@QAE@XZ (SoundSystem::~SoundSystem): destroy's body, a copy.

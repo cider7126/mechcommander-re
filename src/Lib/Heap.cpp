@@ -21,10 +21,26 @@ void (*heapDebugOutput)(const char* line) = nullptr;
 
 
 // MCX.EXE 2.99.7.2601 @ 0x00646ff0 ??0HeapManager@@QAE@XZ (HeapManager::HeapManager)
-HeapManager::HeapManager() { init(); }
+HeapManager::HeapManager() {
+  init();
+  all().push_back(this);  // MC1-415: docs/testing.md
+}
+
+std::vector<HeapManager*>& HeapManager::all() {
+  static std::vector<HeapManager*> heaps;
+  return heaps;
+}
 
 // MCX.EXE 2.99.7.2601 @ 0x00646f20 ??1HeapManager@@QAE@XZ (HeapManager::~HeapManager)
-HeapManager::~HeapManager() { destroy(); }
+HeapManager::~HeapManager() {
+  destroy();
+  std::vector<HeapManager*>& heaps = all();  // MC1-415: docs/testing.md
+  for (size_t i = 0; i < heaps.size(); ++i)
+    if (heaps[i] == this) {
+      heaps.erase(heaps.begin() + std::ptrdiff_t(i));
+      break;
+    }
+}
 
 // MCX.EXE 2.99.7.2601 @ 0x00646f50 ?destroy@HeapManager@@QAEXXZ (HeapManager::destroy)
 // FIX (A): docs/fixes.md (HeapManager::destroy).

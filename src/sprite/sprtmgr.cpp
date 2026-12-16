@@ -18,6 +18,7 @@
 
 SpriteManager* spriteManager = nullptr;
 int32_t use90PixelSprite = 0;
+void (*shapeReadHook)(const uint8_t*, int32_t, int32_t, int32_t, int32_t) = nullptr;  // UPGRADE (sharp ground): docs/sharp-terrain.md
 int32_t gRestartRender = 0;
 int32_t dumpedRecent = 0;
 int32_t dynamicFrameTiming = 1;
@@ -402,7 +403,9 @@ Shape* readShape(SpriteManager* sm, PacketFile* f, uint32_t frame, int32_t turn,
 Shape* SpriteManager::getShapeData(uint32_t packet, uint32_t frame, int32_t turn, AppearanceType* owner, int32_t) {
   PacketFile* f = shapeFile(packet);
   if (f == nullptr) return nullptr;
-  return readShape(this, f, frame, turn, owner, true);
+  Shape* shape = readShape(this, f, frame, turn, owner, true);
+  if (shapeReadHook && shape) shapeReadHook(shape->frameList, -1, -1, -1, 0);  // UPGRADE (sharp ground): docs/sharp-terrain.md
+  return shape;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00643a00 ?getMechShapeData@SpriteManager@@QAEPAVShape@@KKJJPAVAppearanceType@@J@Z (SpriteManager::getMechShapeData)
@@ -419,7 +422,9 @@ Shape* SpriteManager::getMechShapeData(uint32_t fileNum, uint32_t packet, int32_
     if (t[0]->seekPacket(int32_t(fileNum)) != 0) return nullptr;
     if (f->open(t[0], uint32_t(t[0]->getPacketSize()), 50) != 0) return nullptr;
   }
-  return readShape(this, t[slot], packet, turn, owner, false);
+  Shape* shape = readShape(this, t[slot], packet, turn, owner, false);
+  if (shapeReadHook && shape) shapeReadHook(shape->frameList, int32_t(fileNum), int32_t(packet), part, &t == &mechFiles90[part]);  // UPGRADE (sharp ground): docs/sharp-terrain.md
+  return shape;
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x00643cf0 ?touchMechShapeData@SpriteManager@@QAEXKKJ@Z (SpriteManager::touchMechShapeData)
