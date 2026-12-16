@@ -22,7 +22,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_32, Uc
+from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_INSN_INVALID, UC_MODE_32, Uc
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EIP, UC_X86_REG_ESP,
                                 UC_X86_REG_FP0, UC_X86_REG_FPCW, UC_X86_REG_FPSW, UC_X86_REG_FS, UC_X86_REG_GDTR,
                                 UC_X86_REG_SS, UC_X86_REG_DS, UC_X86_REG_ES)
@@ -43,7 +43,9 @@ TEB = 0x2e000000     # a thread block for fs:[0], the SEH chain MSVC code links 
 CW = {'24': 0x007f, '53': 0x027f, '64': 0x037f}
 
 # The exe's fsin and fcos (184, each 2 bytes). Unicorn answers them with the host's sin and cos; a real x87 reduces the
-# angle by its own 66-bit pi, so these answer as src/crt/x87trig.h does (docs/fixes.md, crtSin; MC1-399).
+# angle by its own 66-bit pi, so these answer as src/crt/x87trig.h does (docs/fixes.md, crtSin; MC1-399). Each is
+# written over with ud2 and answered from the invalid-instruction hook: a code hook per site slowed every test about
+# 3x (MC1-421).
 TRIG_SITES = (
     0x63be0b, 0x63be14, 0x63db79, 0x63dba2, 0x63edc1, 0x63ee12, 0x63f384, 0x63f3cd, 0x63f4e7, 0x63f530,
     0x6404c2, 0x6404c9, 0x650fbf, 0x65105b, 0x65179c, 0x6517c7, 0x6521f2, 0x6521fd, 0x65220e, 0x652231,
@@ -173,23 +175,39 @@ class Original:
         if x87 not in CW:
             raise SystemExit(f'MCG_X87={x87}: 24, 53 or 64')
         self.fpu_control(CW[x87])
+        self.trig_cosine = {}
+        self.trig_real = None
         for site in TRIG_SITES:
-            self.uc.hook_add(UC_HOOK_CODE, self._trig, begin=site, end=site)
+            self.trig_cosine[site] = self.uc.mem_read(site + 1, 1)[0] == 0xff
+            self.uc.mem_write(site, b'\x0f\x0b')
+        self.uc.hook_add(UC_HOOK_INSN_INVALID, self._trig)
 
-    def _trig(self, uc, address, size, _):
-        """fsin or fcos as a real x87 answers (TRIG_SITES): ST(0) replaced, the instruction stepped over."""
+    def _trig(self, uc, _):
+        """fsin or fcos as a real x87 answers (TRIG_SITES, each a ud2 here): ST(0) replaced, the instruction stepped
+        over. A NaN or infinity runs Unicorn's own fsin or fcos, then comes back. Any other ud2 faults as before."""
+        address = uc.reg_read(UC_X86_REG_EIP)
+        cosine = self.trig_cosine.get(address)
+        if cosine is None:
+            return False
         top = (uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7
         x = x87_value(uc.reg_read(UC_X86_REG_FP0 + top))
         if isinstance(x, float):
-            return
+            if self.trig_real is None:
+                back = self.code_next
+                jump = b'\xff\x25' + struct.pack('<I', back)
+                self.code(bytes(4) + b'\xd9\xfe' + jump + b'\xd9\xff' + jump)
+                self.trig_real = (back, back + 4, back + 12)
+            self.u32(self.trig_real[0], address + 2)
+            uc.reg_write(UC_X86_REG_EIP, self.trig_real[2 if cosine else 1])
+            return True
         sw = uc.reg_read(UC_X86_REG_FPSW) & ~0x0400
         if abs(x) >= 1 << 63:
             uc.reg_write(UC_X86_REG_FPSW, sw | 0x0400)
         else:
-            cosine = uc.mem_read(address + 1, 1)[0] == 0xff
             uc.reg_write(UC_X86_REG_FP0 + top, to_x87(x87_trig(float(x), cosine)))
             uc.reg_write(UC_X86_REG_FPSW, sw)
         uc.reg_write(UC_X86_REG_EIP, address + 2)
+        return True
 
     # Memory.
     def alloc(self, size):
