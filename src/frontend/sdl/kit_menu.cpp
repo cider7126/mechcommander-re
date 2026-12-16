@@ -23,6 +23,7 @@
 #include "rekit/program_record.h"
 #include "rekit/sdl/game_menu.h"
 #include "upgrades/cursor/cursor.h"
+#include "upgrades/filter/filter.h"
 #include "upgrades/widescreen/widescreen.h"
 
 namespace sdlfe::kitmenu {
@@ -164,6 +165,7 @@ rekit::sdl::MenuHooks hooks(SDL_Window* window) {
     if (ec) return false;
     mcfix::options() = mcfix::Options{};
     upgrades::cursor::hardware() = upgrades::cursor::defaultFor(SDL_GetCurrentVideoDriver());
+    upgrades::filter::kind() = upgrades::filter::Kind::none;  // UPGRADE (pixel filter): docs/pixel-filter.md
     shapeChoice = 0;
     return true;
   };

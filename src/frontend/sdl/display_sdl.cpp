@@ -27,6 +27,7 @@
 #include "gui/winput.h"
 #include "gui/mouse.h"
 #include "upgrades/cursor/cursor.h"
+#include "upgrades/filter/filter.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "frontend/sdl/window_icon.h"
 
@@ -45,6 +46,14 @@ bool wide = false;
 SDL_Texture* upscaled = nullptr;
 int32_t upscaledFactor = 0, upscaledW = 0, upscaledH = 0;
 std::string outputShot;
+// UPGRADE (pixel filter): docs/pixel-filter.md (debug: the picture drawn on a surface of this size, for the comparison shots)
+int32_t surfaceW = 0, surfaceH = 0;
+SDL_Surface* surfaceOut = nullptr;
+// UPGRADE (pixel filter): docs/pixel-filter.md
+SDL_Texture* filtered = nullptr;
+int32_t filteredFactor = 0;
+std::vector<uint32_t> filteredPixels;
+bool filterShown = false;
 
 // FIX (A): docs/fixes.md (display: the pointer and the present queue).
 bool gameHidesPointer = false, keyFocus = false, mouseIn = false, pointerHidden = false;
@@ -244,12 +253,15 @@ void presentWide() {
   const ws::Fit f = wideFit();
   const View at = view();
   const int32_t sw = at.w, sh = at.h;
-  const SDL_FRect from{float(at.x), float(at.y), float(sw), float(sh)};
+  const float k = filterShown ? float(filteredFactor) : 1.0f;  // UPGRADE (pixel filter): docs/pixel-filter.md
+  const SDL_FRect from{float(at.x) * k, float(at.y) * k, float(sw) * k, float(sh) * k};
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
   const double perColumn = shownW() > 0 ? double(f.w) / double(shownW()) : 1.0;
   const SDL_FRect to{SDL_floorf(float(f.x + shownOffset() * perColumn) + 0.5f), float(f.y), SDL_floorf(float(sw * perColumn) + 0.5f), float(f.h)};
-  if (f.integer || f.upscale <= 1) {
+  if (filterShown) {  // UPGRADE (pixel filter): docs/pixel-filter.md
+    SDL_RenderTexture(renderer, filtered, &from, &to);
+  } else if (f.integer || f.upscale <= 1) {
     SDL_RenderTexture(renderer, texture, &from, &to);
   } else {
     if (upscaledFactor != f.upscale || upscaledW != sw || upscaledH != sh) {
@@ -287,6 +299,16 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   if (SDL_Surface* icon = SDL_CreateSurfaceFrom(kWindowIconSize, kWindowIconSize, SDL_PIXELFORMAT_RGBA32, const_cast<uint8_t*>(kWindowIcon), kWindowIconSize * 4)) {
     SDL_SetWindowIcon(window, icon);
     SDL_DestroySurface(icon);
+  }
+  if (surfaceW > 0 && surfaceH > 0) {  // UPGRADE (pixel filter): docs/pixel-filter.md
+    SDL_DestroyRenderer(renderer);
+    surfaceOut = SDL_CreateSurface(surfaceW, surfaceH, SDL_PIXELFORMAT_XRGB8888);
+    renderer = surfaceOut ? SDL_CreateSoftwareRenderer(surfaceOut) : nullptr;
+    if (!renderer) {
+      SDL_Log("mcg: no output surface: %s", SDL_GetError());
+      return false;
+    }
+    fullScreen = false;
   }
   SDL_SetRenderVSync(renderer, 1);
   fewerDrawables();  // FIX (A): docs/fixes.md (display: the pointer and the present queue).
@@ -338,6 +360,12 @@ void close() {
   upscaledFactor = 0;
   wide = false;
   if (texture) SDL_DestroyTexture(texture);
+  if (filtered) SDL_DestroyTexture(filtered);  // UPGRADE (pixel filter): docs/pixel-filter.md
+  filtered = nullptr;
+  if (surfaceOut) SDL_DestroySurface(surfaceOut);
+  surfaceOut = nullptr;
+  filteredFactor = 0;
+  filterShown = false;
   if (renderer) SDL_DestroyRenderer(renderer);
   if (window) SDL_DestroyWindow(window);
   texture = nullptr;
@@ -359,13 +387,31 @@ void menuPointer() {
   applyPointer();
 }
 
+// UPGRADE (pixel filter): docs/pixel-filter.md
+void filterFrame(int32_t width, int32_t height) {
+  const upgrades::filter::Kind kind = upgrades::filter::kind();
+  filterShown = false;
+  if (kind == upgrades::filter::Kind::none) return;
+  const int32_t n = upgrades::filter::factor(kind);
+  if (!filtered || filteredFactor != n) {
+    if (filtered) SDL_DestroyTexture(filtered);
+    filtered = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width * n, height * n);
+    filteredFactor = filtered ? n : 0;
+    if (!filtered) return;
+    SDL_SetTextureScaleMode(filtered, SDL_SCALEMODE_LINEAR);
+  }
+  upgrades::filter::apply(kind, argb.data(), width, height, filteredPixels);
+  SDL_UpdateTexture(filtered, nullptr, filteredPixels.data(), width * n * 4);
+  filterShown = true;
+}
+
 void showFrame() {
   if (wide && texture) {  // UPGRADE (widescreen): docs/widescreen.md
     presentWide();
   } else {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
-    if (texture) SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+    if (texture) SDL_RenderTexture(renderer, filterShown ? filtered : texture, nullptr, nullptr);
   }
   kitmenu::drawOver(renderer);  // MC1-322: docs/setup-menu.md
   menuPointer();
@@ -389,6 +435,7 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
   const size_t n = size_t(width) * size_t(height);
   for (size_t i = 0; i < n; ++i) argb[i] = lut[pixels[i]];
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
+  filterFrame(width, height);  // UPGRADE (pixel filter): docs/pixel-filter.md
   syncHardwareCursor(colors);  // UPGRADE (hardware cursor): docs/hardware-cursor.md
   showFrame();
   kitmenu::applyPending();  // MC1-322: docs/setup-menu.md
@@ -670,6 +717,7 @@ bool windowsKey(int32_t sdlScancode, uint8_t* vk, uint8_t* scan, bool* extended)
 
 // UPGRADE (widescreen): docs/widescreen.md
 void requestOutputShot(const std::string& path) { outputShot = path; }
+void requestOutputSurface(int32_t w, int32_t h) { surfaceW = w, surfaceH = h; }  // UPGRADE (pixel filter): docs/pixel-filter.md
 int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y) {
   toScreen(wx, wy, x, y);
   return renderer != nullptr;

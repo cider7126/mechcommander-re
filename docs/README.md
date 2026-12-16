@@ -33,6 +33,8 @@ plain words for players.
 - `widescreen.md`: the widescreen upgrade (ours, off by default): the setting, the sharp scaling, the mouse, and the map
   of every place the game assumes a 640x480 screen, with addresses: the plan for the battlefield, the mission
   interface and the logistics screens.
+- `pixel-filter.md`: the pixel filter upgrade (ours, off by default): the setting, where it runs in the display, the
+  scalers and their sources, the checks.
 - `startup.md`: HonorB.cpp: the real start and shutdown (`systemInit`, `userInit`, `userDestroy`), the CD check and `killTheGame`.
 - `gui.md`: the interface's base: its fonts, the objects every screen is made of (their tree, drawing, states and
   slides), their drawing surfaces and animations, and the timers.

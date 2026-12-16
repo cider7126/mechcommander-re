@@ -41,6 +41,7 @@
 #include "frontend/sdl/kit_menu.h"
 #include "network/multplyr.h"
 #include "upgrades/cursor/cursor.h"
+#include "upgrades/filter/filter.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/abutton.h"
 #include "gui/afont.h"
@@ -3576,6 +3577,120 @@ TEST(sdl_cursor_shows_in_the_next_present) {
   EXPECT(shown - takenAt == 1);
   std::printf("  the motion event pushed after present %d, taken in after present %d, the cursor there in present %d\n",
               int(pushedAt), int(takenAt), int(shown));
+}
+
+// MC1-414: the pixel filter (docs/pixel-filter.md). The published Scale2x and Scale3x rules on a neighborhood worked by
+// hand, flat areas left flat, the edges' own pixels as the neighbors beyond them, and the setting's text.
+TEST(pixel_filter_scales_as_the_published_rules) {
+  namespace pf = upgrades::filter;
+  // A B C / D E F / G H I = 7 2 5 / 2 1 3 / 6 4 8: B == D, B != H, D != F.
+  const std::vector<uint32_t> frame = {7, 2, 5, 2, 1, 3, 6, 4, 8};
+  std::vector<uint32_t> out;
+  pf::apply(pf::Kind::scale2x, frame.data(), 3, 3, out);
+  EXPECT(out.size() == 36);
+  const auto at2 = [&](int x, int y) { return out[size_t(y) * 6 + size_t(x)]; };
+  EXPECT(at2(2, 2) == 2 && at2(3, 2) == 1 && at2(2, 3) == 1 && at2(3, 3) == 1);  // E0 = D (== B); E1, E2, E3 = E
+  pf::apply(pf::Kind::scale3x, frame.data(), 3, 3, out);
+  EXPECT(out.size() == 81);
+  const auto at3 = [&](int x, int y) { return out[size_t(y) * 9 + size_t(x)]; };
+  const uint32_t want3[9] = {2, 2, 1, 2, 1, 1, 1, 1, 1};  // E0 = D, E1 = B (D == B, E != C), E3 = D (E != G)
+  for (int k = 0; k < 9; ++k) EXPECT(at3(3 + k % 3, 3 + k / 3) == want3[k]);
+  // Flat stays flat; the edge pixels' neighbors beyond the frame are themselves (a one-pixel frame).
+  const std::vector<uint32_t> flat(16, 0x123456), one = {9};
+  for (pf::Kind k : {pf::Kind::scale2x, pf::Kind::scale3x, pf::Kind::scale4x}) {
+    pf::apply(k, flat.data(), 4, 4, out);
+    EXPECT(out.size() == size_t(16 * pf::factor(k) * pf::factor(k)));
+    for (uint32_t v : out) EXPECT(v == 0x123456);
+    pf::apply(k, one.data(), 1, 1, out);
+    EXPECT(out.size() == size_t(pf::factor(k) * pf::factor(k)));
+    for (uint32_t v : out) EXPECT(v == 9);
+  }
+  pf::apply(pf::Kind::none, frame.data(), 3, 3, out);
+  EXPECT(out == frame);
+  // Scale4x is Scale2x twice.
+  std::vector<uint32_t> two, four;
+  pf::apply(pf::Kind::scale2x, frame.data(), 3, 3, two);
+  pf::apply(pf::Kind::scale2x, two.data(), 6, 6, four);
+  pf::apply(pf::Kind::scale4x, frame.data(), 3, 3, out);
+  EXPECT(out == four);
+  // The setting's text: a line in mcg.cfg and --pixel-filter's save, other lines kept, none leaves no line.
+  pf::Kind k = pf::Kind::scale4x;
+  EXPECT(pf::parse("scale3x", &k) && k == pf::Kind::scale3x);
+  EXPECT(!pf::parse("xbrz", &k) && k == pf::Kind::scale3x);
+  const std::string path = std::string(MCG_TEST_TMP) + "/pixel_filter.cfg";
+  std::ofstream(path) << "bugfixes = 1\nresolution = 1920x1080\n";
+  EXPECT(pf::save(path, pf::Kind::scale2x));
+  EXPECT(pf::save(path, pf::Kind::scale3x));
+  std::ifstream in(path);
+  std::string all((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  EXPECT(all == "bugfixes = 1\nresolution = 1920x1080\npixel_filter = scale3x\n");
+  pf::kind() = pf::Kind::none;
+  EXPECT(pf::readLine("pixel_filter", "scale4x") && pf::kind() == pf::Kind::scale4x);
+  EXPECT(pf::readLine("pixel_filter", "bad") && pf::kind() == pf::Kind::scale4x);
+  EXPECT(!pf::readLine("resolution", "off"));
+  pf::kind() = pf::Kind::none;
+  EXPECT(pf::save(path, pf::Kind::none));
+  std::ifstream again(path);
+  std::string rest((std::istreambuf_iterator<char>(again)), std::istreambuf_iterator<char>());
+  EXPECT(rest == "bugfixes = 1\nresolution = 1920x1080\n");
+}
+
+// MC1-414: with the filter "none" the display shows the frame as it always did (each game pixel its palette color, 2x2
+// on a surface twice the frame); "scale2x" changes the staircase's corners and nothing else; "none" again is the first
+// frame byte for byte.
+TEST(sdl_pixel_filter_none_is_todays_frame_and_scale2x_changes_only_the_corners) {
+  headless();
+  namespace pf = upgrades::filter;
+  const Display saved = display;
+  sdlfe::useSdlDisplay();
+  sdlfe::requestOutputSurface(1280, 960);
+  EXPECT(display.open("mcg pixel filter", 640, 480, false));
+  std::vector<uint8_t> pixels(640 * 480, 1), colors(1024, 0);
+  for (int y = 0; y < 480; ++y)
+    for (int x = 0; x < 640; ++x) pixels[size_t(y) * 640 + size_t(x)] = (x > 100 + y / 2 && x < 500) ? 2 : 1;  // a slanted edge
+  colors[4 + 0] = 255;  // index 1: color bytes (b, g, r) as the lut reads them
+  colors[8 + 1] = 255;  // index 2
+  const auto shot = [&](pf::Kind k, std::vector<uint32_t>* out) {
+    pf::kind() = k;
+    const std::string path = std::string(MCG_TEST_TMP) + "/pixel_filter_shot.bmp";
+    sdlfe::requestOutputShot(path);
+    display.present(pixels.data(), 640, 480, colors.data());
+    SDL_Surface* s = SDL_LoadBMP(path.c_str());
+    EXPECT(s != nullptr && s->w == 1280 && s->h == 960);
+    out->assign(size_t(1280) * 960, 0);
+    if (!s) return;
+    for (int y = 0; y < 960; ++y)
+      for (int x = 0; x < 1280; ++x) {
+        Uint8 r = 0, g = 0, b = 0;
+        SDL_ReadSurfacePixel(s, x, y, &r, &g, &b, nullptr);
+        (*out)[size_t(y) * 1280 + size_t(x)] = uint32_t(r) << 16 | uint32_t(g) << 8 | b;
+      }
+    SDL_DestroySurface(s);
+  };
+  std::vector<uint32_t> none, scaled, again;
+  shot(pf::Kind::none, &none);
+  shot(pf::Kind::scale2x, &scaled);
+  shot(pf::Kind::none, &again);
+  uint32_t lut[3] = {0, 0x0000ff, 0x00ff00};
+  int32_t wrong = 0, changed = 0, far = 0;
+  for (int y = 0; y < 960; ++y)
+    for (int x = 0; x < 1280; ++x) {
+      if (none[size_t(y) * 1280 + size_t(x)] != lut[pixels[size_t(y / 2) * 640 + size_t(x / 2)]]) ++wrong;
+      if (scaled[size_t(y) * 1280 + size_t(x)] != none[size_t(y) * 1280 + size_t(x)]) {
+        ++changed;
+        const int px = x / 2, py = y / 2, edge = 100 + py / 2;  // a changed pixel lies beside the slanted edge
+        if (std::abs(px - edge) > 2 && std::abs(px - 500) > 2) ++far;
+      }
+    }
+  EXPECT(wrong == 0);
+  EXPECT(changed > 0 && far == 0);
+  EXPECT(again == none);
+  std::printf("  filter none: %d pixels off the palette's colors; scale2x changes %d, %d of them away from the edge\n", wrong,
+              changed, far);
+  pf::kind() = pf::Kind::none;
+  sdlfe::requestOutputSurface(0, 0);
+  display = saved;
+  SDL_Quit();
 }
 
 // MC1-321: a plain start (no --resolution, no resolution line) is widescreen at the desktop's shape: a 16:9 desktop

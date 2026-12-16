@@ -6,6 +6,7 @@ namespace sdlfe {
 void useSdlDisplay();
 // UPGRADE (widescreen): docs/widescreen.md
 void requestOutputShot(const std::string& path);
+void requestOutputSurface(int32_t w, int32_t h);  // UPGRADE (pixel filter): docs/pixel-filter.md
 int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y);
 
 int16_t asyncKeyState(int32_t vk);

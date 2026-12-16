@@ -12,6 +12,7 @@
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/launcher.h"
 #include "frontend/sdl/setup.h"
+#include "upgrades/filter/filter.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "network/transport.h"
 
@@ -32,6 +33,9 @@ void usage() {
       "  --resolution WxH|off   show the game at W x H, sharply scaled (an upgrade, on by default at the display's\n"
       "                         shape), or off for the original 640x480; saved in the settings file (mcg.cfg in the\n"
       "                         write folder)\n"
+      "  --pixel-filter NAME    smooth the game's pixels when enlarging (an upgrade): none (the original look), scale2x,\n"
+      "                         scale3x or scale4x; saved in the settings file (mcg.cfg in the write folder)\n"
+      "  --output-size WxH      draw the picture on a surface that size, not a window, for shots (debug)\n"
       "  --host                 host network games on the default port\n"
       "  --join HOST[:PORT]     the address the multiplayer connect screen joins when it is given none\n"
       "  --net-port N           network games on port N (the search on N + 1) instead of 27940 and 27941 (tests)\n"
@@ -165,6 +169,24 @@ int main(int argc, char** argv) {
         return 2;
       }
       options.resolution = argv[++i];
+      continue;
+    }
+    if (std::strcmp(a, "--output-size") == 0) {  // UPGRADE (pixel filter): docs/pixel-filter.md
+      int w = 0, h = 0;
+      if (i + 1 >= argc || std::sscanf(argv[i + 1], "%dx%d", &w, &h) != 2 || w < 64 || h < 64 || w > 8192 || h > 8192) {
+        std::fprintf(stderr, "mcg: --output-size takes WxH (mcg --help)\n");
+        return 2;
+      }
+      options.outputSize = argv[++i];
+      continue;
+    }
+    if (std::strcmp(a, "--pixel-filter") == 0) {  // UPGRADE (pixel filter): docs/pixel-filter.md
+      upgrades::filter::Kind k;
+      if (i + 1 >= argc || !upgrades::filter::parse(argv[i + 1], &k)) {
+        std::fprintf(stderr, "mcg: --pixel-filter takes none, scale2x, scale3x or scale4x (mcg --help)\n");
+        return 2;
+      }
+      options.pixelFilter = argv[++i];
       continue;
     }
     if (std::strcmp(a, "--frame-rows") == 0) {

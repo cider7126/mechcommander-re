@@ -27,6 +27,7 @@
 #include "gui/asystem.h"
 #include "fixes/fixes.h"
 #include "upgrades/cursor/cursor.h"
+#include "upgrades/filter/filter.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/debugstart.h"
 #include "Engine/Writegif.h"
@@ -476,9 +477,14 @@ int run_app(const AppOptions& options) {
   // UPGRADE (hardware cursor): docs/hardware-cursor.md
   upgrades::cursor::hardware() = upgrades::cursor::defaultFor(
       !options.videoDriver.empty() ? options.videoDriver.c_str() : SDL_GetHint(SDL_HINT_VIDEO_DRIVER));
+  upgrades::filter::kind() = upgrades::filter::Kind::none;  // UPGRADE (pixel filter): docs/pixel-filter.md
   if (!writeDir.empty() && !mcfix::readSettings((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be read");
   if (options.original) mcfix::options().bugFixes = false;
+  // UPGRADE (pixel filter): docs/pixel-filter.md
+  if (!options.pixelFilter.empty() && upgrades::filter::parse(options.pixelFilter, &upgrades::filter::kind()) &&
+      !writeDir.empty() && !upgrades::filter::save((std::filesystem::path(writeDir) / "mcg.cfg").string(), upgrades::filter::kind()))
+    SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
   // UPGRADE (widescreen): docs/widescreen.md
   if (!options.resolution.empty() && upgrades::widescreen::parse(options.resolution, upgrades::widescreen::settings()) &&
       !writeDir.empty() && !upgrades::widescreen::save((std::filesystem::path(writeDir) / "mcg.cfg").string()))
@@ -496,6 +502,10 @@ int run_app(const AppOptions& options) {
   upgrades::widescreen::settings().rows = options.frameRows;  // UPGRADE (widescreen): docs/widescreen-missions.md
   if (!loadStringResources(win32::diskPath("MCX.EXE").c_str()))
     SDL_Log("mcg: no MCX.EXE in the game folder: the game's own text is missing");
+  {  // UPGRADE (pixel filter): docs/pixel-filter.md
+    int w = 0, h = 0;
+    if (!options.outputSize.empty() && std::sscanf(options.outputSize.c_str(), "%dx%d", &w, &h) == 2) requestOutputSurface(w, h);
+  }
   useSdlDisplay();
   useSdlAudio();
   useNetDirectPlay(options.netPort);

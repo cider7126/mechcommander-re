@@ -59,6 +59,9 @@ alone:
 - **The cursor.** The game's cursor is handed to your system, so it moves with your hand with no lag. To have the
   original's cursor drawn into the picture instead, `hardware_cursor = 0` in `mcg.cfg`. See
   [docs/hardware-cursor.md](docs/hardware-cursor.md).
+- **The pixel filter.** `--pixel-filter scale2x` (or `scale3x`, `scale4x`; `pixel_filter = scale2x` in `mcg.cfg`)
+  redraws the game's pixel edges smoothly when it enlarges the picture; off by default. See
+  [docs/pixel-filter.md](docs/pixel-filter.md).
 - **The setup menu.** Shift+Alt+F1 (Cmd+Shift+F1 on the Mac) opens the setup menu over the game, which waits while
   it is open (a network game runs on). Its DISPLAY page picks the screen shape (fit my screen, or the original 4:3,
   from the next start) and a window or full screen; it also changes the game files in use, checks for updates and
