@@ -15,6 +15,7 @@ Adapted from the MechWarrior 3 rebuild's harness.
 """
 import ctypes
 import hashlib
+import math
 import os
 import struct
 import sys
@@ -40,6 +41,52 @@ TEB = 0x2e000000     # a thread block for fs:[0], the SEH chain MSVC code links 
 
 # x87 control words: all exceptions masked, round to nearest; precision 24, 53 or 64 bits.
 CW = {'24': 0x007f, '53': 0x027f, '64': 0x037f}
+
+# The exe's fsin and fcos (184, each 2 bytes). Unicorn answers them with the host's sin and cos; a real x87 reduces the
+# angle by its own 66-bit pi, so these answer as src/crt/x87trig.h does (docs/fixes.md, crtSin; MC1-399).
+TRIG_SITES = (
+    0x63be0b, 0x63be14, 0x63db79, 0x63dba2, 0x63edc1, 0x63ee12, 0x63f384, 0x63f3cd, 0x63f4e7, 0x63f530,
+    0x6404c2, 0x6404c9, 0x650fbf, 0x65105b, 0x65179c, 0x6517c7, 0x6521f2, 0x6521fd, 0x65220e, 0x652231,
+    0x653cdc, 0x653ce7, 0x653cf8, 0x653d19, 0x65a673, 0x65a6b2, 0x65acb8, 0x65ace1, 0x65ae73, 0x65ae9c,
+    0x65b050, 0x65b067, 0x65b27c, 0x65b28e, 0x65dd4c, 0x65dd75, 0x664846, 0x66486f, 0x664a81, 0x664a8e,
+    0x665e8d, 0x665e98, 0x665ea9, 0x665ecc, 0x668f0b, 0x668f49, 0x66995d, 0x669986, 0x669b5c, 0x669b80,
+    0x669d77, 0x669d89, 0x669fba, 0x669fcc, 0x66d938, 0x66d961, 0x66e584, 0x66e59f, 0x66e5c3, 0x6740a5,
+    0x6740bd, 0x675471, 0x67549a, 0x675735, 0x675759, 0x675e68, 0x675e6d, 0x67aecf, 0x67aed4, 0x67b30a,
+    0x67b30f, 0x67b488, 0x67b4b1, 0x67ba01, 0x67ba36, 0x67be47, 0x67be5e, 0x67bf9b, 0x67bfa0, 0x67c022,
+    0x67c02a, 0x67c118, 0x67c12f, 0x67c26c, 0x67c271, 0x67c2f3, 0x67c2fb, 0x67c41e, 0x67c435, 0x67c572,
+    0x67c577, 0x67c5f9, 0x67c601, 0x67c6f5, 0x67c70c, 0x67c833, 0x67c838, 0x67c8ba, 0x67c8c2, 0x67cb9a,
+    0x67cb9f, 0x67cd6b, 0x67cd70, 0x67cf37, 0x67cf3c, 0x67cf7c, 0x67cf84, 0x67d154, 0x67d159, 0x67d199,
+    0x67d1a1, 0x67d2f5, 0x67d32a, 0x683c64, 0x683ca2, 0x685ec3, 0x685eec, 0x686084, 0x6860de, 0x686461,
+    0x686466, 0x6864b7, 0x6864bc, 0x694320, 0x69437d, 0x695a7d, 0x695a88, 0x695a99, 0x695abc, 0x6989b2,
+    0x6989bd, 0x6989ce, 0x6989f1, 0x6994f1, 0x69951a, 0x699d0f, 0x699d47, 0x69b888, 0x69b89a, 0x69bc93,
+    0x69bcbc, 0x69be64, 0x69be69, 0x69beba, 0x69bebf, 0x69cadf, 0x69caf1, 0x69cf1d, 0x69cf28, 0x69cf39,
+    0x69cf5c, 0x69e199, 0x69e1a4, 0x69e1b5, 0x69e1d8, 0x69ee32, 0x69ee3a, 0x6ad5c1, 0x6ad5c6, 0x6ae0c4,
+    0x6ae0c9, 0x6ae350, 0x6ae355, 0x6ae6cc, 0x6ae6d1, 0x6aeaf9, 0x6aeb0e, 0x6aeb1d, 0x6aeb28, 0x6aec7c,
+    0x6aec81, 0x6af4cb, 0x6af4d0, 0x6b8fd8, 0x6b8fdd, 0x6c75d3, 0x6c75d8, 0x700058, 0x73763b, 0x737646,
+    0x73a95f, 0x73a983, 0x73bc56, 0x73bc7b,
+)
+HALF_PI_X87 = Fraction(0xC90FDAA22168C234C, 1 << 67)
+
+
+def x87_trig(x, cosine):
+    """crtSin or crtCos (src/crt/x87trig.h) of a double: x less n times the x87's pi/2, exactly, then the quadrant."""
+    if x == 0.0 and not cosine:
+        return x
+    n = round(x * 0.6366197723675814)
+    r = Fraction(x) - n * HALF_PI_X87
+    rh = float(r)
+    rl = float(r - Fraction(rh))
+    s, c = math.sin(rh) + rl * math.cos(rh), math.cos(rh) - rl * math.sin(rh)
+    q = (n + (1 if cosine else 0)) & 3
+    return (s, c, -s, -c)[q]
+
+
+def to_x87(d):
+    """A double as Unicorn's x87 register (mantissa, sign and exponent)."""
+    if d == 0.0:
+        return (0, 0x8000 if math.copysign(1.0, d) < 0 else 0)
+    m, e = math.frexp(abs(d))
+    return (int(m * (1 << 64)), (0x8000 if d < 0 else 0) | (e - 1 + 16383))
 
 
 def exe_path():
@@ -126,6 +173,23 @@ class Original:
         if x87 not in CW:
             raise SystemExit(f'MCG_X87={x87}: 24, 53 or 64')
         self.fpu_control(CW[x87])
+        for site in TRIG_SITES:
+            self.uc.hook_add(UC_HOOK_CODE, self._trig, begin=site, end=site)
+
+    def _trig(self, uc, address, size, _):
+        """fsin or fcos as a real x87 answers (TRIG_SITES): ST(0) replaced, the instruction stepped over."""
+        top = (uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7
+        x = x87_value(uc.reg_read(UC_X86_REG_FP0 + top))
+        if isinstance(x, float):
+            return
+        sw = uc.reg_read(UC_X86_REG_FPSW) & ~0x0400
+        if abs(x) >= 1 << 63:
+            uc.reg_write(UC_X86_REG_FPSW, sw | 0x0400)
+        else:
+            cosine = uc.mem_read(address + 1, 1)[0] == 0xff
+            uc.reg_write(UC_X86_REG_FP0 + top, to_x87(x87_trig(float(x), cosine)))
+            uc.reg_write(UC_X86_REG_FPSW, sw)
+        uc.reg_write(UC_X86_REG_EIP, address + 2)
 
     # Memory.
     def alloc(self, size):

@@ -20,6 +20,7 @@
 #include "crt/ftol.h"
 #include "fixes/fixes.h"
 #include "gui/events.h"
+#include "crt/x87trig.h"
 
 void turnFrame(frame_of_ref& f, float s, float c) {
   const vector_3d oldI = f.i;
@@ -27,7 +28,7 @@ void turnFrame(frame_of_ref& f, float s, float c) {
   f.j = f.j * c - oldI * s;
 }
 void turn45(frame_of_ref& f) {
-  turnFrame(f, float(std::sin(0.7853981633955001)), float(std::cos(0.7853981633955001)));
+  turnFrame(f, float(crtSin(0.7853981633955001)), float(crtCos(0.7853981633955001)));
 }
 
 GameObjectHooks gameObjectHooks;
@@ -203,8 +204,8 @@ vector_3d GameObject::getPosition() { return position; }
 vector_3d GameObject::relativePosition(float angle, float distance, uint32_t flags) {
   const float x0 = position.x, y0 = position.y;
   const double reach = -(double(worldUnitsPerMeter) * double(distance));
-  const float endX = float((std::sin(double(angle)) + 0.0) * reach) + x0;
-  const float endY = float(float(std::cos(double(angle))) * reach) + y0;
+  const float endX = float((crtSin(double(angle)) + 0.0) * reach) + x0;
+  const float endY = float(float(crtCos(double(angle))) * reach) + y0;
   const uint32_t toward = flags & 2;
   vector_2d start, goal;  // walked from goal toward start
   if (toward) {
@@ -361,8 +362,8 @@ int32_t GameObject::lineOfFire(GameObject* target) {
 float GameObject::relFacingTo(vector_3d goal, int32_t) {
   const float x0 = position.x, y0 = position.y;
   vector_3d i = UnitX, j = UnitY;
-  const float s = float(std::sin(0.7853981633955001));
-  const float c = float(std::cos(0.7853981633955001));
+  const float s = float(crtSin(0.7853981633955001));
+  const float c = float(crtCos(0.7853981633955001));
   const vector_3d oldI = i;
   i = i * c + j * s;
   j = j * c - oldI * s;

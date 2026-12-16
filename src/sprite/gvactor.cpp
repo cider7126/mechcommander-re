@@ -23,6 +23,7 @@
 #include "gui/events.h"
 #include "sprite/sprtmgr.h"
 #include "sprite/vfxshape.h"
+#include "crt/x87trig.h"
 
 // MCX.EXE 2.99.7.2601 @ 0x0063b200 ?init@GVAppearanceType@@UAEJPAVFile@@KJ@Z (GVAppearanceType::init)
 int32_t GVAppearanceType::init(PacketFile* file, uint32_t size, int32_t keepIt) {
@@ -284,8 +285,8 @@ int32_t GVAppearance::render(int32_t depth) {
     if (part == 1) {
       const double reach = scale * turretOffset * worldUnitsPerMeter;
       const double angle = double(bodyFacing) * 0.0174532925199;
-      dx = float(std::sin(angle) * reach);
-      dy = float(std::cos(angle) * reach * 0.5);
+      dx = float(crtSin(angle) * reach);
+      dy = float(crtCos(angle) * reach * 0.5);
     }
     uint8_t* table = nullptr;
     if (paletteIndex != -1 && paletteIndex >= 0)

@@ -34,6 +34,7 @@
 #include "network/multplyr.h"
 #include "sprite/gvactor.h"
 #include "mission/scenario.h"
+#include "crt/x87trig.h"
 
 TrainHooks trainHooks;
 float carOffset = 84.0f;
@@ -663,7 +664,7 @@ void TrainCar::derail(float angle) {
     turn = 50.0 - double(RandomNumber(100));
   }
   const double radians = turn * 0.0174532925199;
-  turnFrame(f, float(std::sin(radians)), float(std::cos(radians)));
+  turnFrame(f, float(crtSin(radians)), float(crtCos(radians)));
   setFrame(f);
   _ObjectPosition* at = getObjPosition();
   if (at == nullptr) {  // FIX (A): no map position: the original read through 0
@@ -787,14 +788,14 @@ vector_3d TrainCar::relativePosition(float angle, float distance, uint32_t flags
   const float reach = float(-(double(worldUnitsPerMeter) * distance));
   float endX, endY;
   if ((flags & 1) != 0) {
-    const double sine = std::sin(double(angle)) + 0.0;
-    const float c = float(std::cos(double(angle)));
+    const double sine = crtSin(double(angle)) + 0.0;
+    const float c = float(crtCos(double(angle)));
     endX = float(sine * reach + x0);
     endY = float(double(float(double(c) * reach)) + y0);
   } else {
     frame_of_ref f = frame;
     const double radians = (double(angle) + 45.0) * 0.0174532925199;
-    turnFrame(f, float(std::sin(radians)), float(std::cos(radians)));
+    turnFrame(f, float(crtSin(radians)), float(crtCos(radians)));
     const float offX = float(double(f.j.x) * reach);
     const float offY = float(double(f.j.y) * reach);
     endX = float(double(offX) + x0);

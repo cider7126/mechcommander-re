@@ -24,6 +24,7 @@
 #include "gui/display.h"
 #include "gui/events.h"
 #include "upgrades/widescreen/battlefield.h"
+#include "crt/x87trig.h"
 
 uint32_t totalSmokes = 0;  // 0x007e3fc4
 
@@ -287,8 +288,8 @@ int32_t rotationFrame(const vector_3d& velocity) {
   }
   vector_3d i = UnitX;
   vector_3d j = UnitY;
-  const float sine = float(std::sin(0.7853981633955001));
-  const float cosine = float(std::cos(0.7853981633955001));
+  const float sine = float(crtSin(0.7853981633955001));
+  const float cosine = float(crtCos(0.7853981633955001));
   const vector_3d oldI = i;
   const vector_3d turned = j * sine;
   i = i * cosine + turned;

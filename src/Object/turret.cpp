@@ -40,6 +40,7 @@
 #include "network/multplyr.h"
 #include "sprite/gvactor.h"
 #include "sprite/puactor.h"
+#include "crt/x87trig.h"
 
 
 // MCX.EXE 2.99.7.2601 @ 0x0069d960 ?createInstance@TurretType@@UAEPAVBaseObject@@XZ (TurretType::createInstance)
@@ -263,8 +264,8 @@ vector_3d Turret::getPositionFromHS(uint32_t hotSpot) {
       const float offset = float(own->fireOffsetX);
       up = double(own->fireOffsetY);
       const double angle = (double(facing) + 45.0) * 0.017453292519943295;
-      sinPart = float(std::sin(angle) * double(offset));
-      cosPart = std::cos(angle) * double(offset);
+      sinPart = float(crtSin(angle) * double(offset));
+      cosPart = crtCos(angle) * double(offset);
     }
     x = float((double(x) + double(own->centerOffsetX)) + double(sinPart));
     y = float(double(y) - (double(own->centerOffsetY) + cosPart));

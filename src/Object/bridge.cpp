@@ -28,6 +28,7 @@
 #include "crt/ftol.h"
 #include "gui/asystem.h"
 #include "network/multplyr.h"
+#include "crt/x87trig.h"
 
 int32_t cellArray[9];
 
@@ -196,10 +197,10 @@ int32_t MiscTerrainObject::update() {
   position.y = y;
   const double dist = 60.0;
   const double r = (60.0 - std::atan2(0.0, 1.0) * 57.2957795132) * 0.0174532925199;
-  const float along = float(std::sin(r) * double(float(dist)) / std::sin(1.047197551194));
+  const float along = float(crtSin(r) * double(float(dist)) / crtSin(1.047197551194));
   position.x = float(x);
   const float elevation = land != nullptr ? land->getTerrainElevation(position) : 0.0f;  // FIX (A): no terrain
-  position.x = float(std::cos(r) * double(float(dist)) + std::cos(1.047197551194) * double(along) + double(position.x));
+  position.x = float(crtCos(r) * double(float(dist)) + crtCos(1.047197551194) * double(along) + double(position.x));
   position.y = float(double(position.y) - double(along));
   position.z = elevation;
   const MapTile* tile = tileUnder(position);

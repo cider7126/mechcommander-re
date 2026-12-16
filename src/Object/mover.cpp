@@ -38,6 +38,7 @@
 #include "gui/asystem.h"
 #include "gui/events.h"
 #include "main.h"
+#include "crt/x87trig.h"
 
 float FireArc[3] = {};                                                // 0x007dfea4 (bss: the mech files set them)
 int32_t NumLocationCriticalSpaces[8] = {6, 12, 12, 12, 12, 12, 6, 6};  // 0x00790bdc
@@ -59,8 +60,8 @@ SortList* Mover::sortList = nullptr;  // 0x007e36f8
 namespace {
 // The frame's i and j turned 45 degrees about k, as the movers' facing math does (pi/4 in the original's double).
 void turnEighth(vector_3d& i, vector_3d& j, double angle) {
-  const float s = float(std::sin(angle));
-  const float c = float(std::cos(angle));
+  const float s = float(crtSin(angle));
+  const float c = float(crtCos(angle));
   const vector_3d oldI = i;
   i = i * c + j * s;
   j = j * c - oldI * s;
@@ -1006,8 +1007,8 @@ vector_3d Mover::relativePosition(float angle, float distance, uint32_t flags) {
   const float reach = float(-(double(worldUnitsPerMeter) * double(distance)));
   float endX, endY;
   if (flags & 1) {
-    const float c = float(std::cos(double(angle)));
-    endX = float(std::sin(double(angle)) * double(reach) + double(x0));
+    const float c = float(crtCos(double(angle)));
+    endX = float(crtSin(double(angle)) * double(reach) + double(x0));
     endY = float(double(float(double(c) * reach)) + double(y0));
   } else {
     vector_3d i = frame.i, j = frame.j;

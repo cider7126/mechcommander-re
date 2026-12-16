@@ -51,6 +51,7 @@
 #include "main.h"
 #include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
+#include "crt/x87trig.h"
 
 ScenarioHooks scenarioHooks;
 
@@ -485,8 +486,8 @@ void Scenario::createPartObject(int32_t partNumber) {
   if (objectClass == 2 || objectClass == 3 || objectClass == 4 || objectClass == 8)
     static_cast<Mover*>(object)->setLastValidPosition(vector_3d{part.x, part.y, part.z});
   const double angle = double(part.rotation) * 0.0174532925199;  // 0x737629
-  const float s = float(std::sin(angle));
-  const float c = float(std::cos(angle));
+  const float s = float(crtSin(angle));
+  const float c = float(crtCos(angle));
   const vector_3d x = UnitX, y = UnitY;
   frame_of_ref frame;
   frame.i = vector_3d{float(y.x * s) + float(c * x.x), float(y.y * s) + float(x.y * c), float(y.z * s) + float(x.z * c)};

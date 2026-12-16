@@ -7,6 +7,7 @@
 #include "Object/gameobj.h"
 #include "gui/asystem.h"
 #include "Object/objtype.h"
+#include "crt/x87trig.h"
 
 void* DynamicsType::operator new(size_t size, uint32_t originalSize) noexcept {
   return typeHeapRunning() ? heapObjectNew(ObjectTypeManager::objectTypeCache, size, originalSize) : nullptr;
@@ -78,8 +79,8 @@ uint32_t Dynamics::getDynamicsClass() { return 0; }
 void turnMoverFrame(GameObject* mover, float yawDegrees) {
   frame_of_ref f = mover->getFrame();
   const double angle = double(yawDegrees) * kDegreesToRadians;
-  const float s = float(std::sin(angle));
-  const double c = std::cos(angle);
+  const float s = float(crtSin(angle));
+  const double c = crtCos(angle);
   const vector_3d i = f.i;
   const vector_3d j = f.j;
   const double jxS = double(j.x) * s;
@@ -106,8 +107,8 @@ void turnMoverFrame(GameObject* mover, float yawDegrees) {
 void turnMoverFrameFloat(GameObject* mover, float yawDegrees) {
   frame_of_ref f = mover->getFrame();
   const double angle = double(yawDegrees) * kDegreesToRadians;
-  const float s = float(std::sin(angle));
-  const float c = float(std::cos(angle));
+  const float s = float(crtSin(angle));
+  const float c = float(crtCos(angle));
   const vector_3d i = f.i;
   const vector_3d j = f.j;
   f.i.x = j.x * s + c * i.x;

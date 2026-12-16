@@ -49,6 +49,7 @@
 #include "gui/aobject.h"
 #include "gui/aport.h"
 #include "gui/events.h"
+#include "crt/x87trig.h"
 
 WarriorHooks warriorHooks;
 
@@ -3858,8 +3859,8 @@ int32_t TacticalOrder::status(MechWarrior* pilot) {
         if (rider == nullptr) continue;
         --left;
         const double angle = double(int16_t(left * 72)) * 0.0174532925199;
-        const float sinPart = float(std::sin(angle) * 50.0);
-        const double cosPart = std::cos(angle) * 50.0;
+        const float sinPart = float(crtSin(angle) * 50.0);
+        const double cosPart = crtCos(angle) * 50.0;
         const float dx = float(cosPart + double(sinPart));
         const float dy = float(cosPart - double(sinPart));
         const vector_3d at = vehicle->getPosition();

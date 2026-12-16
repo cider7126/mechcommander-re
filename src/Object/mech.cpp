@@ -69,6 +69,7 @@
 #include "mission/scenario.h"
 #include "sprite/mactor.h"
 #include "upgrades/widescreen/battlefield.h"
+#include "crt/x87trig.h"
 
 int32_t DefaultMechCrashAvoidSelf = 1;
 int32_t DefaultMechCrashAvoidPath = 1;
@@ -164,7 +165,7 @@ int32_t BattleMechType::handleCollision(GameObject* collidee, GameObject* collid
   const double halfPi = 1.5707963267910001;  // 0x0077cb50
   // 0x0067543a: the frame turned in its i,j plane.
   auto turn = [self](double angle) {
-    const float s = float(std::sin(angle)), c = float(std::cos(angle));
+    const float s = float(crtSin(angle)), c = float(crtCos(angle));
     frame_of_ref f = self->getFrame();
     const vector_3d oldI = f.i;
     f.i = f.i * c + f.j * s;
@@ -291,8 +292,8 @@ int32_t BattleMechType::handleCollision(GameObject* collidee, GameObject* collid
         deflection = double(tonnageCollisionThreshold) / double(tonnageClass) * double(treeDeflection);
       if (deflection > 0.0) {
         const double a = deflection * 0.0174532925199;  // 0x0077c2a0
-        const float s = float(std::sin(a));
-        const double c = std::cos(a);
+        const float s = float(crtSin(a));
+        const double c = crtCos(a);
         const vector_3d i = f.i, j = f.j;
         f.i.x = float(c * i.x + double(s) * j.x);
         f.i.y = float(double(float(c * i.y)) + double(float(s * j.y)));
@@ -1164,8 +1165,8 @@ vector_3d BattleMech::getPositionFromHS(uint32_t hotSpot) {
     sine = double(-0.70710677f), cosine = 0.70710677f;
   } else {
     const double radians = double(rotation) * 0.0174532925199;
-    sine = std::sin(radians);
-    cosine = float(std::cos(double(float(radians))));
+    sine = crtSin(radians);
+    cosine = float(crtCos(double(float(radians))));
   }
   const float x = float(double(cosine) * double(point.x) + sine * double(point.y));
   const double y = double(cosine) * double(point.y) - sine * double(point.x);
@@ -2272,8 +2273,8 @@ vector_3d BattleMech::getJumpPosition(int32_t jet) {
     sine = double(-0.70710677f), cosine = 0.70710677f;
   } else {
     const double radians = double(rotation) * 0.0174532925199;
-    sine = std::sin(radians);
-    cosine = float(std::cos(double(float(radians))));
+    sine = crtSin(radians);
+    cosine = float(crtCos(double(float(radians))));
   }
   const float x = float(double(cosine) * double(point.x) + double(point.y) * sine);
   const float y20 = float((double(point.y) * double(cosine) - sine * double(point.x)) * 20.0);
@@ -2510,8 +2511,8 @@ void throwArm(BattleMech* m, uint32_t pieceType, float angle) {
   if (piece == nullptr) return;
   frame_of_ref turned = m->frame;
   const double radians = double(m->torsoRotation) * 0.0174532925199;
-  const float sine = float(std::sin(radians));
-  const float cosine = float(std::cos(radians));
+  const float sine = float(crtSin(radians));
+  const float cosine = float(crtCos(radians));
   const vector_3d oldI = turned.i;
   turned.i = (turned.i * cosine) + (turned.j * sine);
   turned.j = (turned.j * cosine) - (oldI * sine);
@@ -2533,8 +2534,8 @@ void throwArm(BattleMech* m, uint32_t pieceType, float angle) {
     sine2 = double(-0.70710677f), cosine2 = 0.70710677f;
   } else {
     const double r = double(angle) * 0.0174532925199;
-    sine2 = std::sin(r);
-    cosine2 = float(std::cos(double(float(r))));
+    sine2 = crtSin(r);
+    cosine2 = float(crtCos(double(float(r))));
   }
   const float x0 = x;
   x = float(sine2 * double(y) + double(cosine2) * double(x0));
@@ -2544,7 +2545,7 @@ void throwArm(BattleMech* m, uint32_t pieceType, float angle) {
   double degrees = turned.myAcos(dot) * 57.2957795132;
   if (x87Below(double(turned.i.y), 0.0)) degrees = -degrees;
   if (!x87Below(degrees, 0.0)) {
-    const double s = std::sin(kPiTurn), c = std::cos(kPiTurn);
+    const double s = crtSin(kPiTurn), c = crtCos(kPiTurn);
     const float x1 = x;
     x = float(s * double(y) + c * double(x1));
     y = float(c * double(y) - s * double(x1));
@@ -2586,8 +2587,8 @@ void footprint(BattleMech* m, float px, float py, bool second, bool unflipped) {
     sine = double(-0.70710677f), cosine = 0.70710677f;
   } else {
     const double r = double(angle) * 0.0174532925199;
-    sine = std::sin(r);
-    cosine = float(std::cos(double(float(r))));
+    sine = crtSin(r);
+    cosine = float(crtCos(double(float(r))));
   }
   float x = float(double(cosine) * double(px) + double(py) * sine);
   double y = double(py) * double(cosine) - sine * double(px);
@@ -2597,7 +2598,7 @@ void footprint(BattleMech* m, float px, float py, bool second, bool unflipped) {
     spot.y = float(y * 20.0 + double(m->position.y));
   } else {
     if (actorOf(m) != nullptr && actorOf(m)->flips[0] != 0) {  // 0x67cf65, 0x67d182
-      const double s = std::sin(kPiTurn), c = std::cos(kPiTurn);
+      const double s = crtSin(kPiTurn), c = crtCos(kPiTurn);
       const float x1 = x;
       x = float(c * double(x1) + s * y);
       y = y * c - s * double(x1);
@@ -2651,8 +2652,8 @@ int32_t BattleMech::update() {
     addMoverToList(colIndex + rowIndex * Terrain::blocksMapSide);
     return 1;
   };
-  const float sine45 = float(std::sin(0.7853981633955001));
-  const float cosine45 = float(std::cos(0.7853981633955001));
+  const float sine45 = float(crtSin(0.7853981633955001));
+  const float cosine45 = float(crtCos(0.7853981633955001));
 
   if (isDestroyed() != 0) {
     if (jets[0] != nullptr || jets[1] != nullptr) endJumpFX();

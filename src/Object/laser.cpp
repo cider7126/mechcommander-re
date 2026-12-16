@@ -22,6 +22,7 @@
 #include "Vfx/sprites.h"
 #include "crt/ftol.h"
 #include "gui/asystem.h"
+#include "crt/x87trig.h"
 
 uint8_t* laserEffectBuffer = nullptr;
 uint8_t* laserPane = nullptr;
@@ -354,8 +355,8 @@ void Laser::render() {
   data.numVertices = 4;
   if (!ppc) {
     const float width = float(int32_t(type->pixelWidth));
-    const float across = float(std::cos(double(shooter->relViewFacingTo(*targetPosition)) * 57.2957795132) * width);
-    const float down = float(std::sin(double(shooter->relViewFacingTo(*targetPosition)) * 57.2957795132) * width);
+    const float across = float(crtCos(double(shooter->relViewFacingTo(*targetPosition)) * 57.2957795132) * width);
+    const float down = float(crtSin(double(shooter->relViewFacingTo(*targetPosition)) * 57.2957795132) * width);
     ElementList->openGroup(crt_ftol(y1), 1);
     const int32_t depth = crt_ftol((double(y2) + y1) * 0.5f);
     const uint32_t color = cool << 16;

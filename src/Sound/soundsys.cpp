@@ -20,6 +20,7 @@
 #include "fixes/fixes.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
+#include "crt/x87trig.h"
 
 SoundGame soundGame;
 SoundSystem* soundSystem = nullptr;
@@ -829,8 +830,8 @@ int32_t SoundSystem::playDigitalSample(uint32_t bite, uint32_t, void* object, in
   channelPosition[channel] = {x, y, 0.0f};
   fadeDown[channel] = 0;
   if (eyeX != x || eyeY != y) {
-    const float s = float(std::sin(0.7853981633955001));
-    const float c = float(std::cos(0.7853981633955001));
+    const float s = float(crtSin(0.7853981633955001));
+    const float c = float(crtCos(0.7853981633955001));
     const vector_3d axisX = UnitX * c + UnitY * s;
     const vector_3d axisY = UnitY * c - UnitX * s;
     (void)axisX;

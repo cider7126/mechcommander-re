@@ -30,6 +30,7 @@
 #include "gui/events.h"
 #include "sprite/sprtmgr.h"
 #include "sprite/vfxshape.h"
+#include "crt/x87trig.h"
 
 const int8_t hotSpotFinderArray[28] = {0, 0, 0, 1, 2,  3,  4,  5,  6,  2,  3,  7,  8,  9,
                                        10, 11, 12, 13, 14, 15, 16, 17, 18, 11, 10, 0, 19, 19};
@@ -484,8 +485,8 @@ void MechActor::renderJump() {
   if (jumpHeights == nullptr) return;
   const frame_of_ref f = object->getFrame();
   {
-    const float s = float(std::sin(kQuarterPi));
-    const float c = float(std::cos(kQuarterPi));
+    const float s = float(crtSin(kQuarterPi));
+    const float c = float(crtCos(kQuarterPi));
     vector_3d unused1, unused2;
     unused1.x = float(double(f.i.x) * c + double(f.j.x) * s);
     unused2.x = float(double(f.j.x) * c - double(f.i.x) * s);
@@ -529,8 +530,8 @@ void MechActor::renderJump() {
 
 void MechActor::turnFrameAround() {
   frame_of_ref f = object->getFrame();
-  const float s = float(std::sin(kPi));
-  const float c = float(std::cos(kPi));
+  const float s = float(crtSin(kPi));
+  const float c = float(crtCos(kPi));
   const vector_3d i = f.i;
   const vector_3d j = f.j;
   f.i.x = float(s * j.x) + float(c * i.x);
@@ -544,8 +545,8 @@ void MechActor::turnFrameAround() {
 
 void MechActor::turnFrameAroundExtended() {
   frame_of_ref f = object->getFrame();
-  const double s = std::sin(kPi);
-  const float c = float(std::cos(kPi));
+  const double s = crtSin(kPi);
+  const float c = float(crtCos(kPi));
   const vector_3d i = f.i;
   const vector_3d j = f.j;
   f.i.x = float(double(c) * i.x + s * j.x);
@@ -1153,8 +1154,8 @@ void MechActor::drawTargetDamage() {
     const double dx = double(to.x) - screenPos.x;
     const float dy = float(double(to.y) - screenPos.y);
     const double angle = std::atan((double(to.y) - screenPos.y) / dx);
-    const float c = float(std::fabs(std::cos(angle)));
-    const float s = float(std::fabs(std::sin(angle)));
+    const float c = float(std::fabs(crtCos(angle)));
+    const float s = float(std::fabs(crtSin(angle)));
     const int32_t sx = dx > 0.0 ? 1 : -1;
     const float sy = dy > 0.0f ? 1.0f : -1.0f;
     const vector_2d from{float(double(sx) * c * radius + cx), float(double(sy) * s * radius + cy)};

@@ -24,6 +24,7 @@
 #include "gui/events.h"
 #include "network/multplyr.h"
 #include "sprite/actor.h"
+#include "crt/x87trig.h"
 
 namespace {
 
@@ -50,11 +51,11 @@ void placeOnVertex(vector_3d& position, int32_t block, int32_t vertex, float px,
   const double angle = py == 0.0 ? 90.0 : std::atan(double(px) / py) * 57.2957795132;
   const float dist = float(std::sqrt(double(px) * px + py * py));
   const double rad = (60.0 - angle) * 0.0174532925199;
-  const float c = float(std::sin(rad) * dist / std::sin(1.047197551194));
+  const float c = float(crtSin(rad) * dist / crtSin(1.047197551194));
   position.y = y;
   position.x = float(x);
   const float elevation = land != nullptr ? land->getTerrainElevation(position) : 0.0f;  // FIX (A): no terrain
-  position.x = float(std::cos(rad) * dist + std::cos(1.047197551194) * c + position.x);
+  position.x = float(crtCos(rad) * dist + crtCos(1.047197551194) * c + position.x);
   position.y = float(double(position.y) - c);
   position.z = elevation;
 }

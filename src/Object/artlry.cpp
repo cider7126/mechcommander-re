@@ -44,6 +44,7 @@
 #include "network/multplyr.h"
 #include "sprite/gvactor.h"
 #include "sprite/sprtmgr.h"
+#include "crt/x87trig.h"
 
 ArtilleryHooks artilleryHooks;
 GameObject* BadGuy = nullptr;
@@ -559,8 +560,8 @@ int32_t CameraDrone::init(ObjectType* type) {
   curCV = maxCV = droneType->brValue;
   if (droneType->brValue > 0) setPotentialContact(1);
   frame = {UnitX, UnitY, UnitZ};
-  const float s = float(std::sin(0.7853981633955001));
-  const float c = float(std::cos(0.7853981633955001));
+  const float s = float(crtSin(0.7853981633955001));
+  const float c = float(crtCos(0.7853981633955001));
   const float oldI = frame.i.x;
   frame.i.x = float(s * frame.j.x) + float(c * frame.i.x);
   frame.j.x = float(c * frame.j.x) - float(s * oldI);
@@ -628,8 +629,8 @@ int32_t CameraDrone::handleWeaponHit(_WeaponShotInfo* shot, int32_t addMultiplay
 
 // MCX.EXE 2.99.7.2601 @ 0x00651790 ?findNextTargetTile@CameraDrone@@QAEXXZ (CameraDrone::findNextTargetTile)
 void CameraDrone::findNextTargetTile() {
-  const double s = std::sin(1.5707963267910001);
-  const float c = float(std::cos(1.5707963267910001));
+  const double s = crtSin(1.5707963267910001);
+  const float c = float(crtCos(1.5707963267910001));
   const vector_3d oldI = frame.i;
   frame.i.x = float(double(c) * frame.i.x + s * frame.j.x);
   frame.i.y = float(double(float(c * frame.i.y)) + float(s * frame.j.y));

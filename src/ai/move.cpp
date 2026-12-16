@@ -25,6 +25,7 @@
 #include "abl/ablgen.h"
 #include "crt/fixed.h"
 #include "crt/ftol.h"
+#include "crt/x87trig.h"
 
 extern const char* ExceptionGameMsg;  // 0x0080bb04
 
@@ -432,8 +433,8 @@ void worldCoordToMapTile(vector_3d pos, int32_t& tileRow, int32_t& tileCol) {
 vector_3d relativePositionToPoint(vector_3d point, float angle, float distance, uint32_t flags) {
   const double d = -(double(worldUnitsPerMeter) * double(distance));
   const double rad = double(angle) * 0.017453292519943295;
-  const float sinf_ = float(std::sin(rad));
-  const double cosv = std::cos(rad);
+  const float sinf_ = float(crtSin(rad));
+  const double cosv = crtCos(rad);
   const float offX = float(double(sinf_) * d);
   const float offY = float(cosv * d);
   const double endX = double(offX) + double(point.x);

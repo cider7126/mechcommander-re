@@ -45,6 +45,7 @@
 #include "mission/scenario.h"
 #include "sprite/lactor.h"
 #include "upgrades/widescreen/battlefield.h"
+#include "crt/x87trig.h"
 
 
 float elmDamageOnImpact = 0.0f;
@@ -108,7 +109,7 @@ int32_t ElementalType::handleCollision(GameObject* collidee, GameObject* collide
       }
       if (!rammed && static_cast<Elemental*>(self)->typeCanJump != 0) return 0;  // +0x8cc
       freeFrom();
-      turn(float(std::sin(halfPi)), float(std::cos(halfPi)));
+      turn(float(crtSin(halfPi)), float(crtCos(halfPi)));
       self->getVelocity();
       const float angle = self->relFacingTo(collider->getPosition(), -1);
       _WeaponShotInfo shot;
@@ -122,7 +123,7 @@ int32_t ElementalType::handleCollision(GameObject* collidee, GameObject* collide
       freeFrom();
       const double degrees = collider->getObjectType()->extentRadius > objectCollisionThreshold ? 135.0 : 45.0;
       const double a = degrees * 0.0174532925199;  // 0x0077c2a0
-      turn(float(std::sin(a)), float(std::cos(a)));
+      turn(float(crtSin(a)), float(crtCos(a)));
       self->getVelocity();
       const int32_t hitLocation = self->calcHitLocation(collider, -1, 1, 0);
       const float angle = self->relFacingTo(collider->getPosition(), -1);
@@ -141,14 +142,14 @@ int32_t ElementalType::handleCollision(GameObject* collidee, GameObject* collide
         deflection = float(double(tonnageCollisionThreshold) / double(self->getTonnage()) * double(treeDeflection));
       if (double(deflection) > 0.0) {
         const double a = double(deflection) * 0.0174532925199;
-        turn(float(std::sin(a)), float(std::cos(a)));
+        turn(float(crtSin(a)), float(crtCos(a)));
       }
       break;
     }
     case 0x1d:  // 0x0065ac2d
       if (stillFree()) return 0;
       freeFrom();
-      turn(float(std::sin(halfPi)), float(std::cos(halfPi)));
+      turn(float(crtSin(halfPi)), float(crtCos(halfPi)));
       self->getVelocity();
       return 0;
     default:
@@ -990,8 +991,8 @@ int32_t Elemental::update() {
     const vector_3d axisJ = frame.j;
     speed = float(-double(speed));
     const double angle = 45.0 * kDegreesToRadians;
-    const float sine = float(std::sin(angle));
-    const float cosine = float(std::cos(angle));
+    const float sine = float(crtSin(angle));
+    const float cosine = float(crtCos(angle));
     const vector_3d heading = axisJ * cosine - axisI * sine;
     velocity.x = float(double(heading.x) * double(speed));
     velocity.y = float(double(heading.y) * double(speed));

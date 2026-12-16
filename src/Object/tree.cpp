@@ -28,6 +28,7 @@
 #include "gui/events.h"
 #include "network/multplyr.h"
 #include "sprite/actor.h"
+#include "crt/x87trig.h"
 
 int32_t readTypeShape(const char* shapeName, uint8_t*& data) {
   FullPathFileName name;
@@ -97,8 +98,8 @@ int32_t TreeType::handleCollision(GameObject* collidee, GameObject* collider) {
   frame_of_ref frame = tree->getFrame();
   const vector_3d i = frame.i;
   const double rad = double(facing) * 0.0174532925199;
-  const float s = float(std::sin(rad));
-  const float c = float(std::cos(rad));
+  const float s = float(crtSin(rad));
+  const float c = float(crtCos(rad));
   const vector_3d js{frame.j.x * s, frame.j.y * s, frame.j.z * s};
   frame.i = {i.x * c + js.x, i.y * c + js.y, i.z * c + js.z};
   frame.j = {frame.j.x * c - i.x * s, frame.j.y * c - i.y * s, frame.j.z * c - i.z * s};

@@ -40,6 +40,7 @@
 #include "iface/iface.h"
 #include "sprite/mactor.h"
 #include "sprite/sprtmgr.h"
+#include "crt/x87trig.h"
 
 CameraHooks cameraHooks;
 
@@ -134,8 +135,8 @@ int32_t Camera::init(FitIniFile* file, int32_t hasTarget, int32_t cameraId) {
     id = cameraId;
     width = float(double(right - left));
     height = float(double(bottom - top));
-    projSin = float(std::sin(double(projectionAngle) * DEGREES_TO_RADIANS));
-    projCos = float(std::cos(double(projectionAngle) * DEGREES_TO_RADIANS));
+    projSin = float(crtSin(double(projectionAngle) * DEGREES_TO_RADIANS));
+    projCos = float(crtCos(double(projectionAngle) * DEGREES_TO_RADIANS));
     halfWidth = float(double(right - left) * 0.5);
     halfHeight = float(double(height) * 0.5);
   } else {
@@ -144,8 +145,8 @@ int32_t Camera::init(FitIniFile* file, int32_t hasTarget, int32_t cameraId) {
     const float h = float(int32_t(globalPane->y1 - globalPane->y0));
     width = w;
     height = h;
-    projSin = float(std::sin(double(projectionAngle) * DEGREES_TO_RADIANS));
-    projCos = float(std::cos(double(projectionAngle) * DEGREES_TO_RADIANS));
+    projSin = float(crtSin(double(projectionAngle) * DEGREES_TO_RADIANS));
+    projCos = float(crtCos(double(projectionAngle) * DEGREES_TO_RADIANS));
     halfWidth = float(double(w) * 0.5);
     halfHeight = float(double(h) * 0.5);
   }
@@ -248,8 +249,8 @@ uint32_t Camera::inverseProject(vector_2d& screen, vector_3d& world) {
   const double r = (60.0 - double(angle)) * DEGREES_TO_RADIANS;
   const int32_t col = index % Terrain::visibleVerticesPerSide;
   const int32_t row = index / Terrain::visibleVerticesPerSide;
-  const float along = float(std::sin(r) * dist / std::sin(SIXTY_DEGREES));
-  world.x = float(((std::cos(r) * dist + std::cos(SIXTY_DEGREES) * along) + double(col) * mpv) + double(w->topLeft.x));
+  const float along = float(crtSin(r) * dist / crtSin(SIXTY_DEGREES));
+  world.x = float(((crtCos(r) * dist + crtCos(SIXTY_DEGREES) * along) + double(col) * mpv) + double(w->topLeft.x));
   world.y = float((double(w->topLeft.y) - double(row) * mpv) - double(along));
   if (found == nullptr) {
     world.z = 0.0f;
@@ -291,8 +292,8 @@ void Camera::render() {
     width = paneWidth;
     height = float(int32_t(globalPane->y1 - globalPane->y0));
     const double angle = double(projectionAngle) * DEGREES_TO_RADIANS;
-    projSin = float(std::sin(angle));
-    projCos = float(std::cos(angle));
+    projSin = float(crtSin(angle));
+    projCos = float(crtCos(angle));
     halfWidth = float(double(width) * 0.5);
     halfHeight = float(double(height) * 0.5);
   }
@@ -579,8 +580,8 @@ int32_t Camera::init(CamData* data, int32_t hasTarget) {
   if (leaveSwoopyOff == 0) swoopy = view->width() < 150 || view->height() < 150 ? 0 : 1;
   width = float(double(w));
   height = float(double(h));
-  projSin = float(std::sin(double(projectionAngle) * DEGREES_TO_RADIANS));
-  projCos = float(std::cos(double(projectionAngle) * DEGREES_TO_RADIANS));
+  projSin = float(crtSin(double(projectionAngle) * DEGREES_TO_RADIANS));
+  projCos = float(crtCos(double(projectionAngle) * DEGREES_TO_RADIANS));
   halfWidth = float(double(w) * 0.5);
   halfHeight = float(double(height) * 0.5);
   // FIX (A): docs/fixes.md (Camera::init).
@@ -711,8 +712,8 @@ void viewWindow::resize(int32_t w, int32_t h) {
   cam->width = float(w);
   const double angle = double(cam->projectionAngle) * DEGREES_TO_RADIANS;
   cam->height = float(h);
-  cam->projSin = float(std::sin(angle));
-  cam->projCos = float(std::cos(angle));
+  cam->projSin = float(crtSin(angle));
+  cam->projCos = float(crtCos(angle));
   cam->halfWidth = float(double(cam->width) * 0.5);
   cam->halfHeight = float(double(cam->height) * 0.5);
 }
@@ -1045,8 +1046,8 @@ int32_t cameraFollowTarget(Camera* c, vector_3d& cur) {
   }
   const float turn = o->objectClass == 2 ? static_cast<BattleMech*>(o)->torsoRotation : 0.0f;  // +0x8e0
   const double angle = (double(turn) + 45.0) * DEGREES_TO_RADIANS;
-  const float sine = float(std::sin(angle));
-  float cosine = float(std::cos(angle));
+  const float sine = float(crtSin(angle));
+  float cosine = float(crtCos(angle));
   const vector_3d xOld = frame.i;
   const vector_3d byCos = frame.i * cosine, bySin = frame.j * sine;
   frame.i = byCos + bySin;

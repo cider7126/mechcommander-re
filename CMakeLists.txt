@@ -338,6 +338,7 @@ add_executable(mcgtests
   tests/test_win32file.cpp
   tests/test_pqueue_bounds.cpp
   tests/test_calendar_bounds.cpp
+  tests/test_x87trig.cpp
   tests/test_move_bounds.cpp
   tests/test_hook_wiring.cpp
   tests/test_linkup_bounds.cpp

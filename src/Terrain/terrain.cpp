@@ -25,6 +25,7 @@
 #include "gui/asystem.h"
 #include "gui/events.h"
 #include "mission/scenario.h"
+#include "crt/x87trig.h"
 
 int32_t Terrain::verticesBlockSide = 0;
 int32_t Terrain::blocksMapSide = 0;
@@ -262,8 +263,8 @@ int32_t Terrain::init(const char* name) {
   }
   fit.close();
 
-  const float s = float(std::sin(0.523598775597));
-  const float c = float(std::cos(0.523598775597));
+  const float s = float(crtSin(0.523598775597));
+  const float c = float(crtCos(0.523598775597));
   prevPosition = vector_2d{0.0f, 0.0f};
   field2c = 0;
   viewSin = s;

@@ -60,6 +60,7 @@
 #include "sprite/lactor.h"
 #include "sprite/puactor.h"
 #include "upgrades/widescreen/battlefield.h"
+#include "crt/x87trig.h"
 
 int32_t DefaultGroundVehicleCrashAvoidSelf = 1;
 int32_t DefaultGroundVehicleCrashAvoidPath = 1;
@@ -142,7 +143,7 @@ int32_t GroundVehicleType::handleCollision(GameObject* collidee, GameObject* col
   if (inNetworkGame() && !isNetworkServer()) return 0;  // MPlayer +0x2e8
   GameObject* const self = collidee;
   auto turn = [self](double angle) {
-    const float s = float(std::sin(angle)), c = float(std::cos(angle));
+    const float s = float(crtSin(angle)), c = float(crtCos(angle));
     frame_of_ref f = self->getFrame();
     const vector_3d oldI = f.i;
     f.i = f.i * c + f.j * s;
@@ -1949,9 +1950,9 @@ int32_t GroundVehicle::update() {
   normalize(groundNormal);
   const double degrees = crt_acos(along | groundNormal) * 57.2957795132;
   if (!x87Equal(degrees, 90.0))
-    v = float(double(v) - std::cos(degrees * kDegreesToRadians) * double(gvHillSpeedFactor) * double(v));
-  const float sine = float(std::sin(0.7853981633955001));
-  const float cosine = float(std::cos(0.7853981633955001));
+    v = float(double(v) - crtCos(degrees * kDegreesToRadians) * double(gvHillSpeedFactor) * double(v));
+  const float sine = float(crtSin(0.7853981633955001));
+  const float cosine = float(crtCos(0.7853981633955001));
   const vector_3d turnedJ = (jOld * cosine) - (iOld * sine);
   velocity.x = float(double(turnedJ.x) * double(v));
   velocity.y = float(double(turnedJ.y) * double(v));
