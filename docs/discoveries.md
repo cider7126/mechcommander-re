@@ -2032,3 +2032,11 @@ laser hits, and moves units' flashes along. The game advances in steps of 1/30 o
 clock, and draws the battlefield between them. A slower PC fits fewer drawings between steps, so the same mission
 with the same orders can play out a little differently on a slower PC than on a faster one. Nothing is wrong when
 this happens: it is how the original works. (docs/sharp-terrain.md has the list.)
+
+## A quarter-second hiccup now and then (MC1-387)
+
+The original timed each frame with the PC's high-resolution counter, but added up the counter's two halves the wrong
+way. Each time the counter's lower half rolled over during a frame, the game took that frame to have lasted many
+minutes. It then capped it to its longest frame, a quarter of a second, and the battle jumped ahead by that much at
+once. On the PCs of 1999 this happened once every 20 to 60 minutes. The rebuild times frames correctly, because
+today's counters roll over far more often (every 7 minutes on Windows, every 4 seconds on a Mac) (docs/fixes.md, aSystem::run).

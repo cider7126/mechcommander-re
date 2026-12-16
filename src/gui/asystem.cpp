@@ -144,11 +144,14 @@ void GeneralMsg(const char* message) { FatalMsg(message); }
 // FatalShutDown 0x0075e750
 int WinMain(char* commandLine) { return RealWinMain(nullptr, nullptr, commandLine, 1); }
 
+HeapList* globalHeapList = nullptr;  // 0x007d8fb0
+
 // MCX.EXE 2.99.7.2601 @ 0x00610be0 ?RealWinMain@@YAHPAUHINSTANCE__@@0PADH@Z (RealWinMain)
 int RealWinMain(void* instance, void* previous, char* commandLine, int show) {
   // FIX (A): docs/fixes.md (RealWinMain).
   crt_srand(uint32_t(std::time(nullptr)));
   if (previous) GeneralMsg("An instance of this application is already running.");
+  globalHeapList = new HeapList;
   setPath(savePath, "c:\\Program Files\\Honor Bound\\");
   setPath(directXPath, "\\honorb\\directx\\");
   setPath(terrainPath, "data\\terrain\\");
@@ -168,6 +171,10 @@ int RealWinMain(void* instance, void* previous, char* commandLine, int show) {
     return -4;
   application->run();
   application->stop();
+  if (HeapList* list = globalHeapList) {
+    for (auto& record : list->heapRecords) record = nullptr;
+    delete list;
+  }
   delete application;
   application = nullptr;
   return 0;
@@ -385,7 +392,7 @@ int32_t aSystem::start(void* instance, void*, char* commandLine, int32_t, int16_
   cursor = -1;
   MouseTimerInit();
   screenPort = new aPort;
-  if (const int32_t error = screenPort->init(width, height)) Fatal(uint32_t(error), "Unable to create screenPort", nullptr);
+  if (const int32_t error = screenPort->init(screenWidth, screenHeight)) Fatal(uint32_t(error), "Unable to create screenPort", nullptr);
   screenPort->bitmap()->buffer = nullptr;
   events.screenWindow = new aObject;
   events.screenWindow->init(0, 0, screenWidth, screenHeight, nullptr);
@@ -481,7 +488,8 @@ void aSystem::run() {
     shell.prevStart = shell.startTime;
     int64_t elapsed = int64_t(shell.stopTime - shell.startTime);
     if (shell.lockFrameRate != 0) {
-      const float measured = float(double(elapsed) / double(int64_t(shell.countsPerSecond)));
+      const double counted = elapsed == 0 ? double(9.99999975e-05f) : double(elapsed);  // 0x006146a7: C3, 0x77b188
+      const float measured = float(counted / double(uint32_t(shell.countsPerSecond)));  // 0x006146c7: the low dword
       const int32_t ms = crt_ftol(67.0 - double(measured > 0.25f ? 0.25f : measured) * 1000.0);
       if (ms > 0) {
         ::display.sleep(uint32_t(ms));
@@ -796,8 +804,8 @@ void aSystem::gammaCorrectCurrentPalette(int32_t level) {
     else
       setScreenColor(i, GammaColorTranslation[c[0]], GammaColorTranslation[c[1]], GammaColorTranslation[c[2]]);
   }
-  for (int pass = 2; pass <= 3; ++pass) {
-    if (level < pass) break;
+  const int passes = level < 2 ? 0 : (level == 3 ? 2 : 1);  // 0x00614e3e: > 1, then == 3
+  for (int pass = 0; pass < passes; ++pass) {
     for (int32_t i = 10; i < 0xf6; ++i) {
       const uint8_t* e = shell.paletteEntries + i * 4;
       setScreenColor(i, GammaColorTranslation[e[0]], GammaColorTranslation[e[1]], GammaColorTranslation[e[2]]);
@@ -1198,7 +1206,11 @@ intptr_t WndProc(uint32_t message, uintptr_t wParam, intptr_t lParam) {
     case WM_ACTIVATEAPP:
       if (application->smackerMovie) endMovie(application->smackerMovie);
       if (application->smackerWindow) endMovie(application->smackerWindow);
-      shell.applicationActive = int32_t(wParam);
+      if (events.MPlayer == nullptr) {  // 0x0061235a
+        shell.applicationActive = int32_t(wParam);
+      } else if (shell.gFullScreen != 0 && shell.applicationActive != 0) {
+        InitWindowMode();  // 0x00612370
+      }
       if (shell.applicationActive != 0 && shell.gOutputReady != 0) UpdateDisplay(0, 0, 0, 0, 0);
       break;
     case WM_KEYDOWN:

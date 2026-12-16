@@ -250,6 +250,68 @@ TEST(gui_timer_guards) {
   delete b;
 }
 
+// WM_ACTIVATEAPP (0x0061235a): focus gone stops the game, except in a network game, which stays active.
+TEST(gui_network_game_stays_active_when_focus_goes) {
+  Gui g;
+  const int32_t savedActive = shell.applicationActive, savedFull = shell.gFullScreen, savedReady = shell.gOutputReady;
+  shell.gFullScreen = 0;
+  shell.gOutputReady = 0;
+  shell.applicationActive = 1;
+  WndProc(WM_ACTIVATEAPP, 0, 0);
+  EXPECT(shell.applicationActive == 0);
+  WndProc(WM_ACTIVATEAPP, 1, 0);
+  EXPECT(shell.applicationActive == 1);
+  int32_t player = 0;
+  events.MPlayer = &player;
+  WndProc(WM_ACTIVATEAPP, 0, 0);
+  EXPECT(shell.applicationActive == 1);
+  events.MPlayer = nullptr;
+  shell.applicationActive = savedActive;
+  shell.gFullScreen = savedFull;
+  shell.gOutputReady = savedReady;
+}
+
+// A scenario-timed timer is due once interval + last < the scenario's time in ms (0x00615956, C0): a NaN time is due.
+TEST(gui_timer_scenario_time_nan_is_due) {
+  Gui g;
+  aTimerManager* m = application->timerManager;
+  Handler* a = new Handler;
+  const float savedTime = events.scenarioTime;
+  events.scenarioTime = 0.0f;
+  tick = 0;
+  EXPECT(m->AddTimer(a, 0, 100, 0, 0, 1) == 0);
+  events.scenarioTime = 0.05f;
+  TimerCallback();
+  EXPECT(a->events == 0);
+  events.scenarioTime = std::numeric_limits<float>::quiet_NaN();
+  TimerCallback();
+  EXPECT(a->events == 1);
+  events.scenarioTime = 0.2f;
+  TimerCallback();
+  EXPECT(a->events == 2);
+  events.scenarioTime = savedTime;
+  m->destroy();
+  m->Init();
+  delete a;
+}
+
+// Deleting a chat input runs its own destroy (0x00618690), which lets go of its team button.
+TEST(gui_deleting_a_chat_input_lets_go_its_team_button) {
+  Gui g;
+  static int gone = 0;
+  gone = 0;
+  struct Team : aToolButton {
+    ~Team() override { ++gone; }
+  };
+  aChatInput* input = new aChatInput;
+  EXPECT(input->aObject::init(0, 0, 40, 12, nullptr) == 0);
+  Team* team = new Team;
+  EXPECT(team->init(0, 0, 8, 8, nullptr) == 0);
+  input->teamButton = team;
+  delete input;
+  EXPECT(gone == 1);
+}
+
 // The ABL debugger's output pane (ScrollingTextWindow, MC1-55; never made in the game): a line every 10 pixels, each
 // print moving the lines up one and writing at the foot, 2 pixels in, in the system font; resize wipes it. A font of
 // 128 characters, each 3 by 4 pixels of its number + 1.

@@ -3,6 +3,7 @@
 #include "Lib/Heap.h"
 #include "Lib/aError.h"
 #include "crt/ftol.h"
+#include "crt/x87cmp.h"
 #include "gui/aobject.h"
 #include "gui/asystem.h"
 #include "gui/display.h"
@@ -226,7 +227,7 @@ void TimerCallback() {
       if (t) {
         bool due;
         if (t->scenarioTimed != 0)
-          due = double(uint32_t(t->interval + t->last)) < double(events.scenarioTime) * 1000.0;
+          due = x87Below(double(uint32_t(t->interval + t->last)), double(events.scenarioTime) * 1000.0);  // 0x00615956: C0
         else
           due = now > t->interval + t->last;
         if (due) {

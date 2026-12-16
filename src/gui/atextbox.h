@@ -103,7 +103,7 @@ class aChatInput : public aObject {
  public:
   static void* operator new(size_t size) noexcept { return newBlock(size, 0x5c4); }
   // MCX.EXE 2.99.7.2601 @ 0x00618690 ??_EaChatInput@@UAEPAXI@Z (aChatInput::`vector deleting destructor')
-  ~aChatInput() override = default;
+  ~aChatInput() override { aChatInput::destroy(); }
   // MCX.EXE 2.99.7.2601 @ 0x00617da0 ?init@aChatInput@@UAEJJJJJPAD@Z (aChatInput::init)
   int32_t init(int32_t x, int32_t y, int32_t w, int32_t h, const char* text = nullptr) override;
   // MCX.EXE 2.99.7.2601 @ 0x00617f00 ?destroy@aChatInput@@UAEXXZ (aChatInput::destroy)

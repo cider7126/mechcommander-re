@@ -117,498 +117,498 @@ network	MultiPlayer::leaveSession	0x00608fc0	30	yes		debug+ghidra+symbols			4	4	
 network	MultiPlayer::resetForNewGame	0x00608fe0	477	yes		debug+ghidra+symbols			0	0					MC1-389
 network	MultiPlayer::initStartupParameters	0x006091c0	567	yes		debug+ghidra+symbols			2	2		test_abl_debug_callback, test_logistics_netmenu, test_logistics_screens and 2 more			MC1-389
 network	MultiPlayer::destroy	0x00609400	79	yes		debug+ghidra+symbols			9	10	test_abl_debug_callback, test_logistics_switch		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-389
-gui	aAnimation::aAnimation	0x00609450	26	yes		debug+ghidra+symbols			2	2					MC1-387
-gui	aAnimation::~aAnimation	0x00609470	24	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 6 more			MC1-387
-gui	aAnimation::init	0x00609490	78	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aAnimation::destroy	0x006094e0	49	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 6 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aAnimation::shapeTable	0x00609520	4	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aAnimation::loadShape	0x00609530	344	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aAnimation::width	0x00609690	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aAnimation::height	0x006096a0	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
-gui	aAnimation::drawFrame	0x006096b0	35	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aAnimation::draw	0x006096e0	102	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aAnimation::nextFrame	0x00609750	19	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more			MC1-387
-gui	aAnimation::setFrame	0x00609770	12	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more			MC1-387
-gui	aAnimation::setFrameRate	0x00609780	13	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aAnimation::currentFrame	0x00609790	3	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aAnimation::numberOfFrames	0x006097a0	4	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aAnimation::frameRate	0x006097b0	4	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aButton::init	0x006097c0	171	yes		debug+ghidra+symbols	aButton[1] aTitleButton[1] aCloseButton[1]		2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aButton::destroy	0x00609870	233	yes		debug+ghidra+symbols	aSpinnerButton[2] aToolButton[2] aButton[2] and 4 more		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aButton::setUpPicture	0x00609960	174	yes		debug+ghidra+symbols			5	5	test_widgets		test_gui, test_window		MC1-387
-gui	aButton::setGrayPicture	0x00609a10	174	yes		debug+ghidra+symbols			3	3	test_widgets		test_gui		MC1-387
-gui	aButton::setDownPicture	0x00609ac0	138	yes		debug+ghidra+symbols			5	5	test_widgets		test_gui		MC1-387
-gui	aButton::setUpPicture	0x00609b50	174	yes		debug+ghidra+symbols			4	4	test_widgets		test_gui, test_window		MC1-387
-gui	aButton::setGrayPicture	0x00609c00	174	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aButton::setDownPicture	0x00609cb0	138	yes		debug+ghidra+symbols			4	4	test_widgets		test_gui		MC1-387
-gui	aButton::handleEvent	0x00609d40	435	yes		debug+ghidra+symbols	aButton[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aButton::draw	0x00609f10	241	yes		debug+ghidra+symbols	aButton[16] aTitleButton[16] aCloseButton[16]		1	1		test_tacbuttons	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aCloseButton::handleEvent	0x0060a010	449	yes		debug+ghidra+symbols	aCloseButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aToolButton::init	0x0060a1e0	42	yes		debug+ghidra+symbols	aSpinnerButton[1] aToolButton[1] ToolPalButton[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aToolButton::handleEvent	0x0060a210	89	yes		debug+ghidra+symbols	aToolButton[21] ToolPalButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aToolButton::draw	0x0060a270	338	yes		debug+ghidra+symbols	aToolButton[16] ToolPalButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aSpinnerButton::handleEvent	0x0060a3d0	262	yes		debug+ghidra+symbols	aSpinnerButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aSpinnerButton::draw	0x0060a4e0	100	yes		debug+ghidra+symbols	aSpinnerButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aSpinner::init	0x0060a550	507	yes		debug+ghidra+symbols			0	0	test_widgets		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aObject::drawBox	0x0060a750	35	yes		debug+ghidra+symbols	aSpinnerButton[61] aListBox[61] aComboBox[61] and 79 more		0	0			test_iface_bounds		MC1-387
-gui	aObject::ShowGUIWindow	0x0060a780	13	yes		debug+ghidra+symbols	aSpinnerButton[63] aListBox[63] aComboBox[63] and 72 more		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-387
-gui	aObject::GetCamera	0x0060a790	3	yes		debug+ghidra+symbols	aSpinnerButton[64] aListBox[64] aComboBox[64] and 78 more		0	0			test_hook_wiring, test_iface_bounds, test_tacmap_bounds		MC1-387
-gui	aObject::IsShowing	0x0060a7a0	4	yes		debug+ghidra+symbols	aSpinnerButton[65] aListBox[65] aComboBox[65] and 79 more		0	0			test_missionres_bounds		MC1-387
-gui	aObject::IsHidden	0x0060a7b0	4	yes		debug+ghidra+symbols	aSpinnerButton[67] aListBox[67] aComboBox[67] and 79 more		0	0			test_missionres_bounds		MC1-387
-gui	aObject::SetHideDirection	0x0060a7c0	13	yes		debug+ghidra+symbols	aSpinnerButton[68] aListBox[68] aComboBox[68] and 79 more		0	0					MC1-387
-gui	aObject::SetTransparent	0x0060a7d0	13	yes		debug+ghidra+symbols	aSpinnerButton[69] aListBox[69] aComboBox[69] and 79 more		0	0					MC1-387
-gui	aObject::left	0x0060a7e0	5	yes		debug+ghidra+symbols	aSpinnerButton[70] aListBox[70] aComboBox[70] and 79 more		0	0			test_gui, test_window		MC1-387
-gui	aObject::top	0x0060a7f0	5	yes		debug+ghidra+symbols	aSpinnerButton[71] aListBox[71] aComboBox[71] and 79 more		0	0					MC1-387
-gui	aObject::right	0x0060a800	23	yes		debug+ghidra+symbols	aSpinnerButton[72] aListBox[72] aComboBox[72] and 79 more		0	0			test_window		MC1-387
-gui	aObject::bottom	0x0060a820	23	yes		debug+ghidra+symbols	aSpinnerButton[73] aListBox[73] aComboBox[73] and 79 more		0	0			test_window		MC1-387
-gui	aObject::checkSmackerPalette	0x0060a840	1	yes		debug+ghidra+symbols	aSpinnerButton[74] aListBox[74] aComboBox[74] and 78 more		0	0					MC1-387
-gui	aObject::getDropTargetCount	0x0060a850	7	yes		debug+ghidra+symbols	aSpinnerButton[75] aListBox[75] aComboBox[75] and 79 more		0	0					MC1-387
-gui	aObject::getDropTarget	0x0060a860	37	yes		debug+ghidra+symbols	aSpinnerButton[76] aListBox[76] aComboBox[76] and 79 more		0	0					MC1-387
-gui	aButton::getUpPicture	0x0060a890	7	yes		debug+ghidra+symbols	aSpinnerButton[77] aToolButton[77] aButton[77] and 4 more		0	0			test_window		MC1-387
-gui	aButton::getDownPicture	0x0060a8a0	7	yes		debug+ghidra+symbols	aSpinnerButton[78] aToolButton[78] aButton[78] and 4 more		0	0					MC1-387
-gui	aButton::getGrayPicture	0x0060a8b0	7	yes		debug+ghidra+symbols	aSpinnerButton[79] aToolButton[79] aButton[79] and 4 more		0	0					MC1-387
-gui	aButton::callback	0x0060a8c0	7	yes		debug+ghidra+symbols	aSpinnerButton[80] aToolButton[80] aButton[80] and 4 more		0	0			test_dpobject, test_gui, test_iface_bounds		MC1-387
-gui	aButton::rightCallback	0x0060a8d0	7	yes		debug+ghidra+symbols	aSpinnerButton[81] aToolButton[81] aButton[81] and 4 more		0	0					MC1-387
-(object only) aButton.obj	aSpinnerButton::`vector_deleting_destructor'	0x0060a8e0	33	yes		debug+ghidra+symbols	aSpinnerButton[0]		0	0					MC1-387
-gui	aSpinner::destroy	0x0060a910	92	yes		debug+ghidra+symbols			0	0	test_widgets		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aFont::aFont	0x0060a970	9	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aFont::~aFont	0x0060a980	1	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aFont::init	0x0060a990	267	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aFont::destroy	0x0060aaa0	29	yes		debug+ghidra+symbols			3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aFont::load	0x0060aac0	27	yes		debug+ghidra+symbols			0	0			test_gui, test_mover_gs_bounds		MC1-387
-gui	aFont::height	0x0060aae0	17	yes		debug+ghidra+symbols			43	43	test_gui, test_ticker		test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
-gui	aFont::width	0x0060ab00	106	yes		debug+ghidra+symbols			22	22	test_gui		test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aFont::width	0x0060ab70	46	yes		debug+ghidra+symbols			3	3	test_gui		test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aFont::writeChar	0x0060aba0	66	yes		debug+ghidra+symbols			2	2	test_gui				MC1-387
-gui	aFont::writeString	0x0060abf0	176	yes		debug+ghidra+symbols			60	60	test_gui		test_move_bounds, test_warrior_bounds		MC1-387
-gui	aFont::writeStringToNewline	0x0060aca0	117	yes		debug+ghidra+symbols			3	3	test_gui				MC1-387
-gui	aFont::charactersToWidth	0x0060ad20	240	yes		debug+ghidra+symbols			7	7	test_gui				MC1-387
-gui	aFloatHelp::init	0x0060ae10	78	yes		debug+ghidra+symbols	aFloatHelp[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aFloatHelp::tossBitmaps	0x0060ae60	61	yes		debug+ghidra+symbols			1	1	test_widget_boxes				MC1-387
-gui	aFloatHelp::draw	0x0060aea0	320	yes		debug+ghidra+symbols	aFloatHelp[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aFloatHelp::display	0x0060afe0	293	yes		debug+ghidra+symbols	aFloatHelp[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aFloatHelp::SetHelpText	0x0060b130	371	yes		debug+ghidra+symbols			3	3	test_widget_boxes		test_gui		MC1-387
-gui	aListBox::aListBox	0x0060b2b0	65	yes		debug+ghidra+symbols			1	1	test_widget_boxes				MC1-387
-(object only) Alistbox.obj	aListBox::`vector_deleting_destructor'	0x0060b300	33	yes		debug+ghidra+symbols	aListBox[0]		0	0					MC1-387
-gui	aListBox::init	0x0060b330	218	yes		debug+ghidra+symbols	aListBox[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aListBox::destroy	0x0060b410	115	yes		debug+ghidra+symbols	aListBox[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aListBox::handleEvent	0x0060b490	1242	yes		debug+ghidra+symbols	aListBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aListBox::draw	0x0060ba10	546	yes		debug+ghidra+symbols	aListBox[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aListBox::AddItem	0x0060bc40	223	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui, test_window		MC1-387
-gui	aListBox::ChangeItemString	0x0060bd20	105	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_gui		MC1-387
-gui	aListBox::SelectItem	0x0060bd90	41	yes		debug+ghidra+symbols			1	1	test_widget_boxes				MC1-387
-gui	aListBox::ActivateScrollbar	0x0060bdc0	188	yes		debug+ghidra+symbols			0	0	test_widget_boxes				MC1-387
-gui	aListBox::GetItemString	0x0060be80	37	yes		debug+ghidra+symbols			2	2	test_widget_boxes		test_gui		MC1-387
-gui	CloseListOnMousedown	0x0060beb0	33	yes		debug+ghidra+symbols			0	0	test_widget_boxes				MC1-387
-gui	aComboBox::aComboBox	0x0060bee0	38	yes		debug+ghidra+symbols			0	0	test_widget_boxes				MC1-387
-(object only) Alistbox.obj	aComboBox::`vector_deleting_destructor'	0x0060bf10	33	yes		debug+ghidra+symbols	aComboBox[0]		0	0					MC1-387
-gui	aComboBox::~aComboBox	0x0060bf40	23	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aComboBox::init	0x0060bf60	444	yes		debug+ghidra+symbols	aComboBox[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
+gui	aAnimation::aAnimation	0x00609450	26	yes		debug+ghidra+symbols			2	2				fcc1c34 MC1-387	MC1-387
+gui	aAnimation::~aAnimation	0x00609470	24	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 6 more		fcc1c34 MC1-387	MC1-387
+gui	aAnimation::init	0x00609490	78	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aAnimation::destroy	0x006094e0	49	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 6 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aAnimation::shapeTable	0x00609520	4	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aAnimation::loadShape	0x00609530	344	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aAnimation::width	0x00609690	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aAnimation::height	0x006096a0	4	yes		debug+ghidra+symbols			1	1			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aAnimation::drawFrame	0x006096b0	35	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aAnimation::draw	0x006096e0	102	yes		debug+ghidra+symbols			4	4		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more	test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aAnimation::nextFrame	0x00609750	19	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more		fcc1c34 MC1-387	MC1-387
+gui	aAnimation::setFrame	0x00609770	12	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_repscreen, test_logistics_session and 4 more		fcc1c34 MC1-387	MC1-387
+gui	aAnimation::setFrameRate	0x00609780	13	yes		debug+ghidra+symbols			0	0			test_window	fcc1c34 MC1-387	MC1-387
+gui	aAnimation::currentFrame	0x00609790	3	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aAnimation::numberOfFrames	0x006097a0	4	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aAnimation::frameRate	0x006097b0	4	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aButton::init	0x006097c0	171	yes		debug+ghidra+symbols	aButton[1] aTitleButton[1] aCloseButton[1]		2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aButton::destroy	0x00609870	233	yes		debug+ghidra+symbols	aSpinnerButton[2] aToolButton[2] aButton[2] and 4 more		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aButton::setUpPicture	0x00609960	174	yes		debug+ghidra+symbols			5	5	test_widgets		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aButton::setGrayPicture	0x00609a10	174	yes		debug+ghidra+symbols			3	3	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aButton::setDownPicture	0x00609ac0	138	yes		debug+ghidra+symbols			5	5	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aButton::setUpPicture	0x00609b50	174	yes		debug+ghidra+symbols			4	4	test_widgets		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aButton::setGrayPicture	0x00609c00	174	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aButton::setDownPicture	0x00609cb0	138	yes		debug+ghidra+symbols			4	4	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aButton::handleEvent	0x00609d40	435	yes		debug+ghidra+symbols	aButton[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aButton::draw	0x00609f10	241	yes		debug+ghidra+symbols	aButton[16] aTitleButton[16] aCloseButton[16]		1	1		test_tacbuttons	test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aCloseButton::handleEvent	0x0060a010	449	yes		debug+ghidra+symbols	aCloseButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aToolButton::init	0x0060a1e0	42	yes		debug+ghidra+symbols	aSpinnerButton[1] aToolButton[1] ToolPalButton[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aToolButton::handleEvent	0x0060a210	89	yes		debug+ghidra+symbols	aToolButton[21] ToolPalButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aToolButton::draw	0x0060a270	338	yes		debug+ghidra+symbols	aToolButton[16] ToolPalButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aSpinnerButton::handleEvent	0x0060a3d0	262	yes		debug+ghidra+symbols	aSpinnerButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aSpinnerButton::draw	0x0060a4e0	100	yes		debug+ghidra+symbols	aSpinnerButton[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aSpinner::init	0x0060a550	507	yes		debug+ghidra+symbols			0	0	test_widgets		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::drawBox	0x0060a750	35	yes		debug+ghidra+symbols	aSpinnerButton[61] aListBox[61] aComboBox[61] and 79 more		0	0			test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::ShowGUIWindow	0x0060a780	13	yes		debug+ghidra+symbols	aSpinnerButton[63] aListBox[63] aComboBox[63] and 72 more		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::GetCamera	0x0060a790	3	yes		debug+ghidra+symbols	aSpinnerButton[64] aListBox[64] aComboBox[64] and 78 more		0	0			test_hook_wiring, test_iface_bounds, test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::IsShowing	0x0060a7a0	4	yes		debug+ghidra+symbols	aSpinnerButton[65] aListBox[65] aComboBox[65] and 79 more		0	0			test_missionres_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::IsHidden	0x0060a7b0	4	yes		debug+ghidra+symbols	aSpinnerButton[67] aListBox[67] aComboBox[67] and 79 more		0	0			test_missionres_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::SetHideDirection	0x0060a7c0	13	yes		debug+ghidra+symbols	aSpinnerButton[68] aListBox[68] aComboBox[68] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::SetTransparent	0x0060a7d0	13	yes		debug+ghidra+symbols	aSpinnerButton[69] aListBox[69] aComboBox[69] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::left	0x0060a7e0	5	yes		debug+ghidra+symbols	aSpinnerButton[70] aListBox[70] aComboBox[70] and 79 more		0	0			test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::top	0x0060a7f0	5	yes		debug+ghidra+symbols	aSpinnerButton[71] aListBox[71] aComboBox[71] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::right	0x0060a800	23	yes		debug+ghidra+symbols	aSpinnerButton[72] aListBox[72] aComboBox[72] and 79 more		0	0			test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::bottom	0x0060a820	23	yes		debug+ghidra+symbols	aSpinnerButton[73] aListBox[73] aComboBox[73] and 79 more		0	0			test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::checkSmackerPalette	0x0060a840	1	yes		debug+ghidra+symbols	aSpinnerButton[74] aListBox[74] aComboBox[74] and 78 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::getDropTargetCount	0x0060a850	7	yes		debug+ghidra+symbols	aSpinnerButton[75] aListBox[75] aComboBox[75] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::getDropTarget	0x0060a860	37	yes		debug+ghidra+symbols	aSpinnerButton[76] aListBox[76] aComboBox[76] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aButton::getUpPicture	0x0060a890	7	yes		debug+ghidra+symbols	aSpinnerButton[77] aToolButton[77] aButton[77] and 4 more		0	0			test_window	fcc1c34 MC1-387	MC1-387
+gui	aButton::getDownPicture	0x0060a8a0	7	yes		debug+ghidra+symbols	aSpinnerButton[78] aToolButton[78] aButton[78] and 4 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aButton::getGrayPicture	0x0060a8b0	7	yes		debug+ghidra+symbols	aSpinnerButton[79] aToolButton[79] aButton[79] and 4 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aButton::callback	0x0060a8c0	7	yes		debug+ghidra+symbols	aSpinnerButton[80] aToolButton[80] aButton[80] and 4 more		0	0			test_dpobject, test_gui, test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aButton::rightCallback	0x0060a8d0	7	yes		debug+ghidra+symbols	aSpinnerButton[81] aToolButton[81] aButton[81] and 4 more		0	0				fcc1c34 MC1-387	MC1-387
+(object only) aButton.obj	aSpinnerButton::`vector_deleting_destructor'	0x0060a8e0	33	yes		debug+ghidra+symbols	aSpinnerButton[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aSpinner::destroy	0x0060a910	92	yes		debug+ghidra+symbols			0	0	test_widgets		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aFont::aFont	0x0060a970	9	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aFont::~aFont	0x0060a980	1	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aFont::init	0x0060a990	267	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aFont::destroy	0x0060aaa0	29	yes		debug+ghidra+symbols			3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aFont::load	0x0060aac0	27	yes		debug+ghidra+symbols			0	0			test_gui, test_mover_gs_bounds	fcc1c34 MC1-387	MC1-387
+gui	aFont::height	0x0060aae0	17	yes		debug+ghidra+symbols			43	43	test_gui, test_ticker		test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aFont::width	0x0060ab00	106	yes		debug+ghidra+symbols			22	22	test_gui		test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aFont::width	0x0060ab70	46	yes		debug+ghidra+symbols			3	3	test_gui		test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aFont::writeChar	0x0060aba0	66	yes		debug+ghidra+symbols			2	2	test_gui			fcc1c34 MC1-387	MC1-387
+gui	aFont::writeString	0x0060abf0	176	yes		debug+ghidra+symbols			60	60	test_gui		test_move_bounds, test_warrior_bounds	fcc1c34 MC1-387	MC1-387
+gui	aFont::writeStringToNewline	0x0060aca0	117	yes		debug+ghidra+symbols			3	3	test_gui			fcc1c34 MC1-387	MC1-387
+gui	aFont::charactersToWidth	0x0060ad20	240	yes		debug+ghidra+symbols			7	7	test_gui			fcc1c34 MC1-387	MC1-387
+gui	aFloatHelp::init	0x0060ae10	78	yes		debug+ghidra+symbols	aFloatHelp[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aFloatHelp::tossBitmaps	0x0060ae60	61	yes		debug+ghidra+symbols			1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aFloatHelp::draw	0x0060aea0	320	yes		debug+ghidra+symbols	aFloatHelp[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aFloatHelp::display	0x0060afe0	293	yes		debug+ghidra+symbols	aFloatHelp[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aFloatHelp::SetHelpText	0x0060b130	371	yes		debug+ghidra+symbols			3	3	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aListBox::aListBox	0x0060b2b0	65	yes		debug+ghidra+symbols			1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+(object only) Alistbox.obj	aListBox::`vector_deleting_destructor'	0x0060b300	33	yes		debug+ghidra+symbols	aListBox[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aListBox::init	0x0060b330	218	yes		debug+ghidra+symbols	aListBox[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aListBox::destroy	0x0060b410	115	yes		debug+ghidra+symbols	aListBox[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aListBox::handleEvent	0x0060b490	1242	yes		debug+ghidra+symbols	aListBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aListBox::draw	0x0060ba10	546	yes		debug+ghidra+symbols	aListBox[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aListBox::AddItem	0x0060bc40	223	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aListBox::ChangeItemString	0x0060bd20	105	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aListBox::SelectItem	0x0060bd90	41	yes		debug+ghidra+symbols			1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aListBox::ActivateScrollbar	0x0060bdc0	188	yes		debug+ghidra+symbols			0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aListBox::GetItemString	0x0060be80	37	yes		debug+ghidra+symbols			2	2	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	CloseListOnMousedown	0x0060beb0	33	yes		debug+ghidra+symbols			0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aComboBox::aComboBox	0x0060bee0	38	yes		debug+ghidra+symbols			0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+(object only) Alistbox.obj	aComboBox::`vector_deleting_destructor'	0x0060bf10	33	yes		debug+ghidra+symbols	aComboBox[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aComboBox::~aComboBox	0x0060bf40	23	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aComboBox::init	0x0060bf60	444	yes		debug+ghidra+symbols	aComboBox[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
 (object only) Alistbox.obj	aToolButton::`vector_deleting_destructor'	0x0060c120	33	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	aToolButton[0]		0	0					
-(object only) Alistbox.obj	aTextObject::`vector_deleting_destructor'	0x0060c150	33	yes		debug+ghidra+symbols	aTextObject[0]		0	0					MC1-387
-gui	aComboBox::destroy	0x0060c180	131	yes		debug+ghidra+symbols	aComboBox[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aComboBox::handleEvent	0x0060c210	148	yes		debug+ghidra+symbols	aComboBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aComboBox::draw	0x0060c2b0	24	yes		debug+ghidra+symbols	aComboBox[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aComboBox::resize	0x0060c2d0	131	yes		debug+ghidra+symbols	aComboBox[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aComboBox::ChangeItemString	0x0060c360	75	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui		MC1-387
-gui	aComboBox::SelectItem	0x0060c3b0	67	yes		debug+ghidra+symbols			0	0	test_widget_boxes				MC1-387
-gui	aPort::operator_new	0x0060c400	20	yes		debug+ghidra+symbols			17	17	test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
-gui	aPort::operator_delete	0x0060c420	20	yes		debug+ghidra+symbols			19	19		test_abl_debug_callback, test_abl_game, test_abl_run and 59 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
-gui	aPort::aPort	0x0060c440	26	yes		debug+ghidra+symbols			116	116	test_gui, test_logistics_dialogs, test_widgets				MC1-387
-gui	aPort::~aPort	0x0060c460	11	yes		debug+ghidra+symbols			123	123	test_logistics_dialogs, test_ticker				MC1-387
-gui	aPort::init	0x0060c470	258	yes		debug+ghidra+symbols	aPort[0] lPort[0]		0	0	test_tacpanel, test_widgets		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aPort::init	0x0060c580	352	yes		debug+ghidra+symbols			9	9		test_abl_game, test_abl_run, test_abl_run_cases and 47 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aPort::init	0x0060c6e0	905	yes		debug+ghidra+symbols			15	15	test_missionres		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aPort::destroy	0x0060ca70	86	yes		debug+ghidra+symbols	aPort[1]		2	2	test_tacpanel		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aPort::resize	0x0060cad0	108	yes		debug+ghidra+symbols	aPort[2]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aPort::copyTo	0x0060cb40	84	yes		debug+ghidra+symbols			88	88		test_abl_game, test_abl_run, test_abl_run_cases and 82 more			MC1-387
-gui	aPort::width	0x0060cba0	4	yes		debug+ghidra+symbols			43	43		test_abl_debug_callback, test_abl_game, test_abl_run and 85 more	test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aPort::height	0x0060cbb0	4	yes		debug+ghidra+symbols			48	48		test_abl_debug_callback, test_abl_game, test_abl_run and 84 more	test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
-gui	aPort::bitmap	0x0060cbc0	4	yes		debug+ghidra+symbols			13	13		test_abl, test_abl_debug_callback, test_abl_game and 150 more	test_gui, test_gvupdate_bounds, test_hook_defaults and 7 more		MC1-387
-gui	aPort::bits	0x0060cbd0	11	yes		debug+ghidra+symbols			4	4		test_gui, test_widget_boxes, test_widgets	test_collision_bounds, test_gui, test_gvupdate_bounds and 2 more		MC1-387
-gui	aPort::frame	0x0060cbe0	4	yes		debug+ghidra+symbols			207	207	test_camera_windows, test_logistics_brief, test_logistics_invscreen		test_dpobject, test_gui, test_hook_defaults and 4 more		MC1-387
-gui	aScrollPort::init	0x0060cbf0	234	yes		debug+ghidra+symbols	aScrollPort[0]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aScrollPort::destroy	0x0060cce0	74	yes		debug+ghidra+symbols	aScrollPort[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aScrollPort::resize	0x0060cd30	102	yes		debug+ghidra+symbols	aScrollPort[2]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	ScrollEventHandler	0x0060cda0	219	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	ScrollTabHandler	0x0060ce80	306	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	ScrollTabPaint	0x0060cfc0	312	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aScrollBar::aScrollBar	0x0060d100	46	yes		debug+ghidra+symbols			1	1	test_widgets				MC1-387
-(object only) aScroll.obj	aScrollBar::`vector_deleting_destructor'	0x0060d130	33	yes		debug+ghidra+symbols	aScrollBar[0]		0	0					MC1-387
-gui	aScrollBar::init	0x0060d160	891	yes		debug+ghidra+symbols	aScrollBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aScrollArea::draw	0x0060d4e0	1	yes		debug+ghidra+symbols	aScrollArea[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aScrollArea::display	0x0060d4f0	1	yes		debug+ghidra+symbols	aScrollArea[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-(object only) aScroll.obj	aScrollButton::`vector_deleting_destructor'	0x0060d500	33	yes		debug+ghidra+symbols	aScrollButton[0]		0	0					MC1-387
-(object only) aScroll.obj	aScrollArea::`vector_deleting_destructor'	0x0060d530	33	yes		debug+ghidra+symbols	aScrollArea[0]		0	0					MC1-387
-gui	aScrollBar::destroy	0x0060d560	193	yes		debug+ghidra+symbols	aScrollBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aScrollBar::handleEvent	0x0060d630	132	yes		debug+ghidra+symbols	aScrollBar[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aScrollBar::draw	0x0060d6d0	223	yes		debug+ghidra+symbols	aScrollBar[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aScrollBar::SetScrollMax	0x0060d7b0	54	yes		debug+ghidra+symbols			3	3	test_widgets		test_window		MC1-387
-gui	aScrollBar::SetScrollPos	0x0060d7f0	43	yes		debug+ghidra+symbols			4	4	test_widgets				MC1-387
-gui	aScrollBar::ResizeAreas	0x0060d820	167	yes		debug+ghidra+symbols			2	2	test_widgets				MC1-387
-gui	aScrollArea::init	0x0060d8d0	219	yes		debug+ghidra+symbols	aScrollArea[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aScrollArea::destroy	0x0060d9b0	62	yes		debug+ghidra+symbols	aScrollArea[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aScrollArea::handleEvent	0x0060d9f0	27	yes		debug+ghidra+symbols	aScrollArea[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aScrollArea::resize	0x0060da10	46	yes		debug+ghidra+symbols	aScrollArea[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-(object only) Asystem.obj	thunk_FUN_0060da50	0x0060da40	5	yes		ghidra+symbols			0	0					MC1-387
-gui	FUN_0060da50	0x0060da50	11	yes		debug+ghidra+symbols			1	1					MC1-387
+(object only) Alistbox.obj	aTextObject::`vector_deleting_destructor'	0x0060c150	33	yes		debug+ghidra+symbols	aTextObject[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aComboBox::destroy	0x0060c180	131	yes		debug+ghidra+symbols	aComboBox[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aComboBox::handleEvent	0x0060c210	148	yes		debug+ghidra+symbols	aComboBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aComboBox::draw	0x0060c2b0	24	yes		debug+ghidra+symbols	aComboBox[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aComboBox::resize	0x0060c2d0	131	yes		debug+ghidra+symbols	aComboBox[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aComboBox::ChangeItemString	0x0060c360	75	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aComboBox::SelectItem	0x0060c3b0	67	yes		debug+ghidra+symbols			0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aPort::operator_new	0x0060c400	20	yes		debug+ghidra+symbols			17	17	test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::operator_delete	0x0060c420	20	yes		debug+ghidra+symbols			19	19		test_abl_debug_callback, test_abl_game, test_abl_run and 59 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::aPort	0x0060c440	26	yes		debug+ghidra+symbols			116	116	test_gui, test_logistics_dialogs, test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aPort::~aPort	0x0060c460	11	yes		debug+ghidra+symbols			123	123	test_logistics_dialogs, test_ticker			fcc1c34 MC1-387	MC1-387
+gui	aPort::init	0x0060c470	258	yes		debug+ghidra+symbols	aPort[0] lPort[0]		0	0	test_tacpanel, test_widgets		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::init	0x0060c580	352	yes		debug+ghidra+symbols			9	9		test_abl_game, test_abl_run, test_abl_run_cases and 47 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::init	0x0060c6e0	905	yes		debug+ghidra+symbols			15	15	test_missionres		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::destroy	0x0060ca70	86	yes		debug+ghidra+symbols	aPort[1]		2	2	test_tacpanel		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::resize	0x0060cad0	108	yes		debug+ghidra+symbols	aPort[2]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::copyTo	0x0060cb40	84	yes		debug+ghidra+symbols			88	88		test_abl_game, test_abl_run, test_abl_run_cases and 82 more		fcc1c34 MC1-387	MC1-387
+gui	aPort::width	0x0060cba0	4	yes		debug+ghidra+symbols			43	43		test_abl_debug_callback, test_abl_game, test_abl_run and 85 more	test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::height	0x0060cbb0	4	yes		debug+ghidra+symbols			48	48		test_abl_debug_callback, test_abl_game, test_abl_run and 84 more	test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::bitmap	0x0060cbc0	4	yes		debug+ghidra+symbols			13	13		test_abl, test_abl_debug_callback, test_abl_game and 150 more	test_gui, test_gvupdate_bounds, test_hook_defaults and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::bits	0x0060cbd0	11	yes		debug+ghidra+symbols			4	4		test_gui, test_widget_boxes, test_widgets	test_collision_bounds, test_gui, test_gvupdate_bounds and 2 more	fcc1c34 MC1-387	MC1-387
+gui	aPort::frame	0x0060cbe0	4	yes		debug+ghidra+symbols			207	207	test_camera_windows, test_logistics_brief, test_logistics_invscreen		test_dpobject, test_gui, test_hook_defaults and 4 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollPort::init	0x0060cbf0	234	yes		debug+ghidra+symbols	aScrollPort[0]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollPort::destroy	0x0060cce0	74	yes		debug+ghidra+symbols	aScrollPort[1]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollPort::resize	0x0060cd30	102	yes		debug+ghidra+symbols	aScrollPort[2]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollEventHandler	0x0060cda0	219	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	ScrollTabHandler	0x0060ce80	306	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	ScrollTabPaint	0x0060cfc0	312	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::aScrollBar	0x0060d100	46	yes		debug+ghidra+symbols			1	1	test_widgets			fcc1c34 MC1-387	MC1-387
+(object only) aScroll.obj	aScrollBar::`vector_deleting_destructor'	0x0060d130	33	yes		debug+ghidra+symbols	aScrollBar[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::init	0x0060d160	891	yes		debug+ghidra+symbols	aScrollBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollArea::draw	0x0060d4e0	1	yes		debug+ghidra+symbols	aScrollArea[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollArea::display	0x0060d4f0	1	yes		debug+ghidra+symbols	aScrollArea[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+(object only) aScroll.obj	aScrollButton::`vector_deleting_destructor'	0x0060d500	33	yes		debug+ghidra+symbols	aScrollButton[0]		0	0				fcc1c34 MC1-387	MC1-387
+(object only) aScroll.obj	aScrollArea::`vector_deleting_destructor'	0x0060d530	33	yes		debug+ghidra+symbols	aScrollArea[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::destroy	0x0060d560	193	yes		debug+ghidra+symbols	aScrollBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::handleEvent	0x0060d630	132	yes		debug+ghidra+symbols	aScrollBar[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::draw	0x0060d6d0	223	yes		debug+ghidra+symbols	aScrollBar[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::SetScrollMax	0x0060d7b0	54	yes		debug+ghidra+symbols			3	3	test_widgets		test_window	fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::SetScrollPos	0x0060d7f0	43	yes		debug+ghidra+symbols			4	4	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aScrollBar::ResizeAreas	0x0060d820	167	yes		debug+ghidra+symbols			2	2	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aScrollArea::init	0x0060d8d0	219	yes		debug+ghidra+symbols	aScrollArea[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollArea::destroy	0x0060d9b0	62	yes		debug+ghidra+symbols	aScrollArea[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollArea::handleEvent	0x0060d9f0	27	yes		debug+ghidra+symbols	aScrollArea[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollArea::resize	0x0060da10	46	yes		debug+ghidra+symbols	aScrollArea[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+(object only) Asystem.obj	thunk_FUN_0060da50	0x0060da40	5	yes		ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	FUN_0060da50	0x0060da50	11	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 (object only) Asystem.obj	thunk_FUN_0060da70	0x0060da60	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-gui	FUN_0060da70	0x0060da70	13	yes		debug+ghidra+symbols			1	1					MC1-387
+gui	FUN_0060da70	0x0060da70	13	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 (object only) Asystem.obj	thunk_FUN_0060da90	0x0060da80	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-gui	FUN_0060da90	0x0060da90	13	yes		debug+ghidra+symbols			1	1					MC1-387
+gui	FUN_0060da90	0x0060da90	13	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 (object only) Asystem.obj	thunk_FUN_0060dab0	0x0060daa0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-gui	FUN_0060dab0	0x0060dab0	13	yes		debug+ghidra+symbols			1	1					MC1-387
+gui	FUN_0060dab0	0x0060dab0	13	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 (object only) Asystem.obj	thunk_FUN_0060dad0	0x0060dac0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-gui	FUN_0060dad0	0x0060dad0	13	yes		debug+ghidra+symbols			1	1					MC1-387
+gui	FUN_0060dad0	0x0060dad0	13	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 (object only) Asystem.obj	thunk_FUN_0060daf0	0x0060dae0	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-gui	FUN_0060daf0	0x0060daf0	13	yes		debug+ghidra+symbols			1	1					MC1-387
+gui	FUN_0060daf0	0x0060daf0	13	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 (object only) Asystem.obj	thunk_FUN_0060db10	0x0060db00	5	apart	a global's initializer or exit destructor (the C runtime's table at 0x00789000)	ghidra+symbols			0	0					
-gui	FUN_0060db10	0x0060db10	13	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::startupDirectDraw	0x0060db20	1046	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::resetDirectDraw	0x0060df40	1002	yes		debug+ghidra+symbols			5	5		test_abl, test_abl_debug_callback, test_abl_game and 148 more			MC1-387
-gui	aSystem::shutdownDirectDraw	0x0060e330	151	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_debug_callback, test_abl_game and 144 more			MC1-387
-gui	aSystem::setFlipToGDI	0x0060e3d0	11	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aSystem::clearFlipToGDI	0x0060e3e0	11	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aSystem::flipToGDI	0x0060e3f0	1	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 49 more			MC1-387
-gui	aSystem::setScrollRect	0x0060e400	55	yes		debug+ghidra+symbols			1	1	test_input				MC1-387
-gui	aObject::aObject	0x0060e440	87	yes		debug+ghidra+symbols			78	78	test_gui, test_widgets				MC1-387
-(object only) Asystem.obj	aObject::`vector_deleting_destructor'	0x0060e4a0	33	yes		debug+ghidra+symbols	aObject[0]		0	0					MC1-387
-gui	aObject::~aObject	0x0060e4d0	11	yes		debug+ghidra+symbols			69	82		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 1 more			MC1-387
-gui	aObject::operator_new	0x0060e4e0	20	yes		debug+ghidra+symbols			32	32	test_widgets		test_gui		MC1-387
-gui	aObject::operator_delete	0x0060e500	20	yes		debug+ghidra+symbols			39	42			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
-gui	aObject::init	0x0060e520	398	yes		debug+ghidra+symbols	aScrollButton[1] aObject[1] aSystem[1] and 32 more		24	24		test_abl_debug_callback, test_abl_game, test_abl_run and 55 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aObject::destroy	0x0060e6b0	464	yes		debug+ghidra+symbols	aTextObject[2] aScrollButton[2] aObject[2] and 4 more		23	23		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 3 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aObject::setDisplayPort	0x0060e880	60	yes		debug+ghidra+symbols	aSpinnerButton[59] aListBox[59] aComboBox[59] and 79 more		0	0			test_gui, test_window		MC1-387
-gui	aObject::enter	0x0060e8c0	1	yes		debug+ghidra+symbols	aSpinnerButton[41] aListBox[41] aComboBox[41] and 68 more		3	3			test_gui, test_iface_bounds		MC1-387
-gui	aObject::leave	0x0060e8d0	1	yes		debug+ghidra+symbols	aSpinnerButton[42] aListBox[42] aComboBox[42] and 68 more		2	2			test_gui, test_logsession_bounds		MC1-387
-gui	aObject::pointInside	0x0060e8e0	47	yes		debug+ghidra+symbols	aSpinnerButton[18] aListBox[18] aComboBox[18] and 79 more		0	0					MC1-387
-gui	aObject::rectIntersect	0x0060e910	57	yes		debug+ghidra+symbols	aSpinnerButton[20] aListBox[20] aComboBox[20] and 79 more		0	0					MC1-387
-gui	aObject::rectIntersect	0x0060e950	57	yes		debug+ghidra+symbols	aSpinnerButton[19] aListBox[19] aComboBox[19] and 79 more		0	0					MC1-387
-gui	aObject::setPaintRoutine	0x0060e990	16	yes		debug+ghidra+symbols	aSpinnerButton[51] aListBox[51] aComboBox[51] and 79 more		0	0	test_widgets				MC1-387
-gui	aObject::setEventRoutine	0x0060e9a0	16	yes		debug+ghidra+symbols	aSpinnerButton[52] aListBox[52] aComboBox[52] and 79 more		0	0					MC1-387
-gui	aObject::paint	0x0060e9b0	15	yes		debug+ghidra+symbols	aSpinnerButton[53] aListBox[53] aComboBox[53] and 79 more		0	0					MC1-387
-gui	aObject::findObject	0x0060e9c0	113	yes		debug+ghidra+symbols	aSpinnerButton[17] aListBox[17] aComboBox[17] and 77 more		0	0			test_tacmap_bounds		MC1-387
-gui	aObject::children	0x0060ea40	3	yes		debug+ghidra+symbols	aSpinnerButton[31] aListBox[31] aComboBox[31] and 79 more		0	0			test_window		MC1-387
-gui	aObject::setParent	0x0060ea50	16	yes		debug+ghidra+symbols	aSpinnerButton[12] aListBox[12] aComboBox[12] and 79 more		0	0					MC1-387
-gui	aObject::setDepth	0x0060ea60	49	yes		debug+ghidra+symbols	aSpinnerButton[30] aListBox[30] aComboBox[30] and 79 more		0	0					MC1-387
-gui	aObject::depth	0x0060eaa0	4	yes		debug+ghidra+symbols	aSpinnerButton[34] aListBox[34] aComboBox[34] and 79 more		0	0					MC1-387
-gui	aObject::startAnimation	0x0060eab0	11	yes		debug+ghidra+symbols	aSpinnerButton[25] aListBox[25] aComboBox[25] and 79 more		0	0					MC1-387
-gui	aObject::stopAnimation	0x0060eac0	11	yes		debug+ghidra+symbols	aSpinnerButton[26] aListBox[26] aComboBox[26] and 79 more		0	0					MC1-387
-gui	aObject::startModal	0x0060ead0	13	yes		debug+ghidra+symbols	aSpinnerButton[55] aListBox[55] aComboBox[55] and 79 more		0	0					MC1-387
-gui	aObject::stopModal	0x0060eae0	11	yes		debug+ghidra+symbols	aSpinnerButton[56] aListBox[56] aComboBox[56] and 79 more		0	0					MC1-387
-gui	aObject::setBackColor	0x0060eaf0	16	yes		debug+ghidra+symbols	aSpinnerButton[44] aListBox[44] aComboBox[44] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds		MC1-387
-gui	aObject::backColor	0x0060eb00	7	yes		debug+ghidra+symbols	aSpinnerButton[43] aListBox[43] aComboBox[43] and 79 more		0	0			test_gvupdate_bounds, test_mechrender_bounds		MC1-387
-gui	aObject::drawBox	0x0060eb10	211	yes		debug+ghidra+symbols	aSpinnerButton[62] aListBox[62] aComboBox[62] and 75 more		0	0			test_iface_bounds		MC1-387
-gui	aObject::drawFramed	0x0060ebf0	705	yes		debug+ghidra+symbols	aSpinnerButton[60] aListBox[60] aComboBox[60] and 77 more		0	0					MC1-387
-gui	aObject::FillBox	0x0060eec0	89	yes		debug+ghidra+symbols			13	13	test_gui		test_gui		MC1-387
-gui	aObject::bringToFront	0x0060ef20	698	yes		debug+ghidra+symbols	aSpinnerButton[32] aListBox[32] aComboBox[32] and 79 more		0	0					MC1-387
-gui	aObject::numberOfChildren	0x0060f1e0	7	yes		debug+ghidra+symbols	aSpinnerButton[13] aListBox[13] aComboBox[13] and 79 more		0	0			test_gui, test_window		MC1-387
-gui	aObject::addChild	0x0060f1f0	171	yes		debug+ghidra+symbols	aSpinnerButton[10] aListBox[10] aComboBox[10] and 79 more		0	0	test_logistics_invblock, test_logistics_purblocks		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aObject::removeChild	0x0060f2a0	322	yes		debug+ghidra+symbols	aSpinnerButton[11] aListBox[11] aComboBox[11] and 77 more		1	1			test_gui, test_iface_bounds, test_missionres_bounds		MC1-387
-gui	aObject::dragging	0x0060f3f0	7	yes		debug+ghidra+symbols	aSpinnerButton[38] aListBox[38] aComboBox[38] and 79 more		0	0					MC1-387
-gui	aObject::startDrag	0x0060f400	35	yes		debug+ghidra+symbols	aSpinnerButton[39] aListBox[39] aComboBox[39] and 79 more		0	0					MC1-387
-gui	aObject::stopDrag	0x0060f430	11	yes		debug+ghidra+symbols	aSpinnerButton[40] aListBox[40] aComboBox[40] and 79 more		0	0					MC1-387
-gui	aObject::dragStartX	0x0060f440	7	yes		debug+ghidra+symbols	aSpinnerButton[36] aListBox[36] aComboBox[36] and 79 more		0	0					MC1-387
-gui	aObject::dragStartY	0x0060f450	7	yes		debug+ghidra+symbols	aSpinnerButton[37] aListBox[37] aComboBox[37] and 79 more		0	0					MC1-387
-gui	aObject::foremostChild	0x0060f460	55	yes		debug+ghidra+symbols	aSpinnerButton[33] aListBox[33] aComboBox[33] and 79 more		0	0					MC1-387
-gui	aObject::child	0x0060f4a0	31	yes		debug+ghidra+symbols	aSpinnerButton[35] aListBox[35] aComboBox[35] and 79 more		0	0			test_gui		MC1-387
-gui	aObject::width	0x0060f4c0	4	yes		debug+ghidra+symbols	aSpinnerButton[3] aListBox[3] aComboBox[3] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aObject::height	0x0060f4d0	4	yes		debug+ghidra+symbols	aSpinnerButton[4] aListBox[4] aComboBox[4] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
-gui	aObject::ptr	0x0060f4e0	18	yes		debug+ghidra+symbols	aSpinnerButton[54] aListBox[54] aComboBox[54] and 79 more		0	0					MC1-387
-gui	aObject::port	0x0060f500	7	yes		debug+ghidra+symbols	aSpinnerButton[58] aListBox[58] aComboBox[58] and 79 more		0	0			test_dpobject, test_gui, test_gvupdate_bounds and 4 more		MC1-387
-gui	aObject::x	0x0060f510	4	yes		debug+ghidra+symbols	aSpinnerButton[5] aListBox[5] aComboBox[5] and 79 more		0	0			test_abl_debugger, test_gui, test_gvupdate_bounds and 2 more		MC1-387
-gui	aObject::y	0x0060f520	4	yes		debug+ghidra+symbols	aSpinnerButton[6] aListBox[6] aComboBox[6] and 79 more		0	0			test_abl_debugger, test_gui, test_gvupdate_bounds and 2 more		MC1-387
-gui	aObject::globalX	0x0060f530	39	yes		debug+ghidra+symbols	aSpinnerButton[14] aListBox[14] aComboBox[14] and 79 more		0	0			test_gui, test_iface_bounds, test_logsession_bounds and 1 more		MC1-387
-gui	aObject::globalY	0x0060f560	39	yes		debug+ghidra+symbols	aSpinnerButton[15] aListBox[15] aComboBox[15] and 79 more		0	0			test_gui, test_iface_bounds, test_logsession_bounds and 1 more		MC1-387
-gui	aObject::frame	0x0060f590	4	yes		debug+ghidra+symbols	aSpinnerButton[9] aListBox[9] aComboBox[9] and 79 more		0	0			test_dpobject, test_gui, test_hook_defaults and 4 more		MC1-387
-gui	aObject::moveTo	0x0060f5a0	168	yes		debug+ghidra+symbols	aSpinnerButton[7] aListBox[7] aComboBox[7] and 79 more		0	0			test_tacmap_bounds		MC1-387
-gui	aObject::resize	0x0060f650	158	yes		debug+ghidra+symbols	aSpinnerButton[8] aListBox[8] aTextObject[8] and 21 more		5	5			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aObject::draw	0x0060f6f0	160	yes		debug+ghidra+symbols	aScrollButton[16] aObject[16] aSystem[16] and 7 more		14	14		test_mechrender, test_tacpanel	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aObject::display	0x0060f790	439	yes		debug+ghidra+symbols	aSpinnerButton[50] aListBox[50] aComboBox[50] and 20 more		8	8	test_widgets		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aObject::handleEvent	0x0060f950	425	yes		debug+ghidra+symbols	aScrollButton[21] aObject[21] aSystem[21] and 17 more		22	22		test_logistics_session, test_mission_flow, test_tachandle	test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aObject::setBackground	0x0060fb20	123	yes		debug+ghidra+symbols	aSpinnerButton[23] aListBox[23] aComboBox[23] and 39 more		0	0					MC1-387
-gui	aObject::setBackground	0x0060fba0	123	yes		debug+ghidra+symbols	aSpinnerButton[22] aListBox[22] aComboBox[22] and 79 more		0	0					MC1-387
-gui	aObject::maximize	0x0060fc20	11	yes		debug+ghidra+symbols	aSpinnerButton[49] aListBox[49] aComboBox[49] and 79 more		0	0			test_gui		MC1-387
-gui	aObject::normalize	0x0060fc30	11	yes		debug+ghidra+symbols	aSpinnerButton[48] aListBox[48] aComboBox[48] and 79 more		0	0					MC1-387
-gui	aObject::iconize	0x0060fc40	11	yes		debug+ghidra+symbols	aSpinnerButton[47] aListBox[47] aComboBox[47] and 79 more		0	0					MC1-387
-gui	aObject::state	0x0060fc50	4	yes		debug+ghidra+symbols	aSpinnerButton[57] aListBox[57] aComboBox[57] and 79 more		0	0			test_gui, test_window		MC1-387
-gui	aObject::setState	0x0060fc60	312	yes		debug+ghidra+symbols	aSpinnerButton[46] aListBox[46] aComboBox[46] and 78 more		0	0			test_gui		MC1-387
-gui	aObject::setAnimation	0x0060fda0	102	yes		debug+ghidra+symbols	aSpinnerButton[24] aListBox[24] aComboBox[24] and 79 more		0	0					MC1-387
-gui	aObject::setIcon	0x0060fe10	134	yes		debug+ghidra+symbols	aSpinnerButton[45] aListBox[45] aComboBox[45] and 79 more		0	0					MC1-387
-gui	aObject::animation	0x0060fea0	7	yes		debug+ghidra+symbols	aSpinnerButton[28] aListBox[28] aComboBox[28] and 79 more		0	0					MC1-387
-gui	aObject::icon	0x0060feb0	7	yes		debug+ghidra+symbols	aSpinnerButton[29] aListBox[29] aComboBox[29] and 79 more		0	0			test_gui		MC1-387
-gui	aObject::background	0x0060fec0	7	yes		debug+ghidra+symbols	aSpinnerButton[27] aListBox[27] aComboBox[27] and 79 more		0	0			test_abl_debugger		MC1-387
-gui	aObject::SetBit	0x0060fed0	96	yes		debug+ghidra+symbols			3	3	test_gui		test_gui		MC1-387
-gui	aObject::HideMe	0x0060ff30	289	yes		debug+ghidra+symbols	aSpinnerButton[66] aListBox[66] aComboBox[66] and 78 more		0	0			test_tacmap_bounds		MC1-387
-gui	createDIBSection	0x00610070	195	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui		MC1-387
-gui	CreatePaletteFromGIF	0x00610140	429	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui		MC1-387
-gui	CreatePaletteFromRAM	0x006102f0	141	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui		MC1-387
-gui	CreateSmackPaletteFromRAM	0x00610380	132	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui		MC1-387
-gui	aRedrawScreen	0x00610410	58	yes		debug+ghidra+symbols			5	5		test_logistics_briefscreen, test_logistics_session, test_mission and 2 more			MC1-387
-gui	aLockScreen	0x00610450	223	yes		debug+ghidra+symbols			3	3		test_abl, test_abl_debug_callback, test_abl_game and 148 more			MC1-387
-gui	aUnlockScreen	0x00610530	87	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_debug_callback, test_abl_game and 148 more			MC1-387
-gui	aPostMessage	0x00610590	53	yes		debug+ghidra+symbols			7	7		test_abl_game, test_abl_run, test_abl_run_cases and 45 more			MC1-387
-gui	TestMsgCallback	0x006105d0	26	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	SendAndReceiveTestMessages	0x006105f0	171	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	StartMultiplayerGame	0x006106a0	663	yes		debug+ghidra+symbols			1	1			test_shell		MC1-387
-gui	ParseCommandLine	0x00610940	489	yes		debug+ghidra+symbols			1	1	test_shell		test_shell		MC1-387
-gui	parseCommandLine	0x00610b30	169	yes		debug+ghidra+symbols			0	0	test_shell_palettes				MC1-387
-gui	RealWinMain	0x00610be0	865	yes		debug+ghidra+symbols			1	1			test_shell		MC1-387
-(object only) Asystem.obj	aSystem::`vector_deleting_destructor'	0x00610f50	33	yes		debug+ghidra+symbols	aSystem[0]		0	0					MC1-387
-gui	DestroyVersion	0x00610f80	42	yes		debug+ghidra+symbols			1	1	test_widget_boxes				MC1-387
-gui	handleEvent	0x00610fb0	1878	yes		debug+ghidra+symbols			2	2	test_input, test_logistics_brief		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-(object only) Asystem.obj	aMessageBox::`vector_deleting_destructor'	0x00611790	33	yes		debug+ghidra+symbols	aMessageBox[0]		0	0					MC1-387
-gui	Cheat	0x006117c0	153	yes		debug+ghidra+symbols			1	1	test_input				MC1-387
-gui	translateMessage	0x00611860	864	yes		debug+ghidra+symbols			1	1	test_input				MC1-387
-gui	ScrollScreen	0x00611cd0	879	yes		debug+ghidra+symbols			0	0	test_scroll_screen		test_gui		MC1-387
-gui	WndProc	0x00612080	1322	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	InitWindowMode	0x006125d0	310	yes		debug+ghidra+symbols			4	4	test_logistics_netmenu				MC1-387
-gui	InitFullScreen	0x00612710	208	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_mission_flow			MC1-387
-gui	CheckMouse	0x006127e0	636	yes		debug+ghidra+symbols			1	1	test_input				MC1-387
-gui	GetPaletteFromArt	0x00612a60	417	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui		MC1-387
-gui	aSystem::start	0x00612c10	3936	yes		debug+ghidra+symbols			1	1			test_move_bounds, test_setup, test_shell and 1 more		MC1-387
-gui	aSystem::stop	0x00613b70	2068	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::startSmackerMovie	0x00614390	246	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::run	0x00614490	738	yes		debug+ghidra+symbols			1	1			test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more		MC1-387
-gui	aSystem::width	0x00614780	7	yes		debug+ghidra+symbols	aSystem[3]		0	0			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more		MC1-387
-gui	aSystem::height	0x00614790	7	yes		debug+ghidra+symbols	aSystem[4]		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more		MC1-387
-gui	aSystem::screenOffsetX	0x006147a0	7	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aSystem::screenOffsetY	0x006147b0	7	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aSystem::window	0x006147c0	7	yes		debug+ghidra+symbols			23	23		test_abl, test_abl_debug_callback, test_abl_game and 143 more	test_gui, test_iface_bounds, test_setup and 2 more		MC1-387
-gui	aSystem::setScreenOffsetX	0x006147d0	16	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::setScreenOffsetY	0x006147e0	16	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::addCallback	0x006147f0	68	yes		debug+ghidra+symbols			7	7	test_missionres, test_shell		test_window		MC1-387
-gui	aSystem::removeCallback	0x00614840	130	yes		debug+ghidra+symbols			11	11	test_missionres, test_shell		test_window		MC1-387
-gui	aSystem::setModalObject	0x006148d0	28	yes		debug+ghidra+symbols			1	1	test_input				MC1-387
-gui	aSystem::modalObject	0x006148f0	7	yes		debug+ghidra+symbols			3	3		test_abl_game, test_abl_run, test_abl_run_cases and 52 more			MC1-387
-gui	aSystem::clearModal	0x00614900	11	yes		debug+ghidra+symbols			3	3		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 6 more			MC1-387
-gui	aSystem::grab	0x00614910	89	yes		debug+ghidra+symbols			39	39	test_input, test_tacbuttons				MC1-387
-gui	aSystem::setText	0x00614970	82	yes		debug+ghidra+symbols			13	13	test_input		test_gui, test_logsession_bounds		MC1-387
-gui	aSystem::setCurrentObject	0x006149d0	16	yes		debug+ghidra+symbols			5	5		test_abl_game, test_abl_run, test_abl_run_cases and 53 more			MC1-387
-gui	aSystem::release	0x006149e0	16	yes		debug+ghidra+symbols			42	42	test_input, test_tacbuttons, test_widgets		test_gui, test_launcher, test_tacmap_bounds		MC1-387
-gui	aSystem::releaseText	0x006149f0	72	yes		debug+ghidra+symbols			6	6	test_input				MC1-387
-gui	aSystem::grabbedObject	0x00614a40	7	yes		debug+ghidra+symbols			38	38		test_abl_debug_callback, test_abl_game, test_abl_run and 68 more	test_gui, test_window		MC1-387
-gui	aSystem::textObject	0x00614a50	7	yes		debug+ghidra+symbols			9	9		test_abl_game, test_abl_run, test_abl_run_cases and 54 more	test_window		MC1-387
-gui	aSystem::currentObject	0x00614a60	7	yes		debug+ghidra+symbols			5	5		test_abl_game, test_abl_run, test_abl_run_cases and 53 more			MC1-387
-gui	aSystem::tweakDDPalette	0x00614a70	743	yes		debug+ghidra+symbols			3	3	test_shell				MC1-387
-gui	aSystem::gammaCorrectCurrentPalette	0x00614d60	52	yes		debug+ghidra+symbols			1	1	test_shell				MC1-387
-gui	aSystem::gammaCorrectCurrentPalette	0x00614da0	484	yes		debug+ghidra+symbols			3	3	test_shell				MC1-387
-gui	aSystem::fadeDownCurrentPalette	0x00614f90	556	yes		debug+ghidra+symbols			1	1	test_shell				MC1-387
-gui	aSystem::activatePalette	0x006151c0	117	yes		debug+ghidra+symbols			6	6	test_shell				MC1-387
-gui	aSystem::activatePaletteFromTGA	0x00615240	444	yes		debug+ghidra+symbols			2	2	test_logistics_netmenu, test_logistics_switch, test_shell_palettes		test_gui		MC1-387
-gui	aSystem::activatePaletteFromGIF	0x00615400	270	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aSystem::activateSmackerPalette	0x00615510	25	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSystem::AddTimer	0x00615530	90	yes		debug+ghidra+symbols			34	34	test_gui, test_logistics_briefscreen, test_tachandle		test_gui		MC1-387
-gui	aSystem::AddUniqueTimer	0x00615590	90	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aSystem::RemoveTimer	0x006155f0	74	yes		debug+ghidra+symbols			34	34	test_gui, test_logistics_briefscreen, test_scenario_parts		test_gui		MC1-387
-gui	aSystem::RemoveTimers	0x00615640	70	yes		debug+ghidra+symbols			2	2	test_gui, test_tachandle		test_gui		MC1-387
-gui	aSystem::SetCurrentCursor	0x00615690	151	yes		debug+ghidra+symbols			17	17	test_input, test_logistics_briefscreen, test_tacbuttons				MC1-387
-gui	aSystem::showCursor	0x00615730	50	yes		debug+ghidra+symbols			14	14	test_input		test_input		MC1-387
-gui	aCallback::operator_new	0x00615770	36	yes		debug+ghidra+symbols			9	9	test_missionres		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
-gui	aCallback::operator_delete	0x006157a0	20	yes		debug+ghidra+symbols			11	11		test_iface, test_mission, test_mission_flow and 2 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
-gui	aCallback::aCallback	0x006157c0	31	yes		debug+ghidra+symbols			10	10	test_missionres				MC1-387
-gui	aCallback::~aCallback	0x006157e0	28	yes		debug+ghidra+symbols			12	12		test_iface, test_mission, test_mission_flow and 2 more			MC1-387
-gui	aCallback::destroy	0x00615800	41	yes		debug+ghidra+symbols			6	6		test_abl_debug_callback, test_abl_game, test_abl_run and 48 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aCallback::exec	0x00615830	66	yes		debug+ghidra+symbols	aCallback[0] lCallback[0]		0	0			test_gui		MC1-387
-gui	aCallback::setExec	0x00615880	22	yes		debug+ghidra+symbols			46	46		test_abl_debug_callback, test_abl_game, test_abl_run and 58 more	test_gui, test_window		MC1-387
-gui	aCallback::setMessage	0x006158a0	31	yes		debug+ghidra+symbols	aCallback[1] lCallback[1]		0	0					MC1-387
-gui	aEvent::clear	0x006158c0	42	yes		debug+ghidra+symbols			15	15		test_abl_game, test_abl_run, test_abl_run_cases and 61 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 36 more		MC1-387
-gui	TimerCallback	0x006158f0	503	yes		debug+ghidra+symbols			0	0	test_gui, test_widgets		test_gui		MC1-387
-gui	aTimerManager::aTimerManager	0x00615af0	30	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets				MC1-387
-gui	aTimerManager::~aTimerManager	0x00615b10	43	yes		debug+ghidra+symbols			0	0					MC1-387
-gui	aTimerManager::operator_new	0x00615b40	20	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
-gui	aTimerManager::operator_delete	0x00615b60	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
-gui	aTimerManager::Init	0x00615b80	58	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_gui, test_gvupdate_bounds, test_hook_defaults and 5 more		MC1-387
-gui	aTimerManager::destroy	0x00615bc0	110	yes		debug+ghidra+symbols			1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aTimerManager::AddUniqueTimer	0x00615c30	116	yes		debug+ghidra+symbols			1	1	test_gui				MC1-387
-gui	aTimerManager::AddTimer	0x00615cb0	162	yes		debug+ghidra+symbols			2	2	test_gui		test_gui		MC1-387
-gui	aTimerManager::RemoveTimers	0x00615d60	213	yes		debug+ghidra+symbols			2	2	test_gui		test_gui		MC1-387
-gui	aTimerManager::RemoveTimer	0x00615e40	203	yes		debug+ghidra+symbols			2	2	test_gui		test_gui		MC1-387
-gui	aTimerManager::RemoveTimer	0x00615f10	169	yes		debug+ghidra+symbols			2	2	test_gui		test_gui		MC1-387
-gui	aTimerManager::GetTimer	0x00615fc0	25	yes		debug+ghidra+symbols			1	1	test_gui		test_gui		MC1-387
-gui	aTimerManager::GetTimer	0x00615fe0	66	yes		debug+ghidra+symbols			2	2	test_gui		test_gui		MC1-387
-gui	aTimerManager::LockTimersExcept	0x00616030	26	yes		debug+ghidra+symbols			1	1		test_gui, test_widgets	test_gui		MC1-387
-gui	aTimerManager::UnlockTimers	0x00616050	235	yes		debug+ghidra+symbols			1	1		test_gui, test_widgets	test_gui		MC1-387
-gui	GetMessageCursorLoc	0x00616140	63	yes		debug+ghidra+symbols			2	2		test_gui, test_input, test_widgets			MC1-387
-gui	aHolderObject::init	0x00616180	307	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aHolderObject::destroy	0x006162c0	24	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aHolderObject::display	0x006162e0	68	yes		debug+ghidra+symbols	aEmptyTitleWindow[50]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aHolderObject::resize	0x00616330	133	yes		debug+ghidra+symbols	aMainWindow[8]		1	1			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aHolderObject::Retile	0x006163c0	281	yes		debug+ghidra+symbols	aEmptyTitleWindow[79]		1	1	test_widget_boxes		test_gui		MC1-387
-gui	aHolderObject::AddPane	0x006164e0	98	yes		debug+ghidra+symbols	aEmptyTitleWindow[82] aMainWindow[82]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::RemovePane	0x00616550	112	yes		debug+ghidra+symbols	aEmptyTitleWindow[83] aMainWindow[83]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::SetActivePane	0x006165c0	38	yes		debug+ghidra+symbols	aEmptyTitleWindow[88]		1	1	test_widget_boxes		test_iface_bounds		MC1-387
-gui	aHolderObject::SetTiled	0x006165f0	104	yes		debug+ghidra+symbols	aEmptyTitleWindow[77]		1	1	test_widget_boxes				MC1-387
-gui	aMessageBox::init	0x00616660	399	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-(object only) Asystem.obj	aButton::`vector_deleting_destructor'	0x006167f0	33	yes		debug+ghidra+symbols	aButton[0]		0	0					MC1-387
-gui	aMessageBox::destroy	0x00616820	53	yes		debug+ghidra+symbols	aMessageBox[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aTextObject::init	0x00616860	178	yes		debug+ghidra+symbols	aTextObject[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aTextObject::handleEvent	0x00616920	323	yes		debug+ghidra+symbols	aTextObject[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aTextObject::draw	0x00616a70	266	yes		debug+ghidra+symbols	aTextObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aTextObject::setText	0x00616b80	78	yes		debug+ghidra+symbols			5	5	test_widget_boxes		test_gui, test_logsession_bounds		MC1-387
-gui	PaintScrollTab	0x00616bd0	137	yes		debug+ghidra+symbols			0	0	test_widget_boxes				MC1-387
-gui	ScrollTabEventHandler	0x00616c60	323	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui		MC1-387
-gui	aScrollTextObject::init	0x00616db0	755	yes		debug+ghidra+symbols	aScrollTextObject[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aScrollTextObject::destroy	0x006170b0	85	yes		debug+ghidra+symbols	aScrollTextObject[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aScrollTextObject::draw	0x00617110	514	yes		debug+ghidra+symbols	aScrollTextObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aScrollTextObject::display	0x00617420	123	yes		debug+ghidra+symbols	aScrollTextObject[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aScrollTextObject::resize	0x006174a0	164	yes		debug+ghidra+symbols	aScrollTextObject[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aScrollTextObject::ResetPortSize	0x00617550	133	yes		debug+ghidra+symbols			4	4	test_widget_boxes				MC1-387
-gui	aScrollTextObject::Print	0x006175e0	344	yes		debug+ghidra+symbols	aScrollTextObject[77]		0	0	test_widget_boxes		test_gui, test_window		MC1-387
-gui	aScrollTextObject::PrintWrapped	0x00617740	193	yes		debug+ghidra+symbols	aScrollTextObject[78]		0	0	test_widget_boxes		test_gui		MC1-387
-gui	aScrollTextObject::Clear	0x00617810	73	yes		debug+ghidra+symbols	aScrollTextObject[79]		0	0	test_widget_boxes		test_gui		MC1-387
-gui	aScrollTextObject::CalcFirstPixel	0x00617860	110	yes		debug+ghidra+symbols			2	2	test_widget_boxes		test_gui		MC1-387
-gui	aScrollTextObject::PositionScrollTab	0x006178d0	281	yes		debug+ghidra+symbols			6	6	test_widget_boxes				MC1-387
-gui	aScrollTextObject::ReceiveClick	0x006179f0	293	yes		debug+ghidra+symbols			2	2	test_widget_boxes		test_gui		MC1-387
-gui	aTransparentTextObject::init	0x00617b20	104	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aTransparentTextObject::draw	0x00617b90	171	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aTransparentTextObject::display	0x00617c40	105	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aTransparentTextObject::setText	0x00617cb0	195	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_gui, test_logsession_bounds		MC1-387
-gui	ScenarioChatCallback	0x00617d80	31	yes		debug+ghidra+symbols			0	0	test_scninit_finish				MC1-387
-gui	aChatInput::init	0x00617da0	349	yes		debug+ghidra+symbols	aChatInput[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aChatInput::destroy	0x00617f00	53	yes		debug+ghidra+symbols	aChatInput[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aChatInput::draw	0x00617f40	19	yes		debug+ghidra+symbols	aChatInput[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aChatInput::drawAndCheck	0x00617f60	360	yes		debug+ghidra+symbols			2	2	test_widget_boxes				MC1-387
-gui	aChatInput::display	0x006180d0	88	yes		debug+ghidra+symbols	aChatInput[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aChatInput::handleEvent	0x00618130	787	yes		debug+ghidra+symbols	aChatInput[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aChatInput::setCursorPos	0x00618480	258	yes		debug+ghidra+symbols			1	1	test_widget_boxes				MC1-387
-gui	aChatWindow::init	0x00618590	245	yes		debug+ghidra+symbols	aChatWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-(object only) Atextbox.obj	aChatInput::`vector_deleting_destructor'	0x00618690	46	yes		debug+ghidra+symbols	aChatInput[0]		0	0					MC1-387
-gui	aChatWindow::destroy	0x006186c0	53	yes		debug+ghidra+symbols	aChatWindow[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aChatWindow::handleNetworkMessage	0x00618700	37	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_gui		MC1-387
-gui	aChatWindow::processChatString	0x00618730	385	yes		debug+ghidra+symbols			3	3	test_widget_boxes		test_gui		MC1-387
-gui	handleResizeButtonEvent	0x006188c0	177	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	handleSwoopyButtonEvent	0x00618980	144	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	titleBarPaint	0x00618a10	128	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	cameraBottomBarPaint	0x00618a90	114	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	cameraLeftBarPaint	0x00618b10	98	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	cameraRightBarPaint	0x00618b80	34	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	bottomBarPaint	0x00618bb0	130	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	leftBarPaint	0x00618c40	124	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	rightBarPaint	0x00618cc0	149	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aTitleWindow::aTitleWindow	0x00618d60	50	yes		debug+ghidra+symbols			7	7	test_camera_windows, test_widget_boxes, test_widgets				MC1-387
-(object only) Awindow.obj	aTitleWindow::`vector_deleting_destructor'	0x00618da0	46	yes		debug+ghidra+symbols	aTitleWindow[0]		0	0					MC1-387
-gui	aTitleWindow::init	0x00618dd0	726	yes		debug+ghidra+symbols	aTitleWindow[1] GroundVehicleStatusWindow[1] MechStatusWindow[1] and 1 more		6	6			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aTitleWindow::destroy	0x006190b0	193	yes		debug+ghidra+symbols	aTitleWindow[2] GroundVehicleStatusWindow[2] MechStatusWindow[2] and 1 more		9	9			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aTitleWindow::draw	0x00619180	133	yes		debug+ghidra+symbols	aTitleWindow[16] aToolBar[16] viewWindow[16] and 1 more		3	3		test_mechrender	test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aTitleWindow::resize	0x00619210	333	yes		debug+ghidra+symbols	aTitleWindow[8] aToolBar[8]		4	4			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aTitleWindow::setTitle	0x00619360	26	yes		debug+ghidra+symbols			6	6	test_widgets		test_gvupdate_bounds, test_mechrender_bounds		MC1-387
-gui	aTitleBar::aTitleBar	0x00619380	50	yes		debug+ghidra+symbols			2	2	test_widgets				MC1-387
-(object only) Awindow.obj	aTitleBar::`vector_deleting_destructor'	0x006193c0	33	yes		debug+ghidra+symbols	aTitleBar[0]		0	0					MC1-387
-gui	aTitleBar::init	0x006193f0	666	yes		debug+ghidra+symbols	aTitleBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aTitleButton::handleEvent	0x00619690	16	yes		debug+ghidra+symbols	aTitleButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
+gui	FUN_0060db10	0x0060db10	13	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::startupDirectDraw	0x0060db20	1046	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::resetDirectDraw	0x0060df40	1002	yes		debug+ghidra+symbols			5	5		test_abl, test_abl_debug_callback, test_abl_game and 148 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::shutdownDirectDraw	0x0060e330	151	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_debug_callback, test_abl_game and 144 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::setFlipToGDI	0x0060e3d0	11	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aSystem::clearFlipToGDI	0x0060e3e0	11	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aSystem::flipToGDI	0x0060e3f0	1	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 49 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::setScrollRect	0x0060e400	55	yes		debug+ghidra+symbols			1	1	test_input			fcc1c34 MC1-387	MC1-387
+gui	aObject::aObject	0x0060e440	87	yes		debug+ghidra+symbols			78	78	test_gui, test_widgets			fcc1c34 MC1-387	MC1-387
+(object only) Asystem.obj	aObject::`vector_deleting_destructor'	0x0060e4a0	33	yes		debug+ghidra+symbols	aObject[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::~aObject	0x0060e4d0	11	yes		debug+ghidra+symbols			69	82		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 1 more		fcc1c34 MC1-387	MC1-387
+gui	aObject::operator_new	0x0060e4e0	20	yes		debug+ghidra+symbols			32	32	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::operator_delete	0x0060e500	20	yes		debug+ghidra+symbols			39	42			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::init	0x0060e520	398	yes		debug+ghidra+symbols	aScrollButton[1] aObject[1] aSystem[1] and 32 more		24	24		test_abl_debug_callback, test_abl_game, test_abl_run and 55 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::destroy	0x0060e6b0	464	yes		debug+ghidra+symbols	aTextObject[2] aScrollButton[2] aObject[2] and 4 more		23	23		test_logistics_briefscreen, test_logistics_purchase, test_logistics_repscreen and 3 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::setDisplayPort	0x0060e880	60	yes		debug+ghidra+symbols	aSpinnerButton[59] aListBox[59] aComboBox[59] and 79 more		0	0			test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::enter	0x0060e8c0	1	yes		debug+ghidra+symbols	aSpinnerButton[41] aListBox[41] aComboBox[41] and 68 more		3	3			test_gui, test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::leave	0x0060e8d0	1	yes		debug+ghidra+symbols	aSpinnerButton[42] aListBox[42] aComboBox[42] and 68 more		2	2			test_gui, test_logsession_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::pointInside	0x0060e8e0	47	yes		debug+ghidra+symbols	aSpinnerButton[18] aListBox[18] aComboBox[18] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::rectIntersect	0x0060e910	57	yes		debug+ghidra+symbols	aSpinnerButton[20] aListBox[20] aComboBox[20] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::rectIntersect	0x0060e950	57	yes		debug+ghidra+symbols	aSpinnerButton[19] aListBox[19] aComboBox[19] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::setPaintRoutine	0x0060e990	16	yes		debug+ghidra+symbols	aSpinnerButton[51] aListBox[51] aComboBox[51] and 79 more		0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aObject::setEventRoutine	0x0060e9a0	16	yes		debug+ghidra+symbols	aSpinnerButton[52] aListBox[52] aComboBox[52] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::paint	0x0060e9b0	15	yes		debug+ghidra+symbols	aSpinnerButton[53] aListBox[53] aComboBox[53] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::findObject	0x0060e9c0	113	yes		debug+ghidra+symbols	aSpinnerButton[17] aListBox[17] aComboBox[17] and 77 more		0	0			test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::children	0x0060ea40	3	yes		debug+ghidra+symbols	aSpinnerButton[31] aListBox[31] aComboBox[31] and 79 more		0	0			test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::setParent	0x0060ea50	16	yes		debug+ghidra+symbols	aSpinnerButton[12] aListBox[12] aComboBox[12] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::setDepth	0x0060ea60	49	yes		debug+ghidra+symbols	aSpinnerButton[30] aListBox[30] aComboBox[30] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::depth	0x0060eaa0	4	yes		debug+ghidra+symbols	aSpinnerButton[34] aListBox[34] aComboBox[34] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::startAnimation	0x0060eab0	11	yes		debug+ghidra+symbols	aSpinnerButton[25] aListBox[25] aComboBox[25] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::stopAnimation	0x0060eac0	11	yes		debug+ghidra+symbols	aSpinnerButton[26] aListBox[26] aComboBox[26] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::startModal	0x0060ead0	13	yes		debug+ghidra+symbols	aSpinnerButton[55] aListBox[55] aComboBox[55] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::stopModal	0x0060eae0	11	yes		debug+ghidra+symbols	aSpinnerButton[56] aListBox[56] aComboBox[56] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::setBackColor	0x0060eaf0	16	yes		debug+ghidra+symbols	aSpinnerButton[44] aListBox[44] aComboBox[44] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::backColor	0x0060eb00	7	yes		debug+ghidra+symbols	aSpinnerButton[43] aListBox[43] aComboBox[43] and 79 more		0	0			test_gvupdate_bounds, test_mechrender_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::drawBox	0x0060eb10	211	yes		debug+ghidra+symbols	aSpinnerButton[62] aListBox[62] aComboBox[62] and 75 more		0	0			test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::drawFramed	0x0060ebf0	705	yes		debug+ghidra+symbols	aSpinnerButton[60] aListBox[60] aComboBox[60] and 77 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::FillBox	0x0060eec0	89	yes		debug+ghidra+symbols			13	13	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::bringToFront	0x0060ef20	698	yes		debug+ghidra+symbols	aSpinnerButton[32] aListBox[32] aComboBox[32] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::numberOfChildren	0x0060f1e0	7	yes		debug+ghidra+symbols	aSpinnerButton[13] aListBox[13] aComboBox[13] and 79 more		0	0			test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::addChild	0x0060f1f0	171	yes		debug+ghidra+symbols	aSpinnerButton[10] aListBox[10] aComboBox[10] and 79 more		0	0	test_logistics_invblock, test_logistics_purblocks		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::removeChild	0x0060f2a0	322	yes		debug+ghidra+symbols	aSpinnerButton[11] aListBox[11] aComboBox[11] and 77 more		1	1			test_gui, test_iface_bounds, test_missionres_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::dragging	0x0060f3f0	7	yes		debug+ghidra+symbols	aSpinnerButton[38] aListBox[38] aComboBox[38] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::startDrag	0x0060f400	35	yes		debug+ghidra+symbols	aSpinnerButton[39] aListBox[39] aComboBox[39] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::stopDrag	0x0060f430	11	yes		debug+ghidra+symbols	aSpinnerButton[40] aListBox[40] aComboBox[40] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::dragStartX	0x0060f440	7	yes		debug+ghidra+symbols	aSpinnerButton[36] aListBox[36] aComboBox[36] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::dragStartY	0x0060f450	7	yes		debug+ghidra+symbols	aSpinnerButton[37] aListBox[37] aComboBox[37] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::foremostChild	0x0060f460	55	yes		debug+ghidra+symbols	aSpinnerButton[33] aListBox[33] aComboBox[33] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::child	0x0060f4a0	31	yes		debug+ghidra+symbols	aSpinnerButton[35] aListBox[35] aComboBox[35] and 79 more		0	0			test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::width	0x0060f4c0	4	yes		debug+ghidra+symbols	aSpinnerButton[3] aListBox[3] aComboBox[3] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::height	0x0060f4d0	4	yes		debug+ghidra+symbols	aSpinnerButton[4] aListBox[4] aComboBox[4] and 78 more		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::ptr	0x0060f4e0	18	yes		debug+ghidra+symbols	aSpinnerButton[54] aListBox[54] aComboBox[54] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::port	0x0060f500	7	yes		debug+ghidra+symbols	aSpinnerButton[58] aListBox[58] aComboBox[58] and 79 more		0	0			test_dpobject, test_gui, test_gvupdate_bounds and 4 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::x	0x0060f510	4	yes		debug+ghidra+symbols	aSpinnerButton[5] aListBox[5] aComboBox[5] and 79 more		0	0			test_abl_debugger, test_gui, test_gvupdate_bounds and 2 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::y	0x0060f520	4	yes		debug+ghidra+symbols	aSpinnerButton[6] aListBox[6] aComboBox[6] and 79 more		0	0			test_abl_debugger, test_gui, test_gvupdate_bounds and 2 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::globalX	0x0060f530	39	yes		debug+ghidra+symbols	aSpinnerButton[14] aListBox[14] aComboBox[14] and 79 more		0	0			test_gui, test_iface_bounds, test_logsession_bounds and 1 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::globalY	0x0060f560	39	yes		debug+ghidra+symbols	aSpinnerButton[15] aListBox[15] aComboBox[15] and 79 more		0	0			test_gui, test_iface_bounds, test_logsession_bounds and 1 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::frame	0x0060f590	4	yes		debug+ghidra+symbols	aSpinnerButton[9] aListBox[9] aComboBox[9] and 79 more		0	0			test_dpobject, test_gui, test_hook_defaults and 4 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::moveTo	0x0060f5a0	168	yes		debug+ghidra+symbols	aSpinnerButton[7] aListBox[7] aComboBox[7] and 79 more		0	0			test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	aObject::resize	0x0060f650	158	yes		debug+ghidra+symbols	aSpinnerButton[8] aListBox[8] aTextObject[8] and 21 more		5	5			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::draw	0x0060f6f0	160	yes		debug+ghidra+symbols	aScrollButton[16] aObject[16] aSystem[16] and 7 more		14	14		test_mechrender, test_tacpanel	test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::display	0x0060f790	439	yes		debug+ghidra+symbols	aSpinnerButton[50] aListBox[50] aComboBox[50] and 20 more		8	8	test_widgets		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::handleEvent	0x0060f950	425	yes		debug+ghidra+symbols	aScrollButton[21] aObject[21] aSystem[21] and 17 more		22	22		test_logistics_session, test_mission_flow, test_tachandle	test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aObject::setBackground	0x0060fb20	123	yes		debug+ghidra+symbols	aSpinnerButton[23] aListBox[23] aComboBox[23] and 39 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::setBackground	0x0060fba0	123	yes		debug+ghidra+symbols	aSpinnerButton[22] aListBox[22] aComboBox[22] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::maximize	0x0060fc20	11	yes		debug+ghidra+symbols	aSpinnerButton[49] aListBox[49] aComboBox[49] and 79 more		0	0			test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::normalize	0x0060fc30	11	yes		debug+ghidra+symbols	aSpinnerButton[48] aListBox[48] aComboBox[48] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::iconize	0x0060fc40	11	yes		debug+ghidra+symbols	aSpinnerButton[47] aListBox[47] aComboBox[47] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::state	0x0060fc50	4	yes		debug+ghidra+symbols	aSpinnerButton[57] aListBox[57] aComboBox[57] and 79 more		0	0			test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aObject::setState	0x0060fc60	312	yes		debug+ghidra+symbols	aSpinnerButton[46] aListBox[46] aComboBox[46] and 78 more		0	0			test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::setAnimation	0x0060fda0	102	yes		debug+ghidra+symbols	aSpinnerButton[24] aListBox[24] aComboBox[24] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::setIcon	0x0060fe10	134	yes		debug+ghidra+symbols	aSpinnerButton[45] aListBox[45] aComboBox[45] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::animation	0x0060fea0	7	yes		debug+ghidra+symbols	aSpinnerButton[28] aListBox[28] aComboBox[28] and 79 more		0	0				fcc1c34 MC1-387	MC1-387
+gui	aObject::icon	0x0060feb0	7	yes		debug+ghidra+symbols	aSpinnerButton[29] aListBox[29] aComboBox[29] and 79 more		0	0			test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::background	0x0060fec0	7	yes		debug+ghidra+symbols	aSpinnerButton[27] aListBox[27] aComboBox[27] and 79 more		0	0			test_abl_debugger	fcc1c34 MC1-387	MC1-387
+gui	aObject::SetBit	0x0060fed0	96	yes		debug+ghidra+symbols			3	3	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aObject::HideMe	0x0060ff30	289	yes		debug+ghidra+symbols	aSpinnerButton[66] aListBox[66] aComboBox[66] and 78 more		0	0			test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	createDIBSection	0x00610070	195	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	CreatePaletteFromGIF	0x00610140	429	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	CreatePaletteFromRAM	0x006102f0	141	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	CreateSmackPaletteFromRAM	0x00610380	132	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aRedrawScreen	0x00610410	58	yes		debug+ghidra+symbols			5	5		test_logistics_briefscreen, test_logistics_session, test_mission and 2 more		fcc1c34 MC1-387	MC1-387
+gui	aLockScreen	0x00610450	223	yes		debug+ghidra+symbols			3	3		test_abl, test_abl_debug_callback, test_abl_game and 148 more		fcc1c34 MC1-387	MC1-387
+gui	aUnlockScreen	0x00610530	87	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_debug_callback, test_abl_game and 148 more		fcc1c34 MC1-387	MC1-387
+gui	aPostMessage	0x00610590	53	yes		debug+ghidra+symbols			7	7		test_abl_game, test_abl_run, test_abl_run_cases and 45 more		fcc1c34 MC1-387	MC1-387
+gui	TestMsgCallback	0x006105d0	26	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	SendAndReceiveTestMessages	0x006105f0	171	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	StartMultiplayerGame	0x006106a0	663	yes		debug+ghidra+symbols			1	1			test_shell	fcc1c34 MC1-387	MC1-387
+gui	ParseCommandLine	0x00610940	489	yes		debug+ghidra+symbols			1	1	test_shell		test_shell	fcc1c34 MC1-387	MC1-387
+gui	parseCommandLine	0x00610b30	169	yes		debug+ghidra+symbols			0	0	test_shell_palettes			fcc1c34 MC1-387	MC1-387
+gui	RealWinMain	0x00610be0	865	yes		debug+ghidra+symbols			1	1			test_shell	fcc1c34 MC1-387	MC1-387
+(object only) Asystem.obj	aSystem::`vector_deleting_destructor'	0x00610f50	33	yes		debug+ghidra+symbols	aSystem[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	DestroyVersion	0x00610f80	42	yes		debug+ghidra+symbols			1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	handleEvent	0x00610fb0	1878	yes		debug+ghidra+symbols			2	2	test_input, test_logistics_brief		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+(object only) Asystem.obj	aMessageBox::`vector_deleting_destructor'	0x00611790	33	yes		debug+ghidra+symbols	aMessageBox[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	Cheat	0x006117c0	153	yes		debug+ghidra+symbols			1	1	test_input			fcc1c34 MC1-387	MC1-387
+gui	translateMessage	0x00611860	864	yes		debug+ghidra+symbols			1	1	test_input			fcc1c34 MC1-387	MC1-387
+gui	ScrollScreen	0x00611cd0	879	yes		debug+ghidra+symbols			0	0	test_scroll_screen		test_gui	fcc1c34 MC1-387	MC1-387
+gui	WndProc	0x00612080	1322	yes		debug+ghidra+symbols			0	0			test_gui	fcc1c34 MC1-387	MC1-387
+gui	InitWindowMode	0x006125d0	310	yes		debug+ghidra+symbols			4	4	test_logistics_netmenu			fcc1c34 MC1-387	MC1-387
+gui	InitFullScreen	0x00612710	208	yes		debug+ghidra+symbols			2	2		test_logistics_briefscreen, test_mission_flow		fcc1c34 MC1-387	MC1-387
+gui	CheckMouse	0x006127e0	636	yes		debug+ghidra+symbols			1	1	test_input			fcc1c34 MC1-387	MC1-387
+gui	GetPaletteFromArt	0x00612a60	417	yes		debug+ghidra+symbols			0	0	test_shell_palettes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aSystem::start	0x00612c10	3936	yes		debug+ghidra+symbols			1	1			test_move_bounds, test_setup, test_shell and 1 more	fcc1c34 MC1-387	MC1-387
+gui	aSystem::stop	0x00613b70	2068	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::startSmackerMovie	0x00614390	246	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::run	0x00614490	738	yes		debug+ghidra+symbols			1	1			test_abl_getsalvage, test_abl_pilots, test_iface_bounds and 5 more	fcc1c34 MC1-387	MC1-387
+gui	aSystem::width	0x00614780	7	yes		debug+ghidra+symbols	aSystem[3]		0	0			test_gui, test_gvupdate_bounds, test_logsession_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aSystem::height	0x00614790	7	yes		debug+ghidra+symbols	aSystem[4]		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aSystem::screenOffsetX	0x006147a0	7	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aSystem::screenOffsetY	0x006147b0	7	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aSystem::window	0x006147c0	7	yes		debug+ghidra+symbols			23	23		test_abl, test_abl_debug_callback, test_abl_game and 143 more	test_gui, test_iface_bounds, test_setup and 2 more	fcc1c34 MC1-387	MC1-387
+gui	aSystem::setScreenOffsetX	0x006147d0	16	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::setScreenOffsetY	0x006147e0	16	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::addCallback	0x006147f0	68	yes		debug+ghidra+symbols			7	7	test_missionres, test_shell		test_window	fcc1c34 MC1-387	MC1-387
+gui	aSystem::removeCallback	0x00614840	130	yes		debug+ghidra+symbols			11	11	test_missionres, test_shell		test_window	fcc1c34 MC1-387	MC1-387
+gui	aSystem::setModalObject	0x006148d0	28	yes		debug+ghidra+symbols			1	1	test_input			fcc1c34 MC1-387	MC1-387
+gui	aSystem::modalObject	0x006148f0	7	yes		debug+ghidra+symbols			3	3		test_abl_game, test_abl_run, test_abl_run_cases and 52 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::clearModal	0x00614900	11	yes		debug+ghidra+symbols			3	3		test_logistics_briefscreen, test_logistics_campaign, test_logistics_pilots and 6 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::grab	0x00614910	89	yes		debug+ghidra+symbols			39	39	test_input, test_tacbuttons			fcc1c34 MC1-387	MC1-387
+gui	aSystem::setText	0x00614970	82	yes		debug+ghidra+symbols			13	13	test_input		test_gui, test_logsession_bounds	fcc1c34 MC1-387	MC1-387
+gui	aSystem::setCurrentObject	0x006149d0	16	yes		debug+ghidra+symbols			5	5		test_abl_game, test_abl_run, test_abl_run_cases and 53 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::release	0x006149e0	16	yes		debug+ghidra+symbols			42	42	test_input, test_tacbuttons, test_widgets		test_gui, test_launcher, test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	aSystem::releaseText	0x006149f0	72	yes		debug+ghidra+symbols			6	6	test_input			fcc1c34 MC1-387	MC1-387
+gui	aSystem::grabbedObject	0x00614a40	7	yes		debug+ghidra+symbols			38	38		test_abl_debug_callback, test_abl_game, test_abl_run and 68 more	test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aSystem::textObject	0x00614a50	7	yes		debug+ghidra+symbols			9	9		test_abl_game, test_abl_run, test_abl_run_cases and 54 more	test_window	fcc1c34 MC1-387	MC1-387
+gui	aSystem::currentObject	0x00614a60	7	yes		debug+ghidra+symbols			5	5		test_abl_game, test_abl_run, test_abl_run_cases and 53 more		fcc1c34 MC1-387	MC1-387
+gui	aSystem::tweakDDPalette	0x00614a70	743	yes		debug+ghidra+symbols			3	3	test_shell			fcc1c34 MC1-387	MC1-387
+gui	aSystem::gammaCorrectCurrentPalette	0x00614d60	52	yes		debug+ghidra+symbols			1	1	test_shell			fcc1c34 MC1-387	MC1-387
+gui	aSystem::gammaCorrectCurrentPalette	0x00614da0	484	yes		debug+ghidra+symbols			3	3	test_shell			fcc1c34 MC1-387	MC1-387
+gui	aSystem::fadeDownCurrentPalette	0x00614f90	556	yes		debug+ghidra+symbols			1	1	test_shell			fcc1c34 MC1-387	MC1-387
+gui	aSystem::activatePalette	0x006151c0	117	yes		debug+ghidra+symbols			6	6	test_shell			fcc1c34 MC1-387	MC1-387
+gui	aSystem::activatePaletteFromTGA	0x00615240	444	yes		debug+ghidra+symbols			2	2	test_logistics_netmenu, test_logistics_switch, test_shell_palettes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aSystem::activatePaletteFromGIF	0x00615400	270	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aSystem::activateSmackerPalette	0x00615510	25	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSystem::AddTimer	0x00615530	90	yes		debug+ghidra+symbols			34	34	test_gui, test_logistics_briefscreen, test_tachandle		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aSystem::AddUniqueTimer	0x00615590	90	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aSystem::RemoveTimer	0x006155f0	74	yes		debug+ghidra+symbols			34	34	test_gui, test_logistics_briefscreen, test_scenario_parts		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aSystem::RemoveTimers	0x00615640	70	yes		debug+ghidra+symbols			2	2	test_gui, test_tachandle		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aSystem::SetCurrentCursor	0x00615690	151	yes		debug+ghidra+symbols			17	17	test_input, test_logistics_briefscreen, test_tacbuttons			fcc1c34 MC1-387	MC1-387
+gui	aSystem::showCursor	0x00615730	50	yes		debug+ghidra+symbols			14	14	test_input		test_input	fcc1c34 MC1-387	MC1-387
+gui	aCallback::operator_new	0x00615770	36	yes		debug+ghidra+symbols			9	9	test_missionres		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	fcc1c34 MC1-387	MC1-387
+gui	aCallback::operator_delete	0x006157a0	20	yes		debug+ghidra+symbols			11	11		test_iface, test_mission, test_mission_flow and 2 more	test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	fcc1c34 MC1-387	MC1-387
+gui	aCallback::aCallback	0x006157c0	31	yes		debug+ghidra+symbols			10	10	test_missionres			fcc1c34 MC1-387	MC1-387
+gui	aCallback::~aCallback	0x006157e0	28	yes		debug+ghidra+symbols			12	12		test_iface, test_mission, test_mission_flow and 2 more		fcc1c34 MC1-387	MC1-387
+gui	aCallback::destroy	0x00615800	41	yes		debug+ghidra+symbols			6	6		test_abl_debug_callback, test_abl_game, test_abl_run and 48 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aCallback::exec	0x00615830	66	yes		debug+ghidra+symbols	aCallback[0] lCallback[0]		0	0			test_gui	fcc1c34 MC1-387	MC1-387
+gui	aCallback::setExec	0x00615880	22	yes		debug+ghidra+symbols			46	46		test_abl_debug_callback, test_abl_game, test_abl_run and 58 more	test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aCallback::setMessage	0x006158a0	31	yes		debug+ghidra+symbols	aCallback[1] lCallback[1]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aEvent::clear	0x006158c0	42	yes		debug+ghidra+symbols			15	15		test_abl_game, test_abl_run, test_abl_run_cases and 61 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 36 more	fcc1c34 MC1-387	MC1-387
+gui	TimerCallback	0x006158f0	503	yes		debug+ghidra+symbols			0	0	test_gui, test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::aTimerManager	0x00615af0	30	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::~aTimerManager	0x00615b10	43	yes		debug+ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::operator_new	0x00615b40	20	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::operator_delete	0x00615b60	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::Init	0x00615b80	58	yes		debug+ghidra+symbols			1	1	test_gui, test_widgets		test_gui, test_gvupdate_bounds, test_hook_defaults and 5 more	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::destroy	0x00615bc0	110	yes		debug+ghidra+symbols			1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::AddUniqueTimer	0x00615c30	116	yes		debug+ghidra+symbols			1	1	test_gui			fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::AddTimer	0x00615cb0	162	yes		debug+ghidra+symbols			2	2	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::RemoveTimers	0x00615d60	213	yes		debug+ghidra+symbols			2	2	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::RemoveTimer	0x00615e40	203	yes		debug+ghidra+symbols			2	2	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::RemoveTimer	0x00615f10	169	yes		debug+ghidra+symbols			2	2	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::GetTimer	0x00615fc0	25	yes		debug+ghidra+symbols			1	1	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::GetTimer	0x00615fe0	66	yes		debug+ghidra+symbols			2	2	test_gui		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::LockTimersExcept	0x00616030	26	yes		debug+ghidra+symbols			1	1		test_gui, test_widgets	test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTimerManager::UnlockTimers	0x00616050	235	yes		debug+ghidra+symbols			1	1		test_gui, test_widgets	test_gui	fcc1c34 MC1-387	MC1-387
+gui	GetMessageCursorLoc	0x00616140	63	yes		debug+ghidra+symbols			2	2		test_gui, test_input, test_widgets		fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::init	0x00616180	307	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::destroy	0x006162c0	24	yes		debug+ghidra+symbols			2	2			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::display	0x006162e0	68	yes		debug+ghidra+symbols	aEmptyTitleWindow[50]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::resize	0x00616330	133	yes		debug+ghidra+symbols	aMainWindow[8]		1	1			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::Retile	0x006163c0	281	yes		debug+ghidra+symbols	aEmptyTitleWindow[79]		1	1	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::AddPane	0x006164e0	98	yes		debug+ghidra+symbols	aEmptyTitleWindow[82] aMainWindow[82]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::RemovePane	0x00616550	112	yes		debug+ghidra+symbols	aEmptyTitleWindow[83] aMainWindow[83]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::SetActivePane	0x006165c0	38	yes		debug+ghidra+symbols	aEmptyTitleWindow[88]		1	1	test_widget_boxes		test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::SetTiled	0x006165f0	104	yes		debug+ghidra+symbols	aEmptyTitleWindow[77]		1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aMessageBox::init	0x00616660	399	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+(object only) Asystem.obj	aButton::`vector_deleting_destructor'	0x006167f0	33	yes		debug+ghidra+symbols	aButton[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aMessageBox::destroy	0x00616820	53	yes		debug+ghidra+symbols	aMessageBox[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aTextObject::init	0x00616860	178	yes		debug+ghidra+symbols	aTextObject[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aTextObject::handleEvent	0x00616920	323	yes		debug+ghidra+symbols	aTextObject[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aTextObject::draw	0x00616a70	266	yes		debug+ghidra+symbols	aTextObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aTextObject::setText	0x00616b80	78	yes		debug+ghidra+symbols			5	5	test_widget_boxes		test_gui, test_logsession_bounds	fcc1c34 MC1-387	MC1-387
+gui	PaintScrollTab	0x00616bd0	137	yes		debug+ghidra+symbols			0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	ScrollTabEventHandler	0x00616c60	323	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::init	0x00616db0	755	yes		debug+ghidra+symbols	aScrollTextObject[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::destroy	0x006170b0	85	yes		debug+ghidra+symbols	aScrollTextObject[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::draw	0x00617110	514	yes		debug+ghidra+symbols	aScrollTextObject[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::display	0x00617420	123	yes		debug+ghidra+symbols	aScrollTextObject[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::resize	0x006174a0	164	yes		debug+ghidra+symbols	aScrollTextObject[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::ResetPortSize	0x00617550	133	yes		debug+ghidra+symbols			4	4	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::Print	0x006175e0	344	yes		debug+ghidra+symbols	aScrollTextObject[77]		0	0	test_widget_boxes		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::PrintWrapped	0x00617740	193	yes		debug+ghidra+symbols	aScrollTextObject[78]		0	0	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::Clear	0x00617810	73	yes		debug+ghidra+symbols	aScrollTextObject[79]		0	0	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::CalcFirstPixel	0x00617860	110	yes		debug+ghidra+symbols			2	2	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::PositionScrollTab	0x006178d0	281	yes		debug+ghidra+symbols			6	6	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aScrollTextObject::ReceiveClick	0x006179f0	293	yes		debug+ghidra+symbols			2	2	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aTransparentTextObject::init	0x00617b20	104	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aTransparentTextObject::draw	0x00617b90	171	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aTransparentTextObject::display	0x00617c40	105	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aTransparentTextObject::setText	0x00617cb0	195	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_gui, test_logsession_bounds	fcc1c34 MC1-387	MC1-387
+gui	ScenarioChatCallback	0x00617d80	31	yes		debug+ghidra+symbols			0	0	test_scninit_finish			fcc1c34 MC1-387	MC1-387
+gui	aChatInput::init	0x00617da0	349	yes		debug+ghidra+symbols	aChatInput[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aChatInput::destroy	0x00617f00	53	yes		debug+ghidra+symbols	aChatInput[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aChatInput::draw	0x00617f40	19	yes		debug+ghidra+symbols	aChatInput[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aChatInput::drawAndCheck	0x00617f60	360	yes		debug+ghidra+symbols			2	2	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aChatInput::display	0x006180d0	88	yes		debug+ghidra+symbols	aChatInput[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aChatInput::handleEvent	0x00618130	787	yes		debug+ghidra+symbols	aChatInput[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aChatInput::setCursorPos	0x00618480	258	yes		debug+ghidra+symbols			1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aChatWindow::init	0x00618590	245	yes		debug+ghidra+symbols	aChatWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+(object only) Atextbox.obj	aChatInput::`vector_deleting_destructor'	0x00618690	46	yes		debug+ghidra+symbols	aChatInput[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aChatWindow::destroy	0x006186c0	53	yes		debug+ghidra+symbols	aChatWindow[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aChatWindow::handleNetworkMessage	0x00618700	37	yes		debug+ghidra+symbols			1	1	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aChatWindow::processChatString	0x00618730	385	yes		debug+ghidra+symbols			3	3	test_widget_boxes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	handleResizeButtonEvent	0x006188c0	177	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	handleSwoopyButtonEvent	0x00618980	144	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	titleBarPaint	0x00618a10	128	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	cameraBottomBarPaint	0x00618a90	114	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	cameraLeftBarPaint	0x00618b10	98	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	cameraRightBarPaint	0x00618b80	34	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	bottomBarPaint	0x00618bb0	130	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	leftBarPaint	0x00618c40	124	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	rightBarPaint	0x00618cc0	149	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTitleWindow::aTitleWindow	0x00618d60	50	yes		debug+ghidra+symbols			7	7	test_camera_windows, test_widget_boxes, test_widgets			fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aTitleWindow::`vector_deleting_destructor'	0x00618da0	46	yes		debug+ghidra+symbols	aTitleWindow[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aTitleWindow::init	0x00618dd0	726	yes		debug+ghidra+symbols	aTitleWindow[1] GroundVehicleStatusWindow[1] MechStatusWindow[1] and 1 more		6	6			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleWindow::destroy	0x006190b0	193	yes		debug+ghidra+symbols	aTitleWindow[2] GroundVehicleStatusWindow[2] MechStatusWindow[2] and 1 more		9	9			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleWindow::draw	0x00619180	133	yes		debug+ghidra+symbols	aTitleWindow[16] aToolBar[16] viewWindow[16] and 1 more		3	3		test_mechrender	test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleWindow::resize	0x00619210	333	yes		debug+ghidra+symbols	aTitleWindow[8] aToolBar[8]		4	4			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleWindow::setTitle	0x00619360	26	yes		debug+ghidra+symbols			6	6	test_widgets		test_gvupdate_bounds, test_mechrender_bounds	fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::aTitleBar	0x00619380	50	yes		debug+ghidra+symbols			2	2	test_widgets			fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aTitleBar::`vector_deleting_destructor'	0x006193c0	33	yes		debug+ghidra+symbols	aTitleBar[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::init	0x006193f0	666	yes		debug+ghidra+symbols	aTitleBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleButton::handleEvent	0x00619690	16	yes		debug+ghidra+symbols	aTitleButton[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
 (object only) Awindow.obj	aCloseButton::`vector_deleting_destructor'	0x006196a0	33	apart	compiler-made: a vector deleting destructor	debug+ghidra+symbols	aCloseButton[0]		0	0					
-(object only) Awindow.obj	aTitleButton::`vector_deleting_destructor'	0x006196d0	33	yes		debug+ghidra+symbols	aTitleButton[0]		0	0					MC1-387
-gui	aTitleBar::destroy	0x00619700	158	yes		debug+ghidra+symbols	aTitleBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aTitleBar::SetZoomCallbacks	0x006197a0	65	yes		debug+ghidra+symbols			2	2	test_widgets				MC1-387
-gui	aTitleBar::setTitle	0x006197f0	53	yes		debug+ghidra+symbols			2	2	test_widgets		test_gvupdate_bounds, test_mechrender_bounds		MC1-387
-gui	aTitleBar::handleEvent	0x00619830	1113	yes		debug+ghidra+symbols	aTitleBar[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aTitleBar::draw	0x00619cb0	289	yes		debug+ghidra+symbols	aTitleBar[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aTitleBar::showCloseButton	0x00619de0	69	yes		debug+ghidra+symbols			7	7	test_widgets				MC1-387
-gui	aTitleBar::showZoomButton	0x00619e30	29	yes		debug+ghidra+symbols			1	1	test_widgets				MC1-387
-gui	aTitleBar::showZoomButtons	0x00619e50	54	yes		debug+ghidra+symbols			2	2	test_widgets				MC1-387
-gui	aTitleBar::showSwoopyButton	0x00619e90	29	yes		debug+ghidra+symbols			1	1	test_widgets				MC1-387
-gui	aTitleBar::resize	0x00619eb0	106	yes		debug+ghidra+symbols	aTitleBar[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aTitleBar::ResizeOK	0x00619f20	136	yes		debug+ghidra+symbols			2	2	test_widgets				MC1-387
-gui	aMenu::aMenu	0x00619fb0	54	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aMenu::ShowGUIWindow	0x00619ff0	27	yes		debug+ghidra+symbols	aMenu[63]		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more		MC1-387
-(object only) Awindow.obj	aMenu::`vector_deleting_destructor'	0x0061a010	33	yes		debug+ghidra+symbols	aMenu[0]		0	0					MC1-387
-gui	aMenu::init	0x0061a040	240	yes		debug+ghidra+symbols	aMenu[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aMenu::destroy	0x0061a130	142	yes		debug+ghidra+symbols	aMenu[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aMenu::handleEvent	0x0061a1c0	219	yes		debug+ghidra+symbols	aMenu[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aMenu::draw	0x0061a2a0	723	yes		debug+ghidra+symbols	aMenu[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aMenu::ResizeMenu	0x0061a580	223	yes		debug+ghidra+symbols			4	4	test_widgets				MC1-387
-gui	aMenu::AddItem	0x0061a660	199	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui, test_window		MC1-387
-gui	aMenu::RemoveItem	0x0061a730	74	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::RemoveItem	0x0061a780	211	yes		debug+ghidra+symbols			1	1	test_widgets		test_gui		MC1-387
-gui	aMenu::AddSeparator	0x0061a860	96	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::SetCallback	0x0061a8c0	35	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::SetMessage	0x0061a8f0	39	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::ChangeItemString	0x0061a920	116	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::KeepOnScreen	0x0061a9a0	211	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aMenu::SetItemData	0x0061aa80	29	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::GetItemData	0x0061aaa0	35	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::SetItemLetter	0x0061aad0	44	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aMenu::GetItemLetter	0x0061ab00	32	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aToolBar::aToolBar	0x0061ab20	77	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-(object only) Awindow.obj	aToolBar::`vector_deleting_destructor'	0x0061ab70	46	yes		debug+ghidra+symbols	aToolBar[0]		0	0					MC1-387
-gui	aToolBar::init	0x0061aba0	82	yes		debug+ghidra+symbols	aToolBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aToolBar::destroy	0x0061ac00	99	yes		debug+ghidra+symbols	aToolBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aToolBar::AddButton	0x0061ac70	72	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aToolBar::RemoveButton	0x0061acc0	132	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aToolBar::GetButton	0x0061ad50	28	yes		debug+ghidra+symbols			2	2	test_widgets		test_gui		MC1-387
-gui	aToolBar::IsPushed	0x0061ad70	48	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aToolBar::SetHorizontal	0x0061ada0	21	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aToolBar::SetMaxLength	0x0061adc0	23	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aToolBar::PlaceButtons	0x0061ade0	251	yes		debug+ghidra+symbols			4	4	test_widgets		test_iface_bounds		MC1-387
-gui	aToolBar::SetButtonSize	0x0061aee0	25	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aWindowBar::aWindowBar	0x0061af00	77	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-(object only) Awindow.obj	aWindowBar::`vector_deleting_destructor'	0x0061af50	33	yes		debug+ghidra+symbols	aWindowBar[0]		0	0					MC1-387
-gui	aWindowBar::init	0x0061af80	65	yes		debug+ghidra+symbols	aWindowBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aWindowBar::destroy	0x0061afd0	99	yes		debug+ghidra+symbols	aWindowBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aWindowBar::InsertButton	0x0061b040	103	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aWindowBar::AddButton	0x0061b0b0	72	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aWindowBar::RemoveButton	0x0061b100	132	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aWindowBar::GetButton	0x0061b190	28	yes		debug+ghidra+symbols			1	1	test_widgets		test_gui		MC1-387
-gui	aWindowBar::SetHorizontal	0x0061b1b0	21	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aWindowBar::SetMaxLength	0x0061b1d0	23	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui		MC1-387
-gui	aWindowBar::PlaceButtons	0x0061b1f0	251	yes		debug+ghidra+symbols			5	5	test_widgets		test_iface_bounds		MC1-387
-gui	aWindowBar::SetButtonSize	0x0061b2f0	25	yes		debug+ghidra+symbols			0	0	test_widgets				MC1-387
-gui	aSmackerWindow::aSmackerWindow	0x0061b310	48	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 50 more			MC1-387
-gui	aSmackerWindow::resize	0x0061b340	3	yes		debug+ghidra+symbols	aSmackerWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-(object only) Awindow.obj	aSmackerWindow::`vector_deleting_destructor'	0x0061b350	33	yes		debug+ghidra+symbols	aSmackerWindow[0]		0	0					MC1-387
-gui	aSmackerWindow::init	0x0061b380	54	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 50 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aSmackerWindow::startSmackerMovie	0x0061b3c0	400	yes		debug+ghidra+symbols			3	3		test_logistics_briefscreen, test_logistics_menu, test_logistics_purchase and 10 more			MC1-387
-gui	aSmackerWindow::destroy	0x0061b550	134	yes		debug+ghidra+symbols	aSmackerWindow[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aSmackerWindow::endSmackerMovie	0x0061b5e0	45	yes		debug+ghidra+symbols	aSmackerWindow[77]		0	0					MC1-387
-gui	aSmackerWindow::checkSmackerPalette	0x0061b610	115	yes		debug+ghidra+symbols	aSmackerWindow[74]		0	0					MC1-387
-gui	aSmackerWindow::display	0x0061b690	553	yes		debug+ghidra+symbols	aSmackerWindow[50]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aSmackerWindow::draw	0x0061b8c0	16	yes		debug+ghidra+symbols	aSmackerWindow[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aSmackerWindow::doAdvance	0x0061b8d0	55	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aSmackerWindow::findObject	0x0061b910	5	yes		debug+ghidra+symbols	aSmackerWindow[17]		0	0			test_tacmap_bounds		MC1-387
-(object only) Awindow.obj	thunk_FUN_0061b930	0x0061b920	5	yes		ghidra+symbols			0	0					MC1-387
-gui	FUN_0061b930	0x0061b930	1	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	aStartupWindow::aStartupWindow	0x0061b940	253	yes		debug+ghidra+symbols			0	0	test_startup_window				MC1-387
-gui	aStartupWindow::resize	0x0061ba40	3	yes		debug+ghidra+symbols	aStartupWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aStartupWindow::setState	0x0061ba50	26	yes		debug+ghidra+symbols	aStartupWindow[46]		0	0	test_startup_window		test_gui		MC1-387
-(object only) Awindow.obj	aStartupWindow::`vector_deleting_destructor'	0x0061ba70	33	yes		debug+ghidra+symbols	aStartupWindow[0]		0	0					MC1-387
-gui	aStartupWindow::destroy	0x0061baa0	93	yes		debug+ghidra+symbols	aStartupWindow[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aStartupWindow::doStatic	0x0061bb00	235	yes		debug+ghidra+symbols			1	1	test_startup_window		test_gui		MC1-387
-gui	aStartupWindow::endStatic	0x0061bbf0	17	yes		debug+ghidra+symbols			1	1	test_startup_window		test_gui		MC1-387
-gui	aStartupWindow::display	0x0061bc10	5836	yes		debug+ghidra+symbols	aStartupWindow[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	aStartupWindow::draw	0x0061d490	5	yes		debug+ghidra+symbols	aStartupWindow[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	aStartupWindow::setup	0x0061d4a0	464	yes		debug+ghidra+symbols			0	0	test_startup_window		test_gui		MC1-387
-gui	aEmptyTitleWindow::aEmptyTitleWindow	0x0061d670	50	yes		debug+ghidra+symbols			1	1	test_widget_boxes				MC1-387
-gui	aHolderObject::drawFramed	0x0061d6b0	3	yes		debug+ghidra+symbols	aEmptyTitleWindow[60] aMainWindow[60]		0	0					MC1-387
-gui	aHolderObject::drawBox	0x0061d6c0	3	yes		debug+ghidra+symbols	aEmptyTitleWindow[62] aMainWindow[62]		0	0			test_iface_bounds		MC1-387
-gui	aHolderObject::removeChild	0x0061d6d0	52	yes		debug+ghidra+symbols	aEmptyTitleWindow[11] aMainWindow[11]		0	0			test_gui, test_iface_bounds, test_missionres_bounds		MC1-387
-gui	aHolderObject::GetTiled	0x0061d710	7	yes		debug+ghidra+symbols	aEmptyTitleWindow[78] aMainWindow[78]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::SetVertical	0x0061d720	24	yes		debug+ghidra+symbols	aEmptyTitleWindow[80]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::GetVertical	0x0061d740	7	yes		debug+ghidra+symbols	aEmptyTitleWindow[81] aMainWindow[81]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::GetPane	0x0061d750	34	yes		debug+ghidra+symbols	aEmptyTitleWindow[84] aMainWindow[84]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::GetActivePane	0x0061d780	24	yes		debug+ghidra+symbols	aEmptyTitleWindow[85] aMainWindow[85]		0	0	test_widget_boxes		test_iface_bounds, test_tacmap_bounds		MC1-387
-gui	aHolderObject::GetInactivePane	0x0061d7a0	32	yes		debug+ghidra+symbols	aEmptyTitleWindow[86] aMainWindow[86]		0	0	test_widget_boxes		test_tacmap_bounds		MC1-387
-gui	aHolderObject::GetActivePaneNumber	0x0061d7c0	7	yes		debug+ghidra+symbols	aEmptyTitleWindow[87] aMainWindow[87]		0	0	test_widget_boxes				MC1-387
-gui	aHolderObject::SetActivePaneNumber	0x0061d7d0	42	yes		debug+ghidra+symbols	aEmptyTitleWindow[89] aMainWindow[89]		0	0	test_widget_boxes				MC1-387
-(object only) Awindow.obj	aEmptyTitleWindow::`vector_deleting_destructor'	0x0061d800	46	yes		debug+ghidra+symbols	aEmptyTitleWindow[0]		0	0					MC1-387
-gui	aEmptyTitleWindow::init	0x0061d830	768	yes		debug+ghidra+symbols	aEmptyTitleWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	aEmptyTitleWindow::destroy	0x0061db30	193	yes		debug+ghidra+symbols	aEmptyTitleWindow[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	aEmptyTitleWindow::resize	0x0061dc00	367	yes		debug+ghidra+symbols	aEmptyTitleWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more		MC1-387
-gui	aEmptyTitleWindow::handleEvent	0x0061dd70	286	yes		debug+ghidra+symbols	aEmptyTitleWindow[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	aEmptyTitleWindow::setTitle	0x0061de90	26	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gvupdate_bounds, test_mechrender_bounds		MC1-387
-gui	aEmptyTitleWindow::setBackColor	0x0061deb0	29	yes		debug+ghidra+symbols	aEmptyTitleWindow[44]		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds		MC1-387
-gui	aMessageBox::handleEvent	0x0061ded0	47	yes		debug+ghidra+symbols	aMessageBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	SaveMouseBackBuffer	0x0061df00	369	yes		debug+ghidra+symbols			2	2	test_input		test_input		MC1-387
-gui	blankScreen	0x0061e080	598	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	UpdateDisplay	0x0061e2e0	2631	yes		debug+ghidra+symbols			14	14	test_logistics_briefscreen				MC1-387
-gui	MouseTimerInit	0x0061ed30	154	yes		debug+ghidra+symbols			1	1			test_input		MC1-387
-gui	MouseTimerKill	0x0061edd0	161	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_debug_callback, test_abl_game and 144 more	test_input		MC1-387
-gui	MouseTimer	0x0061ee80	354	yes		debug+ghidra+symbols			0	0			test_input		MC1-387
-gui	EraseMouse	0x0061eff0	131	yes		debug+ghidra+symbols			1	1					MC1-387
-gui	EraseMouseInBuffer	0x0061f080	128	yes		debug+ghidra+symbols			0	0	test_input		test_input		MC1-387
-gui	DrawMouse	0x0061f100	492	yes		debug+ghidra+symbols			1	1			test_input		MC1-387
-gui	LockScreen	0x0061f2f0	245	yes		debug+ghidra+symbols			2	2			test_input		MC1-387
-gui	UnLockScreen	0x0061f3f0	60	yes		debug+ghidra+symbols			1	1					MC1-387
+(object only) Awindow.obj	aTitleButton::`vector_deleting_destructor'	0x006196d0	33	yes		debug+ghidra+symbols	aTitleButton[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::destroy	0x00619700	158	yes		debug+ghidra+symbols	aTitleBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::SetZoomCallbacks	0x006197a0	65	yes		debug+ghidra+symbols			2	2	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::setTitle	0x006197f0	53	yes		debug+ghidra+symbols			2	2	test_widgets		test_gvupdate_bounds, test_mechrender_bounds	fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::handleEvent	0x00619830	1113	yes		debug+ghidra+symbols	aTitleBar[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::draw	0x00619cb0	289	yes		debug+ghidra+symbols	aTitleBar[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::showCloseButton	0x00619de0	69	yes		debug+ghidra+symbols			7	7	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::showZoomButton	0x00619e30	29	yes		debug+ghidra+symbols			1	1	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::showZoomButtons	0x00619e50	54	yes		debug+ghidra+symbols			2	2	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::showSwoopyButton	0x00619e90	29	yes		debug+ghidra+symbols			1	1	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::resize	0x00619eb0	106	yes		debug+ghidra+symbols	aTitleBar[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aTitleBar::ResizeOK	0x00619f20	136	yes		debug+ghidra+symbols			2	2	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aMenu::aMenu	0x00619fb0	54	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aMenu::ShowGUIWindow	0x00619ff0	27	yes		debug+ghidra+symbols	aMenu[63]		0	0			test_gui, test_missionres_bounds, test_tacmap_bounds and 1 more	fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aMenu::`vector_deleting_destructor'	0x0061a010	33	yes		debug+ghidra+symbols	aMenu[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aMenu::init	0x0061a040	240	yes		debug+ghidra+symbols	aMenu[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aMenu::destroy	0x0061a130	142	yes		debug+ghidra+symbols	aMenu[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aMenu::handleEvent	0x0061a1c0	219	yes		debug+ghidra+symbols	aMenu[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aMenu::draw	0x0061a2a0	723	yes		debug+ghidra+symbols	aMenu[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aMenu::ResizeMenu	0x0061a580	223	yes		debug+ghidra+symbols			4	4	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aMenu::AddItem	0x0061a660	199	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	aMenu::RemoveItem	0x0061a730	74	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::RemoveItem	0x0061a780	211	yes		debug+ghidra+symbols			1	1	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::AddSeparator	0x0061a860	96	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::SetCallback	0x0061a8c0	35	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::SetMessage	0x0061a8f0	39	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::ChangeItemString	0x0061a920	116	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::KeepOnScreen	0x0061a9a0	211	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aMenu::SetItemData	0x0061aa80	29	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::GetItemData	0x0061aaa0	35	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::SetItemLetter	0x0061aad0	44	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aMenu::GetItemLetter	0x0061ab00	32	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::aToolBar	0x0061ab20	77	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aToolBar::`vector_deleting_destructor'	0x0061ab70	46	yes		debug+ghidra+symbols	aToolBar[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aToolBar::init	0x0061aba0	82	yes		debug+ghidra+symbols	aToolBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::destroy	0x0061ac00	99	yes		debug+ghidra+symbols	aToolBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::AddButton	0x0061ac70	72	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::RemoveButton	0x0061acc0	132	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::GetButton	0x0061ad50	28	yes		debug+ghidra+symbols			2	2	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::IsPushed	0x0061ad70	48	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aToolBar::SetHorizontal	0x0061ada0	21	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aToolBar::SetMaxLength	0x0061adc0	23	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::PlaceButtons	0x0061ade0	251	yes		debug+ghidra+symbols			4	4	test_widgets		test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aToolBar::SetButtonSize	0x0061aee0	25	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::aWindowBar	0x0061af00	77	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aWindowBar::`vector_deleting_destructor'	0x0061af50	33	yes		debug+ghidra+symbols	aWindowBar[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::init	0x0061af80	65	yes		debug+ghidra+symbols	aWindowBar[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::destroy	0x0061afd0	99	yes		debug+ghidra+symbols	aWindowBar[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::InsertButton	0x0061b040	103	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::AddButton	0x0061b0b0	72	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::RemoveButton	0x0061b100	132	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::GetButton	0x0061b190	28	yes		debug+ghidra+symbols			1	1	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::SetHorizontal	0x0061b1b0	21	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::SetMaxLength	0x0061b1d0	23	yes		debug+ghidra+symbols			0	0	test_widgets		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::PlaceButtons	0x0061b1f0	251	yes		debug+ghidra+symbols			5	5	test_widgets		test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aWindowBar::SetButtonSize	0x0061b2f0	25	yes		debug+ghidra+symbols			0	0	test_widgets			fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::aSmackerWindow	0x0061b310	48	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 50 more		fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::resize	0x0061b340	3	yes		debug+ghidra+symbols	aSmackerWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aSmackerWindow::`vector_deleting_destructor'	0x0061b350	33	yes		debug+ghidra+symbols	aSmackerWindow[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::init	0x0061b380	54	yes		debug+ghidra+symbols			3	3		test_abl_debug_callback, test_abl_game, test_abl_run and 50 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::startSmackerMovie	0x0061b3c0	400	yes		debug+ghidra+symbols			3	3		test_logistics_briefscreen, test_logistics_menu, test_logistics_purchase and 10 more		fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::destroy	0x0061b550	134	yes		debug+ghidra+symbols	aSmackerWindow[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::endSmackerMovie	0x0061b5e0	45	yes		debug+ghidra+symbols	aSmackerWindow[77]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::checkSmackerPalette	0x0061b610	115	yes		debug+ghidra+symbols	aSmackerWindow[74]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::display	0x0061b690	553	yes		debug+ghidra+symbols	aSmackerWindow[50]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::draw	0x0061b8c0	16	yes		debug+ghidra+symbols	aSmackerWindow[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::doAdvance	0x0061b8d0	55	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aSmackerWindow::findObject	0x0061b910	5	yes		debug+ghidra+symbols	aSmackerWindow[17]		0	0			test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	thunk_FUN_0061b930	0x0061b920	5	yes		ghidra+symbols			0	0				fcc1c34 MC1-387	MC1-387
+gui	FUN_0061b930	0x0061b930	1	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::aStartupWindow	0x0061b940	253	yes		debug+ghidra+symbols			0	0	test_startup_window			fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::resize	0x0061ba40	3	yes		debug+ghidra+symbols	aStartupWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::setState	0x0061ba50	26	yes		debug+ghidra+symbols	aStartupWindow[46]		0	0	test_startup_window		test_gui	fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aStartupWindow::`vector_deleting_destructor'	0x0061ba70	33	yes		debug+ghidra+symbols	aStartupWindow[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::destroy	0x0061baa0	93	yes		debug+ghidra+symbols	aStartupWindow[2]		0	0			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::doStatic	0x0061bb00	235	yes		debug+ghidra+symbols			1	1	test_startup_window		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::endStatic	0x0061bbf0	17	yes		debug+ghidra+symbols			1	1	test_startup_window		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::display	0x0061bc10	5836	yes		debug+ghidra+symbols	aStartupWindow[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::draw	0x0061d490	5	yes		debug+ghidra+symbols	aStartupWindow[16]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	aStartupWindow::setup	0x0061d4a0	464	yes		debug+ghidra+symbols			0	0	test_startup_window		test_gui	fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::aEmptyTitleWindow	0x0061d670	50	yes		debug+ghidra+symbols			1	1	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::drawFramed	0x0061d6b0	3	yes		debug+ghidra+symbols	aEmptyTitleWindow[60] aMainWindow[60]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::drawBox	0x0061d6c0	3	yes		debug+ghidra+symbols	aEmptyTitleWindow[62] aMainWindow[62]		0	0			test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::removeChild	0x0061d6d0	52	yes		debug+ghidra+symbols	aEmptyTitleWindow[11] aMainWindow[11]		0	0			test_gui, test_iface_bounds, test_missionres_bounds	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::GetTiled	0x0061d710	7	yes		debug+ghidra+symbols	aEmptyTitleWindow[78] aMainWindow[78]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::SetVertical	0x0061d720	24	yes		debug+ghidra+symbols	aEmptyTitleWindow[80]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::GetVertical	0x0061d740	7	yes		debug+ghidra+symbols	aEmptyTitleWindow[81] aMainWindow[81]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::GetPane	0x0061d750	34	yes		debug+ghidra+symbols	aEmptyTitleWindow[84] aMainWindow[84]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::GetActivePane	0x0061d780	24	yes		debug+ghidra+symbols	aEmptyTitleWindow[85] aMainWindow[85]		0	0	test_widget_boxes		test_iface_bounds, test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::GetInactivePane	0x0061d7a0	32	yes		debug+ghidra+symbols	aEmptyTitleWindow[86] aMainWindow[86]		0	0	test_widget_boxes		test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::GetActivePaneNumber	0x0061d7c0	7	yes		debug+ghidra+symbols	aEmptyTitleWindow[87] aMainWindow[87]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+gui	aHolderObject::SetActivePaneNumber	0x0061d7d0	42	yes		debug+ghidra+symbols	aEmptyTitleWindow[89] aMainWindow[89]		0	0	test_widget_boxes			fcc1c34 MC1-387	MC1-387
+(object only) Awindow.obj	aEmptyTitleWindow::`vector_deleting_destructor'	0x0061d800	46	yes		debug+ghidra+symbols	aEmptyTitleWindow[0]		0	0				fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::init	0x0061d830	768	yes		debug+ghidra+symbols	aEmptyTitleWindow[1]		0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::destroy	0x0061db30	193	yes		debug+ghidra+symbols	aEmptyTitleWindow[2]		1	1			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::resize	0x0061dc00	367	yes		debug+ghidra+symbols	aEmptyTitleWindow[8]		0	0			test_gui, test_gvupdate_bounds, test_input and 8 more	fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::handleEvent	0x0061dd70	286	yes		debug+ghidra+symbols	aEmptyTitleWindow[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::setTitle	0x0061de90	26	yes		debug+ghidra+symbols			0	0	test_widget_boxes		test_gvupdate_bounds, test_mechrender_bounds	fcc1c34 MC1-387	MC1-387
+gui	aEmptyTitleWindow::setBackColor	0x0061deb0	29	yes		debug+ghidra+symbols	aEmptyTitleWindow[44]		0	0			test_gui, test_gvupdate_bounds, test_mechrender_bounds	fcc1c34 MC1-387	MC1-387
+gui	aMessageBox::handleEvent	0x0061ded0	47	yes		debug+ghidra+symbols	aMessageBox[21]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	SaveMouseBackBuffer	0x0061df00	369	yes		debug+ghidra+symbols			2	2	test_input		test_input	fcc1c34 MC1-387	MC1-387
+gui	blankScreen	0x0061e080	598	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	UpdateDisplay	0x0061e2e0	2631	yes		debug+ghidra+symbols			14	14	test_logistics_briefscreen			fcc1c34 MC1-387	MC1-387
+gui	MouseTimerInit	0x0061ed30	154	yes		debug+ghidra+symbols			1	1			test_input	fcc1c34 MC1-387	MC1-387
+gui	MouseTimerKill	0x0061edd0	161	yes		debug+ghidra+symbols			4	4		test_abl, test_abl_debug_callback, test_abl_game and 144 more	test_input	fcc1c34 MC1-387	MC1-387
+gui	MouseTimer	0x0061ee80	354	yes		debug+ghidra+symbols			0	0			test_input	fcc1c34 MC1-387	MC1-387
+gui	EraseMouse	0x0061eff0	131	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
+gui	EraseMouseInBuffer	0x0061f080	128	yes		debug+ghidra+symbols			0	0	test_input		test_input	fcc1c34 MC1-387	MC1-387
+gui	DrawMouse	0x0061f100	492	yes		debug+ghidra+symbols			1	1			test_input	fcc1c34 MC1-387	MC1-387
+gui	LockScreen	0x0061f2f0	245	yes		debug+ghidra+symbols			2	2			test_input	fcc1c34 MC1-387	MC1-387
+gui	UnLockScreen	0x0061f3f0	60	yes		debug+ghidra+symbols			1	1				fcc1c34 MC1-387	MC1-387
 abl	WatchManager::operator_new	0x0061f430	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 2 more	1519319 MC1-377	MC1-377
 abl	WatchManager::operator_delete	0x0061f450	20	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger, test_honorb_debugger_bounds, test_scninit_bounds	1519319 MC1-377	MC1-377
 abl	WatchManager::init	0x0061f470	51	yes		debug+ghidra+symbols			1	1	test_abl_debugger		test_abl_debugger	1519319 MC1-377	MC1-377
@@ -2873,8 +2873,8 @@ Object	TreeBuilding::setSensorData	0x006966b0	113	yes		debug+ghidra+symbols	Tree
 Object	TreeBuilding::init	0x00696730	656	yes		debug+ghidra+symbols	TreeBuilding[0]		0	0			test_abl_pilots, test_buildings_bounds	8bb9144 MC1-373	MC1-373
 Object	TreeBuilding::createBuildingMarines	0x006969c0	1084	yes		debug+ghidra+symbols			1	1	test_buildings			8bb9144 MC1-373	MC1-373
 Object	TreeBuilding::handleWeaponHit	0x00696e00	577	yes		debug+ghidra+symbols	TreeBuilding[23]		0	0	test_buildings		test_buildings_bounds	8bb9144 MC1-373	MC1-373
-Object	Team::init	0x00697050	86	yes		debug+ghidra+symbols	Team[2]		1	1	test_artlry, test_buildings, test_elementals and 32 more		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 22 more	c43ce49 MC1-374	MC1-374
-Object	Team::init	0x006970b0	53	yes		debug+ghidra+symbols	Team[1]		0	0	test_artlry, test_buildings, test_elementals and 32 more		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 22 more	c43ce49 MC1-374	MC1-374
+Object	Team::init	0x00697050	86	yes		debug+ghidra+symbols	Team[2]		1	1	test_artlry, test_buildings, test_elementals and 32 more		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 23 more	c43ce49 MC1-374	MC1-374
+Object	Team::init	0x006970b0	53	yes		debug+ghidra+symbols	Team[1]		0	0	test_artlry, test_buildings, test_elementals and 32 more		test_abl_pilots, test_artlry_compares, test_bridges_bounds and 23 more	c43ce49 MC1-374	MC1-374
 Object	Team::buildRoster	0x006970f0	343	yes		debug+ghidra+symbols			1	1	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
 Object	Team::addSensor	0x00697250	74	yes		debug+ghidra+symbols	Team[6]		0	0	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
 Object	Team::removeSensor	0x006972a0	81	yes		debug+ghidra+symbols	Team[7]		0	0	test_teams		test_teams_bounds	c43ce49 MC1-374	MC1-374
@@ -2906,7 +2906,7 @@ Object	Team::getECMEffect	0x00697eb0	155	yes		debug+ghidra+symbols			1	1	test_te
 Object	Team::calcEscapeVector	0x00697f50	529	yes		debug+ghidra+symbols			1	1	test_teams		test_team_compares, test_teams_bounds, test_warrior_bounds	c43ce49 MC1-374	MC1-374
 (object only) Team.obj	FUN_00698170	0x00698170	1	apart	a piece of Team::calcEscapeVector (Ghidra split it off; ported)	ghidra+symbols			0	0					
 Object	Team::statusCount	0x00698180	210	yes		debug+ghidra+symbols			1	1	test_teams		test_mover_bounds, test_teams_bounds	c43ce49 MC1-374	MC1-374
-Object	Team::destroy	0x00698260	135	yes		debug+ghidra+symbols	Team[12]		2	2	test_teams		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 18 more	c43ce49 MC1-374	MC1-374
+Object	Team::destroy	0x00698260	135	yes		debug+ghidra+symbols	Team[12]		2	2	test_teams		test_bridges_bounds, test_buildings_bounds, test_elementals_bounds and 19 more	c43ce49 MC1-374	MC1-374
 Object	Team::lineOfSight	0x006982f0	226	yes		debug+ghidra+symbols			6	6	test_teams		test_elementals_bounds, test_mechfire_bounds, test_mover_bounds	c43ce49 MC1-374	MC1-374
 Object	disableHomeTeamTargets	0x006983e0	11	yes		debug+ghidra+symbols			1	1	test_input			c43ce49 MC1-374	MC1-374
 Object	killHomeTeamTargets	0x006983f0	11	yes		debug+ghidra+symbols			1	1	test_input			c43ce49 MC1-374	MC1-374
@@ -3678,8 +3678,8 @@ iface	InterfaceObject::InterfaceObject	0x006cb820	181	yes		debug+ghidra+symbols	
 iface	InterfaceObject::operator_new	0x006cb8e0	20	yes		debug+ghidra+symbols			1	1			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-388
 iface	InterfaceObject::operator_delete	0x006cb900	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-388
 iface	InterfaceObject::init	0x006cb920	2784	yes		debug+ghidra+symbols			1	1	test_iface		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-388
-gui	aFloatHelp::enter	0x006cc400	11	yes		debug+ghidra+symbols	aFloatHelp[41]		0	0			test_gui, test_iface_bounds		MC1-387
-gui	aFloatHelp::findObject	0x006cc410	5	yes		debug+ghidra+symbols	aFloatHelp[17]		0	0			test_tacmap_bounds		MC1-387
+gui	aFloatHelp::enter	0x006cc400	11	yes		debug+ghidra+symbols	aFloatHelp[41]		0	0			test_gui, test_iface_bounds	fcc1c34 MC1-387	MC1-387
+gui	aFloatHelp::findObject	0x006cc410	5	yes		debug+ghidra+symbols	aFloatHelp[17]		0	0			test_tacmap_bounds	fcc1c34 MC1-387	MC1-387
 (object only) Iface.obj	aFloatHelp::`vector_deleting_destructor'	0x006cc420	33	yes		debug+ghidra+symbols	aFloatHelp[0]		0	0					MC1-388
 iface	InterfaceObject::destroy	0x006cc450	107	yes		debug+ghidra+symbols			1	1	test_iface		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-388
 iface	InterfaceObject::handleEvent	0x006cc4c0	14483	yes		debug+ghidra+symbols			5	5	test_iface		test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-388
@@ -4427,25 +4427,25 @@ logistics	PurPilotData::calcRank	0x007271a0	163	yes		debug+ghidra+symbols			1	1	
 logistics	PurPilotData::loadDescription	0x00727250	373	yes		debug+ghidra+symbols			1	1	test_logistics_purpilots			5ebc83c MC1-380	MC1-380
 logistics	PurVehicle::calcVehicleCost	0x007273d0	62	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles		test_gui	5ebc83c MC1-380	MC1-380
 logistics	PurVehicleData::loadDescription	0x00727410	364	yes		debug+ghidra+symbols			1	1	test_logistics_purvehicles			5ebc83c MC1-380	MC1-380
-gui	ScrollPane::operator_new	0x00727580	26	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-387
-gui	ScrollPane::operator_delete	0x007275a0	26	yes		debug+ghidra+symbols			2	2			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-387
-gui	ScrollPane::init	0x007275c0	90	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	ScrollPane::init	0x00727620	141	yes		debug+ghidra+symbols	ScrollPane[1] FileScrollPane[1]		1	1		test_logistics_init, test_logistics_screens, test_mission_flow	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	ScrollPane::init	0x007276b0	936	yes		debug+ghidra+symbols			1	1	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-387
-gui	ScrollPane::destroy	0x00727a60	246	yes		debug+ghidra+symbols	ScrollPane[2]		3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-387
-gui	ScrollPane::setScrollPos	0x00727b60	195	yes		debug+ghidra+symbols			8	8	test_logistics_panes, test_logistics_purblocks		test_gui		MC1-387
-gui	ScrollPane::setSliderPos	0x00727c30	187	yes		debug+ghidra+symbols			2	2	test_logistics_panes		test_gui		MC1-387
-gui	ScrollPane::setChildren	0x00727cf0	164	yes		debug+ghidra+symbols			2	2	test_logistics_panes				MC1-387
-gui	ScrollPane::draw	0x00727da0	1	yes		debug+ghidra+symbols	ScrollPane[16]		1	1			test_drawlist, test_gui, test_gvupdate_bounds and 7 more		MC1-387
-gui	ScrollPane::display	0x00727db0	115	yes		debug+ghidra+symbols	ScrollPane[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more		MC1-387
-gui	ScrollPane::setUpSlider	0x00727e30	321	yes		debug+ghidra+symbols	ScrollPane[77]		0	0					MC1-387
-gui	ScrollPane::setDisplayPort	0x00727f80	307	yes		debug+ghidra+symbols			28	28	test_logistics_brief, test_logistics_panes		test_gui, test_window		MC1-387
-gui	ScrollPane::eraseSlider	0x007280c0	67	yes		debug+ghidra+symbols			3	3	test_logistics_panes		test_gui		MC1-387
-gui	ScrollPane::lport	0x00728110	7	yes		debug+ghidra+symbols			5	5	test_logistics_panes		test_gui, test_window		MC1-387
-gui	ScrollPane::getDisplayPort	0x00728120	18	yes		debug+ghidra+symbols			25	25		test_logistics_brief, test_logistics_briefscreen, test_logistics_campaign and 24 more			MC1-387
-gui	ScrollPane::handleEvent	0x00728140	3148	yes		debug+ghidra+symbols	ScrollPane[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more		MC1-387
-gui	ScrollPane::getScrollOffset	0x00728dc0	17	yes		debug+ghidra+symbols			16	16	test_logistics_panes				MC1-387
-gui	ScrollPane::getScrollBottom	0x00728de0	42	yes		debug+ghidra+symbols			0	0	test_logistics_panes				MC1-387
+gui	ScrollPane::operator_new	0x00727580	26	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::operator_delete	0x007275a0	26	yes		debug+ghidra+symbols			2	2			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::init	0x007275c0	90	yes		debug+ghidra+symbols			9	9	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::init	0x00727620	141	yes		debug+ghidra+symbols	ScrollPane[1] FileScrollPane[1]		1	1		test_logistics_init, test_logistics_screens, test_mission_flow	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::init	0x007276b0	936	yes		debug+ghidra+symbols			1	1	test_logistics_panes		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::destroy	0x00727a60	246	yes		debug+ghidra+symbols	ScrollPane[2]		3	3			test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::setScrollPos	0x00727b60	195	yes		debug+ghidra+symbols			8	8	test_logistics_panes, test_logistics_purblocks		test_gui	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::setSliderPos	0x00727c30	187	yes		debug+ghidra+symbols			2	2	test_logistics_panes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::setChildren	0x00727cf0	164	yes		debug+ghidra+symbols			2	2	test_logistics_panes			fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::draw	0x00727da0	1	yes		debug+ghidra+symbols	ScrollPane[16]		1	1			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::display	0x00727db0	115	yes		debug+ghidra+symbols	ScrollPane[50]		0	0			test_gui, test_gvupdate_bounds, test_iface_bounds and 3 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::setUpSlider	0x00727e30	321	yes		debug+ghidra+symbols	ScrollPane[77]		0	0				fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::setDisplayPort	0x00727f80	307	yes		debug+ghidra+symbols			28	28	test_logistics_brief, test_logistics_panes		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::eraseSlider	0x007280c0	67	yes		debug+ghidra+symbols			3	3	test_logistics_panes		test_gui	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::lport	0x00728110	7	yes		debug+ghidra+symbols			5	5	test_logistics_panes		test_gui, test_window	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::getDisplayPort	0x00728120	18	yes		debug+ghidra+symbols			25	25		test_logistics_brief, test_logistics_briefscreen, test_logistics_campaign and 24 more		fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::handleEvent	0x00728140	3148	yes		debug+ghidra+symbols	ScrollPane[21]		1	1			test_gui, test_gvupdate_bounds, test_iface_bounds and 6 more	fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::getScrollOffset	0x00728dc0	17	yes		debug+ghidra+symbols			16	16	test_logistics_panes			fcc1c34 MC1-387	MC1-387
+gui	ScrollPane::getScrollBottom	0x00728de0	42	yes		debug+ghidra+symbols			0	0	test_logistics_panes			fcc1c34 MC1-387	MC1-387
 logistics	SMUTI::init	0x00728e10	186	yes		debug+ghidra+symbols			1	1		test_logistics_briefscreen, test_logistics_campaign, test_logistics_purchase and 5 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	1cdabd2 MC1-381	MC1-381
 logistics	SMUTI::process	0x00728ed0	1223	yes		debug+ghidra+symbols			13	13	test_smuti		test_gui, test_hook_defaults, test_window	1cdabd2 MC1-381	MC1-381
 logistics	SMUTI::checkWrap	0x00729430	237	yes		debug+ghidra+symbols			1	1		test_abl_debug_callback, test_abl_game, test_abl_run_cases and 64 more		1cdabd2 MC1-381	MC1-381

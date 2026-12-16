@@ -10,7 +10,7 @@
 - tweakDDPalette: random first and count (inside and outside 10..245), 6- and 8-bit colors, every gamma level, a
   movie in a window or not, in a window and full screen; the colors as set (+0x4d0), LogicalPalette's entries, the
   DIB colors and the return.
-- gammaCorrectCurrentPalette, both: every level and the step to the next.
+- gammaCorrectCurrentPalette, both: every level, 4 and 7 (one pass more only at 3) and the step to the next.
 - fadeDownCurrentPalette: random palettes (color 10's red 0 or not) on a clock that moves a set amount at each
   reading (steps of 1 to 64 256ths), so both sides take the same steps: the screen's colors at each step.
 - addCallback, removeCallback: random runs of adds and removes of a few values (0 too), filling all 98 it holds and past; the
@@ -232,7 +232,7 @@ def main():
         dib = bytes(r.randrange(256) for _ in range(1024))
         gamma, full = r.randrange(4), r.randrange(2)
         sh.set_state(palette, entries, dib, gamma, full, 0, ready=int(r.random() < 0.95))
-        level = r.choice([-1, 0, 1, 2, 3])
+        level = r.choice([-1, 0, 1, 2, 3, 4, 7])
         if level < 0:
             sh.o.call(GAMMA_NEXT, ecx=sh.this)
         else:

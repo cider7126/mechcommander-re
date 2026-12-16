@@ -7,6 +7,7 @@
 #include "Vfx/sprites.h"
 #include "Vfx/vfx.h"
 #include "crt/clock.h"
+#include "crt/x87cmp.h"
 #include "gui/asystem.h"
 
 aAnimation::~aAnimation() {
@@ -81,7 +82,7 @@ void aAnimation::drawFrame(int32_t which, PANE* pane, int32_t x, int32_t y) { AG
 void aAnimation::draw(PANE* pane, int32_t x, int32_t y) {
   AG_shape_draw(pane, shapes, frame, x, y);
   now = crt_clock();
-  if (1.0 / double(frameRateValue) < double(now - lastTime) * double(0.001f)) {
+  if (x87Below(1.0 / double(frameRateValue), double(now - lastTime) * double(0.001f))) {  // 0x00609723: C0 (NaN too)
     setFrame(nextFrame());
     lastTime = now;
   }

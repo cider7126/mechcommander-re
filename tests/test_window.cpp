@@ -35,6 +35,7 @@
 #include "Vfx/sprites.h"
 #include "Vfx/vfx.h"
 #include "check.h"
+#include "crt/clock.h"
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/audio_sdl.h"
 #include "frontend/sdl/display_sdl.h"
@@ -43,6 +44,7 @@
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
 #include "upgrades/widescreen/widescreen.h"
+#include "gui/aanim.h"
 #include "gui/abutton.h"
 #include "gui/afont.h"
 #include "gui/alistbox.h"
@@ -3229,6 +3231,8 @@ struct Sim {
   bool started = false;
   int64_t now = 0;
   int32_t sleeps = 0;
+  std::vector<uint32_t> sleepMs;
+  bool lock = false;
   int32_t steps = 0, badStep = 0, mostInFrame = 0, sinceDraw = 0;
   std::vector<uint8_t> lastPixels;
   std::vector<uint32_t> seeds;
@@ -3240,15 +3244,17 @@ struct Outcome {
   float time = 0;
   int rand = 0;
   int32_t mostInFrame = 0, badStep = 0, sleeps = 0, steps = 0;
+  std::vector<uint32_t> sleepMs;
   std::vector<uint8_t> pixels;
 };
 
 constexpr uint64_t kCounts = 14400;  // a counter that ticks 14400 a second: 1/30 s is 480 counts, 1/60 s 240, 1/144 s 100
 
-Outcome runSimulated(const std::vector<int64_t>& frames, bool noise) {
+Outcome runSimulated(const std::vector<int64_t>& frames, bool noise, bool lock = false) {
   headless();
   sim = Sim{};
   sim.frames = frames;
+  sim.lock = lock;
   const fs::path before = fs::current_path();
   fs::current_path(install());
   const std::string dir = std::string(MCG_TEST_TMP) + "/mcg_simulated";
@@ -3259,7 +3265,10 @@ Outcome runSimulated(const std::vector<int64_t>& frames, bool noise) {
   sim.sdlPostQuit = display.postQuit;
   display.counter = [] { return uint64_t(sim.now); };
   display.frequency = [] { return kCounts; };
-  display.sleep = [](uint32_t) { ++sim.sleeps; };
+  display.sleep = [](uint32_t ms) {
+    ++sim.sleeps;
+    if (sim.started) sim.sleepMs.push_back(ms);
+  };
   display.present = [](const uint8_t* pixels, int32_t w, int32_t h, const uint8_t*) {
     sim.lastPixels.assign(pixels, pixels + size_t(w) * size_t(h));
     if (sim.drawn >= 2) sim.mostInFrame = sim.sinceDraw > sim.mostInFrame ? sim.sinceDraw : sim.mostInFrame;
@@ -3283,6 +3292,7 @@ Outcome runSimulated(const std::vector<int64_t>& frames, bool noise) {
   d.gif = kGif;
   d.eachFrame = [](int32_t) {
     if (!sim.started) crt_srand(4321);
+    if (sim.lock) shell.lockFrameRate = -1;
     sim.started = true;
     ++sim.steps;
     ++sim.sinceDraw;
@@ -3290,12 +3300,13 @@ Outcome runSimulated(const std::vector<int64_t>& frames, bool noise) {
     events.scenarioTime = float(double(events.scenarioTime) + double(shell.frameLength));
     crt_rand();
     sim.seeds.push_back(crt::randSeed());
-    if (shell.frameLength != 0.033333335f || shell.frameRate != 30.0f) ++sim.badStep;
+    if (!sim.lock && (shell.frameLength != 0.033333335f || shell.frameRate != 30.0f)) ++sim.badStep;
   };
   installDebugStart(d);
   char line[] = "";
   EXPECT(WinMain(line) == 0);
   events.scenario = savedScenario;
+  shell.lockFrameRate = 0;
   display = headlessDisplay();
   gameHooks = GameHooks{};
   setWriteFolder("");
@@ -3308,6 +3319,7 @@ Outcome runSimulated(const std::vector<int64_t>& frames, bool noise) {
   o.mostInFrame = sim.mostInFrame;
   o.badStep = sim.badStep;
   o.sleeps = sim.sleeps;
+  o.sleepMs = sim.sleepMs;
   o.steps = sim.steps;
   o.pixels = sim.lastPixels;
   return o;
@@ -3358,6 +3370,48 @@ TEST(mcg_a_stalled_frame_and_a_zero_length_frame) {
   EXPECT(none.steps <= 2);  // the first pass's step (the original's first pass ran its callbacks) and the 1/30 s the clock was moved while the screen started
   EXPECT(none.sleeps >= 20);
   EXPECT(none.badStep == 0);
+}
+
+// aAnimation::draw steps its frame once 1/rate s has passed (0x00609723, C0): a NaN rate steps it every draw.
+TEST(mcg_an_animation_with_a_nan_rate_steps_every_draw) {
+  const std::vector<uint8_t> pak = readAll(install() + "/data/sprites/CURSORS.PAK");
+  EXPECT(pak.size() > 16);
+  if (pak.size() <= 16) return;
+  const auto u32 = [&](size_t at) { return uint32_t(pak[at] | pak[at + 1] << 8 | pak[at + 2] << 16 | uint32_t(pak[at + 3]) << 24); };
+  std::vector<uint8_t> arrow(pak.begin() + (u32(8) & 0x1fffffff), pak.begin() + (u32(12) & 0x1fffffff));
+  sprites::registerTable(arrow.data(), arrow.size());
+  std::vector<uint8_t> pixels(64 * 64, 0);
+  WINDOW w{pixels.data(), 63, 63, nullptr, nullptr};
+  PANE pane{&w, 0, 0, 63, 63};
+  uint32_t (*const savedTick)() = display.tickCount;
+  display.tickCount = [] { return uint32_t(5000); };
+  aAnimation a;
+  a.shapes = arrow.data();
+  a.frames = 2;
+  a.lastTime = crt_clock();
+  a.draw(&pane, 0, 0);
+  EXPECT(a.frame == 0);
+  a.setFrameRate(std::nanf(""));
+  a.draw(&pane, 0, 0);
+  EXPECT(a.frame == 1);
+  a.draw(&pane, 0, 0);
+  EXPECT(a.frame == 0);
+  a.shapes = nullptr;
+  display.tickCount = savedTick;
+  sprites::forgetTable(arrow.data());
+}
+
+// The locked rate's sleep (0x0061472c): 67 ms less the frame's time, which a frame of no length counts as 0.0001
+// counts (0x006146a7, 0x77b188), so it sleeps 66, not 67; a frame of 1/144 s sleeps 60. The first sleep is the pass
+// that turned the lock on (its frame the start's 1/30 s); the last pass of `quick` has a frame of no length.
+TEST(mcg_the_locked_rate_sleeps_for_a_frame_of_no_length) {
+  const Outcome none = runSimulated(std::vector<int64_t>(10, 0), false, true);
+  EXPECT(none.sleepMs.size() == 11);
+  for (size_t i = 1; i < none.sleepMs.size(); ++i) EXPECT(none.sleepMs[i] == 66);
+  const Outcome quick = runSimulated(std::vector<int64_t>(10, 100), false, true);
+  EXPECT(quick.sleepMs.size() == 11);
+  for (size_t i = 1; i + 1 < quick.sleepMs.size(); ++i) EXPECT(quick.sleepMs[i] == 60);
+  EXPECT(!quick.sleepMs.empty() && quick.sleepMs.back() == 66);
 }
 
 // MC1-320: the system pointer hidden over the game whenever the game hides it: through focus lost and regained, the
