@@ -67,7 +67,8 @@ COLLISION_BLOCKS = (0x69de70, 0x69de7f, 0x69de89, 0x69de94, 0x69deab, 0x69dedc, 
 CLASS_POINTERS = {0xcc: 7, 0x104: 8, 0x114: 9}
 BLOCKS = (0x88, 0xf4)  # the appearance's, the name's (compared as words, left unset)
 CLASS_FLOATS = (0xbc, 0xc0, 0xc4, 0xd8, 0x10c)
-# Left by createInstance as objectCache's block held them (the port's: 0).
+# Left by createInstance as objectCache's block held them (the port's: 0). +0xf0 the port takes from the block (MC1-426):
+# the fill on a fresh block, as the original; a reused one held the earlier object's word in the original (MC1-427).
 UNSET = (0x8c, 0x90) + tuple(range(0xa4, 0xc8, 4)) + (0xf0, 0x110) + tuple(range(0x128, 0x168, 4))
 GV_SIZE, PU_SIZE = 0x98, 0x78
 TYPE_FIELDS = dict(explosion=0x14, dmg=0x30, blown=0x38, edmg=0x50, erad=0x54, fox=0x70, foy=0x74, cx=0x78, cy=0x7c)
@@ -252,6 +253,7 @@ class Turrets(TerrObjs):
             orig[off:off + 4] = img[off:off + 4]
         # (what update marks seen for each side: set on both, the terrain object not in this world)
         struct.pack_into('<ii', orig, 0xf8, 1, 1)
+        struct.pack_into('<i', orig, 0xf0, 0)  # no weapon ready, so no shot (test_turretfire.py's)
         orig[0xc:0x10] = struct.pack('<i', netchunks.terrain_part(addr))
         self.o.write(addr, bytes(orig))
         self.probe.probe_tu_set(self.o2p[addr], bytes(orig))

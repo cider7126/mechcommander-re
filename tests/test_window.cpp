@@ -27,6 +27,8 @@
 #include "GameOS/soundrenderer.h"
 #include "Lib/File.h"
 #include "Lib/Heap.h"
+#include "Object/objblck.h"
+#include "Object/turret.h"
 #include "Lib/ffile.h"
 #include "Lib/writefolder.h"
 #include "LinkUp/sessionmanager.h"
@@ -4642,4 +4644,35 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   }
   SDL_DestroySurface(today);
   SDL_DestroySurface(sharp);
+}
+
+// MC1-426: a mission's turrets, as the object blocks make them (TurretType::createInstance 0x0069d960), can pass
+// isWeaponReady (0x0069e680): +0xf0, which createInstance never writes, holds what objectCache's block held, the heap's
+// fill (0xff) in a fresh mission's heap (docs/turrets.md). 0 there, no turret ever fires.
+namespace {
+std::vector<int32_t> turretWords;
+void turretMade(GameObject* turret) {
+  turretWords.push_back(static_cast<Turret*>(turret)->fieldF0);
+  turretRosterAdd(turret);
+}
+}  // namespace
+
+TEST(mcg_mission_turrets_can_fire) {
+  headless();
+  const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_mission_turrets";
+  fs::remove_all(write);
+  fs::create_directories(write);
+  turretWords.clear();
+  objectBlockHooks.addToTurretRoster = turretMade;
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = write.string();
+  o.mission = "mis0101";
+  o.frames = 5;
+  EXPECT(sdlfe::run_app(o) == 0);
+  objectBlockHooks.addToTurretRoster = turretRosterAdd;
+  int32_t ready = 0;
+  for (const int32_t w : turretWords) ready += w == -1;
+  std::printf("  %zu turrets made, %d with +0xf0 the heap's fill\n", turretWords.size(), ready);
+  EXPECT(!turretWords.empty() && ready == int32_t(turretWords.size()));
 }

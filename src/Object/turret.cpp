@@ -47,6 +47,7 @@
 GameObject* TurretType::createInstance() {
   auto* object = new (0x168) Turret;
   if (object == nullptr) return nullptr;
+  std::memcpy(&object->fieldF0, objectCache->at(BaseObject::blockOf(object)) + 0xf0, 4);  // +0xf0 not written: docs/turrets.md
   object->BaseObject::init();
   object->GameObject::init();
   object->BigGameObject::init();

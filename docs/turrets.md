@@ -14,6 +14,13 @@ smoke and time (+0x114, +0x10c), facing (+0xd8), awake and bar flags (+0xe0, +0x
 and fire chunks 0 (+0x124, +0x120). The rest (+0x8c, +0x90, +0xa4 to +0xc4, +0xf0, +0x110, +0x128 to +0x167) is
 whatever `objectCache`'s block held.
 
++0xf0 decides whether a turret can fire: `isWeaponReady` needs it non-zero, and no write to it was found (the turret functions' asm, every decompiled write to a +0xf0). A turret
+made at a mission's start sits in fresh heap memory, which `UserHeap::init` (`0x00647d40`) filled with `0xff`, so it
+reads -1 and the turret fires. The port's objects are their own zeroed memory, so `createInstance` copies +0xf0 from
+the object's block in `objectCache` (MC1-426: until then it was 0 and no turret fired). A block reused from an object
+freed earlier in the mission held that object's word in the original; the port's blocks hold only the fill and the
+heap's headers, so a reused one can differ. The other words left as the block held them start at 0.
+
 `init(type)` (`0x006a1300`) makes the appearance by the type's appearance id: `0x05xxxxxx` a `GVAppearance` (bar
 flag +0xe4 = 1, ground flag +0xe8 = 1), `0x09xxxxxx` a `PUAppearance` (both 0), anything else fails with
 `0xfffd000a`; no list of appearance types answers `0xdcdc0007`. It gives the turret the Clans' side (-1), makes the

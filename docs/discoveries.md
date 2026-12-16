@@ -2040,3 +2040,10 @@ way. Each time the counter's lower half rolled over during a frame, the game too
 minutes. It then capped it to its longest frame, a quarter of a second, and the battle jumped ahead by that much at
 once. On the PCs of 1999 this happened once every 20 to 60 minutes. The rebuild times frames correctly, because
 today's counters roll over far more often (every 7 minutes on Windows, every 4 seconds on a Mac) (docs/fixes.md, aSystem::run).
+
+## Turrets fire thanks to memory nobody set
+
+A turret checks one of its own settings before every shot, and no part of the game sets it that we found. What makes turrets fire at
+all is that the game fills its object memory with 255s when a mission starts, so the unset value reads "yes". A
+turret placed in memory another object had used earlier in the mission would read whatever that object left there.
+The rebuild reads the same memory, so its turrets fire as they did in 1999 (docs/turrets.md).
