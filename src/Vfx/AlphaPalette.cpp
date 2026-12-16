@@ -5,6 +5,7 @@
 #include "Lib/aError.h"
 #include "Vfx/sprites.h"
 #include "crt/ftol.h"
+#include "crt/x87cmp.h"
 #include "upgrades/fullcolor/fullcolor.h"
 
 // MCX.EXE 2.99.7.2601 @ 0x007f09d0 ?AlphaTable@@3PADA (AlphaTable)
@@ -47,7 +48,7 @@ void InitAlphaLookup(VFX_RGB* palette) {
       std::snprintf(message, sizeof message, "Invalid data in AlphaPal.ini, line %d", lineNumber);
       Fatal(0, message, nullptr);
     }
-    if (e.source == 0.0 && e.destination == 0.0 && (e.r == 255.0f || e.g == 255.0f || e.b == 255.0f)) {
+    if (x87Equal(e.source, 0.0) && x87Equal(e.destination, 0.0) && (e.r == 255.0f || e.g == 255.0f || e.b == 255.0f)) {  // 0x006b534f, 0x006b5363: C3 (NaN too)
       std::snprintf(message, sizeof message, "Source color cannot be 255 in Alphapal.ini!, line %d", lineNumber);
       Fatal(0, message, nullptr);
     }
@@ -75,7 +76,7 @@ void InitAlphaLookup(VFX_RGB* palette) {
         const uint8_t screen[3] = {c.r, c.g, c.b};
         for (int k = 0; k < 3; ++k) {
           const double s = double(int32_t(screen[k]) * 4);
-          const double v = (e.source == 0.0 && e.destination == 0.0)
+          const double v = (x87Equal(e.source, 0.0) && x87Equal(e.destination, 0.0))  // 0x006b5436, 0x006b5445: C3
                                ? s * 255.0 / (255.0 - double(source[k]))
                                : s * double(e.destination) + double(source[k]) * double(e.source);
           int32_t n = crt_ftol(v);

@@ -3325,56 +3325,56 @@ Engine	PolygonElement::draw	0x006b1db0	299	yes		debug+ghidra+symbols	PolygonElem
 Engine	VFXElement::VFXElement	0x006b1ee0	96	yes		debug+ghidra+symbols			0	0	test_drawlist		test_drawlist	84c9ac4 MC1-384	MC1-384
 Engine	VFXElement::VFXElement	0x006b1f40	137	yes		debug+ghidra+symbols			20	20	test_drawlist		test_drawlist	84c9ac4 MC1-384	MC1-384
 Engine	VFXElement::draw	0x006b1fd0	343	yes		debug+ghidra+symbols	VFXElement[0]		0	0			test_drawlist, test_gui, test_gvupdate_bounds and 7 more	84c9ac4 MC1-384	MC1-384
-Color	PaletteBlock::operator_new	0x006b2130	33	yes		debug+ghidra+symbols			2	2		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-386
-Color	PaletteBlock::operator_delete	0x006b2160	31	yes		debug+ghidra+symbols			2	2	test_scninit		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-386
-Color	PaletteBlock::initRgbData	0x006b2180	100	yes		debug+ghidra+symbols			3	3		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	PaletteBlock::destroy	0x006b21f0	42	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-386
-Color	ColorRange::operator_new	0x006b2220	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more		MC1-386
-Color	ColorRange::operator_delete	0x006b2240	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more		MC1-386
-Color	ColorRange::ColorRange	0x006b2260	90	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	ColorRange::ColorRange	0x006b22c0	74	yes		debug+ghidra+symbols			0	0					MC1-386
-Color	Palette::depthHazedShadePalette	0x006b2310	112	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::depthHazedShade	0x006b2380	125	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::getHazePalette	0x006b2400	84	yes		debug+ghidra+symbols			12	12	test_color				MC1-386
-Color	Palette::findColorRange	0x006b2460	106	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::findLightToDarkColorRange	0x006b24d0	121	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::hazePercentAtDepth	0x006b2550	275	yes		debug+ghidra+symbols			2	2	test_color				MC1-386
-Color	Palette::fullCycleOn	0x006b2670	1	yes		debug+ghidra+symbols			0	0					MC1-386
-Color	Palette::fullCycleOff	0x006b2680	25	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::fadeToPalette	0x006b26a0	386	yes		debug+ghidra+symbols			2	2	test_color				MC1-386
-Color	Palette::fadeToColor	0x006b2830	426	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::fadeToOriginalPalette	0x006b29e0	35	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::fadeToBlackAndWhite	0x006b2a10	42	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::recalculateDepthVsHazeInfo	0x006b2a40	81	yes		debug+ghidra+symbols			1	1	test_color				MC1-386
-Color	Palette::animate	0x006b2aa0	30	yes		debug+ghidra+symbols			1	1	test_color		test_window		MC1-386
-Color	Palette::activate	0x006b2ac0	120	yes		debug+ghidra+symbols			6	6	test_color		test_gui, test_logsession_bounds, test_missionres_bounds		MC1-386
-Color	Palette::tweakPalette	0x006b2b40	77	yes		debug+ghidra+symbols			2	2	test_color				MC1-386
-Color	Palette::init	0x006b2b90	33	yes		debug+ghidra+symbols			2	2	test_color		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-386
-Color	Palette::init	0x006b2bc0	172	yes		debug+ghidra+symbols			2	2	test_color		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-386
-Color	Palette::init	0x006b2c70	129	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more		MC1-386
-Color	Palette::destroy	0x006b2d00	197	yes		debug+ghidra+symbols			2	2	test_scninit		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more		MC1-386
-Color	Palette::loadPaletteInfo	0x006b2dd0	264	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadColorRanges	0x006b2ee0	449	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadTables	0x006b30b0	395	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadPalette	0x006b3240	303	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadPalette	0x006b3370	290	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::savePalette	0x006b34a0	219	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::loadBWPalette	0x006b3580	214	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadBWPalette	0x006b3660	198	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::saveBWPalette	0x006b3730	196	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::loadExtractPalette	0x006b3800	232	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadExtractPalette	0x006b38f0	214	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	Palette::saveExtractPalette	0x006b39d0	209	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::loadDepthHazeTables	0x006b3ab0	110	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadFadePalettes	0x006b3b20	87	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::loadAllFadePalettes	0x006b3b80	87	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more			MC1-386
-Color	Palette::addFadePalette	0x006b3be0	102	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::removeFadePalette	0x006b3c50	145	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::saveFadePalettes	0x006b3cf0	146	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::addExtractPalette	0x006b3d90	102	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::removeExtractPalette	0x006b3e00	160	yes		debug+ghidra+symbols			0	0	test_palette_editor				MC1-386
-Color	Palette::copyNormalToExtractPalette	0x006b3ea0	52	yes		debug+ghidra+symbols			0	0	test_color				MC1-386
-Color	cycleColors	0x006b3ee0	279	yes		debug+ghidra+symbols			0	0					MC1-386
+Color	PaletteBlock::operator_new	0x006b2130	33	yes		debug+ghidra+symbols			2	2		test_appearance_all, test_logistics_briefscreen, test_mission and 6 more	test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	5bab836 MC1-386	MC1-386
+Color	PaletteBlock::operator_delete	0x006b2160	31	yes		debug+ghidra+symbols			2	2	test_scninit		test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5bab836 MC1-386	MC1-386
+Color	PaletteBlock::initRgbData	0x006b2180	100	yes		debug+ghidra+symbols			3	3		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	PaletteBlock::destroy	0x006b21f0	42	yes		debug+ghidra+symbols			1	1		test_mission, test_mission_flow, test_scenario_parts and 1 more	test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5bab836 MC1-386	MC1-386
+Color	ColorRange::operator_new	0x006b2220	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	5bab836 MC1-386	MC1-386
+Color	ColorRange::operator_delete	0x006b2240	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5bab836 MC1-386	MC1-386
+Color	ColorRange::ColorRange	0x006b2260	90	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	ColorRange::ColorRange	0x006b22c0	74	yes		debug+ghidra+symbols			0	0				5bab836 MC1-386	MC1-386
+Color	Palette::depthHazedShadePalette	0x006b2310	112	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::depthHazedShade	0x006b2380	125	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::getHazePalette	0x006b2400	84	yes		debug+ghidra+symbols			12	12	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::findColorRange	0x006b2460	106	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::findLightToDarkColorRange	0x006b24d0	121	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::hazePercentAtDepth	0x006b2550	275	yes		debug+ghidra+symbols			2	2	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::fullCycleOn	0x006b2670	1	yes		debug+ghidra+symbols			0	0				5bab836 MC1-386	MC1-386
+Color	Palette::fullCycleOff	0x006b2680	25	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::fadeToPalette	0x006b26a0	386	yes		debug+ghidra+symbols			2	2	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::fadeToColor	0x006b2830	426	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::fadeToOriginalPalette	0x006b29e0	35	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::fadeToBlackAndWhite	0x006b2a10	42	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::recalculateDepthVsHazeInfo	0x006b2a40	81	yes		debug+ghidra+symbols			1	1	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::animate	0x006b2aa0	30	yes		debug+ghidra+symbols			1	1	test_color		test_window	5bab836 MC1-386	MC1-386
+Color	Palette::activate	0x006b2ac0	120	yes		debug+ghidra+symbols			6	6	test_color		test_gui, test_logsession_bounds, test_missionres_bounds	5bab836 MC1-386	MC1-386
+Color	Palette::tweakPalette	0x006b2b40	77	yes		debug+ghidra+symbols			2	2	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::init	0x006b2b90	33	yes		debug+ghidra+symbols			2	2	test_color		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5bab836 MC1-386	MC1-386
+Color	Palette::init	0x006b2bc0	172	yes		debug+ghidra+symbols			2	2	test_color		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5bab836 MC1-386	MC1-386
+Color	Palette::init	0x006b2c70	129	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more	test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5bab836 MC1-386	MC1-386
+Color	Palette::destroy	0x006b2d00	197	yes		debug+ghidra+symbols			2	2	test_scninit		test_abl_debugger, test_bridges_bounds, test_buildings_bounds and 38 more	5bab836 MC1-386	MC1-386
+Color	Palette::loadPaletteInfo	0x006b2dd0	264	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadColorRanges	0x006b2ee0	449	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadTables	0x006b30b0	395	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadPalette	0x006b3240	303	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadPalette	0x006b3370	290	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::savePalette	0x006b34a0	219	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::loadBWPalette	0x006b3580	214	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadBWPalette	0x006b3660	198	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::saveBWPalette	0x006b3730	196	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::loadExtractPalette	0x006b3800	232	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadExtractPalette	0x006b38f0	214	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	Palette::saveExtractPalette	0x006b39d0	209	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::loadDepthHazeTables	0x006b3ab0	110	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadFadePalettes	0x006b3b20	87	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::loadAllFadePalettes	0x006b3b80	87	yes		debug+ghidra+symbols			1	1		test_appearance_all, test_color, test_logistics_briefscreen and 7 more		5bab836 MC1-386	MC1-386
+Color	Palette::addFadePalette	0x006b3be0	102	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::removeFadePalette	0x006b3c50	145	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::saveFadePalettes	0x006b3cf0	146	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::addExtractPalette	0x006b3d90	102	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::removeExtractPalette	0x006b3e00	160	yes		debug+ghidra+symbols			0	0	test_palette_editor			5bab836 MC1-386	MC1-386
+Color	Palette::copyNormalToExtractPalette	0x006b3ea0	52	yes		debug+ghidra+symbols			0	0	test_color			5bab836 MC1-386	MC1-386
+Color	cycleColors	0x006b3ee0	279	yes		debug+ghidra+symbols			0	0			test_honorb	5bab836 MC1-386	MC1-386
 Engine	CraterManager::init	0x006b4000	635	yes		debug+ghidra+symbols			1	1	test_effects		test_collision_bounds, test_effects_bounds, test_elemmove_bounds and 3 more	c70a64c MC1-372	MC1-372
 Engine	CraterManager::destroy	0x006b4280	110	yes		debug+ghidra+symbols			1	1	test_effects		test_collision_bounds, test_effects_bounds, test_elemmove_bounds and 3 more	c70a64c MC1-372	MC1-372
 Engine	CraterManager::getCrater	0x006b42f0	104	yes		debug+ghidra+symbols			0	0	test_effects		test_effects_bounds	c70a64c MC1-372	MC1-372
@@ -3406,29 +3406,29 @@ sprite	Shape::destroy	0x006b4f00	65	yes		debug+ghidra+symbols			2	2		test_abl_ga
 sprite	Shape::init	0x006b4f50	132	yes		debug+ghidra+symbols			2	2	test_sprites		test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	eced07e MC1-385	MC1-385
 Engine	writeTGA8Bit	0x006b4fe0	237	yes		debug+ghidra+symbols			1	1	test_screenshots		test_picture_bounds	84c9ac4 MC1-384	MC1-384
 Engine	writeTGA	0x006b50d0	221	yes		debug+ghidra+symbols			0	0	test_screenshots		test_picture_bounds	84c9ac4 MC1-384	MC1-384
-Vfx	InitAlphaLookup	0x006b51b0	1045	yes		debug+ghidra+symbols			4	4	test_alpha_palette				MC1-386
-Vfx	FindClosest	0x006b55d0	153	yes		debug+ghidra+symbols			1	1	test_alpha_palette				MC1-386
-Vfx	VFX_shape_scan	0x006b5670	771	yes		debug+ghidra+symbols			0	0	test_shape_scan				MC1-386
-(object only) encode_vfx.obj	FUN_006b5973	0x006b5973	616	yes		ghidra+symbols			1	1		test_shape_scan	test_elementals_bounds, test_gui, test_iface_bounds and 2 more		MC1-386
-(object only) encode_vfx.obj	FUN_006b5bdb	0x006b5bdb	477	yes		ghidra+symbols			1	1		test_shape_scan			MC1-386
+Vfx	InitAlphaLookup	0x006b51b0	1045	yes		debug+ghidra+symbols			4	4	test_alpha_palette		test_honorb	5bab836 MC1-386	MC1-386
+Vfx	FindClosest	0x006b55d0	153	yes		debug+ghidra+symbols			1	1	test_alpha_palette		test_honorb	5bab836 MC1-386	MC1-386
+Vfx	VFX_shape_scan	0x006b5670	771	yes		debug+ghidra+symbols			0	0	test_shape_scan			5bab836 MC1-386	MC1-386
+(object only) encode_vfx.obj	FUN_006b5973	0x006b5973	616	yes		ghidra+symbols			1	1		test_shape_scan	test_elementals_bounds, test_gui, test_iface_bounds and 2 more	5bab836 MC1-386	MC1-386
+(object only) encode_vfx.obj	FUN_006b5bdb	0x006b5bdb	477	yes		ghidra+symbols			1	1		test_shape_scan		5bab836 MC1-386	MC1-386
 (object only) encode_vfx.obj	FUN_006b5db8	0x006b5db8	15	apart	a piece of VFX_shape_scan (Ghidra split it off; ported)	ghidra+symbols		VFX_shape_scan (ported)	1	1					
-Vfx	fastShapeDraw	0x006b5dd0	1953	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds		MC1-386
-Vfx	AG_ellipse_draw	0x006b6580	540	yes		debug+ghidra+symbols			2	2	test_ellipses_scroll				MC1-386
+Vfx	fastShapeDraw	0x006b5dd0	1953	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	AG_ellipse_draw	0x006b6580	540	yes		debug+ghidra+symbols			2	2	test_ellipses_scroll			5bab836 MC1-386	MC1-386
 (object only) vfx_ellipse.obj	FUN_006b6768	0x006b6768	210	apart	a piece of AG_ellipse_draw (Ghidra split it off; ported)	ghidra+symbols			0	0					
-Vfx	AG_ellipse_fill	0x006b6970	542	yes		debug+ghidra+symbols			3	3	test_ellipses_scroll				MC1-386
+Vfx	AG_ellipse_fill	0x006b6970	542	yes		debug+ghidra+symbols			3	3	test_ellipses_scroll			5bab836 MC1-386	MC1-386
 (object only) vfx_ellipse.obj	FUN_006b6b5a	0x006b6b5a	173	apart	a piece of AG_ellipse_fill (Ghidra split it off; ported)	ghidra+symbols			0	0					
-Vfx	AG_StatusBar	0x006b6d00	454	yes		debug+ghidra+symbols			2	2	test_sprites				MC1-386
-Vfx	AG_pixel_write	0x006b6ed0	65	yes		debug+ghidra+symbols			9	9	test_sprites				MC1-386
-Vfx	DrawTransparent	0x006b6f20	766	yes		debug+ghidra+symbols			2	2	test_sprites				MC1-386
-Vfx	AG_shape_transform	0x006b7220	454	yes		debug+ghidra+symbols			2	2	test_sprites		test_shape_bounds		MC1-386
-Vfx	AG_shape_translate_transform	0x006b73f0	454	yes		debug+ghidra+symbols			2	2	test_sprites		test_shape_bounds		MC1-386
-Vfx	CopySprite	0x006b75c0	873	yes		debug+ghidra+symbols			3	3	test_sprites				MC1-386
-Vfx	AG_shape_fill	0x006b7930	679	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds		MC1-386
-Vfx	AG_shape_translate_fill	0x006b7be0	787	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds		MC1-386
-Vfx	AG_shape_draw	0x006b7f00	1213	yes		debug+ghidra+symbols			17	17	test_sprites		test_shape_bounds, test_window		MC1-386
-Vfx	AG_shape_lookaside	0x006b83c0	13	yes		debug+ghidra+symbols			5	5	test_drawlist, test_sprites		test_shape_bounds		MC1-386
-Vfx	AG_shape_translate_draw	0x006b83d0	1501	yes		debug+ghidra+symbols			5	5	test_sprites		test_shape_bounds		MC1-386
-Vfx	_VFX_nTile_draw	0x006b89b0	869	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds		MC1-386
+Vfx	AG_StatusBar	0x006b6d00	454	yes		debug+ghidra+symbols			2	2	test_sprites			5bab836 MC1-386	MC1-386
+Vfx	AG_pixel_write	0x006b6ed0	65	yes		debug+ghidra+symbols			9	9	test_sprites			5bab836 MC1-386	MC1-386
+Vfx	DrawTransparent	0x006b6f20	766	yes		debug+ghidra+symbols			2	2	test_sprites			5bab836 MC1-386	MC1-386
+Vfx	AG_shape_transform	0x006b7220	454	yes		debug+ghidra+symbols			2	2	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	AG_shape_translate_transform	0x006b73f0	454	yes		debug+ghidra+symbols			2	2	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	CopySprite	0x006b75c0	873	yes		debug+ghidra+symbols			3	3	test_sprites			5bab836 MC1-386	MC1-386
+Vfx	AG_shape_fill	0x006b7930	679	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	AG_shape_translate_fill	0x006b7be0	787	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	AG_shape_draw	0x006b7f00	1213	yes		debug+ghidra+symbols			17	17	test_sprites		test_shape_bounds, test_window	5bab836 MC1-386	MC1-386
+Vfx	AG_shape_lookaside	0x006b83c0	13	yes		debug+ghidra+symbols			5	5	test_drawlist, test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	AG_shape_translate_draw	0x006b83d0	1501	yes		debug+ghidra+symbols			5	5	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
+Vfx	_VFX_nTile_draw	0x006b89b0	869	yes		debug+ghidra+symbols			1	1	test_sprites		test_shape_bounds	5bab836 MC1-386	MC1-386
 ai	GeneralOrder::operator_new	0x006b8d20	20	yes		debug+ghidra+symbols			0	0			test_artlry_compares, test_bridges_bounds, test_building_compares and 32 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::operator_delete	0x006b8d40	20	yes		debug+ghidra+symbols			0	0			test_buildings_bounds, test_elementals_bounds, test_elemmove_bounds and 27 more	5ef23e3 MC1-369	MC1-369
 ai	GeneralOrder::init	0x006b8d60	37	yes		debug+ghidra+symbols			0	0			test_abl_debugger, test_abl_getsalvage, test_abl_pilots and 51 more	5ef23e3 MC1-369	MC1-369
@@ -5479,71 +5479,71 @@ winmm.lib	waveOutGetNumDevs	0x0076cbea	6	apart	a Windows import stub (SDL's time
 winmm.lib	mciSendCommandA	0x0076cbf0	6	apart	a Windows import stub (SDL's timer and audio stand in)	debug+ghidra+symbols			0	0					
 winmm.lib	timeGetSystemTime	0x0076cbf6	6	apart	a Windows import stub (SDL's timer and audio stand in)	debug+ghidra+symbols			0	0					
 ddraw.lib	_DirectDrawCreate@12	0x0076cbfc	6	apart	a DirectDraw import stub (SDL stands in)	debug+ghidra+symbols		aSystem::startupDirectDraw (ported)	1	1					
-vfx.lib	_VFX_driver_name	0x0076cc04	41	yes		debug+ghidra+symbols			0	0	test_vfx_unused				MC1-386
-(root)	_VFX_register_driver	0x0076cc2d	31	yes		debug+ghidra+symbols			0	0	test_vfx_unused				MC1-386
-(root)	_VFX_pixel_write	0x0076cc4c	219	yes		debug+ghidra+symbols			6	6	test_appearance, test_appearance_all, test_appearance_nan and 73 more				MC1-386
-(root)	_VFX_pixel_read	0x0076cd27	214	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more				MC1-386
-(root)	_VFX_line_draw	0x0076cdfd	2562	yes		debug+ghidra+symbols			60	60	test_appearance, test_appearance_all, test_appearance_nan and 73 more				MC1-386
-(root)	_VFX_rectangle_hash	0x0076d7ff	302	yes		debug+ghidra+symbols			0	0	test_vfx_unused				MC1-386
-(root)	_VFX_shape_draw	0x0076d938	1017	yes		debug+ghidra+symbols			2	2	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_DrawShapeUnclipped	0x0076dd3c	199	yes		debug+ghidra+symbols			1	1		test_appearance, test_appearance_all, test_appearance_nan and 73 more			MC1-386
-(root)	_VFX_shape_lookaside	0x0076de03	31	yes		debug+ghidra+symbols			4	4	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_translate_draw	0x0076de22	1229	yes		debug+ghidra+symbols			5	5	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_XlatShapeUnclipped	0x0076e2fa	307	yes		debug+ghidra+symbols			1	1		test_appearance, test_appearance_all, test_appearance_nan and 90 more			MC1-386
-(root)	_VFX_shape_transform	0x0076e42d	2988	yes		debug+ghidra+symbols			0	0	test_shape_transform		test_shape_bounds		MC1-386
-(root)	_VFX_shape_visible_rectangle	0x0076efd9	376	yes		debug+ghidra+symbols			0	0	test_shape_transform, test_vfx_unused		test_shape_bounds		MC1-386
-(root)	_VFX_shape_scan	0x0076f151	643	yes		debug+ghidra+symbols			0	0	test_shape_scan				MC1-386
-(root)	_VFX_shape_remap_colors	0x0076f3d4	146	yes		debug+ghidra+symbols			0	0	test_shape_transform		test_shape_bounds		MC1-386
-(root)	_ScanLine	0x0076f466	393	yes		debug+ghidra+symbols			1	1		test_shape_scan	test_elementals_bounds, test_gui, test_iface_bounds and 2 more		MC1-386
-(root)	_FlushPacket	0x0076f5ef	477	yes		debug+ghidra+symbols			1	1		test_shape_scan			MC1-386
-(root)	_VFX_pane_wipe	0x0076f7cc	223	yes		debug+ghidra+symbols			111	111	test_appearance, test_appearance_all, test_appearance_nan and 77 more		test_gui, test_hook_defaults		MC1-386
-(root)	_VFX_pane_copy	0x0076f8ab	1000	yes		debug+ghidra+symbols			54	54	test_appearance, test_appearance_all, test_appearance_nan and 73 more				MC1-386
-(root)	_VFX_pane_scroll	0x0076fc93	509	yes		debug+ghidra+symbols			1	1	test_ellipses_scroll				MC1-386
-(root)	_VFX_ellipse_draw	0x0076fe90	833	yes		debug+ghidra+symbols			0	0	test_ellipses_scroll				MC1-386
-(root)	_VFX_ellipse_fill	0x007701d1	766	yes		debug+ghidra+symbols			2	2	test_ellipses_scroll				MC1-386
-(root)	_VFX_Cos_Sin	0x007712e3	184	yes		debug+ghidra+symbols			1	1	test_vfx_math				MC1-386
-(root)	_VFX_fixed_mul	0x0077139b	38	yes		debug+ghidra+symbols			0	0	test_vfx_math				MC1-386
-(root)	_VFX_point_transform	0x007713c1	199	yes		debug+ghidra+symbols			1	1	test_vfx_math				MC1-386
-(root)	_VFX_font_height	0x00771488	19	yes		debug+ghidra+symbols			1	1	test_vfx_fonts				MC1-386
-(root)	_VFX_character_width	0x0077149b	32	yes		debug+ghidra+symbols			2	2	test_vfx_fonts		test_vfx_font_bounds		MC1-386
-(root)	_VFX_character_draw	0x007714bb	403	yes		debug+ghidra+symbols			2	2	test_vfx_fonts		test_vfx_font_bounds		MC1-386
-(root)	_VFX_string_draw	0x0077164e	55	yes		debug+ghidra+symbols			2	2	test_vfx_fonts		test_vfx_font_bounds		MC1-386
-(root)	_VFX_line_to_pane	0x00771685	259	yes		debug+ghidra+symbols			3	3	test_ellipses_scroll, test_pictures				MC1-386
-(root)	find_ILBM_property	0x00771794	66	yes		debug+ghidra+symbols			3	3	test_pictures				MC1-386
-(root)	_VFX_ILBM_draw	0x007717d6	455	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds		MC1-386
-(root)	_VFX_ILBM_palette	0x0077199d	49	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds		MC1-386
-(root)	_VFX_ILBM_resolution	0x007719ce	45	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds		MC1-386
-(root)	_VFX_PCX_draw	0x007719fb	130	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds		MC1-386
-(root)	_VFX_PCX_palette	0x00771a7d	43	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds		MC1-386
-(root)	_VFX_PCX_resolution	0x00771aa8	39	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds		MC1-386
-(root)	_GIF_init_codetable	0x00771acf	72	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more			MC1-386
-(root)	_GIF_getb	0x00771b17	25	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more			MC1-386
-(root)	_GIF_getbcode	0x00771b30	70	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more			MC1-386
-(root)	_GIF_insertcode	0x00771b76	70	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more			MC1-386
-(root)	_GIF_dopixel	0x00771bbc	125	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more			MC1-386
-(root)	_VFX_GIF_draw	0x00771c39	537	yes		debug+ghidra+symbols			2	2	test_pictures		test_picture_bounds, test_window		MC1-386
-(root)	_VFX_GIF_palette	0x00771e52	97	yes		debug+ghidra+symbols			2	2	test_pictures		test_picture_bounds, test_window		MC1-386
-(root)	_VFX_GIF_resolution	0x00771eb3	56	yes		debug+ghidra+symbols			2	2	test_pictures		test_picture_bounds		MC1-386
-(root)	_VFX_shape_bounds	0x00771eeb	34	yes		debug+ghidra+symbols			4	4	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_origin	0x00771f0d	35	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_resolution	0x00771f30	52	yes		debug+ghidra+symbols			15	15	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_minxy	0x00771f64	42	yes		debug+ghidra+symbols			15	15	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_palette	0x00771f8e	75	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_colors	0x00771fd9	72	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_set_colors	0x00772021	74	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_count	0x0077206b	19	yes		debug+ghidra+symbols			25	25	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_list	0x0077207e	98	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds		MC1-386
-(root)	_VFX_shape_palette_list	0x007720e0	98	yes		debug+ghidra+symbols			0	0	test_vfx_unused		test_shape_bounds		MC1-386
-(root)	_VFX_pixel_fade	0x007721be	631	yes		debug+ghidra+symbols			0	0	test_vfx_unused				MC1-386
-(root)	_VFX_window_fade	0x00772435	388	yes		debug+ghidra+symbols			0	0	test_vfx_unused				MC1-386
-(root)	_VFX_color_scan	0x007725b9	141	yes		debug+ghidra+symbols			0	0	test_vfx_unused				MC1-386
-vfx.lib	_VFX_flat_polygon	0x00772648	1219	yes		debug+ghidra+symbols			1	1	test_polygons				MC1-386
-(root)	_VFX_Gouraud_polygon	0x00772b0e	2145	yes		debug+ghidra+symbols			1	1	test_polygons				MC1-386
-(root)	_VFX_dithered_Gouraud_polygon	0x00773372	2235	yes		debug+ghidra+symbols			0	0	test_polygons				MC1-386
-(root)	_VFX_translate_polygon	0x00773c30	1390	yes		debug+ghidra+symbols			4	4	test_polygons				MC1-386
-(root)	_VFX_illuminate_polygon	0x0077419e	2247	yes		debug+ghidra+symbols			0	0	test_polygons				MC1-386
-(root)	_VFX_map_lookaside	0x00774a68	32	yes		debug+ghidra+symbols			1	1	test_polygons				MC1-386
-(root)	_VFX_map_polygon	0x00774a88	1941	yes		debug+ghidra+symbols			4	4	test_polygons				MC1-386
+vfx.lib	_VFX_driver_name	0x0076cc04	41	yes		debug+ghidra+symbols			0	0	test_vfx_unused			5bab836 MC1-386	MC1-386
+(root)	_VFX_register_driver	0x0076cc2d	31	yes		debug+ghidra+symbols			0	0	test_vfx_unused			5bab836 MC1-386	MC1-386
+(root)	_VFX_pixel_write	0x0076cc4c	219	yes		debug+ghidra+symbols			6	6	test_appearance, test_appearance_all, test_appearance_nan and 73 more			5bab836 MC1-386	MC1-386
+(root)	_VFX_pixel_read	0x0076cd27	214	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more			5bab836 MC1-386	MC1-386
+(root)	_VFX_line_draw	0x0076cdfd	2562	yes		debug+ghidra+symbols			60	60	test_appearance, test_appearance_all, test_appearance_nan and 73 more			5bab836 MC1-386	MC1-386
+(root)	_VFX_rectangle_hash	0x0076d7ff	302	yes		debug+ghidra+symbols			0	0	test_vfx_unused			5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_draw	0x0076d938	1017	yes		debug+ghidra+symbols			2	2	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_DrawShapeUnclipped	0x0076dd3c	199	yes		debug+ghidra+symbols			1	1		test_appearance, test_appearance_all, test_appearance_nan and 73 more		5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_lookaside	0x0076de03	31	yes		debug+ghidra+symbols			4	4	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_translate_draw	0x0076de22	1229	yes		debug+ghidra+symbols			5	5	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_XlatShapeUnclipped	0x0076e2fa	307	yes		debug+ghidra+symbols			1	1		test_appearance, test_appearance_all, test_appearance_nan and 90 more		5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_transform	0x0076e42d	2988	yes		debug+ghidra+symbols			0	0	test_shape_transform		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_visible_rectangle	0x0076efd9	376	yes		debug+ghidra+symbols			0	0	test_shape_transform, test_vfx_unused		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_scan	0x0076f151	643	yes		debug+ghidra+symbols			0	0	test_shape_scan			5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_remap_colors	0x0076f3d4	146	yes		debug+ghidra+symbols			0	0	test_shape_transform		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_ScanLine	0x0076f466	393	yes		debug+ghidra+symbols			1	1		test_shape_scan	test_elementals_bounds, test_gui, test_iface_bounds and 2 more	5bab836 MC1-386	MC1-386
+(root)	_FlushPacket	0x0076f5ef	477	yes		debug+ghidra+symbols			1	1		test_shape_scan		5bab836 MC1-386	MC1-386
+(root)	_VFX_pane_wipe	0x0076f7cc	223	yes		debug+ghidra+symbols			111	111	test_appearance, test_appearance_all, test_appearance_nan and 77 more		test_gui, test_hook_defaults	5bab836 MC1-386	MC1-386
+(root)	_VFX_pane_copy	0x0076f8ab	1000	yes		debug+ghidra+symbols			54	54	test_appearance, test_appearance_all, test_appearance_nan and 73 more			5bab836 MC1-386	MC1-386
+(root)	_VFX_pane_scroll	0x0076fc93	509	yes		debug+ghidra+symbols			1	1	test_ellipses_scroll			5bab836 MC1-386	MC1-386
+(root)	_VFX_ellipse_draw	0x0076fe90	833	yes		debug+ghidra+symbols			0	0	test_ellipses_scroll			5bab836 MC1-386	MC1-386
+(root)	_VFX_ellipse_fill	0x007701d1	766	yes		debug+ghidra+symbols			2	2	test_ellipses_scroll			5bab836 MC1-386	MC1-386
+(root)	_VFX_Cos_Sin	0x007712e3	184	yes		debug+ghidra+symbols			1	1	test_vfx_math			5bab836 MC1-386	MC1-386
+(root)	_VFX_fixed_mul	0x0077139b	38	yes		debug+ghidra+symbols			0	0	test_vfx_math			5bab836 MC1-386	MC1-386
+(root)	_VFX_point_transform	0x007713c1	199	yes		debug+ghidra+symbols			1	1	test_vfx_math			5bab836 MC1-386	MC1-386
+(root)	_VFX_font_height	0x00771488	19	yes		debug+ghidra+symbols			1	1	test_vfx_fonts			5bab836 MC1-386	MC1-386
+(root)	_VFX_character_width	0x0077149b	32	yes		debug+ghidra+symbols			2	2	test_vfx_fonts		test_vfx_font_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_character_draw	0x007714bb	403	yes		debug+ghidra+symbols			2	2	test_vfx_fonts		test_vfx_font_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_string_draw	0x0077164e	55	yes		debug+ghidra+symbols			2	2	test_vfx_fonts		test_vfx_font_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_line_to_pane	0x00771685	259	yes		debug+ghidra+symbols			3	3	test_ellipses_scroll, test_pictures			5bab836 MC1-386	MC1-386
+(root)	find_ILBM_property	0x00771794	66	yes		debug+ghidra+symbols			3	3	test_pictures			5bab836 MC1-386	MC1-386
+(root)	_VFX_ILBM_draw	0x007717d6	455	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_ILBM_palette	0x0077199d	49	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_ILBM_resolution	0x007719ce	45	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_PCX_draw	0x007719fb	130	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_PCX_palette	0x00771a7d	43	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_PCX_resolution	0x00771aa8	39	yes		debug+ghidra+symbols			0	0	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_GIF_init_codetable	0x00771acf	72	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more		5bab836 MC1-386	MC1-386
+(root)	_GIF_getb	0x00771b17	25	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more		5bab836 MC1-386	MC1-386
+(root)	_GIF_getbcode	0x00771b30	70	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more		5bab836 MC1-386	MC1-386
+(root)	_GIF_insertcode	0x00771b76	70	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more		5bab836 MC1-386	MC1-386
+(root)	_GIF_dopixel	0x00771bbc	125	yes		debug+ghidra+symbols			1	1		test_abl_game, test_abl_run, test_abl_run_cases and 48 more		5bab836 MC1-386	MC1-386
+(root)	_VFX_GIF_draw	0x00771c39	537	yes		debug+ghidra+symbols			2	2	test_pictures		test_picture_bounds, test_window	5bab836 MC1-386	MC1-386
+(root)	_VFX_GIF_palette	0x00771e52	97	yes		debug+ghidra+symbols			2	2	test_pictures		test_picture_bounds, test_window	5bab836 MC1-386	MC1-386
+(root)	_VFX_GIF_resolution	0x00771eb3	56	yes		debug+ghidra+symbols			2	2	test_pictures		test_picture_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_bounds	0x00771eeb	34	yes		debug+ghidra+symbols			4	4	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_origin	0x00771f0d	35	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_resolution	0x00771f30	52	yes		debug+ghidra+symbols			15	15	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_minxy	0x00771f64	42	yes		debug+ghidra+symbols			15	15	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_palette	0x00771f8e	75	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_colors	0x00771fd9	72	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_set_colors	0x00772021	74	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_count	0x0077206b	19	yes		debug+ghidra+symbols			25	25	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_list	0x0077207e	98	yes		debug+ghidra+symbols			0	0	test_appearance, test_appearance_all, test_appearance_nan and 73 more		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_shape_palette_list	0x007720e0	98	yes		debug+ghidra+symbols			0	0	test_vfx_unused		test_shape_bounds	5bab836 MC1-386	MC1-386
+(root)	_VFX_pixel_fade	0x007721be	631	yes		debug+ghidra+symbols			0	0	test_vfx_unused			5bab836 MC1-386	MC1-386
+(root)	_VFX_window_fade	0x00772435	388	yes		debug+ghidra+symbols			0	0	test_vfx_unused			5bab836 MC1-386	MC1-386
+(root)	_VFX_color_scan	0x007725b9	141	yes		debug+ghidra+symbols			0	0	test_vfx_unused			5bab836 MC1-386	MC1-386
+vfx.lib	_VFX_flat_polygon	0x00772648	1219	yes		debug+ghidra+symbols			1	1	test_polygons			5bab836 MC1-386	MC1-386
+(root)	_VFX_Gouraud_polygon	0x00772b0e	2145	yes		debug+ghidra+symbols			1	1	test_polygons			5bab836 MC1-386	MC1-386
+(root)	_VFX_dithered_Gouraud_polygon	0x00773372	2235	yes		debug+ghidra+symbols			0	0	test_polygons			5bab836 MC1-386	MC1-386
+(root)	_VFX_translate_polygon	0x00773c30	1390	yes		debug+ghidra+symbols			4	4	test_polygons			5bab836 MC1-386	MC1-386
+(root)	_VFX_illuminate_polygon	0x0077419e	2247	yes		debug+ghidra+symbols			0	0	test_polygons			5bab836 MC1-386	MC1-386
+(root)	_VFX_map_lookaside	0x00774a68	32	yes		debug+ghidra+symbols			1	1	test_polygons			5bab836 MC1-386	MC1-386
+(root)	_VFX_map_polygon	0x00774a88	1941	yes		debug+ghidra+symbols			4	4	test_polygons			5bab836 MC1-386	MC1-386
 version.lib	_VerQueryValueA@16	0x007757ca	6	apart	a Windows import stub	debug+ghidra+symbols		GetDLLInfo (ported)	1	1					
 version.lib	_GetFileVersionInfoA@16	0x007757d0	6	apart	a Windows import stub	debug+ghidra+symbols		GetDLLInfo (ported)	1	1					
 version.lib	_GetFileVersionInfoSizeA@8	0x007757d6	6	apart	a Windows import stub	debug+ghidra+symbols		GetDLLInfo (ported)	1	1					

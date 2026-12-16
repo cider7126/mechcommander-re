@@ -1,6 +1,7 @@
 // The original's L:\mcx\HonorB.cpp.
 #include "HonorB.h"
 #include "crt/atol.h"
+#include "crt/x87cmp.h"
 #include "logistics/loggen.h"
 
 #include <algorithm>
@@ -103,7 +104,7 @@ void cycleColors() {
   (void)firstTime;
   if (events.scenario == nullptr) return;
   const double elapsed = double(int64_t(ticks() - lastCycle));
-  if (!(double(events.scenario->cycleLength) * 1000.0 < elapsed)) return;  // 0x006b3f4e
+  if (!x87Below(double(events.scenario->cycleLength) * 1000.0, elapsed)) return;  // 0x006b3f54: C0 (NaN too)
   lastCycle = ticks();
   if (application->field4c8 == 0) return;
   uint32_t at = currentMagic;

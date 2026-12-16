@@ -1,6 +1,7 @@
 // HonorB.cpp (docs/startup.md, MC1-191): systemInit's reading of system.cfg and prefs.cfg, the CD check, killTheGame,
 // and where a long or short path would run past its buffer (FIX (A), docs/fixes.md). Under the address sanitizer, a
 // read or write past our memory fails the run.
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -10,6 +11,7 @@
 #include <vector>
 
 #include "HonorB.h"
+#include "Vfx/sprites.h"
 #include "Lib/Heap.h"
 #include "Lib/aError.h"
 #include "Lib/ffile.h"
@@ -22,6 +24,7 @@
 #include "Terrain/terrtxm.h"
 #include "check.h"
 #include "gui/asystem.h"
+#include "gui/display.h"
 #include "gui/events.h"
 #include "main.h"
 #include "mission/mission.h"
@@ -402,4 +405,70 @@ TEST(honorb_kill_the_game) {
   killTheGame();
   EXPECT(deleted == 0 && exits == 2);
   multiPlayerHooks = savedHooks;
+}
+
+// cycleColors 0x006b3f54: the cycle runs when cycleLength * 1000 is below the time since the last one, or unordered
+// (C0), so a NaN cycleLength cycles every call. A cycle reads the clock a second time (0x006b3f61).
+TEST(honorb_cycle_colors_nan_length_cycles) {
+  Saved saved;
+  static uint32_t now = 0;
+  static int32_t reads = 0;
+  const auto clock = display.tickCount;
+  display.tickCount = [] {
+    reads++;
+    return now;
+  };
+  Scenario scenario;
+  Scenario* const scenarioBefore = events.scenario;
+  events.scenario = &scenario;
+  const int32_t field = application->field4c8;
+  application->field4c8 = 0;
+  now = 5000;
+  scenario.cycleLength = -1.0f;
+  cycleColors();  // -1000 below any elapsed time: the last cycle at 5000
+  const auto cycled = [](float length, uint32_t at) {
+    reads = 0;
+    now = at;
+    events.scenario->cycleLength = length;
+    cycleColors();
+    return reads == 2;
+  };
+  EXPECT(!cycled(0.5f, 5400));          // 500 not below 400
+  EXPECT(!cycled(0.5f, 5500));          // 500 not below 500
+  EXPECT(cycled(0.5f, 5501));           // 500 below 501: the last cycle at 5501
+  EXPECT(!cycled(0.5f, 5501));          // 500 not below 0
+  EXPECT(cycled(std::nanf(""), 5501));  // unordered
+  EXPECT(cycled(std::nanf(""), 5501));
+  application->field4c8 = field;
+  events.scenario = scenarioBefore;
+  display.tickCount = clock;
+}
+
+// InitAlphaLookup 0x006b534f, 0x006b5363, 0x006b5436, 0x006b5445: the source and destination tests against zero are
+// C3 only, so NaN ones count as zero: a 255 color is refused, and the row blends as 255 / (255 - color).
+TEST(alpha_lookup_nan_factors_count_as_zero) {
+  Saved saved;
+  catchReports();
+  const std::vector<uint8_t> table(AlphaTable, AlphaTable + sizeof AlphaTable),
+      special(SpecialColor, SpecialColor + sizeof SpecialColor);
+  const fs::path dir = fs::temp_directory_path() / "mcg_alpha_nan";
+  fs::create_directories(dir);
+  { std::ofstream(dir / "AlphaPal.ini") << "1 255 0 0 nan nan\n"; }
+  const fs::path back = fs::current_path();
+  fs::current_path(dir);
+  VFX_RGB palette[256];
+  for (int i = 0; i < 256; ++i) palette[i] = {uint8_t(i / 4), uint8_t(63 - i / 4), uint8_t((i * 7) & 63)};
+  InitAlphaLookup(palette);
+  fs::current_path(back);
+  fs::remove_all(dir);
+  bool refused = false;
+  for (const std::string& r : reports) refused |= r.find("Source color cannot be 255") != std::string::npos;
+  EXPECT(refused);
+  EXPECT(SpecialColor[1] == 1);
+  for (int j = 10; j < 0xf6; ++j) {
+    const VFX_RGB& c = palette[j];
+    EXPECT(AlphaTable[0x100 + j] == FindClosest(palette, 0, c.g, c.b));
+  }
+  std::memcpy(AlphaTable, table.data(), table.size());
+  std::memcpy(SpecialColor, special.data(), special.size());
 }
