@@ -9,7 +9,7 @@
 
 namespace upgrades::fullcolor {
 
-bool on = false;
+bool on = true;
 bool& enabled() { return on; }
 
 namespace {
@@ -59,7 +59,7 @@ bool save(const std::string& path, bool value) {
       if (!ours) lines.push_back(line);
     }
   }
-  if (value) lines.push_back("full_color = on");
+  if (!value) lines.push_back("full_color = off");
   std::ofstream out(path, std::ios::trunc);
   for (const std::string& l : lines) out << l << '\n';
   return bool(out);

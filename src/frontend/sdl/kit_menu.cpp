@@ -167,7 +167,7 @@ rekit::sdl::MenuHooks hooks(SDL_Window* window) {
     mcfix::options() = mcfix::Options{};
     upgrades::cursor::hardware() = upgrades::cursor::defaultFor(SDL_GetCurrentVideoDriver());
     upgrades::filter::kind() = upgrades::filter::Kind::none;  // UPGRADE (pixel filter): docs/pixel-filter.md
-    upgrades::fullcolor::on = false;  // UPGRADE (full color): docs/full-color.md
+    upgrades::fullcolor::on = true;  // UPGRADE (full color): docs/full-color.md
     shapeChoice = 0;
     return true;
   };

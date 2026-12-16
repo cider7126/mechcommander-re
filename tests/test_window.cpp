@@ -2512,15 +2512,18 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     fs::remove(write / "scrn0001.tga");
     int status = 0;
     const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
-                                           (write / "s.txt").string() + "'" +
+                                           (write / "s.txt").string() + "' --full-color off" +
                                            (resolution.empty() ? "" : " --resolution " + resolution),
                                        status);
     EXPECT(status == 0);
     EXPECT(out.find("SSERT") == std::string::npos && out.find("ssert") == std::string::npos);
   };
-  const auto cfg = [](const fs::path& write) {
+  const auto cfg = [](const fs::path& write) {  // the resolution lines (full_color = off is the run's own)
     std::ifstream in(write / "mcg.cfg");
-    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    std::string all, line;
+    while (std::getline(in, line))
+      if (line != "full_color = off") all += line + "\n";
+    return all;
   };
   const auto check = [](const fs::path& write, int32_t w, int32_t h) {
     int32_t fw = 0, fh = 0;
@@ -2978,7 +2981,7 @@ TEST(mcg_widescreen_screens_at_each_shape) {
       std::ofstream(write / "s.txt") << (logistics ? logisticsScript : menuScript);
       int status = 0;
       const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
-                                             (write / "s.txt").string() + "' --resolution " + shape.resolution,
+                                             (write / "s.txt").string() + "' --full-color off --resolution " + shape.resolution,
                                          status);
       EXPECT(status == 0);
       EXPECT(out.find("SSERT") == std::string::npos && out.find("ssert") == std::string::npos);
@@ -3084,7 +3087,7 @@ TEST(mcg_widescreen_campaign) {
   { std::ofstream(write / "campaign.txt") << campaignScript(600, 214); }
   int status = 0;
   const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
-                                         (write / "campaign.txt").string() + "' --resolution 1920x1080",
+                                         (write / "campaign.txt").string() + "' --full-color off --resolution 1920x1080",
                                      status);
   EXPECT(status == 0);
   EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
@@ -3775,11 +3778,80 @@ TEST(sdl_full_color_blend_is_exact_and_loses_to_what_is_drawn_after) {
   EXPECT(pixels[100 * 640 + 100] == 30);
   EXPECT(near(img[110 * 640 + 110], 96, 56, 24));
   std::printf("  full color: exact (100, 50, 20) against the table's (96, 56, 24); a sprite, a fade and off checked\n");
+  fc::on = true;
   fc::clearRows();
   std::memset(AlphaTable, 0, sizeof AlphaTable);
   sdlfe::requestOutputSurface(0, 0);
   display = saved;
   SDL_Quit();
+}
+
+// MC1-419: full color is on by default (docs/full-color.md). With no setting a blend shows its exact color, with
+// full_color = off in mcg.cfg the table's; a saved full_color = on still reads on; --full-color off saves the off line
+// and --full-color on takes it away.
+TEST(mcg_full_color_is_on_by_default) {
+  headless();
+  namespace fc = upgrades::fullcolor;
+  const std::string root = std::string(MCG_TEST_TMP) + "/mcg_full_color_default";
+  fs::remove_all(root);
+  const auto start = [&](const std::string& name, const std::string& cfg, const std::string& flag, bool before) {
+    const std::string dir = root + "/" + name;
+    fs::create_directories(dir);
+    if (!cfg.empty()) std::ofstream(dir + "/mcg.cfg") << cfg;
+    fc::on = before;
+    sdlfe::AppOptions o;
+    o.gameDir = install();
+    o.writeDir = dir;
+    o.showGif = kGif;
+    o.frames = 2;
+    o.fullColor = flag;
+    EXPECT(sdlfe::run_app(o) == 0);
+    std::ifstream in(dir + "/mcg.cfg");
+    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  };
+  // a blend through the table's row 5 over index 20, shown: (100, 50, 20) exact, (96, 56, 24) the table's
+  const auto blendShown = [] {
+    const Display saved = display;
+    sdlfe::useSdlDisplay();
+    sdlfe::requestOutputSurface(640, 480);
+    EXPECT(display.open("mcg full color default", 640, 480, false));
+    std::vector<uint8_t> pixels(640 * 480, 20), colors(1024, 0);
+    colors[20 * 4] = 40, colors[20 * 4 + 1] = 100, colors[20 * 4 + 2] = 200;
+    colors[30 * 4] = 24, colors[30 * 4 + 1] = 56, colors[30 * 4 + 2] = 96;
+    fc::clearRows();
+    fc::setRow(5, 0, 0, 0, 0.0f, 0.5f);
+    AlphaTable[(5u << 8) | 20] = 30;
+    WINDOW w{pixels.data(), 639, 479, nullptr, nullptr};
+    const sprites::Canvas canvas(&w);
+    const std::string path = std::string(MCG_TEST_TMP) + "/full_color_default.bmp";
+    display.present(pixels.data(), 640, 480, colors.data());
+    pixels[100 * 640 + 100] = canvas.blend(100 * 640 + 100, 5);
+    sdlfe::requestOutputShot(path);
+    display.present(pixels.data(), 640, 480, colors.data());
+    uint32_t shown = 0;
+    if (SDL_Surface* s = SDL_LoadBMP(path.c_str())) {
+      Uint8 r = 0, g = 0, b = 0;
+      SDL_ReadSurfacePixel(s, 100, 100, &r, &g, &b, nullptr);
+      shown = uint32_t(r) << 16 | uint32_t(g) << 8 | b;
+      SDL_DestroySurface(s);
+    }
+    fc::clearRows();
+    std::memset(AlphaTable, 0, sizeof AlphaTable);
+    sdlfe::requestOutputSurface(0, 0);
+    display = saved;
+    SDL_Quit();
+    return shown;
+  };
+  EXPECT(start("none", "", "", false).find("full_color") == std::string::npos && fc::on);
+  const uint32_t exact = blendShown();
+  EXPECT(start("off", "full_color = off\n", "", true) == "full_color = off\n" && !fc::on);
+  const uint32_t table = blendShown();
+  EXPECT(start("today", "full_color = on\n", "", false) == "full_color = on\n" && fc::on);
+  EXPECT(start("flag", "bugfixes = 1\n", "off", true) == "bugfixes = 1\nfull_color = off\n" && !fc::on);
+  EXPECT(start("flag", "", "on", false) == "bugfixes = 1\n" && fc::on);
+  std::printf("  no setting shows %06x, full_color = off %06x\n", unsigned(exact), unsigned(table));
+  EXPECT(exact == 0x643214 && table == 0x603818);
+  fc::on = true;
 }
 
 // MC1-321: a plain start (no --resolution, no resolution line) is widescreen at the desktop's shape: a 16:9 desktop
@@ -4211,6 +4283,7 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
     o.writeDir = movieFill.write;
     o.resolution = resolution;
     o.desktop = resolution == "off" ? "1920x1080" : resolution;
+    o.fullColor = "off";
     o.eachFrame = movieFillFrame;
     o.frames = 20000;
     EXPECT(sdlfe::run_app(o) == 0);
@@ -4433,8 +4506,8 @@ TEST(mcg_sharp_ground_plays_the_same) {
 TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   const std::vector<uint8_t> prefs = windowedPrefs();
   const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_sharp_over";
-  const auto play = [&](const std::string& sharp, const std::string& extra = "") {
-    const fs::path write = root / (sharp + (extra.empty() ? "" : "-full"));
+  const auto play = [&](const std::string& sharp, bool full = false) {
+    const fs::path write = root / (sharp + (full ? "-full" : ""));
     fs::remove_all(write);
     fs::create_directories(write);
     std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
@@ -4444,7 +4517,7 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
     int status = 0;
     const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
                                            "' --mission mis0101 --resolution 1920x1080 --output-size 1920x1080 "
-                                           "--sharp-ground " + sharp + extra + " --script '" + (write / "s.txt").string() + "'",
+                                           "--sharp-ground " + sharp + " --full-color " + (full ? "on" : "off") + " --script '" + (write / "s.txt").string() + "'",
                                        status);
     EXPECT(status == 0);
     std::istringstream lines(out);
@@ -4456,7 +4529,7 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   };
   const auto [offWorld, offCounts, offShot] = play("off");
   const auto [onWorld, onCounts, onShot] = play("on");
-  const auto [fullWorld, fullCounts, fullShot] = play("on", " --full-color on");  // MC1-416's blends in the replay
+  const auto [fullWorld, fullCounts, fullShot] = play("on", true);  // MC1-416's blends in the replay
   EXPECT(fullWorld == offWorld);
   EXPECT(onCounts.find(" replays 0 ") == std::string::npos && onCounts.find(": hooks 1 1 ") != std::string::npos);
   EXPECT(offWorld.find("world 900") != std::string::npos && onWorld == offWorld);

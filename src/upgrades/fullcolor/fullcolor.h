@@ -5,7 +5,7 @@
 
 namespace upgrades::fullcolor {
 
-// The setting: full_color = on in mcg.cfg. Off is the default and leaves every blend as the original's table lookup.
+// The setting: on by default; full_color = off in mcg.cfg leaves every blend as the original's table lookup.
 extern bool on;
 bool& enabled();
 bool readLine(const std::string& name, const std::string& value);

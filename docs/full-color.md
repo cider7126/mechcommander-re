@@ -1,7 +1,8 @@
 # Full color blends (an upgrade, MC1-416)
 
-Off by default. `--full-color on` (saved) or `full_color = on` in `mcg.cfg` (in the player's folder). RESET SETTINGS in the
-setup menu (`docs/setup-menu.md`) turns it off. With it off, every blend is the original's table lookup and the frame is
+On by default (MC1-419: the one upgrade that is). `--full-color off` (saved) or `full_color = off` in `mcg.cfg` (in the
+player's folder) turns it off; a saved `full_color = on` still reads as on. RESET SETTINGS in the setup menu
+(`docs/setup-menu.md`) turns it back on. With it off, every blend is the original's table lookup and the frame is
 today's byte for byte.
 
 ## What it changes
@@ -41,3 +42,12 @@ and an RGB array made through `colors`; the display then calls `setPalette(color
 lasts one frame; a palette at half brightness shows the exact color at half; off shows the table's color and records
 nothing. The differential tests of the blend routines (`diff_sprites`, `diff_shape_transform`, `diff_ellipses_scroll`,
 `diff_alpha_palette`) run against the original with the setting off.
+
+`mcg_full_color_is_on_by_default` (MC1-419): with no setting a blend shows (100, 50, 20), with `full_color = off` the
+table's (96, 56, 24); a saved `full_color = on` reads on; `--full-color off` saves the off line and `--full-color on`
+removes it. The window tests that compare the shown picture with the game's 8-bit frame and palette run with
+`--full-color off` (`mcg_widescreen_shows_the_game_at_each_resolution`, `mcg_widescreen_screens_at_each_shape`,
+`mcg_widescreen_campaign`, `mcg_widescreen_full_screen_movies_fill_the_screen`, and the two plain runs of
+`mcg_sharp_ground_keeps_the_overlay_and_the_mouse`). The setting changes only the RGB the display makes: the 8-bit
+frame, the screenshots the game writes and the game's state are the same either way, so the other tests are not
+reached by it.
