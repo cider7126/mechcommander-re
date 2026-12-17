@@ -176,6 +176,9 @@ class Switch(tbs.Screen):
             lport = o.r32(scr + 0x4ac)
             o.write(o.r32(o.r32(lport + 0xc)), bytes(s32(o.r32(lport + 4)) * s32(o.r32(lport + 8))))
             p.probe_s13_wipe(k)
+        for k, port in ((4, self.from_port), (5, self.to_port)):  # the slide ports too: a fresh port holds whatever the heap held
+            o.write(o.r32(o.r32(port + 0xc)), bytes(0x1ab * 0x16c))
+            p.probe_s13_wipe(k)
         self.vslot(self.main, VT_ADD_CHILD, self.netwin)
         pane = o.r32(self.fs + 0x4d8)
         for scr in (self.purchase, self.lab):

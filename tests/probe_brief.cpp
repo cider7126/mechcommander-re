@@ -891,7 +891,7 @@ PROBE int32_t probe_s13_pixels(int32_t which, uint8_t* out) {
   return n;
 }
 PROBE void probe_s13_wipe(int32_t which) {
-  aPort* port = static_cast<lObject*>(s13Screen(which))->lport();
+  aPort* port = which == 4 ? static_cast<aPort*>(s13From) : which == 5 ? static_cast<aPort*>(s13To) : static_cast<lObject*>(s13Screen(which))->lport();
   if (port != nullptr && port->bitmap() != nullptr && port->bitmap()->buffer != nullptr)
     std::memset(port->bitmap()->buffer, 0, size_t(port->width() * port->height()));
 }
