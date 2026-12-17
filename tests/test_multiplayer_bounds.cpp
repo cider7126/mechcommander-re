@@ -1,6 +1,7 @@
 // MultiPlayer's guards (MC1-275, docs/fixes.md: MultiPlayer and the callbacks): where the original reads or writes
 // past its object, or through no mission or Logistics. Under the address sanitizer, a read or write past our memory
 // fails the run.
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -238,7 +239,9 @@ TEST(multiplayer_check_in_number_outside) {
     handleAppReadyForBattle(2, body);
     const int32_t wide = number;
     std::memcpy(body + 8, &wide, 4);
+    lastAssert.clear();
     handleAppPlayerCheckInReceipt(2, body);
+    EXPECT(lastAssert.find("CHECKIN MESSAGE CRAPPED") != std::string::npos);  // 0x602120
     EXPECT(std::memcmp(before, static_cast<void*>(&p), sizeof p) == 0);
   }
   EXPECT(asserts == 9 && lights == 0);
@@ -363,6 +366,22 @@ TEST(multiplayer_senders_without_buffer) {
   EXPECT(p.sendEndScenario(0, 1) == 0 && p.sendFileInquiry("x") == 0 && p.updateServer() == 0);
   EXPECT(p.sendPlayerCheckInReceipt(0) == 0 && asserts == 0);
   EXPECT(std::memcmp(before, static_cast<void*>(&p), sizeof p) == 0);
+}
+
+// updateServer (0x608610): a NaN scenario time is past the next update (test ah, 1 after fcomp: C0 set when unordered).
+TEST(multiplayer_update_server_nan_time) {
+  Saved saved;
+  MultiPlayer p;
+  network(p, {0, 1});
+  p.messageBuffer = n9Buffer;
+  const float time = events.scenarioTime, next = nextPlayerUpdate;
+  events.scenarioTime = std::nanf("");
+  nextPlayerUpdate = 0.0f;
+  EXPECT(p.updateServer() == 0 && nextPlayerUpdate == 1.0f);
+  events.scenarioTime = 2.0f;
+  EXPECT(p.updateServer() == 0 && nextPlayerUpdate == 2.0f && p.updateServer() == 0 && nextPlayerUpdate == 2.0f);
+  events.scenarioTime = time;
+  nextPlayerUpdate = next;
 }
 
 // --- N10 (MC1-277): the orders and the units' states

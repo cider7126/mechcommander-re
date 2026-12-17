@@ -71,7 +71,6 @@ void FIDPSession::ClearList(FLinkedList<FIDPSession>& list) {
     list.Del(session);
     if (session) delete session;
   }
-  Assert(list.count == 0, 0, nullptr);
 }
 
 // MCX.EXE 2.99.7.2601 @ 0x0074d930 ??0FIDPNetworkProtocol@@QAE@XZ (FIDPNetworkProtocol::FIDPNetworkProtocol)
@@ -121,5 +120,4 @@ void FIDPNetworkProtocol::ClearList(FLinkedList<FIDPNetworkProtocol>& list) {
     protocol->destroy();
     if (protocol) delete protocol;
   }
-  Assert(list.count == 0, 0, nullptr);
 }

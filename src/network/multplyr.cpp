@@ -1,4 +1,5 @@
 // The original's L:\mcx\network\multplyr.cpp.
+#include "crt/x87cmp.h"
 #include "network/multplyr.h"
 
 #include <cstdio>
@@ -628,7 +629,7 @@ int32_t MultiPlayer::sendFileInquiry(const char* name) {
 int32_t MultiPlayer::updateServer() {
   uint8_t* const message = messageBuffer;
   if (message == nullptr) return 0;  // FIX (A): docs/fixes.md (MultiPlayer::sendPlayerCheckIn)
-  if (nextPlayerUpdate < events.scenarioTime) {
+  if (x87Below(nextPlayerUpdate, events.scenarioTime)) {  // 0x608630
     uint16_t type = 0;
     type &= 0xfc00;
     type |= 0x22;
@@ -693,7 +694,7 @@ void handleAppPlayerSetup(uint32_t, const void* message) {
 void handleAppPlayerCheckInReceipt(uint32_t from, const void* message) {
   MultiPlayer* p = mplayer();
   const int32_t number = int32_t(get32(message, 8));
-  Assert(number >= 0 && number <= 5, 0, nullptr);
+  Assert(number >= 0 && number <= 5, 0, "CHECKIN MESSAGE CRAPPED");
   if (number >= 0 && number <= 5) p->checkedIn[number] = int32_t(from);  // FIX (A): docs/fixes.md (handleAppPlayerCheckIn)
   if (p->allPlayersCheckedIn() != 0) {
     p->sendingToSelf = 1;
@@ -949,10 +950,12 @@ void MultiPlayer::initUpdateFrequencies() {
   prefs.close();
   const int32_t connection = managerOf(this)->connectionType;
   const bool slow = (connection == 2 || connection == 1) && launchedFromLobby == 0;
-  if (moverUpdateFrequency < 0.0f || 5.0f < moverUpdateFrequency) moverUpdateFrequency = slow ? 0.2f : 0.33f;
-  if (worldStateUpdateFrequency < 0.0f || 5.0f < worldStateUpdateFrequency)
+  if (x87Below(moverUpdateFrequency, 0.0) || 5.0 < moverUpdateFrequency)  // 0x605262, 0x605312
+    moverUpdateFrequency = slow ? 0.2f : 0.33f;
+  if (x87Below(worldStateUpdateFrequency, 0.0) || 5.0 < worldStateUpdateFrequency)  // 0x60529b, 0x60534b
     worldStateUpdateFrequency = slow ? 0.33f : 0.75f;
-  if (turretUpdateFrequency < 0.0f || 5.0f < turretUpdateFrequency) turretUpdateFrequency = slow ? 0.5f : 1.0f;
+  if (x87Below(turretUpdateFrequency, 0.0) || 5.0 < turretUpdateFrequency)  // 0x6052d4, 0x605384
+    turretUpdateFrequency = slow ? 0.5f : 1.0f;
   MultiplayBroadcastFrequencies[0] = moverUpdateFrequency;
   MultiplayBroadcastFrequencies[1] = turretUpdateFrequency;
   MultiplayBroadcastFrequencies[2] = worldStateUpdateFrequency;
@@ -1520,7 +1523,7 @@ void MultiPlayerApplicationCallback(FIDPMessage* message, uintptr_t) {
       if (managerOf(p)->ReadyToChooseServer() != 0) p->switchServers();
       break;
     case 0xd:
-      if (p->chatCallback) p->chatCallback(message, nullptr);
+      if (p->chatCallback) p->chatCallback(message, nullptr);  // FIX (A): docs/fixes.md (MultiPlayerApplicationCallback)
       break;
     case 0xf: call(h.handleAppPlayerCheckIn); break;
     case 0x10: call(h.handleAppPlayerSetup); break;
@@ -1946,7 +1949,7 @@ int32_t mpSendWorldStateUpdate(MultiPlayer* player, uint32_t to) { return player
 int32_t MultiPlayer::updateClients() {
   if (held == 0) return 0;
   MultiPlayerHooks& h = multiPlayerHooks;
-  if (nextWorldStateUpdate < events.scenarioTime) {
+  if (x87Below(nextWorldStateUpdate, events.scenarioTime)) {  // 0x60853b
     if (h.sendWorldStateUpdate) h.sendWorldStateUpdate(this, 0);
     sendMoverWeaponFireUpdate(0);
     sendTurretWeaponFireUpdate(0);
@@ -1954,11 +1957,11 @@ int32_t MultiPlayer::updateClients() {
     sendMoverCriticalHitUpdate(0);
     nextWorldStateUpdate = nextWorldStateUpdate + worldStateUpdateFrequency;
   }
-  if (nextMoverUpdate < events.scenarioTime) {
+  if (x87Below(nextMoverUpdate, events.scenarioTime)) {  // 0x60859e
     sendMoverUpdate(0);
     nextMoverUpdate = nextMoverUpdate + moverUpdateFrequency;
   }
-  if (nextTurretUpdate < events.scenarioTime) {
+  if (x87Below(nextTurretUpdate, events.scenarioTime)) {  // 0x6085d9
     sendTurretUpdate(0);
     nextTurretUpdate = nextTurretUpdate + turretUpdateFrequency;
   }
