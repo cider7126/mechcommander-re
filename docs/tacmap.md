@@ -74,6 +74,14 @@ skips the line instead (FIX (A), MC1-327), as the mover list's reader at `0x0074
 `VideoWindow` shows the pilot (`star`, +0x4ac, was `movie` in part 1): its callsign, a line from the pilot's mech on
 the map, the pilot's icon blinking on the interface every half second of scenario time.
 
+Nothing writes the pilot's point and the window's middle (+0x4b0..+0x4bc) before the first `draw` (MC1-427):
+`TacticalMap::init` builds the window with `aObject`'s constructor alone (`0x741a79`) and `VideoWindow::init`
+(`0x740140`) writes only the star. When the first pilot shown is off the map's area, `draw` takes the middle as the
+pilot's point before writing it (`0x74030f`), so in the original `display` draws its line that frame to what the heap
+block held: on a fresh heap the `0xff` fill, a NaN that `_ftol` makes `0x80000000`. The port's window is zeroed memory
+of its own, so `init` copies the 16 bytes from its block. A reused block held the earlier object's bytes in the
+original, which the port's blocks don't keep (docs/uninitialized-reads.md).
+
 Still stood in for, by hooks on the unported `InterfaceObject`: `TacticalMapHooks::setPilotIcon`
 pilot-icon slot), `isSelected` (`0x6d0790`), `anySelected` (`0x6d2f70`), `jumperSelected`
 (`0x6d2c00`). Unset: nothing is written, nothing is selected.

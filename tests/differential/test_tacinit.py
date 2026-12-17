@@ -196,6 +196,9 @@ class Init(Boxes):
         got = p.probe_ti_make(0, 0)
         if got != want:
             self.fail(f'init({name}): port {got}, original {want}')
+        video = o.r32(a + 0x744)
+        if video:  # +0x4b0..+0x4bc: the block's words (0x740140 never writes them); the port's block holds the fill
+            o.write(video + 0x4b0, b'\xff' * 16)
         self.walk()
         what = f'case {self.cases} (side {side}, blocks {blocks}, meters {meters}, alignment {alignment}, ' \
                f'network {network}, only45 {only45})'

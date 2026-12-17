@@ -28,7 +28,9 @@
 #include "Lib/File.h"
 #include "Lib/Heap.h"
 #include "Object/objblck.h"
+#include "Object/elemntl.h"
 #include "Object/turret.h"
+#include "Object/warrior.h"
 #include "Lib/ffile.h"
 #include "Lib/writefolder.h"
 #include "LinkUp/sessionmanager.h"
@@ -72,6 +74,8 @@
 #include "Object/team.h"
 #include "crt/rand.h"
 #include "Sound/soundsys.h"
+#include "Terrain/terrain.h"
+#include "Terrain/terrmap.h"
 #include "Vfx/canvas.h"
 #include "upgrades/fullcolor/fullcolor.h"
 
@@ -4738,4 +4742,64 @@ TEST(mcg_widescreen_campaign_fade_keeps_the_sides) {
   std::printf("  %zu frames: %d of the menu (%d fading), %d the wide briefing, %d whole, %d shown as another\n", fadeFrames.size(),
               menu, fading, panel, whole, wrong);
   EXPECT(menu > 0 && fading > 0 && panel > 0 && whole > 0 && wrong == 0);
+}
+
+// Elemental +0xe4 (0x0065b4b0, calcCV 0x0065c9c0): the heap's fill; combat values 0 (docs/elementals.md).
+TEST(mcg_mission_elementals_combat_value) {
+  headless();
+  const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_mission_elementals";
+  fs::remove_all(write);
+  fs::create_directories(write);
+  int32_t seen = 0, filled = 0, jumpers = 0, nanValued = 0;
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = write.string();
+  o.mission = "mis0202";
+  o.frames = 5;
+  o.eachFrame = [&](int frame) {
+    if (frame != 4) return;
+    int32_t count = 0;
+    MechWarrior** warriors = scenarioWarriors(&count);
+    for (int32_t i = 0; warriors != nullptr && i < count; i++) {
+      Mover* v = warriors[i] != nullptr ? warriors[i]->getVehicle() : nullptr;
+      if (v == nullptr || v->objectClass != 4) continue;
+      auto* e = static_cast<Elemental*>(v);
+      uint32_t tail;
+      std::memcpy(&tail, e->name + 0x1c, 4);
+      seen++;
+      filled += tail == 0xffffffffu;
+      if (e->typeCanJump == 0) continue;
+      jumpers++;
+      nanValued += e->maxCV == 0 && e->curCV == 0;
+    }
+  };
+  EXPECT(sdlfe::run_app(o) == 0);
+  std::printf("  %d elementals, %d with +0xe4 the heap's fill; %d jumpers, %d with combat values 0\n", seen,
+              filled, jumpers, nanValued);
+  EXPECT(seen > 0 && filled == seen && jumpers > 0 && nanValued == jumpers);
+}
+
+// VideoWindow +0x4b0..+0x4bc (0x740140, 0x741a79): the heap's fill until the first draw with a star.
+TEST(mcg_mission_video_window_fill) {
+  headless();
+  const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_mission_video_window";
+  fs::remove_all(write);
+  fs::create_directories(write);
+  int32_t checked = -1;
+  uint32_t words[4] = {};
+  sdlfe::AppOptions o;
+  o.gameDir = install();
+  o.writeDir = write.string();
+  o.mission = "mis0101";
+  o.frames = 2;
+  o.eachFrame = [&](int) {
+    TacticalMap* map = Terrain::terrainTacticalMap;
+    if (checked >= 0 || map == nullptr || map->videoWindow == nullptr || map->videoWindow->star != nullptr) return;
+    std::memcpy(words, &map->videoWindow->pilotX, 16);
+    checked = 0;
+    for (uint32_t w : words) checked += w == 0xffffffffu;
+  };
+  EXPECT(sdlfe::run_app(o) == 0);
+  std::printf("  %d of 4 words the heap's fill (%08x %08x %08x %08x)\n", checked, words[0], words[1], words[2], words[3]);
+  EXPECT(checked == 4);
 }

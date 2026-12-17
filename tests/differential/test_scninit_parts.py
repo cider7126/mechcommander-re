@@ -97,6 +97,8 @@ class Parts(se.Script):
                 block = uc.reg_read(UC_X86_REG_EAX)
                 if block:
                     uc.mem_write(block, bytes(n))
+                    if n == el.SIZE:  # +0xe4: the port's block's fill (0x0065b4b0 never writes it)
+                        uc.mem_write(block + 0xe4, b'\xff' * 4)
             self.o.uc.hook_add(UC_HOOK_CODE, fresh, begin=at, end=at)
         n = 160
         offs, sizes, kinds = (I32 * n)(), (I32 * n)(), (I32 * n)()

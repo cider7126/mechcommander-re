@@ -89,7 +89,7 @@ Then:
 
 - the weapons' CVs (all of them with maximum, else the working ones), times `(speed - 18) / 18 + 1`;
 - its health (whole with maximum, else now);
-- **the float in bytes 0x1c to 0x1f of the mover's name field** (+0xe4). The icon name is read into the first 19 bytes of that field, so this is whatever the field's tail holds. A kept quirk.
+- **the float in bytes 0x1c to 0x1f of the mover's name field** (+0xe4). The icon name is read into the first 19 bytes of that field, so this is whatever the field's tail holds. A kept quirk. Nothing in an elemental's creation writes +0xe4 (mechs and vehicles write their tonnage class there), so it holds what the object's block in `objectCache` held: in a mission's fresh heap the `0xff` fill that `UserHeap::init` (`0x00647d40`) writes, a NaN. The sum is then NaN and `_ftol` answers 0 (the low word of the 64-bit indefinite), so a jumping elemental's combat values are 0 from the start, and stay 0 when `handleWeaponHit` works out the current one again. `createInstance` copies those four bytes from the block (MC1-427; until then the port read 0.0 and gave an elemental its health and its weapons' worth). A block reused from an object freed earlier in the mission held that object's bytes in the original; the port's blocks hold only the fill and the heap's headers, so a reused one can differ.
 - ten times the target-movement modifier for its speed. `TargetMoveModifierTable` (`0x00790d58`) is five rows: up to 6, 12, 18, 27 and 999 m/s give 0 to 4. A speed past 999 reads the word after the table, which is `MechClassWeights[1]`'s bits read as an integer; the port reads that global by name (FIX (A)).
 - the other items' CVs.
 

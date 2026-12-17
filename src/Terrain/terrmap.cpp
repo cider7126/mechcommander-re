@@ -597,6 +597,7 @@ void setPilotIcon(int32_t partId) {  // theInterface +0x30, its aBaseBar +0xc (0
 
 // MCX.EXE 2.99.7.2601 @ 0x00740140 ?init@VideoWindow@@UAEJJJJJPAD@Z (VideoWindow::init)
 int32_t VideoWindow::init(int32_t x, int32_t y, int32_t w, int32_t h, const char* name) {
+  std::memcpy(&pilotX, guiHeap->at(heapObjectAddress(guiHeap, this)) + 0x4b0, 16);  // +0x4b0..+0x4bc not written: docs/tacmap.md
   star = nullptr;
   return aObject::init(x, y, w, h, name);
 }

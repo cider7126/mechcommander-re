@@ -2047,3 +2047,11 @@ A turret checks one of its own settings before every shot, and no part of the ga
 all is that the game fills its object memory with 255s when a mission starts, so the unset value reads "yes". A
 turret placed in memory another object had used earlier in the mission would read whatever that object left there.
 The rebuild reads the same memory, so its turrets fire as they did in 1999 (docs/turrets.md).
+
+## Elementals are worth nothing to the AI
+
+Every unit has a combat value, and the pilots' scripts sort the enemies they can see by it when picking a target
+(56 of their contact lists are sorted that way). An Elemental's sum includes four bytes of memory that nothing ever
+sets. At a mission's start that memory holds the 255s the game fills it with, which as a number is "not a number",
+and the whole sum comes out 0. So in 1999 every jumping Elemental counted as worth nothing in those lists, however
+healthy and well armed. The rebuild reads the same memory, so its Elementals rate the same (docs/elementals.md).

@@ -59,6 +59,7 @@ const uint32_t weaponFXTable[32] = {455, 461, 462, 188, 467, 468, 0xffffffff, 45
 GameObject* ElementalType::createInstance() {
   auto* object = new (0x8d8) Elemental;
   if (object == nullptr) return nullptr;
+  std::memcpy(object->name + 0x1c, objectCache->at(BaseObject::blockOf(object)) + 0xe4, 4);  // +0xe4 not written: docs/elementals.md
   object->BaseObject::init();
   object->GameObject::init();
   object->BigGameObject::init();

@@ -136,6 +136,7 @@ class Elementals(tb.Buildings, Pilots):
         self.elog = []
         self.elementals, self.pilot_of, self.orders = [], {}, []
         self.profiles = 0
+        self.zero_allocs = False  # main's: every malloc zeroed on both sides
 
         def elog(entry, value=0):
             self.elog.append(entry)
@@ -146,6 +147,8 @@ class Elementals(tb.Buildings, Pilots):
             block = uc.reg_read(UC_X86_REG_EAX)
             if block:
                 uc.mem_write(block, bytes(SIZE))
+                if not self.zero_allocs:  # +0xe4: the port's block's fill (0x0065b4b0 never writes it)
+                    uc.mem_write(block + 0xe4, b'\xff' * 4)
         o.uc.hook_add(UC_HOOK_CODE, fresh, begin=CREATE_RETURN, end=CREATE_RETURN)
         o.stub_function(REMOVE_MECH, lambda o: elog((43, o.arg(0))), 4)
         # The collision's sample (counted: the port's world has no sound system; FIX (A), docs/fixes.md).
@@ -682,8 +685,9 @@ class Elementals(tb.Buildings, Pilots):
         if r() < 0.15:
             others = [a for a in self.kind if a != addr]
             ch.append((0x8d4, struct.pack('<I', rng.choice([0, 0] + others[:20]))))
-        if r() < 0.2:
-            ch.append((0xe4, struct.pack('<f', rng.choice((0.0, 1.5, f32(rng.uniform(-100, 100)))))))
+        if r() < 0.2:  # None: UserHeap::init's fill (0x00647d40)
+            v = rng.choice((0.0, None, f32(rng.uniform(-100, 100))))
+            ch.append((0xe4, b'\xff\xff\xff\xff' if v is None else struct.pack('<f', v)))
         if r() < 0.1:
             ch.append((0x30, struct.pack('<i', rng.choice((0, 0, 1, 2)))))
         if ch:
@@ -979,6 +983,7 @@ def main():
     for ret in (0x648225,):
         o.uc.hook_add(UC_HOOK_CODE, zero_block, begin=ret, end=ret)
     p.probe_el_zero_allocs(1)
+    t.zero_allocs = True
     try:
         terrobj_world(t, rng, PACKET_KIND)
         t.make_sides()

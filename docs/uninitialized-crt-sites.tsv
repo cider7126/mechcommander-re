@@ -1,0 +1,306 @@
+site	kind	function	group
+0x6012a5	_malloc	WorldStateChunk::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x604e65	_malloc	MultiPlayer::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x644d17	_malloc	FastFile::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x6453c3	_malloc	File::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x64dfbc	_malloc	ArtilleryChunk::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x661e9c	_malloc	WeaponFireChunk::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x663d6c	_malloc	WeaponHitChunk::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x68547c	_malloc	StatusChunk::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x6bc07c	_malloc	MoveChunk::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x6bc9cc	_malloc	MovePath::operator_new	a class's own operator new: its class's rows in uninitialized-reads.tsv
+0x603ffc	_malloc	getCheckSum	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x644d9c	operator_new	FastFile::open	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x644e45	_malloc	FastFile::open	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x644e5e	_malloc	FastFile::open	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x645199	_malloc	FastFile::readFast	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x6451d1	_malloc	FastFile::readFast	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x6454bc	operator_new	File::open	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x64572b	_malloc	File::open	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x64586f	_malloc	File::open	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x64cfd2	_malloc	PacketFile::checkSumFile	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x64d2c6	_malloc	PacketFile::readPacket	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x64d30c	_malloc	PacketFile::readPacket	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x68d30b	_malloc	ObjectBlockManager::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x68d3a4	operator_new	ObjectBlockManager::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x711a51	_malloc	MissionLogisticsBridge::missionResultsStartingFitWriter	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x711af1	_malloc	MissionLogisticsBridge::missionResultsStartingFitWriter	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x713a32	_malloc	MissionLogisticsBridge::logisticsStartingFitWriter	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x713ad2	_malloc	MissionLogisticsBridge::logisticsStartingFitWriter	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x713b9f	_malloc	MissionLogisticsBridge::logisticsStartingFitWriter	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x715afa	_malloc	MissionLogisticsBridge::logisticsSaveGame	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x715b9a	_malloc	MissionLogisticsBridge::logisticsSaveGame	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x715c6a	_malloc	MissionLogisticsBridge::logisticsSaveGame	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x728e63	operator_new	SMUTI::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x72ffe0	_malloc	Scenario::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x7300b8	_malloc	Scenario::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73016a	operator_new	Scenario::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73250e	operator_new	Scenario::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73b38e	operator_new	Terrain::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73b646	operator_new	Terrain::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73b791	operator_new	Terrain::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73b7b2	operator_new	Terrain::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73b7f0	operator_new	Terrain::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x73b811	operator_new	Terrain::init	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x74064f	_malloc	TacticalMap::setRevealedBitmap	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x74067a	_malloc	TacticalMap::setRevealedBitmap	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x75873f	_malloc	SoundResource::LoadFile	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x75d36b	_malloc	GetDLLInfo	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x7663d5	_malloc	__tzset	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x767d01	_malloc	_realloc	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x769dcb	_malloc	__setenvp	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x769e00	_malloc	__setenvp	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x76a133	_malloc	___crtGetEnvironmentStringsA	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x76a19a	_malloc	___crtGetEnvironmentStringsA	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x76c952	_malloc	___crtsetenv	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x76c96d	_malloc	___crtsetenv	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x76ca21	_malloc	___crtsetenv	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x76cba6	_malloc	__strdup	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x7784a3	_malloc	__getdcwd	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x778602	_malloc	_strlwr	a buffer filled whole before use: a file read, LZ decompression, strcpy, memcpy, sprintf or memset
+0x60c647	_malloc	aPort::init	GIF decoded into it
+0x60c82d	_malloc	aPort::init	GIF decoded into it
+0x60cc64	_malloc	aScrollPort::init	VFX window struct, each field stored
+0x60cd5d	_malloc	aScrollPort::resize	VFX window struct, each field stored
+0x60d91d	operator_new	aScrollArea::init	VFX window struct, each field stored
+0x60e614	operator_new	aObject::init	VFX window struct, each field stored
+0x610acb	operator_new	ParseCommandLine	the pak name copied in
+0x616201	operator_new	aHolderObject::init	VFX window struct, each field stored
+0x644994	operator_new	FullPathFileName::init	the path built into it
+0x6470c4	operator_new	HeapManager::createHeap	GetSystemInfo fills it
+0x647d62	_malloc	UserHeap::init	the heap body, filled with 0xff here
+0x655d52	operator_new	Bullet::setTargetPosition	the three words stored
+0x6745d2	operator_new	Laser::setTargetPosition	the three words stored
+0x692c92	operator_new	ProjectileLaser::setTargetPosition	the three words stored
+0x694a12	operator_new	Smoke::setOwnerPosition	the three words stored
+0x694a52	operator_new	Smoke::setOwnerVelocity	the three words stored
+0x6c8473	operator_new	mechIconHandleEvent	the unit list filled by its loop before the read
+0x6cd3b2	operator_new	InterfaceObject::handleEvent	the unit list filled by its loop before the read
+0x6d3ac3	operator_new	SortMoverList	filled by its loop before the sort
+0x6df845	operator_new	PurchaseDlg::init	the strings copied in word by word
+0x6f868b	operator_new	Logistics::prepareScenario	memclear, then filled
+0x758a96	_malloc	SoundResource::Open	the wave format stored field by field
+0x75ca65	_malloc	GetFullErrorMessage	the message printed into it
+0x7659c7	_malloc	__stbuf	the C library's own (replaced by the host's C library)
+0x766d4c	_malloc	__getstream	the C library's own (replaced by the host's C library)
+0x76797a	_malloc	_setvbuf	the C library's own (replaced by the host's C library)
+0x76934e	_malloc	__alloc_osfhnd	the C library's own (replaced by the host's C library)
+0x769ea0	_malloc	__setargv	the C library's own (replaced by the host's C library)
+0x76abab	_malloc	__getbuf	the C library's own (replaced by the host's C library)
+0x76c356	_malloc	___wtomb_environ	the C library's own (replaced by the host's C library)
+0x76cae7	_malloc	FUN_0076cabb	the C library's own (replaced by the host's C library)
+0x7774f7	operator_new	filebuf::open	the C library's own (replaced by the host's C library)
+0x777819	operator_new	streambuf::doallocate	the C library's own (replaced by the host's C library)
+0x60fdd8	operator_new	aObject::setAnimation (aAnimation::aAnimation)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x60fe49	operator_new	aObject::setIcon (aAnimation::aAnimation)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x610e50	operator_new	RealWinMain (aObject::aObject)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x612f4b	operator_new	aSystem::start (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x612fa6	operator_new	aSystem::start (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6130ce	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613107	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x61313e	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613177	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6131b0	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6131e7	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613220	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613259	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613290	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6132c9	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613302	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613339	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613372	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6133ab	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6133e2	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x61341b	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613454	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x61348b	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6134da	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613513	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x61354c	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613583	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6135bc	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6135f5	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x61362c	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x613665	operator_new	aSystem::start (aFont::aFont)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6136a8	operator_new	aSystem::start (Palette::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x616eb6	operator_new	aScrollTextObject::init (aObject::aObject)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x624120	operator_new	ABLi_init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x62416c	operator_new	ABLi_init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6241b8	operator_new	ABLi_init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x642802	operator_new	SpriteManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x64283e	operator_new	SpriteManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x644341	operator_new	BitFlag::init (HeapManager::HeapManager)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6445ff	operator_new	ByteFlag::init (HeapManager::HeapManager)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x657314	operator_new	CollisionSystem::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x658d12	operator_new	SensorSystem::init (SortList::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68d242	operator_new	ObjectBlockManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68df25	operator_new	startObjects (ObjectTypeManager::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68df6c	operator_new	startObjects (ObjectQueue::findList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68df93	operator_new	startObjects (ObjectQueueNode::ObjectQueueNode)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68e009	operator_new	startObjects (ObjectQueueNode::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68e063	operator_new	startObjects (ObjectQueueNode::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68e0c7	operator_new	startObjects (ObjectQueueNode::ObjectQueueNode)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68e10d	operator_new	startObjects (ObjectQueueNode::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68f775	operator_new	ObjectTypeManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x68f7d8	operator_new	ObjectTypeManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x692cf9	operator_new	Radio::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x694ae9	operator_new	SmokeManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x694b59	operator_new	SmokeManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6ac2dd	operator_new	AppearanceTypeList::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6acc36	operator_new	LineAppearanceType::loadIniFile (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6b03d3	operator_new	CameraList::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6b166a	operator_new	ElementBuffer::init (HeapManager::HeapManager)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6b19cf	operator_new	ElementPool::init (HeapManager::HeapManager)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6b403c	operator_new	CraterManager::init (HeapManager::HeapManager)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6b4181	operator_new	CraterManager::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6d01c6	operator_new	InterfaceObject::StartScenario (Parser::Parser)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6dd51e	operator_new	BriefingScreen::setUpDeploy (aPort::aPort)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6df893	operator_new	PurchaseDlg::init (aPort::aPort)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6edde3	operator_new	Logistics::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6edf86	operator_new	Logistics::init (LogWarriorList::LogWarriorList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6edfb9	operator_new	Logistics::init (LogWarriorList::LogWarriorList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6eee24	operator_new	Logistics::init (FitIniFile::FitIniFile)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f09ff	operator_new	Logistics::initializeMultiplayer (LogWarriorList::LogWarriorList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f20c8	operator_new	Logistics::setUpMPPurchasing (PurMechList::PurMechList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f210c	operator_new	Logistics::setUpMPPurchasing (PurVehicleList::PurVehicleList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f2150	operator_new	Logistics::setUpMPPurchasing (InventoryList::InventoryList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f28e8	operator_new	Logistics::setUpPurchasing (PurMechList::PurMechList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f292c	operator_new	Logistics::setUpPurchasing (PurVehicleList::PurVehicleList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x6f2970	operator_new	Logistics::setUpPurchasing (InventoryList::InventoryList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x70d6b7	operator_new	SessionScreen::init (aObject::aObject)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7209ea	operator_new	PurMechList::addMech (aObject::aObject)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x723003	operator_new	PurVehicleList::addVehicle (PurVehicleData::loadDescription)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x726acf	operator_new	PurPilotList::addPilot (aObject::aObject)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x729dde	operator_new	Mission::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x72a260	operator_new	Mission::init (FitIniFile::FitIniFile)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x72a4e6	operator_new	Mission::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x72a88e	operator_new	Mission::initAgain (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x72b9de	operator_new	Mission::StartScenario (aCallback::aCallback)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7301f7	operator_new	Scenario::init (IDString::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7310bb	operator_new	Scenario::init (Team::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7311cb	operator_new	Scenario::init (Team::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7312c6	operator_new	Scenario::init (Team::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7327ef	operator_new	Scenario::init (Terrain::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x733a6d	operator_new	Scenario::init (MechWarrior::init)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x738756	operator_new	SoundSystem::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x73b520	operator_new	Terrain::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x73b8af	operator_new	Terrain::init (HeapManager::HeapManager)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x73bb76	operator_new	Terrain::init (TacticalMap::TacticalMap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x747847	operator_new	TerrainTiles::init (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74d826	operator_new	InitLinkUpHeap (UserHeap::UserHeap)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74e23f	operator_new	SessionManager::SessionManager (FIDPMsgList::FIDPMsgList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74e26f	operator_new	SessionManager::SessionManager (FIDPMsgList::FIDPMsgList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74e29f	operator_new	SessionManager::SessionManager (FIDPMsgList::FIDPMsgList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74e2cf	operator_new	SessionManager::SessionManager (FIDPMsgList::FIDPMsgList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74e2ff	operator_new	SessionManager::SessionManager (FIDPMsgList::FIDPMsgList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74e32f	operator_new	SessionManager::SessionManager (FIDPMsgList::FIDPMsgList)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74ecab	operator_new	SessionManager::AddConnection (FIDPNetworkProtocol::FIDPNetworkProtocol)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74ee48	operator_new	SessionManager::AddSession (FIDPSession::FIDPSession)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x74f6eb	operator_new	SessionManager::HostSession (FIDPSession::FIDPSession)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x750f82	operator_new	SessionManager::SetupLobbyConnection (FIDPSession::FIDPSession)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7543fb	operator_new	SessionManager::BroadcastFile (FileTransferInfo::FileTransferInfo)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x754b91	operator_new	SessionManager::AddPlayerOrGroup (FIDPGroup::FIDPGroup)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x755ae1	operator_new	SessionManager::HandleApplicationMessage (FileTransferInfo::FileTransferInfo)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7582f6	operator_new	SoundRendererInstall (SoundChannel::SoundChannel)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7583c5	operator_new	gos_CreateSoundResource (SoundResource::SoundResource)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x7597cb	_malloc	systemInit (FitIniFile::FitIniFile)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x75a6c3	operator_new	userInit (SoundSystem::SoundSystem)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x75c27b	operator_new	ErrorDialogProc (_strncat)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x75ef80	operator_new	FUN_0075e902 (operator_delete)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x775eab	operator_new	ofstream::ofstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x775f5c	operator_new	ofstream::ofstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x776013	operator_new	ofstream::ofstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x77609c	operator_new	ofstream::ofstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x776e39	operator_new	ifstream::ifstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x776eea	operator_new	ifstream::ifstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x776fa1	operator_new	ifstream::ifstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x77702a	operator_new	ifstream::ifstream (filebuf::filebuf)	a class: its constructor and init chain write every field its methods read, but for the CRT class rows of uninitialized-reads.tsv, each settled
+0x610c07	operator_new	RealWinMain	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x610cb6	operator_new	RealWinMain	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6344b7	operator_new	execHbSetSalvage	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x64464f	operator_new	ByteFlag::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x64465b	operator_new	ByteFlag::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x64930f	_malloc	FitIniFile::afterOpen	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x657401	operator_new	CollisionSystem::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x685b4b	operator_new	Mover::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x68d74e	operator_new	ObjectBlockManager::setupObjectQueue	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x68d775	operator_new	ObjectBlockManager::setupObjectQueue	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x68e155	operator_new	startObjects	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x68f8d8	operator_new	ObjectTypeManager::add	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x697567	operator_new	Team::getContacts	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6a1afa	operator_new	MechWarrior::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6a1e0c	operator_new	MechWarrior::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6b0958	operator_new	CameraList::add	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6b2f15	operator_new	Palette::loadColorRanges	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6c2c31	operator_new	MoveMap::calcPath	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6c3fd6	operator_new	MoveMap::calcEscapePath	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6edced	_malloc	Logistics::init	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6f07a6	operator_new	Logistics::initializeMultiplayer	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6f086a	operator_new	Logistics::initializeMultiplayer	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x6f092e	operator_new	Logistics::initializeMultiplayer	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x72bdb9	operator_new	Mission::EndScenario	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x72bebc	operator_new	Mission::EndScenario	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x72bfa6	operator_new	Mission::EndScenario	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x72ebb0	operator_new	MissionResultsScreen::activate	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x72ef81	operator_new	MissionResultsScreen::activate	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x746d44	operator_new	TacticalMap::drawWeapons	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74afa3	operator_new	FIDPPlayer::AddToVerifyList	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74b74f	operator_new	FIDPPlayer::JoinGroup	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74c39d	operator_new	FIDPGroup::AddPlayer	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74ce21	operator_new	FIDPMsgList::Add	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74e067	operator_new	SessionManager::SessionManager	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74e19d	operator_new	SessionManager::SessionManager	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74ed1f	operator_new	SessionManager::AddConnection	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74ee8d	operator_new	SessionManager::AddSession	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74efc2	operator_new	SessionManager::NewPlayerEnumeration	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74f17f	operator_new	SessionManager::NewGroupEnumeration	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74f725	operator_new	SessionManager::HostSession	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x74fd7b	operator_new	SessionManager::CreateGroup	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x751021	operator_new	SessionManager::SetupLobbyConnection	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x7511a8	operator_new	SessionManager::SetupLobbyConnection	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x75352c	operator_new	SessionManager::SendMessageToGroupGuaranteed	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x753a85	operator_new	SessionManager::GetPlayerListForGroup	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x7549a0	operator_new	SessionManager::AddPlayerOrGroup	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x754a4b	operator_new	SessionManager::AddPlayerOrGroup	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x754e4f	operator_new	SessionManager::AddPlayerOrGroup	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x755b5c	operator_new	SessionManager::HandleApplicationMessage	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x7584dc	_malloc	SoundResource::SoundResource	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x758539	_malloc	SoundResource::SoundResource	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x758570	operator_new	SoundResource::SoundResource	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x75a7e2	operator_new	userInit	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x75e135	operator_new	FUN_0075e130	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x75e937	operator_new	FUN_0075e902	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x7619df	_malloc	___onexitinit	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x769568	_malloc	__ioinit	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x7695f8	_malloc	__ioinit	a constructor inlined: the fields stored right after the allocation, credited with the class (inline constructors); the network code's list links are network game only
+0x61d4f8	_malloc	aStartupWindow::setup	in a function nothing can call
+0x61d57b	_malloc	aStartupWindow::setup	in a function nothing can call
+0x61d5fa	_malloc	aStartupWindow::setup	in a function nothing can call
+0x64d813	_malloc	PacketFile::insertPacket	in a function nothing can call
+0x64d877	_malloc	PacketFile::insertPacket	in a function nothing can call
+0x64d8ba	_malloc	PacketFile::insertPacket	in a function nothing can call
+0x6bff25	operator_new	GlobalMap::calcPath	in a function nothing can call
+0x6d2b68	operator_new	InterfaceObject::AddSalvageIcon	in a function nothing can call
+0x6d3a08	operator_new	Parser::AddObjectLoc	in a function nothing can call
+0x6e85f6	operator_new	InventoryList::sortRange	in a function nothing can call
+0x6e85ff	operator_new	InventoryList::sortRange	in a function nothing can call
+0x6e8608	operator_new	InventoryList::sortRange	in a function nothing can call
+0x6e8611	operator_new	InventoryList::sortRange	in a function nothing can call
+0x6e86de	operator_new	InventoryList::sortRange	in a function nothing can call
+0x6e8a89	operator_new	InventoryList::sortName	in a function nothing can call
+0x6e8a92	operator_new	InventoryList::sortName	in a function nothing can call
+0x6e8a9b	operator_new	InventoryList::sortName	in a function nothing can call
+0x6e8aa4	operator_new	InventoryList::sortName	in a function nothing can call
+0x6e8b70	operator_new	InventoryList::sortName	in a function nothing can call
+0x6eab72	_malloc	LogWarriorList::saveWarriorBinary	in a function nothing can call
+0x6eabf6	_malloc	LogWarriorList::saveWarriorBinary	in a function nothing can call
+0x6edb27	_malloc	LogMechList::saveMechBinary	in a function nothing can call
+0x6edb9e	_malloc	LogMechList::saveMechBinary	in a function nothing can call
+0x6fc707	_malloc	LogVehicleList::saveVehicleBinary	in a function nothing can call
+0x6fc77e	_malloc	LogVehicleList::saveVehicleBinary	in a function nothing can call
+0x754498	operator_new	SessionManager::BroadcastFile	in a function nothing can call
+0x756ba8	operator_new	OutputSessionManagerStats	in a function nothing can call
+0x75e50a	_malloc	GetLineFromFile	in a function nothing can call
+0x75e64a	_malloc	GrabScreenImage	in a function nothing can call
+0x7773b5	operator_new	filebuf::attach	in a function nothing can call
+0x778753	_malloc	_strupr	in a function nothing can call
