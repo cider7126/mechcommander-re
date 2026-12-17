@@ -123,16 +123,17 @@ class Mechs(ti.Inventory):
         masters = []
         for i in range(N):
             masters += [i + 100, r.choice(FORMS + [7, 8, 9, 10, 2, 7, 8, 9]), r.choice([2, 7, 8, 9, 0, 3]), 0]
-        vary = getattr(self, 'vary_file_type', False)  # (the mechs test's own extra cases: the purchase tests share this world and keep to its old stream)
-        if r.random() < (0.8 if vary else 0.5):
-            for i in (4, 0x21):  # placeItem's two special form 3 items
-                masters[i * 4 + 1] = 3
-        if r.random() < 0.4 and vary:
-            for i in (1, 2, 3, 5, 6):  # form 3 items under 10 other than 4: the slots form 0xb's count reads
-                masters[i * 4 + 1] = 3
-        if r.random() < 0.5:
-            for i in (10, 11, 12, 13):  # form 0xb places into the slots that hold items 10 to 13
-                masters[i * 4 + 1] = 0xb
+        vary = getattr(self, 'vary_file_type', False)  # (the mechs test's own extra cases: the other tests share this world and keep to its old stream)
+        if vary:
+            if r.random() < 0.8:
+                for i in (4, 0x21):  # placeItem's two special form 3 items
+                    masters[i * 4 + 1] = 3
+            if r.random() < 0.4:
+                for i in (1, 2, 3, 5, 6):  # form 3 items under 10 other than 4: the slots form 0xb's count reads
+                    masters[i * 4 + 1] = 3
+            if r.random() < 0.5:
+                for i in (10, 11, 12, 13):  # form 0xb places into the slots that hold items 10 to 13
+                    masters[i * 4 + 1] = 0xb
         self.masters = masters
         self.forms = masters[1::4]
         ranges = [r.choice([1.0, 2.5, 3.0, 10.0, 120.0, 0.5]) for _ in range(N)]
@@ -171,7 +172,7 @@ class Mechs(ti.Inventory):
         lines = ['FITini']
         for i in range(N):
             if r.random() < 0.6:
-                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(1020, 1100) if r.random() < 0.25 else r.randrange(0, 40)))]
+                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(1020, 1100) if vary and r.random() < 0.25 else r.randrange(0, 40)))]
         (self.dir / 'desc.fit').write_bytes(('\r\n'.join(lines + ['FITend']) + '\r\n').encode())
         o.write(OBJECT_PATH, b'\0')
         o.write(ti.OBJECT_DESC, b'desc.fit\0')
