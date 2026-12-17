@@ -172,7 +172,7 @@ class Mechs(ti.Inventory):
         lines = ['FITini']
         for i in range(N):
             if r.random() < 0.6:
-                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(1020, 1100) if vary and r.random() < 0.25 else r.randrange(0, 40)))]
+                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(1020, 1100) if (vary or getattr(self, 'long_descriptions', False)) and r.random() < 0.25 else r.randrange(0, 40)))]
         (self.dir / 'desc.fit').write_bytes(('\r\n'.join(lines + ['FITend']) + '\r\n').encode())
         o.write(OBJECT_PATH, b'\0')
         o.write(ti.OBJECT_DESC, b'desc.fit\0')

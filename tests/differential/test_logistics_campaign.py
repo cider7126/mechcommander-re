@@ -29,7 +29,7 @@ import test_logistics_inventory as ti  # noqa: E402
 import test_logistics_pilots as tp  # noqa: E402
 import test_logistics_switch as sw  # noqa: E402
 from heaps import s32  # noqa: E402
-from original import finish  # noqa: E402
+from original import Original, finish  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
 
 I32, S = ctypes.c_int32, ctypes.c_char_p
@@ -675,6 +675,8 @@ def main():
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 241)
     t = Campaign()
+    t.long_descriptions = True
+    Original.call.__defaults__ = (0, 0, (), 4_000_000_000)  # (the original's loadCampaign and loadQuickStart take more than 50 million instructions on the long descriptions: its readLine takes a line 254 bytes at a time and every description seek reads the file from the top)
     try:
         for rnd in range(rounds):
             if not t.make_round(r, rnd):
