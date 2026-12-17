@@ -311,8 +311,28 @@ def totals(t, items, by_form):
     return total
 
 
+def empty_chain(t, r):
+    # an item whose count is above its statistics (addCountToItem, then removeItem takes the last statistic): the original's
+    # addItem reads +0x14 of the null first statistic at 0x006e7d91 and faults, so the port's guard is checked alone
+    mid = next(m for m in range(t.n) if t.masters[m * 4 + 1] != 10)
+    h = t.new_list()
+    stat = t.run_op(h, 0, 1, 0, 0, 0, 0, 1, 0, what='empty chain: createStat')
+    t.run_op(h, 1, mid, stat, -1, what='empty chain: addItem')
+    t.run_op(h, 14, 1, mid, what='empty chain: addCountToItem')
+    t.run_op(h, 2, mid, -1, what='empty chain: removeItem')
+    t.check(h, 'empty chain: the item with no statistics')
+    t.run_op(h, 0, 2, 0, 0, 0, 0, 1, 0, what='empty chain: createStat again')
+    out = (I32 * 0x400)()
+    got = t.probe.probe_inv_op(h, 1, mid, 1, -1, 0, 0, 0, 0, out)
+    items = parse(t.port_dump(h))
+    if got < 0 or items != [(mid, 2, 1)]:
+        t.fail(f'empty chain: the port\'s addItem gave {got}, the list {items}')
+
+
 def run_round(t, r, rnd, calls):
     t.make_tables(r, True)
+    if rnd == 0:
+        empty_chain(t, r)
     handles = [t.new_list() for _ in range(r.randrange(1, 4))]
     n = 0
     for step in range(r.randrange(50, 110)):

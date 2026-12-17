@@ -208,7 +208,8 @@ int32_t InventoryList::addItem(uint8_t masterId, LogInventoryStat* stat, int32_t
       cursor = item;
       if (item != nullptr && masterId == item->masterId) {
         LogInventoryStat* first = item->stats;
-        if (first->field14 < stat->field14) {
+        // FIX (A): docs/fixes.md (InventoryList::addItem): an item whose statistics are gone (0x006e7d91 reads +0x14 of null)
+        if (first == nullptr || first->field14 < stat->field14) {
           stat->next = first;
           ++item->count;
           const uint8_t id = stat->id;
