@@ -12,10 +12,16 @@ The first time it starts, it asks for your copy: the disc, its image (`.nrg`, `.
 the folder where you installed it, and sets the game up from it, the movies that stayed on the CD included.
 
 What is new in the rebuild: widescreen, on by default at your display's shape (`--resolution off` for the original
-640x480), that shows more of the battlefield at the original's scale, with the rest of the game sharply scaled; the game's own
-cursor moving with no lag (`hardware_cursor = 0` in `mcg.cfg` for the original's drawn cursor); and network games
-between rebuilds. The crashes and hangs I found in the original are fixed, and a few bugs that change play: `mcg --original`
-plays without those. The ones a player would notice are in CHANGES.md, and every change is in docs/fixes.md.
+640x480), that shows more of the battlefield at the original's scale, with the menus, the briefing, the purchasing and
+mech bay screens and the lobby filling the wider shape and the rest sharply scaled; the game's own cursor moving with no
+lag (`hardware_cursor = 0` in `mcg.cfg` for the original's drawn cursor); full color blends for explosions, smoke, glows,
+shadows and status bars (`--full-color off` for the original look); and network games between rebuilds. Sharper
+ground (`--sharp-ground on`, the zoomed-out ground drawn from the full-size art) and a pixel filter (`--pixel-filter scale2x`, `scale3x` or `scale4x`) are there too, off
+by default.
+
+The crashes and hangs I found in the original are fixed, and a few bugs that change play: `mcg --original` plays
+without those. The ones a player would notice are in CHANGES.md, and every
+change is in docs/fixes.md.
 
 Downloads: `MCG-Rebuild-v1.0.0-setup.exe` and `-win64.zip` (Windows), `-mac.dmg` (macOS, Intel and Apple silicon,
 signed and notarized), `-x86_64.AppImage` and `-linux-x86_64.tar.gz` (Linux), each with a `.sha256`.

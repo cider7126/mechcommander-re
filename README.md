@@ -51,14 +51,17 @@ alone:
   `mcg --original`.
 - **Widescreen.** The original draws a 640x480 picture. The rebuild fills your display's shape by default (a 4:3
   display keeps 640x480), and `mcg --resolution 1920x1080` (or `resolution = 1920x1080` in `mcg.cfg`) picks a size: in a mission you see more of the battlefield at the original's scale
-  (854x480 at 16:9), with the tactical map, the mech bar and the messages in their places at the frame's edges; the
-  menus, briefings, mech lab and results stay 640x480, centered with black bars. The picture is sharply scaled, never
-  stretched, with the mouse mapped to it. Play is the original's: what the units do doesn't depend on how much you
-  see. `--resolution off` (or `resolution = off` in `mcg.cfg`) goes back to the original picture, and stays. See
-  [docs/widescreen.md](docs/widescreen.md).
+  (854x480 at 16:9), with the tactical map, the mech bar and the messages in their places at the frame's edges. The
+  menus, the briefing, the purchasing and mech bay screens and the multiplayer lobby fill the wider shape too, with the
+  original's 640 columns kept in the middle; the other screens stay centered with black beside them. The picture is sharply scaled, never stretched, with the mouse mapped to it. Play is the original's:
+  what the units do doesn't depend on how much you see. `--resolution off` (or `resolution = off` in `mcg.cfg`) goes
+  back to the original picture, and stays. See [docs/widescreen.md](docs/widescreen.md).
 - **The cursor.** The game's cursor is handed to your system, so it moves with your hand with no lag. To have the
   original's cursor drawn into the picture instead, `hardware_cursor = 0` in `mcg.cfg`. See
   [docs/hardware-cursor.md](docs/hardware-cursor.md).
+- **Sharper ground.** `--sharp-ground on` (or `sharp_ground = on` in `mcg.cfg`) draws the zoomed-out ground from the
+  game's full-size art instead of the shrunken copy; zoomed in it is unchanged. Off by default. See
+  [docs/sharp-terrain.md](docs/sharp-terrain.md).
 - **The pixel filter.** `--pixel-filter scale2x` (or `scale3x`, `scale4x`; `pixel_filter = scale2x` in `mcg.cfg`)
   redraws the game's pixel edges smoothly when it enlarges the picture; off by default. See
   [docs/pixel-filter.md](docs/pixel-filter.md).
