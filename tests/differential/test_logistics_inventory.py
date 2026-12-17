@@ -77,7 +77,10 @@ class Inventory(tp.Panes):
         self.seen.update(adds=0, removes=0, queries=0, sorts=0, descriptions=0, dumps=0)
 
     # --- the tables ---
-    def make_tables(self, r):
+    def names_of(self, i):
+        return self.name_bytes[i * 30:(i + 1) * 30]
+
+    def make_tables(self, r, extra=False):
         o, p = self.o, self.probe
         n = r.randrange(6, 22)
         self.n = n
@@ -86,6 +89,10 @@ class Inventory(tp.Panes):
             masters += [i + 100, r.choice([2, 7, 8, 9, 2, 7, 8, 9, 10, 1, 4]), r.choice([2, 7, 8, 9, 2, 7, 8, 9, 0, 3]), 0]
             ranges.append(r.choice([1.0, 2.5, 3.0, 10.0, 120.0, 0.5]))
             name = ''.join(r.choice(NAME_LETTERS) for _ in range(r.randrange(1, 31)))
+            same = [j for j in range(i) if masters[j * 4 + 1] == masters[i * 4 + 1]]
+            if extra and same and r.random() < 0.8:  # the same name as an earlier component's of its kind, or its start (sortName's compare)
+                before = names[r.choice(same) * 30:][:30].rstrip(b'\0').decode()
+                name = before if r.random() < 0.5 else before[:r.randrange(1, len(before) + 1)] + name[:3]
             names += name.encode().ljust(30, b'\0')[:30]
         for i in range(n):
             if NAN_RNG.random() < 0.1:
@@ -118,7 +125,7 @@ class Inventory(tp.Panes):
         lines = ['FITini']
         for i in range(n):
             if r.random() < 0.8:
-                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(0, 40)))]
+                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(0, 40) if not extra or r.random() < 0.95 else r.randrange(1020, 1100)))]  # longer than 0x3ff: FIT_TOO_LONG
         (self.dir / 'desc.fit').write_bytes(('\r\n'.join(lines + ['FITend']) + '\r\n').encode())
         o.write(OBJECT_PATH, b'\0')
         o.write(OBJECT_DESC, b'desc.fit\0')
@@ -305,7 +312,7 @@ def totals(t, items, by_form):
 
 
 def run_round(t, r, rnd, calls):
-    t.make_tables(r)
+    t.make_tables(r, True)
     handles = [t.new_list() for _ in range(r.randrange(1, 4))]
     n = 0
     for step in range(r.randrange(50, 110)):
@@ -326,9 +333,18 @@ def run_round(t, r, rnd, calls):
             mid = r.choice([r.randrange(0, t.n), r.randrange(0, t.n), t.n + 1])
             t.run_op(h, 2, mid, r.choice([-1, -1, 0, 1, 2, 3, 40, -5]), what=f'{what}: removeItem {mid}')
             t.seen['removes'] += 1
-        elif x < 0.7 and count > 0:
+        elif x < 0.7:
             q = r.choice([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20])
             if not sane and q in (3, 4, 7, 8, 9, 12, 13):
+                continue
+            if count == 0 and q in (7, 8, 9, 12, 13):
+                # 0x006e82c0 to 0x006e84c0 read the first component with no test: the original faults on an empty list,
+                # so the port's guard (FIX (A), docs/fixes.md) is checked alone
+                out = (I32 * 0x400)()
+                got = t.probe.probe_inv_op(h, q, 3, 1, 0, 0, 0, 0, 0, out)
+                if got != {7: 0xff, 8: 0xff, 9: 0xff, 12: -1, 13: -1}[q]:
+                    t.fail(f'{what}: query {q} on an empty list gave {got}')
+                t.seen['queries'] += 1
                 continue
             mid = r.randrange(0, t.n + 2)
             a, b = mid, r.randrange(0, 4)
@@ -348,15 +364,37 @@ def run_round(t, r, rnd, calls):
                 a, b = r.randrange(-40, 40), mid
             t.run_op(h, q, a, b, what=f'{what}: query {q}')
             t.seen['queries'] += 1
-        elif x < 0.78 and count == 1 and sane:
+        elif x < 0.78 and count <= 1 and sane:
             size = t.run_op(h, 15, what=f'{what}: getBinaryData size')
             t.run_op(h, 16, size + 8, what=f'{what}: getBinaryData buffer')
-        elif x < 0.84 and count > 0:
+        elif x < 0.81 and count > 0 and sane:
+            # components of count zero (addCountToItem clamps at zero): one that isn't the last, or every one but the last
+            # (the original's buffer copy of a component with copies overwrites the buffer pointer, so only the last may
+            # have any; with a last one zeroed and restored a later addItem faulted in the original, not pinned down)
+            zeroed = items[:-1] if count > 1 and r.random() < 0.5 else [items[r.randrange(0, max(count - 1, 1))]]
+            for mid, _, _ in zeroed:
+                t.run_op(h, 14, -1000, mid, what=f'{what}: addCountToItem to zero')
+            t.check(h, what)
+            for q in (7, 8, 9, 12, 13):
+                t.run_op(h, q, r.randrange(0, 14), r.randrange(0, 5), what=f'{what}: query {q} after a count of zero')
+            size = t.run_op(h, 15, what=f'{what}: getBinaryData size after a count of zero')
+            if len(zeroed) == count - 1 or (count == 1 and len(zeroed) == 1):
+                t.run_op(h, 16, 4 + sum(5 + amount * 0x1c for _, amount, _ in items) + 8, what=f'{what}: getBinaryData buffer after a count of zero')
+            for mid, amount, _ in zeroed:
+                t.run_op(h, 14, amount, mid, what=f'{what}: addCountToItem back')
+        elif x < 0.84:
             t.run_op(h, 15, what=f'{what}: getBinaryData size')
         elif x < 0.92:
             by_form = r.random() < 0.5
+            pairs = [(i, j) for i in range(1, t.n) for j in range(i) if j and t.masters[i * 4 + 1] == t.masters[j * 4 + 1] in (2, 7, 8, 9)
+                     and t.names_of(i) == t.names_of(j)]
+            if pairs and r.random() < 0.5:  # two components of one kind with the same name, and the lowest id last (sortName's compare)
+                for mid in [*r.choice(pairs), 0]:
+                    stat = t.run_op(h, 0, r.randrange(0, 6), 0, 0, 0, 0, 1, 0, what=f'{what}: createStat')
+                    t.run_op(h, 1, mid, stat, -1, what=f'{what}: addItem {mid}')
+                items = parse(t.port_dump(h))
             total = totals(t, items, by_form)
-            if total > 0:
+            if total > 0 or r.random() < 0.5:
                 t.run_op(h, 18 if by_form else 17, total, what=f'{what}: sort')
                 t.seen['sorts'] += 1
         elif x < 0.97 and count > 0:

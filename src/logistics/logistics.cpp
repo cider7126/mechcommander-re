@@ -353,7 +353,7 @@ int32_t InventoryList::getMasterIDFromIndex(int32_t index) {
 namespace {
 LogInventoryStat* findStat(InventoryList* list, uint8_t statId) {
   LogInventoryItem* item = list->head;
-  if (item == nullptr) return nullptr;
+  if (item == nullptr) return nullptr;  // FIX (A): docs/fixes.md (InventoryList): an empty list; 0x006e8320, 0x006e8380, 0x006e8450 and 0x006e84c0 read +0x38 of the null head
   LogInventoryStat* stat = item->stats;
   for (int32_t i = 0; i < list->count; ++i) {
     for (int32_t k = 0; k < item->count; ++k) {
@@ -370,7 +370,7 @@ LogInventoryStat* findStat(InventoryList* list, uint8_t statId) {
 // MCX.EXE 2.99.7.2601 @ 0x006e82c0 ?getMasterID@InventoryList@@QAEEE@Z (never called; preserved)
 uint8_t InventoryList::getMasterID(uint8_t statId) {
   LogInventoryItem* item = head;
-  if (item == nullptr) return 0xff;
+  if (item == nullptr) return 0xff;  // FIX (A): docs/fixes.md (InventoryList): an empty list; the original reads the null head
   LogInventoryStat* stat = item->stats;
   for (int32_t i = 0; i < count; ++i) {
     for (int32_t k = 0; k < item->count; ++k) {
