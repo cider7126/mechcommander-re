@@ -77,11 +77,11 @@ slot in the code:
 
 **aSystem::stop** (`0x00613b70`) undoes `start`:
 
-- The mouse tracker callback removed and deleted, then `userDestroy`, `MouseTimerKill`, `ShowCursor(-1)`, the
+- The mouse tracker callback removed and deleted, then the mission's results screen (the field at +8, destroyed through its
+  vtable and deleted, `0x613bb3` to `0x613be0`), `userDestroy`, the multiplayer object if one is left (`0x613be7`), `MouseTimerKill`, `ShowCursor(-1)`, the
   display, `ClipCursor(0)`, no current object, the palette, `artFile`, `screenWindow` (destroyed and deleted), the
   fonts (`freeGuiFonts`: each font's globals cleared, the table keeping its old pointers), the timer manager
-  (`destroy`, then its block freed without its destructor) and both heaps.
-- The rest is in slots (multiplayer, sound, the interface, the mission's results screen).
+  (`destroy`, then its block freed without its destructor), both heaps and the LZ packet buffer.
 - **The port (FIX (A)):** the cursor shapes' table registrations are dropped before `systemHeap` goes.
 - **The port (FIX (A)):** it also frees the palette `activatePalette` held. The original leaves that pointer
   dangling and destroys the heap under it; a second start in one process (the tests) would use it.
@@ -432,7 +432,7 @@ the rebuild's settings (see `docs/fixes.md`), then the command line over them.
 
 A script (`docs/fixes.md`, `AppOptions::script`) plays the campaign from the real start: main menu, the briefing, mission 1 (`mis0101`), `win 4` (a win is a scenario result above 3), the results, NEXT MISSION (`Logistics::saveCampaign`, `logisticsSaveGame`), the second briefing and mission 2. The test `mcg_campaign_plays_into_mission_2` runs it on SDL's dummy video and audio and checks the eight screenshots by region hash (the briefings share their chrome; mission 2 stands still; its left strip, x 69-110 y 86-108, changes from run to run and is left out) and that `start1.pkk`, `start2.pkk` and `MIS0101.pkk` are in the write folder. The game's folder is not written (FIX (B), "Where the game writes").
 
-The run found four things in code the earlier tests never reached, each fixed with a note in `docs/fixes.md`: the logistics fade table starts as `AlphaTable`'s row 256 (`0x00794738`); `Logistics::darken` reads the lab screen's pane, as `0x006fd090` does; `loadCampaign`'s results file sits in the frame slot MSVC keeps to the function's end (`local_230`); `aCallback::exec` reads its message and target before the routine, which may free the callback (`0x00615830`). At shutdown `aSystem::stop` destroys the screen window with no children left, so the "Number of Children NOT Zero" assert (`aObject::destroy`, `src/gui/aobject.cpp`; `0x0060e7b6`) does not fire, plain or under ASan, after a campaign run that ends inside a mission or a briefing. With the mission results screen up it did: the original's `Mission::destroy` (`0x0072ac80`) leaves the screen (the mission's field +8, closed only by `moveOnButtonHandleEvent`, `0x0072c540`) a child, so `Mission::destroy` now closes it first (`FIX (bug)`, `docs/fixes.md`); `mcg_quits_from_the_results_screen` runs it.
+The run found four things in code the earlier tests never reached, each fixed with a note in `docs/fixes.md`: the logistics fade table starts as `AlphaTable`'s row 256 (`0x00794738`); `Logistics::darken` reads the lab screen's pane, as `0x006fd090` does; `loadCampaign`'s results file sits in the frame slot MSVC keeps to the function's end (`local_230`); `aCallback::exec` reads its message and target before the routine, which may free the callback (`0x00615830`). At shutdown `aSystem::stop` destroys the screen window with no children left, so the "Number of Children NOT Zero" assert (`aObject::destroy`, `src/gui/aobject.cpp`; `0x0060e7b6`) does not fire, plain or under ASan, after a campaign run that ends inside a mission or a briefing. With the mission results screen up it would: the original's `aSystem::stop` closes that screen (the mission's field +8) before `userDestroy` (`0x613bb3`), and `Mission::destroy` (`0x0072ac80`) never touches it, so `stop` does as the original does; `mcg_quits_from_the_results_screen` runs it.
 
 `display_sdl.cpp` is the display layer on SDL:
 

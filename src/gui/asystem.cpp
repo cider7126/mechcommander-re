@@ -18,6 +18,9 @@
 #include <new>
 
 #include "Camera/camera.h"
+#include "Camera/viewwin.h"
+#include "Lib/ffile.h"
+#include "mission/mission.h"
 #include "Color/Color.h"
 #include "GameOS/soundrenderer.h"
 #include "Engine/font.h"
@@ -510,7 +513,17 @@ void aSystem::stop() {
   removeCallback(events.mouseTrackerCallback);
   freeCallback(events.mouseTrackerCallback);
   events.mouseTrackerCallback = nullptr;
+  if (events.mission != nullptr && events.mission->resultsScreen != nullptr) {  // 0x613bb3 to 0x613be0
+    aObject* const screen = events.mission->resultsScreen;
+    screen->destroy();  // vtable +8
+    delete screen;      // vtable +0 (1)
+    events.mission->resultsScreen = nullptr;
+  }
   if (gameHooks.userDestroy) gameHooks.userDestroy();
+  if (events.MPlayer != nullptr) {  // 0x613be7: the vtable set, MultiPlayer::destroy, then delete
+    deleteMultiPlayer(static_cast<MultiPlayer*>(events.MPlayer));
+    events.MPlayer = nullptr;
+  }
   MouseTimerKill();
   SoundRendererUninstall();
   winput::showCursor(true);
@@ -524,6 +537,11 @@ void aSystem::stop() {
     events.theInterface->destroy();
     delete events.theInterface;  // guiHeap free 0x613c68
     events.theInterface = nullptr;
+  }
+  if (mainHolder != nullptr) {  // 0x613c73
+    mainHolder->destroy();      // vtable +8
+    delete mainHolder;          // vtable +0 (1)
+    mainHolder = nullptr;
   }
   if (events.screenWindow) {
     events.screenWindow->destroy();
@@ -576,6 +594,10 @@ void aSystem::stop() {
   }
   MasterComponentList = nullptr;  // FIX (A): docs/fixes.md (aSystem::stop).
   NumMasterComponents = 0;
+  if (lzPacket.buffer != nullptr) {  // LZPacketBuffer, freed after systemHeap
+    std::free(lzPacket.buffer);
+    lzPacket.buffer = nullptr;
+  }
   ::display.close();
   windowMade = false;
   releaseSingleInstance();  // FIX (A): docs/fixes.md (aSystem::stop).
