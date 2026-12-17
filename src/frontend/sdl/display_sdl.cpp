@@ -410,19 +410,20 @@ void filterFrame(int32_t width, int32_t height) {
 
 // UPGRADE (sharp ground): docs/sharp-terrain.md
 std::vector<uint32_t> sharpArgb;
-void sharpFrame(const uint8_t* pixels, int32_t width, int32_t height, const uint32_t* lut, const uint8_t* colors) {
+bool sharpFrame(const uint8_t* pixels, int32_t width, int32_t height, const uint32_t* lut, const uint8_t* colors) {
   const auto start = std::chrono::steady_clock::now();
-  if (!upgrades::sharp::compose(pixels, width, height, argb.data(), lut, colors, sharpArgb)) return;
+  if (!upgrades::sharp::compose(pixels, width, height, argb.data(), lut, colors, sharpArgb)) return false;
   if (!filtered || filteredFactor != 2) {
     if (filtered) SDL_DestroyTexture(filtered);
     filtered = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width * 2, height * 2);
     filteredFactor = filtered ? 2 : 0;
-    if (!filtered) return;
+    if (!filtered) return false;
     SDL_SetTextureScaleMode(filtered, SDL_SCALEMODE_LINEAR);
   }
   SDL_UpdateTexture(filtered, nullptr, sharpArgb.data(), width * 2 * 4);
   filterShown = true;
   upgrades::sharp::noteShown(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+  return true;
 }
 
 void showFrame() {
@@ -459,8 +460,10 @@ void present(const uint8_t* pixels, int32_t width, int32_t height, const uint8_t
     upgrades::fullcolor::apply(pixels, int64_t(n), colors, argb.data());
   }
   SDL_UpdateTexture(texture, nullptr, argb.data(), width * 4);
-  filterFrame(width, height);  // UPGRADE (pixel filter): docs/pixel-filter.md
-  if (upgrades::sharp::enabled()) sharpFrame(pixels, width, height, lut, colors);  // UPGRADE (sharp ground): docs/sharp-terrain.md
+  // UPGRADE (sharp ground): docs/sharp-terrain.md; a frame sharp ground composes is shown as it is, without the pixel filter
+  filterShown = false;
+  if (!(upgrades::sharp::enabled() && sharpFrame(pixels, width, height, lut, colors)))
+    filterFrame(width, height);  // UPGRADE (pixel filter): docs/pixel-filter.md
   if (upgrades::fullcolor::on) upgrades::fullcolor::setPalette(colors);  // UPGRADE (full color): docs/full-color.md
   syncHardwareCursor(colors);  // UPGRADE (hardware cursor): docs/hardware-cursor.md
   showFrame();

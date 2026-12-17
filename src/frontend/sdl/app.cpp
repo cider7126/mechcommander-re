@@ -557,7 +557,7 @@ int run_app(const AppOptions& options) {
   // UPGRADE (hardware cursor): docs/hardware-cursor.md
   upgrades::cursor::hardware() = upgrades::cursor::defaultFor(
       !options.videoDriver.empty() ? options.videoDriver.c_str() : SDL_GetHint(SDL_HINT_VIDEO_DRIVER));
-  upgrades::filter::kind() = upgrades::filter::Kind::none;  // UPGRADE (pixel filter): docs/pixel-filter.md
+  upgrades::filter::kind() = upgrades::filter::kDefault;  // UPGRADE (pixel filter): docs/pixel-filter.md
   upgrades::fullcolor::on = true;  // UPGRADE (full color): docs/full-color.md
   upgrades::sharp::enabled() = false;  // UPGRADE (sharp ground): docs/sharp-terrain.md
   upgrades::sharp::reset();

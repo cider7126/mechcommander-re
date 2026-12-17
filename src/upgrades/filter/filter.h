@@ -7,6 +7,7 @@
 namespace upgrades::filter {
 
 enum class Kind { none, scale2x, scale3x, scale4x };
+constexpr Kind kDefault = Kind::scale4x;  // on by default (MC1-420)
 
 Kind& kind();
 const char* name(Kind k);

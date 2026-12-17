@@ -1,15 +1,20 @@
 # The pixel filter (an upgrade, MC1-414)
 
-Off by default. `--pixel-filter NAME` (saved) or `pixel_filter = NAME` in `mcg.cfg` (in the player's folder) picks one:
+On by default, as `scale4x` (MC1-420). `--pixel-filter NAME` (saved) or `pixel_filter = NAME` in `mcg.cfg` (in the player's folder) picks one:
 
 | NAME | What it does |
 |---|---|
-| `none` | The original look: each game pixel a sharp block (the sharp scaling of `docs/widescreen.md`). The default. |
+| `none` | The original look: each game pixel a sharp block (the sharp scaling of `docs/widescreen.md`). |
 | `scale2x` | Edges redrawn at twice the size, corners rounded where two touching pixels agree; then scaled to the window. |
 | `scale3x` | The same at three times. |
-| `scale4x` | Scale2x twice (four times). |
+| `scale4x` | Scale2x twice (four times). The default. |
 
-RESET SETTINGS in the setup menu (`docs/setup-menu.md`) puts back `none`.
+`pixel_filter = none` in `mcg.cfg` (what `--pixel-filter none` saves) gives the original's frame. `scale4x`, the default, leaves no
+line; a file with no `pixel_filter` line, or one from before the default, reads as `scale4x`. RESET SETTINGS in the setup menu
+(`docs/setup-menu.md`) puts back `scale4x`.
+
+With sharp ground on (`docs/sharp-terrain.md`), a frame it draws is shown as sharp ground's 2x picture, without the
+filter; the filter's work is skipped for it. A frame sharp ground doesn't draw (a menu, a briefing) still gets the filter.
 
 ## Where it runs
 

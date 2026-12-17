@@ -62,8 +62,9 @@ alone:
 - **Sharper ground.** `--sharp-ground on` (or `sharp_ground = on` in `mcg.cfg`) draws the zoomed-out ground from the
   game's full-size art instead of the shrunken copy; zoomed in it is unchanged. Off by default. See
   [docs/sharp-terrain.md](docs/sharp-terrain.md).
-- **The pixel filter.** `--pixel-filter scale2x` (or `scale3x`, `scale4x`; `pixel_filter = scale2x` in `mcg.cfg`)
-  redraws the game's pixel edges smoothly when it enlarges the picture; off by default. See
+- **The pixel filter.** The game's pixel edges are redrawn smoothly (Scale4x) when the picture is enlarged; on by
+  default. `--pixel-filter none` (`pixel_filter = none` in `mcg.cfg`) gives the original's sharp pixels, `scale2x` and
+  `scale3x` are the milder ones. See
   [docs/pixel-filter.md](docs/pixel-filter.md).
 - **Full color blends.** Explosions, smoke, glows, shadows and status bars are blended in full color instead of the
   nearest of 256; on by default. `--full-color off` (`full_color = off` in `mcg.cfg`) gives the original look. See [docs/full-color.md](docs/full-color.md).

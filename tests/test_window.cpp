@@ -87,6 +87,7 @@ const char* const kGif = "data\\palette\\palettex.gif";  // the game's one full-
 void headless() {
   SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
   SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+  upgrades::filter::kind() = upgrades::filter::Kind::none;  // the tests that read the shown picture compare it with the game's frame
 }
 
 std::string install() { return std::string(MCG_GAME_DIR) + "/install"; }
@@ -2520,7 +2521,7 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     fs::remove(write / "scrn0001.tga");
     int status = 0;
     const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
-                                           (write / "s.txt").string() + "' --full-color off" +
+                                           (write / "s.txt").string() + "' --full-color off --pixel-filter none" +
                                            (resolution.empty() ? "" : " --resolution " + resolution),
                                        status);
     EXPECT(status == 0);
@@ -2596,13 +2597,19 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     fs::remove_all(root / name);
     start(root / name, name);
     check(root / name, out.first, out.second);
-    EXPECT(cfg(root / name) == "resolution = " + name + "\n");
+    {  // --pixel-filter none is saved beside the resolution (MC1-420)
+      const std::string text = cfg(root / name);
+      EXPECT(text == "resolution = " + name + "\npixel_filter = none\n" || text == "pixel_filter = none\nresolution = " + name + "\n");
+    }
   }
   start(root / "1920x1080", "");  // kept from mcg.cfg
   check(root / "1920x1080", 1920, 1080);
   start(root / "1920x1080", "off");
   EXPECT(!fs::exists(root / "1920x1080" / "out0001.bmp") && fs::exists(root / "1920x1080" / "scrn0001.tga"));
-  EXPECT(cfg(root / "1920x1080") == "resolution = off\n");  // MC1-321: off is kept
+  {  // MC1-321: off is kept
+    const std::string text = cfg(root / "1920x1080");
+    EXPECT(text == "resolution = off\npixel_filter = none\n" || text == "pixel_filter = none\nresolution = off\n");
+  }
 }
 
 // MC1-312: the battlefield at 16:9 shows more of the map and plays the same. The first campaign's mission 3 with
@@ -2989,7 +2996,7 @@ TEST(mcg_widescreen_screens_at_each_shape) {
       std::ofstream(write / "s.txt") << (logistics ? logisticsScript : menuScript);
       int status = 0;
       const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
-                                             (write / "s.txt").string() + "' --full-color off --resolution " + shape.resolution,
+                                             (write / "s.txt").string() + "' --full-color off --pixel-filter none --resolution " + shape.resolution,
                                          status);
       EXPECT(status == 0);
       EXPECT(out.find("SSERT") == std::string::npos && out.find("ssert") == std::string::npos);
@@ -3095,7 +3102,7 @@ TEST(mcg_widescreen_campaign) {
   { std::ofstream(write / "campaign.txt") << campaignScript(600, 214); }
   int status = 0;
   const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
-                                         (write / "campaign.txt").string() + "' --full-color off --resolution 1920x1080",
+                                         (write / "campaign.txt").string() + "' --full-color off --pixel-filter none --resolution 1920x1080",
                                      status);
   EXPECT(status == 0);
   EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
@@ -3678,7 +3685,8 @@ TEST(pixel_filter_scales_as_the_published_rules) {
   pf::apply(pf::Kind::scale2x, two.data(), 6, 6, four);
   pf::apply(pf::Kind::scale4x, frame.data(), 3, 3, out);
   EXPECT(out == four);
-  // The setting's text: a line in mcg.cfg and --pixel-filter's save, other lines kept, none leaves no line.
+  // The setting's text: a line in mcg.cfg and --pixel-filter's save, other lines kept; scale4x, the default, leaves no
+  // line and none says so.
   pf::Kind k = pf::Kind::scale4x;
   EXPECT(pf::parse("scale3x", &k) && k == pf::Kind::scale3x);
   EXPECT(!pf::parse("xbrz", &k) && k == pf::Kind::scale3x);
@@ -3694,10 +3702,14 @@ TEST(pixel_filter_scales_as_the_published_rules) {
   EXPECT(pf::readLine("pixel_filter", "bad") && pf::kind() == pf::Kind::scale4x);
   EXPECT(!pf::readLine("resolution", "off"));
   pf::kind() = pf::Kind::none;
-  EXPECT(pf::save(path, pf::Kind::none));
+  EXPECT(pf::save(path, pf::Kind::scale4x));
   std::ifstream again(path);
   std::string rest((std::istreambuf_iterator<char>(again)), std::istreambuf_iterator<char>());
   EXPECT(rest == "bugfixes = 1\nresolution = 1920x1080\n");
+  EXPECT(pf::save(path, pf::Kind::none));
+  std::ifstream third(path);
+  std::string none((std::istreambuf_iterator<char>(third)), std::istreambuf_iterator<char>());
+  EXPECT(none == "bugfixes = 1\nresolution = 1920x1080\npixel_filter = none\n");
 }
 
 // MC1-414: with the filter "none" the display shows the frame as it always did (each game pixel its palette color, 2x2
@@ -3874,6 +3886,7 @@ TEST(mcg_full_color_is_on_by_default) {
     const Display saved = display;
     sdlfe::useSdlDisplay();
     sdlfe::requestOutputSurface(640, 480);
+    upgrades::filter::kind() = upgrades::filter::Kind::none;  // the shown pixel is the blend's, not a scaler's
     EXPECT(display.open("mcg full color default", 640, 480, false));
     std::vector<uint8_t> pixels(640 * 480, 20), colors(1024, 0);
     colors[20 * 4] = 40, colors[20 * 4 + 1] = 100, colors[20 * 4 + 2] = 200;
@@ -3912,6 +3925,38 @@ TEST(mcg_full_color_is_on_by_default) {
   std::printf("  no setting shows %06x, full_color = off %06x\n", unsigned(exact), unsigned(table));
   EXPECT(exact == 0x643214 && table == 0x603818);
   fc::on = true;
+}
+
+// MC1-420: the pixel filter is scale4x by default (docs/pixel-filter.md). With no setting a start has scale4x and writes no
+// line; pixel_filter = none in mcg.cfg gives the original's frame; today's lines (scale2x) still read; --pixel-filter
+// none saves the none line, --pixel-filter scale4x takes it away.
+TEST(mcg_pixel_filter_is_scale4x_by_default) {
+  headless();
+  namespace pf = upgrades::filter;
+  const std::string root = std::string(MCG_TEST_TMP) + "/mcg_pixel_filter_default";
+  fs::remove_all(root);
+  const auto start = [&](const std::string& name, const std::string& cfg, const std::string& flag, pf::Kind before) {
+    const std::string dir = root + "/" + name;
+    fs::create_directories(dir);
+    if (!cfg.empty()) std::ofstream(dir + "/mcg.cfg") << cfg;
+    pf::kind() = before;
+    sdlfe::AppOptions o;
+    o.gameDir = install();
+    o.writeDir = dir;
+    o.showGif = kGif;
+    o.frames = 2;
+    o.pixelFilter = flag;
+    EXPECT(sdlfe::run_app(o) == 0);
+    std::ifstream in(dir + "/mcg.cfg");
+    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  };
+  EXPECT(start("none", "", "", pf::Kind::none).find("pixel_filter") == std::string::npos && pf::kind() == pf::Kind::scale4x);
+  EXPECT(start("old", "bugfixes = 1\n", "", pf::Kind::scale2x) == "bugfixes = 1\n" && pf::kind() == pf::Kind::scale4x);
+  EXPECT(start("off", "pixel_filter = none\n", "", pf::Kind::scale4x) == "pixel_filter = none\n" && pf::kind() == pf::Kind::none);
+  EXPECT(start("today", "pixel_filter = scale2x\n", "", pf::Kind::none) == "pixel_filter = scale2x\n" && pf::kind() == pf::Kind::scale2x);
+  EXPECT(start("flag", "bugfixes = 1\n", "none", pf::Kind::scale4x) == "bugfixes = 1\npixel_filter = none\n" && pf::kind() == pf::Kind::none);
+  EXPECT(start("flag", "", "scale4x", pf::Kind::none) == "bugfixes = 1\n" && pf::kind() == pf::Kind::scale4x);
+  pf::kind() = pf::Kind::none;
 }
 
 // MC1-321: a plain start (no --resolution, no resolution line) is widescreen at the desktop's shape: a 16:9 desktop
@@ -4341,6 +4386,7 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
     sdlfe::AppOptions o;
     o.gameDir = game;
     o.writeDir = movieFill.write;
+    o.pixelFilter = "none";  // the shots are compared with the frame
     o.resolution = resolution;
     o.desktop = resolution == "off" ? "1920x1080" : resolution;
     o.fullColor = "off";
@@ -4566,8 +4612,8 @@ TEST(mcg_sharp_ground_plays_the_same) {
 TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   const std::vector<uint8_t> prefs = windowedPrefs();
   const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_sharp_over";
-  const auto play = [&](const std::string& sharp, bool full = false) {
-    const fs::path write = root / (sharp + (full ? "-full" : ""));
+  const auto play = [&](const std::string& sharp, bool full = false, const std::string& filter = "none") {
+    const fs::path write = root / (sharp + (full ? "-full" : "") + (filter == "none" ? "" : "-" + filter));
     fs::remove_all(write);
     fs::create_directories(write);
     std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
@@ -4577,7 +4623,7 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
     int status = 0;
     const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
                                            "' --mission mis0101 --resolution 1920x1080 --output-size 1920x1080 "
-                                           "--sharp-ground " + sharp + " --full-color " + (full ? "on" : "off") + " --script '" + (write / "s.txt").string() + "'",
+                                           "--sharp-ground " + sharp + " --pixel-filter " + filter + " --full-color " + (full ? "on" : "off") + " --script '" + (write / "s.txt").string() + "'",
                                        status);
     EXPECT(status == 0);
     std::istringstream lines(out);
@@ -4590,6 +4636,8 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   const auto [offWorld, offCounts, offShot] = play("off");
   const auto [onWorld, onCounts, onShot] = play("on");
   const auto [fullWorld, fullCounts, fullShot] = play("on", true);  // MC1-416's blends in the replay
+  const auto [filtWorld, filtCounts, filtShot] = play("on", false, "scale4x");  // MC1-420: sharp ground's picture, not the filter's
+  EXPECT(filtWorld == offWorld);
   EXPECT(fullWorld == offWorld);
   EXPECT(onCounts.find(" replays 0 ") == std::string::npos && onCounts.find(": hooks 1 1 ") != std::string::npos);
   EXPECT(offWorld.find("world 900") != std::string::npos && onWorld == offWorld);
@@ -4606,6 +4654,13 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   EXPECT(today->w == 1920 && today->h == 1080 && sharp->w == 1920 && sharp->h == 1080);
   SDL_Surface* full = SDL_LoadBMP(fullShot.c_str());
   EXPECT(full != nullptr && full->w == 1920 && full->h == 1080);
+  {  // MC1-420: with sharp ground on, the scale4x setting changes nothing in the shown picture
+    SDL_Surface* filt = SDL_LoadBMP(filtShot.c_str());
+    EXPECT(filt != nullptr && filt->w == sharp->w && filt->h == sharp->h);
+    if (filt != nullptr && filt->pitch == sharp->pitch && filt->h == sharp->h)
+      EXPECT(std::memcmp(filt->pixels, sharp->pixels, size_t(sharp->pitch) * size_t(sharp->h)) == 0);
+    if (filt != nullptr) SDL_DestroySurface(filt);
+  }
   // the sharp picture is the 2x battlefield shown at 1.125 with smoothing, today's frame at 2.25: an edge moves by
   // up to a pixel, so each tag or cursor pixel is looked for within one pixel
   const auto rgb = [](SDL_Surface* s, int32_t x, int32_t y) {

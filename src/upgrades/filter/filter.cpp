@@ -7,7 +7,7 @@
 namespace upgrades::filter {
 
 Kind& kind() {
-  static Kind k = Kind::none;
+  static Kind k = kDefault;
   return k;
 }
 
@@ -57,7 +57,7 @@ bool save(const std::string& path, Kind k) {
       if (!ours) lines.push_back(line);
     }
   }
-  if (k != Kind::none) lines.push_back(std::string("pixel_filter = ") + name(k));
+  if (k != kDefault) lines.push_back(std::string("pixel_filter = ") + name(k));
   std::ofstream out(path, std::ios::trunc);
   for (const std::string& line : lines) out << line << '\n';
   return bool(out);
