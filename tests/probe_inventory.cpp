@@ -508,10 +508,11 @@ PROBE int32_t probe_mech_dump(int32_t h, int32_t* out, int32_t room) {
   return int32_t(v.size());
 }
 
+PROBE void probe_ps_hooks();
 // The calls (see the test). Returns the result; `out` takes what a call hands back besides it.
 PROBE int32_t probe_mech_op(int32_t h, int32_t op, int32_t a, int32_t b, int32_t c, int32_t d, const char* name) {
   LogMechList* list = mechLists[size_t(h)];
-  LogMech* mech = op >= 10 && op != 20 && op != 26 && op != 29 ? mechAt(list, a) : nullptr;
+  LogMech* mech = op >= 10 && op != 20 && op != 26 && op != 29 && op != 30 && op != 31 ? mechAt(list, a) : nullptr;
   switch (op) {
     case 0: return list->addMech(name, a, b, 0) != nullptr;
     case 1: return list->removeMech(uint8_t(a));
@@ -554,6 +555,17 @@ PROBE int32_t probe_mech_op(int32_t h, int32_t op, int32_t a, int32_t b, int32_t
     case 24: delete list; return 0;
     case 25: return mech != nullptr ? (mech->curTonnage = float(b), 0) : -9;
     case 26: return list->getMechSize(uint32_t(a));
+    case 30:
+    case 31: {  // replaceMech / addMech from the packet file mechs.pak, packet a (the blocks made are cleared again, as op 29's pointers)
+      PacketFile pf;
+      probe_ps_hooks();  // the stand-ins for the blocks (the setup before each round clears them)
+      if (pf.open("mechs.pak", READ, 0x32) != 0) return -7;
+      const int32_t result = op == 30 ? list->replaceMech(&pf, a) : list->addMech(&pf, a) != nullptr;
+      pf.close();
+      for (LogMech* m = list->head; m != nullptr; m = m->next)
+        if (m->repairBlock != nullptr) m->repairBlock = nullptr, m->block = nullptr, m->briefingBox = nullptr;
+      return result;
+    }
     case 29: {
       LogMech* m = mechAt(list, a);
       if (m == nullptr) return -9;

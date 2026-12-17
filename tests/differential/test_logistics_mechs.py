@@ -24,6 +24,7 @@ the test's folder. After each addMech the original's 0x60 bytes past the fifth l
 import ctypes
 import os
 import random
+import re
 import struct
 import sys
 from pathlib import Path
@@ -46,6 +47,8 @@ PILOT_MOD, COST, CALC_BR, PLACE, LARGE, SMALL, LOAD_DESC, STATUS = (0x006eaee0, 
                                                                     0x006eb610, 0x006eb650, 0x006ed790, 0x0071aa20)
 HIT = 0x006e8450
 MECH_SIZE, REMOVE_ITEM = 0x006ed910, 0x006e80a0
+PAK_CTOR, PAK_OPEN, PAK_CLOSE, PAK_DTOR, REPLACE, ADD_PACKET = 0x0064d110, 0x0064d170, 0x0064d1f0, 0x0064d150, 0x006eb760, 0x006eb920
+MECH_REPAIR_INIT, MECH_INV_INIT, SET_INVENTORY = 0x00715f20, 0x006d4720, 0x0071c8b0
 NULLABLE = (0x10, 0x14, 0x9c, 0xa0, 0x18, 0x28, 0x44, 0x8c, 0xa4)  # deleteMech's null tests (0x006ed5b0)
 LOCATIONS = ('Head', 'CenterTorso', 'LeftTorso', 'RightTorso', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg')
 PLATES = LOCATIONS + ('RearCenterTorso', 'RearLeftTorso', 'RearRightTorso')
@@ -112,7 +115,7 @@ class Mechs(ti.Inventory):
         self.limbo = 0
         self.mlists = []
         self.phandles = []
-        self.seen.update(adds=0, removes=0, moves=0, queries=0, costs=0, places=0, statuses=0, descriptions=0, saves=0)
+        self.seen.update(adds=0, removes=0, moves=0, queries=0, costs=0, places=0, statuses=0, descriptions=0, saves=0, packets=0)
 
     # --- the world ---
     def make_world(self, r):
@@ -120,10 +123,11 @@ class Mechs(ti.Inventory):
         masters = []
         for i in range(N):
             masters += [i + 100, r.choice(FORMS + [7, 8, 9, 10, 2, 7, 8, 9]), r.choice([2, 7, 8, 9, 0, 3]), 0]
-        if r.random() < 0.5:
+        vary = getattr(self, 'vary_file_type', False)  # (the mechs test's own extra cases: the purchase tests share this world and keep to its old stream)
+        if r.random() < (0.8 if vary else 0.5):
             for i in (4, 0x21):  # placeItem's two special form 3 items
                 masters[i * 4 + 1] = 3
-        if r.random() < 0.4:
+        if r.random() < 0.4 and vary:
             for i in (1, 2, 3, 5, 6):  # form 3 items under 10 other than 4: the slots form 0xb's count reads
                 masters[i * 4 + 1] = 3
         if r.random() < 0.5:
@@ -214,7 +218,7 @@ class Mechs(ti.Inventory):
             n_other, n_weapons, n_ammo = r.choice((0, 1, 3, 8)), r.choice((0, 1, 2, 4, 6)), r.choice((0, 0, 1, 2, 4))
             weapons = [i for i in range(N) if self.forms[i] in (6, 7, 8, 9)]
             ammo = [i for i in range(N) if self.forms[i] == 10]
-            lines = ['[Header]', 'st FileType = "MechProfile"', '[General]', 'st Name = "%s"' % r.choice(('COM-A', 'A long mech', 'x')),
+            lines = ['[Header]', 'st FileType = "%s"' % (r.choice(('MechProfile',) * 6 + ('Mxchprofile', 'M', 'MechProfilf', 'MechProfile2', 'Nechprofile')) if getattr(self, 'vary_file_type', False) else 'MechProfile'), '[General]', 'st Name = "%s"' % r.choice(('COM-A', 'A long mech', 'x')),
                      f'f CurTonnage = {f32(r.choice((20.0, 35.0, 39.0, 40.0, 55.0, 60.0, 75.0, 80.0, 100.0)))!r}',
                      f'c Status = {r.choice((0, 1, 2, 3))}']
             if r.random() < 0.7:
@@ -250,13 +254,20 @@ class Mechs(ti.Inventory):
                     placed[slots.pop()] = item
                 if r.random() < 0.1 and slots:
                     placed[slots.pop()] = item
+            jets = [i for i in range(N) if self.forms[i] == 0xb]
+            use_jets = bool(getattr(self, 'vary_file_type', False) and n_other and jets and r.random() < 0.5)
+            jet_id = r.choice(jets) if use_jets else 0  # (every "other" item the same form 0xb one: its copies are the jump jets addMech's text counts)
+            if use_jets:  # a form 0xb item in several slots: the jump jet counts addMech's text picks from
+                for _ in range(r.choice((3, 4, 6, 7, 9))):
+                    if slots:
+                        placed[slots.pop()] = 0
             for i, block in enumerate(LOCATIONS):
                 lines += [f'[{block}]', f'uc CASE = {r.choice((0, 1, 1, 2))}',
                           f'uc CurInternalStructure = {r.choice((0, 1, 3, 8, 20))}', f'uc HotSpotNumber = {r.choice((0, 1, 5, 9))}']
                 for j in range(SPACES[i]):
-                    lines.append(f'uc[2] Component:{j} = {placed.get((i, j), 255)},{r.choice((0, 0, 0, 1, 2))}')
+                    lines.append(f'uc[2] Component:{j} = {placed.get((i, j), 255)},{r.choice((1, 2)) if use_jets and placed.get((i, j)) == 0 else r.choice((0, 0, 0, 1, 2))}')
             for i in range(n_other):
-                lines += [f'[Item:{i}]', f'uc MasterID = {r.randrange(N)}']
+                lines += [f'[Item:{i}]', f'uc MasterID = {jet_id if use_jets else r.randrange(N)}']
             for i in range(n_other, n_other + n_weapons):
                 lines += [f'[Item:{i}]', f'uc MasterID = {r.choice(weapons)}', f'uc FacesForward = {r.choice((0, 1))}']
             for i in range(n_other + n_weapons, count_items):
@@ -266,6 +277,44 @@ class Mechs(ti.Inventory):
             (self.dir / f'{name}.fit').write_bytes(('FITini\r\n' + '\r\n'.join(lines) + '\r\nFITend\r\n').encode())
             names.append(name)
         return names
+
+    def block_stubs(self):
+        """The stand-ins for the blocks addMech makes with `blocks` set, put in on first use (the purchase tests' subclasses have their own)."""
+        if getattr(self, 'lab', None) is not None:
+            return
+        o, p = self.o, self.probe
+        o.stub_function(MECH_REPAIR_INIT, lambda o_: (o_.write(o_.ecx + 4, bytes(0x580)), 0)[1], 4)  # the blocks addMech makes with `blocks` set, as the scenario test
+        o.stub_function(MECH_INV_INIT, lambda o_: 0, 4)
+        o.stub_function(SET_INVENTORY, lambda o_: 0, 4)
+        p.probe_ps_hooks.argtypes, p.probe_ps_hooks.restype = [], None
+        p.probe_ps_hooks()
+        p.probe_br_lab.argtypes, p.probe_br_lab.restype = [I32], None
+        o.stub_function(0x0060e440, lambda o_: o_.ecx, 0)  # aObject's constructor and the four init calls the blocks make, as the pilots test
+        for addr in (0x006d46a0, 0x006d6020, 0x006d7620, 0x0071d520):
+            o.stub_function(addr, lambda o_: 0, 0)
+        o.stub_function(0x0060e4d0, lambda o_: 0, 0)
+        # The lab screen BriefingBox::init takes its port from (Logistics +0x4e8), an lObject of its own on both sides.
+        lab = self.make_l(tp.LOBJECT, 0, 0, 64, 64, loose=1)
+        self.lab = lab
+        p.probe_br_lab(lab)  # (the port keeps it: with no repair block its deleteMech does nothing with it)
+
+    def make_packets(self, names):
+        """mechs.pak: each profile as a packet, with a Pilot key (replaceMech asserts one), written by the port's PacketFile."""
+        p = self.probe
+        pak = p.probe_pak_new()
+        p.probe_pak_create(pak, b'mechs.pak')
+        p.probe_pak_reserve(pak, len(names), 1)
+        for k, name in enumerate(names):
+            text = (self.dir / f'{name}.fit').read_bytes().decode('latin-1')
+            pilot = 5 if k % 4 == 3 else k % 3 - 1  # (5: no mech of the list has it: replaceMech's 5)
+            if 'l Pilot' not in text:
+                text = text.replace('[General]\r\n', '[General]\r\nl Pilot = %d\r\n' % pilot, 1)
+            elif k % 4 == 3:
+                text = re.sub(r'l Pilot = -?\d+', 'l Pilot = 5', text)
+            p.probe_pak_write(pak, k, text.encode('latin-1'), len(text), 0)
+        p.probe_pak_close(pak)
+        p.probe_pak_delete(pak)
+        self.npackets = len(names)
 
     # --- the lists ---
     def mech_at(self, h, index):
@@ -331,7 +380,7 @@ class Mechs(ti.Inventory):
             k = next((i for i in range(min(len(want), len(got))) if want[i] != got[i]), min(len(want), len(got)))
             if os.environ.get('MECH_DEBUG'):
                 print('original', want[:k + 40], '\nport', got[:k + 40])
-            self.fail(f'{what}: the mechs differ at number {k}: original {want[max(0, k - 6):k + 6]}, port {got[max(0, k - 6):k + 6]}')
+            self.fail(f'{what}: the mechs differ at number {k}: original {want[max(0, k - 60):k + 40]}, port {got[max(0, k - 60):k + 40]}')
         self.seen['dumps'] += 1
         if heap:
             self.compare_heap(self.lheap, 'logisticsHeap', what)
@@ -346,17 +395,25 @@ class Mechs(ti.Inventory):
         return len(self.mlists) - 1
 
     def run_mech_op(self, h, op, a=0, b=0, c=0, d=0, name=b'', what=''):
+        if os.environ.get('MECH_TRACE'):
+            print('op', what, op, (a, b, c, d), name, flush=True)
         try:
             return self.run_mech_op2(h, op, a, b, c, d, name, what)
         except Exception:
             import unicorn
             print('FAULT', what, 'op', op, (a, b, c, d), 'eip', hex(self.o.uc.reg_read(unicorn.x86_const.UC_X86_REG_EIP)), flush=True)
+            try:
+                esp = self.o.uc.reg_read(unicorn.x86_const.UC_X86_REG_ESP)
+                args = [self.o.r32(esp + 4 * k) for k in range(1, 5)]
+                print('  assert args', [hex(x) for x in args], [self.o.read(x, 40).split(b'\0')[0] for x in args[2:] if 0x400000 < x < 0x900000], flush=True)
+            except Exception:
+                pass
             raise
 
     def run_mech_op2(self, h, op, a=0, b=0, c=0, d=0, name=b'', what=''):
         o = self.o
         lst = self.mlists[h]
-        mech = self.mech_at(h, a) if op >= 10 and op not in (20, 22, 23, 24, 26, 29) else 0
+        mech = self.mech_at(h, a) if op >= 10 and op not in (20, 22, 23, 24, 26, 29, 30, 31) else 0
         want = None
         if op == 0:
             text = o.alloc(16)
@@ -452,6 +509,32 @@ class Mechs(ti.Inventory):
         elif op == 24:
             o.call(LIST_DELETE, stack_args=(lst,))
             want = 0
+        elif op in (30, 31):
+            self.block_stubs()
+            o.u32(self.logistics + 0x4e8, self.made[self.lab])  # (set for the call only: deleteMech takes the lab's pane out when there is one)
+            pf = o.alloc(0x6c)
+            o.write(pf, bytes(0x6c))
+            o.call(PAK_CTOR, ecx=pf)
+            path = o.alloc(16)
+            o.write(path, b'mechs.pak\0')
+            if s32(o.call(PAK_OPEN, ecx=pf, stack_args=(path, 1, 0x32))) != 0:
+                want = -7
+            else:
+                res = o.call(REPLACE if op == 30 else ADD_PACKET, ecx=lst, stack_args=(pf, u(a)))
+                want = s32(res) if op == 30 else int(res != 0)
+                o.call(PAK_CLOSE, ecx=pf)
+            o.call(PAK_DTOR, ecx=pf)
+            o.u32(self.logistics + 0x4e8, 0)
+            m = o.r32(lst)
+            while m:
+                if o.r32(m + 0x244):
+                    o.write(m + 4, bytes(9))  # (the file name the by-name addMech sets: the original leaves it as the heap held it, the port zeros it: FIX (A))
+                    o.write(m + 0x1d0, b'\xff' * 0x60)  # (as op 0)
+                    o.u32(m + 0x240, 0)
+                    o.u32(m + 0x244, 0)
+                    o.u32(m + 0x248, 0)
+                    o.u32(m + 0x90, 0)
+                m = o.r32(m + 0x254)
         elif op == 29:
             m = self.mech_at(h, a)
             if m and 0 <= b < len(NULLABLE):
@@ -491,8 +574,10 @@ class Mechs(ti.Inventory):
 
 
 def run_round(t, r, rnd, calls):
+    t.vary_file_type = True  # (the cases only this test takes: other file types, which the original asserts on, and the rest of 2b; the purchase tests' stop on any assert)
     t.make_world(r)
     names = t.make_profiles(r, 12)
+    t.make_packets(names)
     handles = [t.new_mech_list() for _ in range(r.randrange(1, 3))]
     n = 0
     for step in range(r.randrange(60, 140)):
@@ -500,7 +585,12 @@ def run_round(t, r, rnd, calls):
         what = f'round {rnd} call {step}'
         x = r.random()
         count = s32(t.o.r32(t.mlists[h] + 4))
-        if count == 0 and t.limbo and r.random() < 0.5:
+        if r.random() < 0.07:
+            if count and r.random() < 0.4:
+                t.run_mech_op(h, 29, r.randrange(0, count), r.choice((4, 5)), what=f'{what}: a pointer cleared before replaceMech')
+            t.run_mech_op(h, r.choice((30, 30, 31)), r.choice((3, 7, 11)) if t.npackets > 11 and r.random() < 0.3 else r.randrange(0, t.npackets), what=f'{what}: replaceMech or addMech from the packet file')
+            t.seen['packets'] += 1
+        elif count == 0 and t.limbo and r.random() < 0.5:
             t.run_mech_op(h, 4, 1, what=f'{what}: addMech(mech) sorted into an empty list')
             t.seen['moves'] += 1
         elif count == 0 and r.random() < 0.25:
@@ -545,10 +635,27 @@ def run_round(t, r, rnd, calls):
             t.seen['costs'] += 1
         elif x < 0.7:
             a = r.randrange(0, count)
-            if r.random() < 0.15:  # the same item until every slot of its kind is taken (placeItem's full lists)
-                item = r.choice((100, 101, 0x6e, 0x79, 0x83, 1, 2, 3, 5, 6, 4, 0x21, 10, 11, 12, 13, r.randrange(0, 100), r.randrange(100, N), r.randrange(100, N)))
-                if item < 100 and r.random() < 0.5:  # a low form 3 item, then a form 0xb item: the slots form 0xb counts
-                    t.run_mech_op(h, 15, a, r.choice((1, 2, 3, 5, 6)), r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem low form 3')
+            if r.random() < 0.2:  # directed: the second list of a low form 3 item and then a form 0xb item; the special items twice; 56 of one small weapon
+                kind = r.randrange(0, 3)
+                if kind == 0:
+                    low = r.choice((1, 2, 3, 5, 6))
+                    sequence = [low, low, low, r.choice((10, 11, 12, 13)), r.choice((10, 11, 12, 13))]
+                elif kind == 1:
+                    sequence = [0x21, 4, 0x21, 4, 0x21]
+                else:
+                    large = {0x64, 0x65, 0x66, 0x67, 0x68, 0x6e, 0x6f, 0x70, 0x71, 0x79, 0x7a, 0x83, 0x84, 0x8d, 0x8e, 0x91, 0x92, 0x96, 0x97, 0x9a}
+                    small = [i for i in range(100, N) if i not in large]
+                    sequence = [r.choice(small)] * 56 if r.random() < 0.7 else [r.choice([i for i in range(100) if t.forms[i] in (4, 0xe)] or [0])] * 14
+                for item in sequence:
+                    t.run_mech_op(h, 15, a, item, r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem {item} (directed)')
+                    t.seen['places'] += 1
+            elif r.random() < 0.15:  # the same item until every slot of its kind is taken (placeItem's full lists)
+                slotted = [i for i in range(100) if t.forms[i] in (1, 2, 0xd, 0x10, 0x11)] or [0]
+                item = r.choice((r.choice(slotted), 1, 2, 3, 5, 6, 4, 0x21, 4, 0x21, 100, 101, 0x6e, 0x79, 0x83, 1, 2, 3, 5, 6, 4, 0x21, 10, 11, 12, 13, r.randrange(0, 100), r.randrange(100, N), r.randrange(100, N)))
+                if item < 100 and item not in (1, 2, 3, 5, 6) and r.random() < 0.3:  # a low form 3 item, then a form 0xb item: the slots form 0xb counts
+                    low = r.choice((1, 2, 3, 5, 6))
+                    for _ in range(2):
+                        t.run_mech_op(h, 15, a, low, r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem low form 3')
                     item = r.choice((10, 11, 12, 13))
                 for _ in range(14):
                     t.run_mech_op(h, 15, a, item, r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem {item} until full')
@@ -571,8 +678,8 @@ def run_round(t, r, rnd, calls):
                                                   0xcd, 0xce, 0xcf, 0xd0)), r.choice((0, 1, 5, 20, 50, 255)), what=f'{what}: armor')
             elif y < 0.8:
                 inv = t.o.r32(t.mech_at(h, a) + 0x8c)
-                stats = t.o.read(inv + 8, 1)[0]
-                if stats and t.o.r32(inv):  # 0x006e8450 reads the first item with no test: the original faults on an empty list
+                stats = t.o.read(inv + 8, 1)[0] if inv else 0
+                if stats and inv and t.o.r32(inv):  # 0x006e8450 reads the first item with no test: the original faults on an empty list
                     t.run_mech_op(h, 21, a, r.randrange(0, stats), r.randrange(1, 4), what=f'{what}: hit')
             elif y < 0.9:
                 t.run_mech_op(h, 25, a, r.choice((10, 30, 40, 55, 60, 79, 80, 100)), what=f'{what}: tonnage')
