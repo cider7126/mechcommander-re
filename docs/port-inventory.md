@@ -189,7 +189,7 @@ KB of the original's code. Differential: a differential test calls it; reached: 
 | MC1-385 | Camera, sprites and appearances | 254 | 69.0 | 49.3 | 5.8 | 5.8 | 8.0 | 254 |
 | MC1-386 | Drawing (VFX) and color | 135 | 51.0 | 45.4 | 5.2 | 0.3 | 0.1 | 135 |
 | MC1-387 | The GUI | 505 | 88.3 | 33.5 | 5.5 | 40.4 | 9.0 | 505 |
-| MC1-388 | The interface and sound | 161 | 59.7 | 43.9 | 6.5 | 7.4 | 2.0 | 0 |
+| MC1-388 | The interface and sound | 161 | 59.7 | 43.9 | 6.5 | 7.4 | 2.0 | 161 |
 | MC1-389 | Multiplayer | 314 | 82.3 | 6.8 | 45.4 | 19.0 | 11.2 | 0 |
 | MC1-390 | The C runtime | 2 | 0.4 | 0.4 | 0.0 | 0.0 | 0.0 | 2 |
 

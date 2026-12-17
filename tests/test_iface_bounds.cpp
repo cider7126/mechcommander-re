@@ -2,6 +2,7 @@
 // address 0: the port's guards (FIX (A), docs/fixes.md), which the differential test keeps clear of; and a mission's
 // StartScenario and EndScenario, which it leaves out. Under the address sanitizer, a read or write past our memory
 // fails the run.
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -233,6 +234,17 @@ TEST(iface_reserve_past_24) {
   EXPECT(in->GetMechIconFromID(123) == in->reserve[23]);
   EXPECT(in->GetMechIconFromID(125) == nullptr);
   in->numReserve = 24;
+}
+
+// CompareDistance (0x6d3a70): a NaN distance compares equal (test ah, 0x40 after fcomp: C3 set when unordered).
+TEST(iface_compare_distance_nan) {
+  struct Entry {
+    GameObject* mover;
+    float distance;
+  };
+  const Entry nan{nullptr, std::nanf("")}, one{nullptr, 1.0f}, two{nullptr, 2.0f};
+  EXPECT(CompareDistance(&nan, &one) == 0 && CompareDistance(&one, &nan) == 0);
+  EXPECT(CompareDistance(&one, &two) == -1 && CompareDistance(&two, &one) == 1 && CompareDistance(&one, &one) == 0);
 }
 
 // PlaceButtons (0x6caba0) with buttons whose lance is below 0: the original moves lances[lance], for -12..-1 the

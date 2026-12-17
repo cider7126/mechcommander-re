@@ -15,6 +15,7 @@
 #include "Lib/aError.h"
 #include "Smacker/smacker.h"
 #include "Sound/radio.h"
+#include "crt/x87cmp.h"
 #include "crt/acos.h"
 #include "crt/ftol.h"
 #include "fixes/fixes.h"
@@ -461,7 +462,7 @@ void fadeStream(SoundSystem* s, int32_t channel, float& time, void*& handle, int
   if (time < 0.0f) {
     const double t = double(shell.frameLength) + double(time);
     time = float(t);
-    if (!(t < 0.0)) {
+    if (!x87Below(t, 0.0)) {  // 0x73992a, 0x739ac8
       time = 0.0f;
       gos_StopChannel(channel);
       if (handle) gos_DestroySoundResource(handle);
@@ -482,7 +483,7 @@ void fadeStream(SoundSystem* s, int32_t channel, float& time, void*& handle, int
   } else {
     return;
   }
-  if (v < 0.0) v = 0.0;
+  if (x87Below(v, 0.0)) v = 0.0;  // 0x73997f
   if (v > 128.0) v = 128.0;
   const int32_t byte = crt_ftol(v) & 0xff;
   gos_SetChannelVolume(channel, float(double(byte) * double(VOLUME_STEP)));
@@ -666,16 +667,16 @@ ambientDistance:
       const double dx = double(channelPosition[i].x) - double(eyeX);
       const double dy = double(channelPosition[i].y) - double(eyeY);
       const double far = double(maxSoundDistance) * double(maxSoundDistance);
-      if (far <= dy * dy + dx * dx) stopDigitalSample(uint32_t(i));
+      if (x87BelowOrEqual(far, dy * dy + dx * dx)) stopDigitalSample(uint32_t(i));  // 0x73a0fc
     }
   }
   for (int32_t i = 0; i < MAX_DIGITAL_SAMPLES; ++i) {
     if (gos_GetChannelStatus(i) == CHANNEL_PLAYING) {
       if (fadeDown[i] != 0) {
         float v = gos_GetChannelVolume(i);
-        if (v <= 0.015625f) v = 0.015625f;
+        if (x87BelowOrEqual(v, 0.015625)) v = 0.015625f;  // 0x73a144
         gos_SetChannelVolume(i, v - 0.015625f);
-        if (gos_GetChannelVolume(i) == 0.0f) {
+        if (x87Equal(gos_GetChannelVolume(i), 0.0)) {  // 0x73a172
           fadeDown[i] = 0;
           gos_StopChannel(i);
           if (handle[i]) gos_DestroySoundResource(handle[i]);
@@ -724,7 +725,7 @@ int32_t SoundSystem::playDigitalMusic(int32_t tune, bool loop) {
   // FIX (bug): docs/fixes.md (SoundSystem::playDigitalMusic).
   const int32_t playing = mcfix::bugFixes() && events.CurPlanet == 1 ? tune + 25 : tune;
   if (playing == currentMusicId) return MUSIC_REFUSED;
-  if (stream1Time != 0.0f && stream2Time != 0.0f) return MUSIC_REFUSED;
+  if (!x87Equal(stream1Time, 0.0) && !x87Equal(stream2Time, 0.0)) return MUSIC_REFUSED;  // 0x73a35e, 0x73a371
   if (useSound == 0) return 0;
   if (events.CurPlanet == 1) tune += 25;
   // FIX (A): docs/fixes.md (SoundSystem::playDigitalMusic).
@@ -829,7 +830,7 @@ int32_t SoundSystem::playDigitalSample(uint32_t bite, uint32_t, void* object, in
   int32_t pan = 0x40;
   channelPosition[channel] = {x, y, 0.0f};
   fadeDown[channel] = 0;
-  if (eyeX != x || eyeY != y) {
+  if (!x87Equal(eyeX, x) || !x87Equal(eyeY, y)) {  // 0x73a8ce, 0x73a8db
     const float s = float(crtSin(0.7853981633955001));
     const float c = float(crtCos(0.7853981633955001));
     const vector_3d axisX = UnitX * c + UnitY * s;
@@ -842,8 +843,8 @@ int32_t SoundSystem::playDigitalSample(uint32_t bite, uint32_t, void* object, in
     normalize(toSound);
     double angle = crt_acos(forward | toSound) * 57.2957795132;
     if (!(double(fx) * double(dy) - double(fy) * double(dx) > 0.0)) angle = -angle;
-    if (angle < 0.0) {
-      angle = angle < -90.0 ? angle + 180.0 : std::fabs(angle);
+    if (x87Below(angle, 0.0)) {  // 0x73aa9b
+      angle = x87Below(angle, -90.0) ? angle + 180.0 : std::fabs(angle);  // 0x73aaa8
       pan = 0x40 - int16_t(crt_ftol(std::floor(angle * 0.011111111111111112 * 64.0)));
     } else {
       if (angle > 90.0) angle = 180.0 - angle;

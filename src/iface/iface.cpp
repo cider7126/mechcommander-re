@@ -205,7 +205,7 @@ void aMechIcon::GetColors() {
     if (body.state == 2) {
       color = 0x19;
     } else {
-      if (float(body.maxStructure) != body.curStructure) changed[i] = 1;
+      if (!x87Equal(float(body.maxStructure), body.curStructure)) changed[i] = 1;  // 0x6c91ca
       const auto* armor = static_cast<const MoverArmorLocation*>(mover->armor);  // +0x10c
       int16_t left;
       if (mover->objectClass == 2 && i > 0 && i < 4) {
@@ -412,7 +412,7 @@ void FriendlyMechIcon::DrawWeapon() {
   int32_t bar = int16_t(crt_ftol(std::floor(double(effect) * 25.0)));
   if (bar == 0 && double(effect) > 0.001) bar = 3;
   uint32_t color = 0xe;
-  if (double(effect) < 0.5) color = double(effect) <= 0.2 ? 0xef : 0xf2;
+  if (x87Below(effect, 0.5)) color = x87BelowOrEqual(effect, 0.2) ? 0xef : 0xf2;  // 0x6c9b2d, 0x6c9b4d
   if (bar == 0) return;
   PANE* pane = portValue->frame();
   VFX_line_draw(pane, x, 0xb, x, 0xc, 0, color);

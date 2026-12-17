@@ -10,6 +10,7 @@
 #include "Object/objque.h"
 #include "Sound/soundsys.h"
 #include "crt/qsort.h"
+#include "crt/x87cmp.h"
 #include "gui/events.h"
 #include "iface/iface.h"
 #include "network/multplyr.h"
@@ -156,7 +157,7 @@ int32_t Parser::AddObjectLoc(vector_3d point, int32_t run) {
 int CompareDistance(const void* a, const void* b) {
   const float da = static_cast<const MoverDistance*>(a)->distance;
   const float db = static_cast<const MoverDistance*>(b)->distance;
-  if (da == db) return 0;
+  if (x87Equal(da, db)) return 0;  // 0x6d3a85
   if (db < da) return 1;
   return -1;
 }
