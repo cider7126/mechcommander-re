@@ -45,6 +45,8 @@ REMOVE_INDEX, REMOVE_MECH, COUNT, PILOT_INDEX, INFO, SAVE_TEXT = 0x006ed530, 0x0
 PILOT_MOD, COST, CALC_BR, PLACE, LARGE, SMALL, LOAD_DESC, STATUS = (0x006eaee0, 0x006eafe0, 0x006eb140, 0x006eb1a0,
                                                                     0x006eb610, 0x006eb650, 0x006ed790, 0x0071aa20)
 HIT = 0x006e8450
+MECH_SIZE, REMOVE_ITEM = 0x006ed910, 0x006e80a0
+NULLABLE = (0x10, 0x14, 0x9c, 0xa0, 0x18, 0x28, 0x44, 0x8c, 0xa4)  # deleteMech's null tests (0x006ed5b0)
 LOCATIONS = ('Head', 'CenterTorso', 'LeftTorso', 'RightTorso', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg')
 PLATES = LOCATIONS + ('RearCenterTorso', 'RearLeftTorso', 'RearRightTorso')
 SPACES = (6, 12, 12, 12, 12, 12, 6, 6)
@@ -118,6 +120,15 @@ class Mechs(ti.Inventory):
         masters = []
         for i in range(N):
             masters += [i + 100, r.choice(FORMS + [7, 8, 9, 10, 2, 7, 8, 9]), r.choice([2, 7, 8, 9, 0, 3]), 0]
+        if r.random() < 0.5:
+            for i in (4, 0x21):  # placeItem's two special form 3 items
+                masters[i * 4 + 1] = 3
+        if r.random() < 0.4:
+            for i in (1, 2, 3, 5, 6):  # form 3 items under 10 other than 4: the slots form 0xb's count reads
+                masters[i * 4 + 1] = 3
+        if r.random() < 0.5:
+            for i in (10, 11, 12, 13):  # form 0xb places into the slots that hold items 10 to 13
+                masters[i * 4 + 1] = 0xb
         self.masters = masters
         self.forms = masters[1::4]
         ranges = [r.choice([1.0, 2.5, 3.0, 10.0, 120.0, 0.5]) for _ in range(N)]
@@ -156,7 +167,7 @@ class Mechs(ti.Inventory):
         lines = ['FITini']
         for i in range(N):
             if r.random() < 0.6:
-                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(0, 40)))]
+                lines += ['', f'[Desc{i}]', 'st DescString="%s"' % ''.join(r.choice('abc xyz') for _ in range(r.randrange(1020, 1100) if r.random() < 0.25 else r.randrange(0, 40)))]
         (self.dir / 'desc.fit').write_bytes(('\r\n'.join(lines + ['FITend']) + '\r\n').encode())
         o.write(OBJECT_PATH, b'\0')
         o.write(ti.OBJECT_DESC, b'desc.fit\0')
@@ -335,9 +346,17 @@ class Mechs(ti.Inventory):
         return len(self.mlists) - 1
 
     def run_mech_op(self, h, op, a=0, b=0, c=0, d=0, name=b'', what=''):
+        try:
+            return self.run_mech_op2(h, op, a, b, c, d, name, what)
+        except Exception:
+            import unicorn
+            print('FAULT', what, 'op', op, (a, b, c, d), 'eip', hex(self.o.uc.reg_read(unicorn.x86_const.UC_X86_REG_EIP)), flush=True)
+            raise
+
+    def run_mech_op2(self, h, op, a=0, b=0, c=0, d=0, name=b'', what=''):
         o = self.o
         lst = self.mlists[h]
-        mech = self.mech_at(h, a) if op >= 10 and op not in (20, 22, 23, 24) else 0
+        mech = self.mech_at(h, a) if op >= 10 and op not in (20, 22, 23, 24, 26, 29) else 0
         want = None
         if op == 0:
             text = o.alloc(16)
@@ -433,6 +452,23 @@ class Mechs(ti.Inventory):
         elif op == 24:
             o.call(LIST_DELETE, stack_args=(lst,))
             want = 0
+        elif op == 29:
+            m = self.mech_at(h, a)
+            if m and 0 <= b < len(NULLABLE):
+                o.u32(m + NULLABLE[b], 0)
+                want = 0
+            else:
+                want = -9 if not m else -1
+        elif op == 27:
+            if mech:
+                for _ in range(12):
+                    for mid in range(b):
+                        o.call(REMOVE_ITEM, ecx=o.r32(mech + 0x8c), stack_args=(mid, u(-1)))
+                want = 0
+            else:
+                want = -9
+        elif op == 26:
+            want = s32(o.call(MECH_SIZE, ecx=lst, stack_args=(u(a),)))
         elif op == 25:
             if mech:
                 o.write(mech + 0x24, struct.pack('<f', float(b)))
@@ -464,11 +500,24 @@ def run_round(t, r, rnd, calls):
         what = f'round {rnd} call {step}'
         x = r.random()
         count = s32(t.o.r32(t.mlists[h] + 4))
-        if x < 0.2 or count == 0:
+        if count == 0 and t.limbo and r.random() < 0.5:
+            t.run_mech_op(h, 4, 1, what=f'{what}: addMech(mech) sorted into an empty list')
+            t.seen['moves'] += 1
+        elif count == 0 and r.random() < 0.25:
+            t.run_mech_op(h, r.choice((1, 2, 5, 6, 7, 8, 26)), r.randrange(0, 4), what=f'{what}: on an empty list')
+            t.seen['queries'] += 1
+        elif x < 0.2 or count == 0:
             if count >= 10:
                 continue
             t.run_mech_op(h, 0, r.choice((0, 1, 2)), r.choice((0, 1)), name=r.choice(names).encode(), what=f'{what}: addMech')
             t.seen['adds'] += 1
+        elif x < 0.28 and r.random() < 0.3:
+            a = r.randrange(0, count)
+            for b in range(len(NULLABLE)):
+                if r.random() < 0.4:
+                    t.run_mech_op(h, 29, a, b, what=f'{what}: a pointer cleared before the removal')
+            t.run_mech_op(h, 2, a, what=f'{what}: removeMech of a mech with cleared pointers')
+            t.seen['removes'] += 1
         elif x < 0.28:
             t.run_mech_op(h, r.choice((1, 2)), r.randrange(0, count + 1) if r.random() < 0.2 else r.randrange(0, count),
                           what=f'{what}: removeMech')
@@ -480,9 +529,13 @@ def run_round(t, r, rnd, calls):
                 t.run_mech_op(h, 3, r.randrange(0, count + 1), what=f'{what}: extractMech')
             t.seen['moves'] += 1
         elif x < 0.42:
-            t.run_mech_op(h, r.choice((5, 6, 7, 8)), r.randrange(0, count + 1) if r.random() < 0.15 else r.randrange(0, count),
+            t.run_mech_op(h, r.choice((5, 6, 7, 8, 26)), count + r.randrange(0, 4) if r.random() < 0.25 else r.randrange(0, count),
                           what=f'{what}: query')
             t.seen['queries'] += 1
+        elif x < 0.44:
+            a = r.randrange(0, count)
+            t.run_mech_op(h, 27, a, N, what=f'{what}: every item removed')
+            t.run_mech_op(h, r.choice((11, 12)), a, r.choice((0, 1)), what=f'{what}: calc on an empty inventory')
         elif x < 0.47:
             t.run_mech_op(h, 9, r.randrange(0, count + 1), name=b'save', what=f'{what}: saveMechText')
             t.seen['saves'] += 1
@@ -492,7 +545,15 @@ def run_round(t, r, rnd, calls):
             t.seen['costs'] += 1
         elif x < 0.7:
             a = r.randrange(0, count)
-            if r.random() < 0.7:
+            if r.random() < 0.15:  # the same item until every slot of its kind is taken (placeItem's full lists)
+                item = r.choice((100, 101, 0x6e, 0x79, 0x83, 1, 2, 3, 5, 6, 4, 0x21, 10, 11, 12, 13, r.randrange(0, 100), r.randrange(100, N), r.randrange(100, N)))
+                if item < 100 and r.random() < 0.5:  # a low form 3 item, then a form 0xb item: the slots form 0xb counts
+                    t.run_mech_op(h, 15, a, r.choice((1, 2, 3, 5, 6)), r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem low form 3')
+                    item = r.choice((10, 11, 12, 13))
+                for _ in range(14):
+                    t.run_mech_op(h, 15, a, item, r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem {item} until full')
+                    t.seen['places'] += 1
+            elif r.random() < 0.7:
                 item = r.choice([r.randrange(0, 100), r.randrange(100, N)])
                 t.run_mech_op(h, 15, a, item, r.randrange(0, 12), r.randrange(0, 4), what=f'{what}: placeItem {item}')
                 t.seen['places'] += 1
@@ -509,8 +570,9 @@ def run_round(t, r, rnd, calls):
                 t.run_mech_op(h, 20, a, r.choice((0xc9, 0xca, 0xcb, 0xcc, 0xd1, 0xd2, 0xd3, 0xd4, 0xd9, 0xda, 0xdb, 0xdc, 0xdd, 0xde,
                                                   0xcd, 0xce, 0xcf, 0xd0)), r.choice((0, 1, 5, 20, 50, 255)), what=f'{what}: armor')
             elif y < 0.8:
-                stats = t.o.read(t.o.r32(t.mech_at(h, a) + 0x8c) + 8, 1)[0]
-                if stats:
+                inv = t.o.r32(t.mech_at(h, a) + 0x8c)
+                stats = t.o.read(inv + 8, 1)[0]
+                if stats and t.o.r32(inv):  # 0x006e8450 reads the first item with no test: the original faults on an empty list
                     t.run_mech_op(h, 21, a, r.randrange(0, stats), r.randrange(1, 4), what=f'{what}: hit')
             elif y < 0.9:
                 t.run_mech_op(h, 25, a, r.choice((10, 30, 40, 55, 60, 79, 80, 100)), what=f'{what}: tonnage')
@@ -523,6 +585,9 @@ def run_round(t, r, rnd, calls):
         t.check_mechs(h, what, heap=(n % 4 == 0))
         n += 1
     for h in handles:
+        if r.random() < 0.3:
+            for _ in range(s32(t.o.r32(t.mlists[h] + 4))):
+                t.run_mech_op(h, 1, 0, what=f'round {rnd}: removed before the destroy')
         t.run_mech_op(h, 23, what=f'round {rnd}: destroy')
         t.check_mechs(h, f'round {rnd}: destroyed')
         t.run_mech_op(h, 24, what=f'round {rnd}: delete')

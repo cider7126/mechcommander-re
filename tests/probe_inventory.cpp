@@ -511,7 +511,7 @@ PROBE int32_t probe_mech_dump(int32_t h, int32_t* out, int32_t room) {
 // The calls (see the test). Returns the result; `out` takes what a call hands back besides it.
 PROBE int32_t probe_mech_op(int32_t h, int32_t op, int32_t a, int32_t b, int32_t c, int32_t d, const char* name) {
   LogMechList* list = mechLists[size_t(h)];
-  LogMech* mech = op >= 10 && op != 20 ? mechAt(list, a) : nullptr;
+  LogMech* mech = op >= 10 && op != 20 && op != 26 && op != 29 ? mechAt(list, a) : nullptr;
   switch (op) {
     case 0: return list->addMech(name, a, b, 0) != nullptr;
     case 1: return list->removeMech(uint8_t(a));
@@ -553,6 +553,31 @@ PROBE int32_t probe_mech_op(int32_t h, int32_t op, int32_t a, int32_t b, int32_t
     case 23: list->destroy(); return 0;
     case 24: delete list; return 0;
     case 25: return mech != nullptr ? (mech->curTonnage = float(b), 0) : -9;
+    case 26: return list->getMechSize(uint32_t(a));
+    case 29: {
+      LogMech* m = mechAt(list, a);
+      if (m == nullptr) return -9;
+      switch (b) {
+        case 0: m->weightClass = nullptr; break;
+        case 1: m->armorClass = nullptr; break;
+        case 2: m->armorText = nullptr; break;
+        case 3: m->ammoText = nullptr; break;
+        case 4: m->name = nullptr; break;
+        case 5: m->icon = nullptr; break;
+        case 6: m->description = nullptr; break;
+        case 7: m->inventory = nullptr; break;
+        case 8: m->nameCopy = nullptr; break;
+        default: return -1;
+      }
+      return 0;
+    }
+    case 27: {
+      LogMech* m = mechAt(list, a);
+      if (m == nullptr) return -9;
+      for (int32_t pass = 0; pass < 12; ++pass)
+        for (int32_t id = 0; id < b; ++id) m->inventory->removeItem(uint8_t(id), -1);
+      return 0;
+    }
     default: return -1000;
   }
 }
