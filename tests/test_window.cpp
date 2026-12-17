@@ -47,6 +47,7 @@
 #include "network/multplyr.h"
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
+#include "upgrades/screen/screen.h"
 #include "upgrades/widescreen/widescreen.h"
 #include "gui/aanim.h"
 #include "gui/abutton.h"
@@ -1659,7 +1660,8 @@ TEST(mcg_setup_menu_holds_the_game_and_sets_the_display) {
   // DISPLAY: the shape saved for the next start, the window full screen once the menu closed, saved for the original.
   std::ifstream cfg(dir + "/mcg.cfg");
   const std::string cfgText((std::istreambuf_iterator<char>(cfg)), std::istreambuf_iterator<char>());
-  EXPECT(cfgText == "resolution = off\n");
+  EXPECT(cfgText.compare(0, 17, "resolution = off\n") == 0);
+  EXPECT(cfgText.size() == 17 || cfgText.compare(17, 10, "display = ") == 0);  // MC1-424: the screen it ended on
   std::ifstream prefs(dir + "/prefs.cfg", std::ios::binary);
   const std::string prefsText((std::istreambuf_iterator<char>(prefs)), std::istreambuf_iterator<char>());
   EXPECT(prefsText.find("b DirectDraw=TRUE") != std::string::npos);
@@ -2531,7 +2533,7 @@ TEST(mcg_widescreen_shows_the_game_at_each_resolution) {
     std::ifstream in(write / "mcg.cfg");
     std::string all, line;
     while (std::getline(in, line))
-      if (line != "full_color = off") all += line + "\n";
+      if (line != "full_color = off" && line.compare(0, 10, "display = ") != 0) all += line + "\n";  // MC1-424: the display line is the run's own
     return all;
   };
   const auto check = [](const fs::path& write, int32_t w, int32_t h) {
@@ -3427,6 +3429,76 @@ TEST(mcg_the_locked_rate_sleeps_for_a_frame_of_no_length) {
   EXPECT(!quick.sleepMs.empty() && quick.sleepMs.back() == 66);
 }
 
+// MC1-424: the screen the game was last on (docs/screen.md, ours): the saved line, its reading, and the pick among the
+// displays: the saved name at the saved place, else the saved name elsewhere, else the primary display.
+TEST(screen_remembers_the_display_and_falls_back) {
+  namespace sc = upgrades::screen;
+  const std::string path = std::string(std::getenv("TMPDIR") ? std::getenv("TMPDIR") : "/tmp") + "/mcg-screen-test.cfg";
+  { std::ofstream(path, std::ios::trunc) << "bugfixes = 1\ndisplay = old @ 1,1\n"; }
+  EXPECT(sc::save(path, sc::Saved{}));  // nothing set: no line, the others kept
+  { std::ifstream in(path); std::stringstream all; all << in.rdbuf(); EXPECT(all.str() == "bugfixes = 1\n"); }
+  EXPECT(sc::save(path, sc::Saved{true, "DELL U2720Q", 2560, -200}));
+  { std::ifstream in(path); std::stringstream all; all << in.rdbuf(); EXPECT(all.str() == "bugfixes = 1\ndisplay = DELL U2720Q @ 2560,-200\n"); }
+  EXPECT(sc::save(path, sc::Saved{true, "Studio", 0, 0}));  // replaced, not added
+  { std::ifstream in(path); std::stringstream all; all << in.rdbuf(); EXPECT(all.str() == "bugfixes = 1\ndisplay = Studio @ 0,0\n"); }
+  std::remove(path.c_str());
+  sc::saved() = {};
+  EXPECT(sc::readLine("display", "DELL U2720Q @ 2560,-200") && sc::saved().set && sc::saved().name == "DELL U2720Q" &&
+         sc::saved().x == 2560 && sc::saved().y == -200);
+  EXPECT(sc::readLine("display", "no place here") && !sc::saved().set);
+  EXPECT(!sc::readLine("pixel_filter", "none"));
+  const std::vector<sc::Display> two = {{"Studio", 0, 0}, {"DELL U2720Q", 2560, -200}};
+  EXPECT(sc::pick(two, sc::Saved{true, "DELL U2720Q", 2560, -200}, 0) == 1);
+  EXPECT(sc::pick(two, sc::Saved{true, "DELL U2720Q", 0, 1080}, 0) == 1);  // moved in the layout: still that screen
+  EXPECT(sc::pick(two, sc::Saved{true, "GONE", 2560, -200}, 0) == 0);      // gone: the primary, not the place
+  EXPECT(sc::pick(two, sc::Saved{}, 1) == 1);                              // nothing saved: the primary
+  EXPECT(sc::pick(two, sc::Saved{true, "GONE", 0, 0}, 7) == 0);            // a bad primary falls to the first
+  EXPECT(sc::pick({}, sc::Saved{true, "Studio", 0, 0}, 0) == -1);
+}
+
+// MC1-424: full screen is the desktop's borderless window with no display mode of its own (the widescreen case used to
+// pick one), and the pointer is held on the game's screen while the game has focus in full screen, not in a window
+// and not while the setup menu is open (docs/screen.md).
+TEST(sdl_full_screen_is_borderless_and_holds_the_pointer) {
+  headless();
+  sdlfe::useSdlDisplay();
+  upgrades::widescreen::settings() = {1920, 1080, false};
+  EXPECT(display.open("mcg screen", 854, 480, true));
+  int n = 0;
+  SDL_Window** all = SDL_GetWindows(&n);
+  SDL_Window* w = all && n > 0 ? all[0] : nullptr;
+  const SDL_WindowID id = w ? SDL_GetWindowID(w) : 0;
+  SDL_free(all);
+  EXPECT(w != nullptr);
+  const auto send = [id](SDL_EventType type) {
+    SDL_Event e{};
+    e.type = type;
+    e.window.windowID = id;
+    SDL_PushEvent(&e);
+    DisplayMessage m;
+    while (display.peekMessage(&m)) {
+    }
+  };
+  EXPECT((SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN) != 0);
+  EXPECT(SDL_GetWindowFullscreenMode(w) == nullptr);
+  send(SDL_EVENT_WINDOW_FOCUS_GAINED);
+  EXPECT(sdlfe::pointerHeldToScreen());
+  send(SDL_EVENT_WINDOW_FOCUS_LOST);
+  EXPECT(!sdlfe::pointerHeldToScreen());
+  send(SDL_EVENT_WINDOW_FOCUS_GAINED);
+  EXPECT(sdlfe::pointerHeldToScreen());
+  display.setFullScreen(false);
+  send(SDL_EVENT_WINDOW_LEAVE_FULLSCREEN);
+  EXPECT(!sdlfe::pointerHeldToScreen());
+  display.setFullScreen(true);
+  send(SDL_EVENT_WINDOW_ENTER_FULLSCREEN);
+  EXPECT(sdlfe::pointerHeldToScreen());
+  display.close();
+  display = headlessDisplay();
+  upgrades::widescreen::settings() = {};
+  SDL_Quit();
+}
+
 // MC1-320: the system pointer hidden over the game whenever the game hides it: through focus lost and regained, the
 // mouse leaving and coming back, and a screen change; shown outside (focus elsewhere, mouse out) and once the game
 // shows it (docs/fixes.md, display: the pointer and the present queue).
@@ -3879,7 +3951,10 @@ TEST(mcg_full_color_is_on_by_default) {
     o.fullColor = flag;
     EXPECT(sdlfe::run_app(o) == 0);
     std::ifstream in(dir + "/mcg.cfg");
-    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    std::string all, line;
+    while (std::getline(in, line))
+      if (line.compare(0, 10, "display = ") != 0) all += line + "\n";  // MC1-424: the screen it ended on is the run's own
+    return all;
   };
   // a blend through the table's row 5 over index 20, shown: (100, 50, 20) exact, (96, 56, 24) the table's
   const auto blendShown = [] {
@@ -3948,7 +4023,10 @@ TEST(mcg_pixel_filter_is_scale4x_by_default) {
     o.pixelFilter = flag;
     EXPECT(sdlfe::run_app(o) == 0);
     std::ifstream in(dir + "/mcg.cfg");
-    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    std::string all, line;
+    while (std::getline(in, line))
+      if (line.compare(0, 10, "display = ") != 0) all += line + "\n";  // MC1-424: the screen it ended on is the run's own
+    return all;
   };
   EXPECT(start("none", "", "", pf::Kind::none).find("pixel_filter") == std::string::npos && pf::kind() == pf::Kind::scale4x);
   EXPECT(start("old", "bugfixes = 1\n", "", pf::Kind::scale2x) == "bugfixes = 1\n" && pf::kind() == pf::Kind::scale4x);
@@ -4003,7 +4081,11 @@ TEST(mcg_plain_start_is_widescreen_at_the_desktops_shape) {
   };
   const auto wide = start("1920x1080", "", "plain_wide");
   EXPECT(wide.first == 854 && wide.second == 480);
-  EXPECT(!fs::exists(std::string(MCG_TEST_TMP) + "/plain_wide/mcg.cfg"));
+  {  // MC1-424: a plain start saves nothing but the screen it ended on
+    std::ifstream in(std::string(MCG_TEST_TMP) + "/plain_wide/mcg.cfg");
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    EXPECT(text.empty() || (text.compare(0, 10, "display = ") == 0 && text.find('\n') == text.size() - 1));
+  }
   const auto off = start("1920x1080", "off", "plain_off");
   EXPECT(off.first == 640 && off.second == 480);
   const auto dummy = start("", "", "plain_dummy");

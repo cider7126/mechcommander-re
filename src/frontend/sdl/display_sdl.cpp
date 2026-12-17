@@ -29,6 +29,7 @@
 #include "gui/mouse.h"
 #include "upgrades/cursor/cursor.h"
 #include "upgrades/filter/filter.h"
+#include "upgrades/screen/screen.h"
 #include "upgrades/fullcolor/fullcolor.h"
 #include "upgrades/sharp/sharp.h"
 #include "upgrades/widescreen/widescreen.h"
@@ -107,7 +108,20 @@ void systemPointer(bool hide) {
 #endif
 }
 
+// UPGRADE (screen): docs/screen.md. In full screen the pointer stays on the game's screen while the game has focus.
+bool pointerHeld = false;
+
+void holdPointer(bool hold) {
+  if (!window) return;
+  SDL_Rect r{0, 0, 0, 0};
+  SDL_GetWindowSize(window, &r.w, &r.h);
+  const bool full = (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0;
+  pointerHeld = hold && full && keyFocus && r.w > 0 && r.h > 0;
+  SDL_SetWindowMouseRect(window, pointerHeld ? &r : nullptr);
+}
+
 void applyPointer() {
+  holdPointer(!kitmenu::isOpen());
   if (kitmenu::isOpen()) {  // MC1-322: docs/setup-menu.md
     SDL_ShowCursor();
     if (pointerHidden) systemPointer(false);
@@ -287,6 +301,41 @@ void presentWide() {
   drawMenuSides(f, perColumn);
 }
 
+// UPGRADE (screen): docs/screen.md
+void placeOnSavedDisplay() {
+  int n = 0;
+  SDL_DisplayID* ids = SDL_GetDisplays(&n);
+  if (!ids) return;
+  std::vector<upgrades::screen::Display> all;
+  for (int i = 0; i < n; ++i) {
+    SDL_Rect r{};
+    SDL_GetDisplayBounds(ids[i], &r);
+    const char* name = SDL_GetDisplayName(ids[i]);
+    all.push_back({name ? name : "", r.x, r.y});
+  }
+  const SDL_DisplayID primary = SDL_GetPrimaryDisplay();
+  int32_t primaryAt = 0;
+  for (int i = 0; i < n; ++i)
+    if (ids[i] == primary) primaryAt = i;
+  const int32_t at = upgrades::screen::pick(all, upgrades::screen::saved(), primaryAt);
+  if (at >= 0 && SDL_GetDisplayForWindow(window) != ids[at])
+    SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED_DISPLAY(ids[at]), SDL_WINDOWPOS_CENTERED_DISPLAY(ids[at]));
+  SDL_free(ids);
+}
+
+void rememberDisplay() {
+  const std::string& path = upgrades::screen::configPath();
+  const SDL_DisplayID id = window ? SDL_GetDisplayForWindow(window) : 0;
+  SDL_Rect r{};
+  if (path.empty() || !id || !SDL_GetDisplayBounds(id, &r)) return;
+  const char* name = SDL_GetDisplayName(id);
+  upgrades::screen::Saved now{true, name ? name : "", r.x, r.y};
+  upgrades::screen::Saved& was = upgrades::screen::saved();
+  if (was.set && was.name == now.name && was.x == now.x && was.y == now.y) return;
+  was = now;
+  if (!upgrades::screen::save(path, now)) SDL_Log("mcg: mcg.cfg in the write folder couldn't be written");
+}
+
 bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
     SDL_Log("mcg: SDL_Init failed: %s", SDL_GetError());
@@ -325,13 +374,7 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
   texWidth = width;
   texHeight = height;
   argb.assign(size_t(width) * size_t(height), 0);
-  if (fullScreen && wide) {  // UPGRADE (widescreen): docs/widescreen.md
-    const SDL_DisplayMode* mode = nullptr;
-    SDL_DisplayMode closest;
-    if (SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(window), windowW, windowH, 0.0f, true, &closest))
-      mode = &closest;
-    SDL_SetWindowFullscreenMode(window, mode);
-  }
+  placeOnSavedDisplay();  // UPGRADE (screen): docs/screen.md
   if (fullScreen) SDL_SetWindowFullscreen(window, true);
   winput::reset();
   const SDL_WindowFlags flags = SDL_GetWindowFlags(window);
@@ -348,6 +391,7 @@ void setFullScreen(bool on) {
 }
 
 void close() {
+  rememberDisplay();  // UPGRADE (screen): docs/screen.md
   kitmenu::stop();  // MC1-322: docs/setup-menu.md
   releaseGameClocks();
   menuShown = false;
@@ -524,7 +568,10 @@ bool translate(const SDL_Event& e, DisplayMessage* m) {
     case SDL_EVENT_WINDOW_RESTORED:
     case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
     case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+      applyPointer();
+      return false;
     case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+      rememberDisplay();  // UPGRADE (screen): docs/screen.md
       applyPointer();
       return false;
     case SDL_EVENT_WINDOW_EXPOSED:
@@ -753,6 +800,8 @@ int32_t mouseFromWindow(float wx, float wy, int32_t* x, int32_t* y) {
 }
 
 int16_t asyncKeyState(int32_t vk) { return pumpedKeyState(vk); }
+
+bool pointerHeldToScreen() { return pointerHeld; }  // UPGRADE (screen): docs/screen.md
 
 bool pointerHiddenOverGame() { return pointerHidden; }
 

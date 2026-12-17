@@ -8,6 +8,7 @@
 #include "upgrades/filter/filter.h"
 #include "upgrades/fullcolor/fullcolor.h"
 #include "upgrades/sharp/sharp.h"
+#include "upgrades/screen/screen.h"
 #include "upgrades/widescreen/widescreen.h"
 
 namespace mcfix {
@@ -41,6 +42,7 @@ bool readSettings(const std::string& path) {
     } else if (upgrades::filter::readLine(name, value)) {  // UPGRADE (pixel filter): docs/pixel-filter.md
     } else if (upgrades::fullcolor::readLine(name, value)) {  // UPGRADE (full color): docs/full-color.md
     } else if (upgrades::sharp::readLine(name, value)) {  // UPGRADE (sharp ground): docs/sharp-terrain.md
+    } else if (upgrades::screen::readLine(name, value)) {  // UPGRADE (screen): docs/screen.md
     } else {
       std::fprintf(stderr, "mcg: %s line %d not understood: %s\n", path.c_str(), number, line.c_str());
     }

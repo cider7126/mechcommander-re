@@ -32,6 +32,7 @@
 #include "upgrades/filter/filter.h"
 #include "upgrades/fullcolor/fullcolor.h"
 #include "upgrades/sharp/sharp.h"
+#include "upgrades/screen/screen.h"
 #include "Lib/Heap.h"
 #include "sprite/sprtmgr.h"
 #include "Sound/soundsys.h"
@@ -561,6 +562,8 @@ int run_app(const AppOptions& options) {
   upgrades::fullcolor::on = true;  // UPGRADE (full color): docs/full-color.md
   upgrades::sharp::enabled() = false;  // UPGRADE (sharp ground): docs/sharp-terrain.md
   upgrades::sharp::reset();
+  upgrades::screen::saved() = {};  // UPGRADE (screen): docs/screen.md
+  upgrades::screen::configPath() = writeDir.empty() ? std::string() : (std::filesystem::path(writeDir) / "mcg.cfg").string();
   if (!writeDir.empty() && !mcfix::readSettings((std::filesystem::path(writeDir) / "mcg.cfg").string()))
     SDL_Log("mcg: mcg.cfg in the write folder couldn't be read");
   if (options.original) mcfix::options().bugFixes = false;
