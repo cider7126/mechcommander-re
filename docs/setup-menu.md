@@ -59,6 +59,11 @@ differential tests) keeps its own clocks. Left on the real clock: the crash repo
 (`crashHooks.bootMilliseconds`, timeGetSystemTime: the machine's, not the game's), the wall-clock date
 (`getSystemTime`) and LinkUp's clocks (network games, which the menu doesn't hold).
 
+The held time starts at zero each time the display opens (MC1-423). SDL's tick count starts again from zero after `SDL_Quit`, so a
+held time left from an earlier run in the same process made the game's clock wrap at the start of the next, and the next
+movie's first frame came due about eight hours ahead and never played. A player's program opens the display once; the
+tests, which open it again and again in one process, met it.
+
 A network game can't stop for one player: the menu opens over it, the game runs on, and the menu's header says THE
 GAME IS NOT PAUSED (`runs_on`: `events.MPlayer` set).
 

@@ -342,6 +342,7 @@ bool open(const char* title, int32_t width, int32_t height, bool fullScreen) {
     return false;
   }
   videoStarted = true;
+  heldCounter = heldNs = frozenCounter = frozenNs = 0, frozen = false;  // MC1-423: docs/setup-menu.md
   wide = ws::enabled();  // UPGRADE (widescreen): docs/widescreen.md
   const int32_t windowW = wide ? ws::settings().width : width, windowH = wide ? ws::settings().height : height;
   if (!SDL_CreateWindowAndRenderer(title, windowW, windowH, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
