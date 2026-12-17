@@ -28,6 +28,7 @@ import test_logistics_briefscreen as tbs  # noqa: E402
 import test_logistics_inventory as ti  # noqa: E402
 import test_logistics_pilots as tp  # noqa: E402
 import test_logistics_switch as sw  # noqa: E402
+from winfiles import fst_entries  # noqa: E402
 from heaps import s32  # noqa: E402
 from original import Original, finish  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
@@ -671,11 +672,30 @@ class Campaign(sw.Switch):
         self.cmp14(what)
 
 
+def brief_0401(probe):
+    """The text of data\\missions\\brf0401.txt from the player's MISSION.FST, as the harness gave it: the codes (%fm, %fs, %fcN,
+    %c, %tN) and the word FEDCOM taken out, %n a new line. It is what made the round-5 heap compare fail while the probe
+    made the slide ports one at a time (MC1-436)."""
+    from fastfiles import archives
+    path = archives()['MISSION.FST']
+    data = path.read_bytes()
+    for off, packed, size, name in fst_entries(path):
+        if name.lower() == 'data\\missions\\brf0401.txt':
+            buf = ctypes.create_string_buffer(size + 16)
+            n = probe.probe_lzdecomp(buf, data[off:off + packed], packed) if packed != size else None
+            text = buf.raw[:n] if n is not None else data[off:off + size]
+            return re.sub(rb'%(fm|fs|fc\d+|c|t\d+)', b'', text.replace(b'%n', b'\n')).replace(b'FEDCOM', b'')
+    raise SystemExit('brf0401.txt is not in MISSION.FST')
+
+
 def main():
+    pinned = len(sys.argv) > 3 and sys.argv[3] == 'brf0401'
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 241)
     t = Campaign()
-    t.long_descriptions = True
+    t.long_descriptions = not pinned  # (the pinned case is the old stream: round 5 is where the texts' free blocks tie)
+    if pinned:
+        t.pinned_brief = brief_0401(t.probe)
     Original.call.__defaults__ = (0, 0, (), 4_000_000_000)  # (the original's loadCampaign and loadQuickStart take more than 50 million instructions on the long descriptions: its readLine takes a line 254 bytes at a time and every description seek reads the file from the top)
     try:
         for rnd in range(rounds):

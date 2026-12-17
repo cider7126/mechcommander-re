@@ -100,6 +100,7 @@ TEST(diff_logistics_purchase) { EXPECT(run_script("test_logistics_purchase.py"))
 TEST(diff_logistics_switch) { EXPECT(run_script("test_logistics_switch.py")); }
 TEST(diff_logistics_invscreen) { EXPECT(run_script("test_logistics_invscreen.py")); }
 TEST(diff_logistics_campaign) { EXPECT(run_script("test_logistics_campaign.py")); }
+TEST(diff_logistics_campaign_brf0401) { EXPECT(run_script("test_logistics_campaign.py", "6 241 brf0401")); }  // the player's MISSION.FST brf0401.txt, the old stream, through round 5 (MC1-436)
 TEST(diff_logistics_invblock) { EXPECT(run_script("test_logistics_invblock.py")); }
 TEST(diff_logistics_scenario) { EXPECT(run_script("test_logistics_scenario.py")); }
 TEST(diff_logistics_multi) { EXPECT(run_script("test_logistics_multi.py")); }

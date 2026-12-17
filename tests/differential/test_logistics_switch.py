@@ -52,6 +52,7 @@ def fit(blocks):
 
 
 class Switch(tbs.Screen):
+    pinned_brief = None  # a briefing text both sides read in place of the random one (test_logistics_campaign.py brf0401)
     real = (0x006f3c30, 0x006f3780, 0x006f43f0, 0x006f1a80)
     t13 = {}
 
@@ -250,7 +251,7 @@ class Switch(tbs.Screen):
         (art / 'scenario.fit').write_bytes(fit(blocks))
         words = ['The', 'raiders', 'hold', 'the', 'pass', 'strike', 'before', 'dawn', 'and', 'hold', 'the', 'ridge']
         for name in ('brief.txt', 'brief2.txt'):
-            (art / name).write_bytes(' '.join(r.choice(words) for _ in range(r.randrange(20, 400))).encode() + b'\n')
+            (art / name).write_bytes(self.pinned_brief if self.pinned_brief is not None else ' '.join(r.choice(words) for _ in range(r.randrange(20, 400))).encode() + b'\n')
 
     def set13(self, what, value, orig=None):
         if orig is not None:
