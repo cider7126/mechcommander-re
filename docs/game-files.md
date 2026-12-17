@@ -108,7 +108,9 @@ recipe"), in `src/frontend/sdl/setup.cpp`. Nothing of it is the original's.
 - **Sources:** a folder of the disc's files, a disc image (`.nrg`, `.iso`, `.cue`/`.bin`), or an archive holding
   either (the reference `.zip` holds the `.nrg`). An image inside an archive is unpacked to the temporary folder, read
   and deleted. The files read from an image have its ISO 9660 names (`README.TXT` where the folder has `Readme.txt`);
-  the game finds files in any case.
+  the game finds files in any case. Two more sources (MC1-431, docs/compact.md): archive.org's `MCGold.rar` (a `.rar`
+  holding `MCGold.iso`; its `MCX.EXE`, SHA-256 `aa0695039dad...bafe`, has the no-CD patch's 6 bytes at 0x158f45 and counts
+  as 2.99.7.2601), and our compact original (a `.tar.xz` that begins with `mcg-compact.txt`).
 - **Where:** the install goes into `install/` in the player's folder (the one saves and settings use, or `--write-dir`),
   put together beside it and swapped in whole; a folder that isn't the setup's own is never written over. The folder
   in use is kept in `setup.txt` there. A start without `--game` plays that folder, else the current folder or the

@@ -478,9 +478,10 @@ if(TARGET SDL3::SDL3)
     src/frontend/sdl/launcher.cpp
     src/frontend/sdl/net_enet.cpp
     src/frontend/sdl/setup.cpp
+    src/frontend/sdl/compact.cpp
   )
   target_include_directories(mcgsdl PUBLIC src)
-  target_link_libraries(mcgsdl PUBLIC mcgcore rekit_sdl SDL3::SDL3 enet)
+  target_link_libraries(mcgsdl PUBLIC mcgcore mcgpaklib rekit_sdl SDL3::SDL3 enet)
   if(APPLE)
     target_link_libraries(mcgsdl PUBLIC objc "-framework AppKit")  # NSCursor (docs/fixes.md, display)
   endif()

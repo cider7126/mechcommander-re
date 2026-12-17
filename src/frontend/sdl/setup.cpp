@@ -8,10 +8,13 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <memory>
+#include <set>
 #include <system_error>
 
 #include "build_info.h"
+#include "frontend/sdl/compact.h"
 #include "frontend/sdl/launcher.h"
 #include "rekit/archive.h"
 #include "rekit/disc.h"
@@ -19,6 +22,7 @@
 #include "rekit/hash.h"
 #include "rekit/sdl/pickers.h"
 #include "rekit/sdl/setup_serve.h"
+#include "mcgpak.h"
 #include "rekit/search.h"
 
 namespace sdlfe::setup {
@@ -29,6 +33,7 @@ constexpr const char* kTitle = "MechCommander Gold";
 constexpr const char* kFolderKey = "mcg";
 constexpr const char* kProgram = "MCX.EXE";
 constexpr const char* kMcxSha256 = "5bf1fece0044874c9ec79dedafda889bf7e9f776ce54be66ea9dd386527044bb";
+constexpr const char* kMcxSha256Image = "aa0695039dad430544b5653262ab5516a0f87117d7fbd65c43b477c7a3c4bafe";  // archive.org's MCGold.iso: 6 bytes differ at 0x158f45 (docs/game-files.md)
 constexpr const char* kMcxVersion = "2.99.7.2601";
 constexpr const char* kMarker = "mcg-install.txt";
 constexpr const char* kRemembered = "setup.txt";
@@ -119,7 +124,8 @@ rekit::Identity judgeProgram(const std::vector<uint8_t>& bytes) {
   rekit::Identity id;
   if (bytes.size() < 0x40 || bytes[0] != 'M' || bytes[1] != 'Z') return id.why = "not a Windows program", id;
   id.game = launcher::kId;
-  if (rekit::sha256_hex(bytes.data(), bytes.size()) == kMcxSha256) id.version = kMcxVersion;
+  const std::string sum = rekit::sha256_hex(bytes.data(), bytes.size());
+  if (sum == kMcxSha256 || sum == kMcxSha256Image) id.version = kMcxVersion;
   return id;
 }
 
@@ -244,6 +250,125 @@ std::string visitFound(const rekit::Found& found, const Visit& visit) {
   return a.error().empty() ? "" : "That archive is damaged (" + a.error() + ").";
 }
 
+// MC1-431: docs/compact.md. The archive's first entry is the compact's manifest.
+bool peekCompact(const rekit::Found& found, compact::Manifest* manifest) {
+  if (found.steps.empty() && found.on_disk) return false;
+  bool isCompact = false;
+  std::string text, why;
+  int entries = 0;
+  const std::string stop = "stop";
+  visitFound(found, [&](const std::string& rel, int64_t size, const Reader& read) -> std::string {
+    if (++entries > 1 || lower(rel) != compact::kManifestName || size < 0 || size > (4 << 20)) return stop;
+    text.resize(size_t(size));
+    size_t got = 0;
+    while (got < text.size()) {
+      const int64_t n = read(reinterpret_cast<uint8_t*>(&text[got]), text.size() - got);
+      if (n <= 0) return stop;
+      got += size_t(n);
+    }
+    isCompact = true;
+    return stop;
+  });
+  return isCompact && compact::parse(text, manifest, &why);
+}
+
+// The compact's files made into the install (each proved against the sum the manifest holds for the finished file),
+// the packet files packed again from their packets.
+std::string installCompact(const rekit::Found& found, const compact::Manifest& m, const fs::path& tmp, Installed& r,
+                           const std::function<bool(double, const std::string&)>& progress) {
+  std::map<std::string, const compact::File*> stored, folders;
+  int64_t whole = 0, total = 0;
+  for (const compact::File& f : m.files) {
+    (f.form == "packets" ? folders[f.stored + "/"] : stored[f.stored]) = &f;
+    whole += f.size;
+  }
+  const fs::path work = tmp / "compact-packets";
+  std::set<std::string> made, groups;
+  std::error_code ec;
+  std::vector<uint8_t> buf(1 << 16), whole_file, wav;
+  const auto done = [&](const compact::File& f, const std::string& sum) -> std::string {
+    if (sum != f.sha256) return "A file of the compact copy is not what it should be (" + f.path + "): nothing was changed.";
+    made.insert(f.path);
+    ++r.files;
+    total += f.size;
+    if (progress && !progress(whole > 0 ? std::min(1.0, double(total) / double(whole)) : 0.0, f.path)) {
+      r.cancelled = true;
+      return "Stopped. Nothing was copied.";
+    }
+    return "";
+  };
+  std::string why = visitFound(found, [&](const std::string& rel, int64_t size, const Reader& read) -> std::string {
+    if (lower(rel) == compact::kManifestName) return "";
+    const auto plain = stored.find(rel);
+    if (plain != stored.end()) {
+      const compact::File& f = *plain->second;
+      const fs::path file = tmp / fs::path(f.path);
+      fs::create_directories(file.parent_path(), ec);
+      if (f.form == "flac") {
+        whole_file.assign(size_t(std::max<int64_t>(size, 0)), 0);
+        for (size_t got = 0; got < whole_file.size();) {
+          const int64_t n = read(whole_file.data() + got, whole_file.size() - got);
+          if (n <= 0) return "Could not read " + rel + " from " + found.path + ".";
+          got += size_t(n);
+        }
+        std::string reason;
+        if (!compact::flacToWav(whole_file.data(), whole_file.size(), &wav, &reason)) return reason + " (" + rel + ").";
+        std::ofstream out(file, std::ios::binary);
+        if (!out.write(reinterpret_cast<const char*>(wav.data()), std::streamsize(wav.size()))) return "Could not write " + file.string() + ".";
+        out.close();
+        return done(f, rekit::sha256_hex(wav.data(), wav.size()));
+      }
+      std::ofstream out(file, std::ios::binary);
+      if (!out) return "Could not write " + file.string() + ".";
+      rekit::Sha256 sum;
+      for (int64_t n; (n = read(buf.data(), buf.size())) != 0;) {
+        if (n < 0) return "Could not read " + rel + " from " + found.path + ".";
+        out.write(reinterpret_cast<const char*>(buf.data()), n);
+        sum.add(buf.data(), size_t(n));
+      }
+      if (!out) return "Could not write " + file.string() + ".";
+      out.close();
+      return done(f, sum.hex());
+    }
+    for (const auto& [prefix, f] : folders) {
+      if (rel.compare(0, prefix.size(), prefix) != 0) continue;
+      const std::string name = rel.substr(prefix.size());
+      if (name.empty() || !rekit::is_safe_relative(name)) return "";
+      const fs::path file = work / fs::path(f->path + ".d") / fs::path(name);
+      fs::create_directories(file.parent_path(), ec);
+      std::ofstream out(file, std::ios::binary);
+      if (!out) return "Could not write " + file.string() + ".";
+      for (int64_t n; (n = read(buf.data(), buf.size())) != 0;) {
+        if (n < 0) return "Could not read " + rel + " from " + found.path + ".";
+        out.write(reinterpret_cast<const char*>(buf.data()), n);
+      }
+      if (!out) return "Could not write " + file.string() + ".";
+      groups.insert(f->path);
+      return "";
+    }
+    return "The compact copy holds a file it does not list (" + rel + "): nothing was changed.";
+  });
+  if (why.empty()) {
+    for (const compact::File& f : m.files) {
+      if (f.form != "packets") continue;
+      if (!groups.count(f.path)) return "The compact copy lacks the packets of " + f.path + ": nothing was changed.";
+      const fs::path file = tmp / fs::path(f.path);
+      fs::create_directories(file.parent_path(), ec);
+      try {
+        mcgpak::pack(work / fs::path(f.path + ".d"), file);
+      } catch (const std::exception& e) {
+        return std::string("The packets of ") + f.path + " could not be packed again (" + e.what() + ").";
+      }
+      if (why = done(f, rekit::sha256_path_hex(file)); !why.empty()) break;
+    }
+  }
+  fs::remove_all(work, ec);
+  if (!why.empty()) return why;
+  for (const compact::File& f : m.files)
+    if (!made.count(f.path)) return "The compact copy lacks " + f.path + ": nothing was changed.";
+  return "";
+}
+
 }  // namespace
 
 rekit::SourceRules rules() {
@@ -312,7 +437,8 @@ Check check(const std::string& dir) {
     return c;
   }
   c.state = c.missing.empty() ? rekit::Status::kReady : rekit::Status::kIncomplete;
-  if (rekit::sha256_path_hex(fs::path(rekit::any_case_path(dir, kProgram))) == kMcxSha256) c.version = kMcxVersion;
+  const std::string sum = rekit::sha256_path_hex(fs::path(rekit::any_case_path(dir, kProgram)));
+  if (sum == kMcxSha256 || sum == kMcxSha256Image) c.version = kMcxVersion;
   return c;
 }
 
@@ -369,7 +495,10 @@ Installed install(const rekit::Found& found, const std::string& out,
       }
   }
   std::vector<uint8_t> buf(1 << 16);
-  const std::string why = visitFound(found, [&](const std::string& rel, int64_t, const Reader& read) -> std::string {
+  compact::Manifest manifest;
+  const bool isCompact = peekCompact(found, &manifest);  // MC1-431: docs/compact.md
+  const std::string why = isCompact ? installCompact(found, manifest, tmp, r, progress)
+                                    : visitFound(found, [&](const std::string& rel, int64_t, const Reader& read) -> std::string {
     const std::string to = copyAll ? rel : installPath(rel);
     if (to.empty() || lower(fs::path(to).filename().string()) == kMarker) return "";
     if (!rekit::is_safe_relative(to)) return "";
@@ -394,7 +523,9 @@ Installed install(const rekit::Found& found, const std::string& out,
     fs::remove_all(tmp, ec);
     return fail(why);
   }
-  if (!copyAll) {
+  if (isCompact) {
+    for (const char* d : kMadeDirs) fs::create_directories(tmp / d, ec);
+  } else if (!copyAll) {
     for (const char* d : kMadeDirs) fs::create_directories(tmp / d, ec);
     if (!writeCrlf(tmp / "system.cfg", kSystemCfg) || !writeCrlf(tmp / "prefs.cfg", kPrefsCfg)) {
       fs::remove_all(tmp, ec);

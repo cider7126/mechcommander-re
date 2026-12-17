@@ -5,6 +5,7 @@ addresses, what was checked and how, and open questions. `discoveries.md` collec
 plain words for players.
 
 - `game-files.md`: the disc, the installer and the files a player's copy holds.
+- `compact.md`: the compact original (our smaller copy of the install for the launcher's DOWNLOAD), what it leaves out, how the setup takes it.
 - `exe.md`: the exe: its compiler, libraries, copy protection, display, and the debug information it ships with.
 - `analysis.md`: the map of the exe (the Ghidra project, the decompiled functions, `symbols.csv`), and how the
   game opens files and finds its art.
