@@ -413,6 +413,10 @@ add_executable(mcgtests
   tests/test_abl_pilots.cpp
   tests/test_mcgpak.cpp
 )
+add_executable(mcgexitheld tests/exit_held_table.cpp)
+target_link_libraries(mcgexitheld PRIVATE mcgcore)
+add_dependencies(mcgtests mcgexitheld)
+target_compile_definitions(mcgtests PRIVATE MCG_EXIT_HELD_PATH="$<TARGET_FILE:mcgexitheld>")
 target_include_directories(mcgtests PRIVATE tests)
 target_link_libraries(mcgtests PRIVATE mcgpaklib rekit_test_build)  # (mcgcore through mcgpaklib) the kit's test build: never the real /Applications
 target_compile_definitions(mcgtests PRIVATE MCG_GAME_DIR="${MCG_GAME_DIR}" MCG_TEST_TMP_ROOT="${CMAKE_BINARY_DIR}")

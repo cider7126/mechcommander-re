@@ -449,6 +449,8 @@ def cmd_run(args):
     env.pop('MCG_TEST', None)
     env.pop('MCG_SKIP', None)
     env.pop('REKIT_TEST', None)
+    for sanitizer in ('ASAN_OPTIONS', 'UBSAN_OPTIONS'):  # a finding exits with a code and leaves no crash report on the Mac
+        env[sanitizer] = ':'.join(x for x in (env.get(sanitizer), 'abort_on_error=0') if x)
     if set(to_run) != set(names):
         env['MCG_TEST'] = ','.join(to_run)
         env['REKIT_TEST'] = env['MCG_TEST']  # the setup kit's rekit_tests read this name

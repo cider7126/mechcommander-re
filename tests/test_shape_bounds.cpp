@@ -2,6 +2,7 @@
 // window and caller's buffer is its own allocation of exactly its size, so under the address sanitizer a read or
 // write past one fails the run; every draw must also end.
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <random>
@@ -302,3 +303,6 @@ TEST(shape_bounds_registry) {
   VFX_shape_draw(&p, b.data.get(), 0, 0, 1);
   EXPECT(s.buffer[0] == 7 && s.buffer[8] == 9 && s.buffer[9] == 9 && s.buffer[10] == 0xee);
 }
+
+// A global holding a table at exit: the registry is still there when its destructor runs (a crash is a signal, not 0).
+TEST(shape_table_held_at_exit) { EXPECT(std::system("\"" MCG_EXIT_HELD_PATH "\"") == 0); }
