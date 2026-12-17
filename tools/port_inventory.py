@@ -8,6 +8,10 @@ in the exe, slot by slot. Stdlib only.
 
     python3 -I tools/port_inventory.py [REV]             # the summary on stdout (REV defaults to HEAD)
     python3 -I tools/port_inventory.py [REV] --write     # also docs/port-inventory.md and docs/port-inventory.tsv
+    python3 -I tools/port_inventory.py --reach [QUERY ...] [--rev REV]
+        # every test that reaches a function, in full (the TSV keeps three): QUERY is an address (0x00613b70) or part of
+        # a function's name; none means every ported function. One line each: address, function, then the differential
+        # tests, the tests reached through one, and the port's own tests, each a comma-separated list. Writes nothing.
 """
 import collections
 import csv
@@ -317,9 +321,12 @@ def vtables(exe, fns, ported, symbol_starts):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    rev = args[0] if args else 'HEAD'
-    write = '--write' in sys.argv
+    argv = sys.argv[1:]
+    reach = '--reach' in argv
+    rev_flag = argv[argv.index('--rev') + 1] if '--rev' in argv else None
+    args = [a for i, a in enumerate(argv) if not a.startswith('--') and not (i and argv[i - 1] == '--rev')]
+    rev = rev_flag or ('HEAD' if reach else args[0] if args else 'HEAD')
+    write = '--write' in argv
     ported = ported_addresses(rev)
     fns = functions()
     for a, f in fns.items():
@@ -351,6 +358,17 @@ def main():
 
     defs = port_definitions(rev)
     direct, reached, port_tests = test_reach(rev, fns, callers, ported, defs, virtual_calls(tables))
+    if reach:
+        queries = [q.lower() for q in args]
+        for a in sorted(ported):
+            f = fns.get(a)
+            if f is None:
+                continue
+            name = f['name'] or f['decorated']
+            if queries and not any(q == f'0x{a:08x}' or q in name.lower() for q in queries):
+                continue
+            print('\t'.join([f'0x{a:08x}', name] + [', '.join(sorted(d.get(a, ()))) for d in (direct, reached, port_tests)]))
+        return
     rechecked = recheck_marks(rev)
 
     def few(names, n=3):

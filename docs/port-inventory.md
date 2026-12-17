@@ -6,6 +6,7 @@ the port's address lines; and every vtable, slot by slot. `tools/port_inventory.
 ```
 python3 -I tools/port_inventory.py [REV]           # the totals
 python3 -I tools/port_inventory.py [REV] --write   # this page's tables and docs/port-inventory.tsv
+python3 -I tools/port_inventory.py --reach [QUERY ...] [--rev REV]   # every test that reaches a function, in full
 ```
 
 It needs `analysis-output/` (`tools/analysis/README.md`) and `game/disc/MCX.EXE`.
