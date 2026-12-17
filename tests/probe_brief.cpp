@@ -776,8 +776,8 @@ PROBE void probe_s13_make() {
   s13NetWin->lObject::init(0, 0, 0x40, 0x20, nullptr, nullptr);
   s13Main->addChild(s13NetWin);
   s13From = new lPort;
-  s13From->init(0x1ab, 0x16c, -1);
   s13To = new lPort;
+  s13From->init(0x1ab, 0x16c, -1);
   s13To->init(0x1ab, 0x16c, -1);
   s13Purchase->pane = s13Lab->pane = fsScreen->missionPane;
   logFields.briefingScreen = fsScreen;
