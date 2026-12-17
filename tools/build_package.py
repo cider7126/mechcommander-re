@@ -518,6 +518,7 @@ def appimage(root, stage, output, label, tools, game, sdl):
                LD_LIBRARY_PATH=str(stage.resolve()) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", ""))
     run(str(tools / "linuxdeploy-x86_64.AppImage"), "--appdir", str(appdir), "-e", str(bin_dir / PROGRAM),
         "-d", str(root / "tools/package/mcg.desktop"),
+        "--icon-filename", PROGRAM,
         *[a for n in (16, 24, 32, 48, 64, 128, 256, 512) for a in ("-i", str(root / f"tools/package/icon/mcg-{n}.png"))], env=env)
     check_paths(root, appdir, root, sdl)
     write_files_record(root, bin_dir)
