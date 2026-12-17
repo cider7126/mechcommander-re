@@ -890,6 +890,11 @@ PROBE int32_t probe_s13_pixels(int32_t which, uint8_t* out) {
   std::memcpy(out, port->bitmap()->buffer, size_t(n));
   return n;
 }
+PROBE void probe_s13_wipe(int32_t which) {
+  aPort* port = static_cast<lObject*>(s13Screen(which))->lport();
+  if (port != nullptr && port->bitmap() != nullptr && port->bitmap()->buffer != nullptr)
+    std::memset(port->bitmap()->buffer, 0, size_t(port->width() * port->height()));
+}
 PROBE int32_t probe_s13_timers(int32_t which, int32_t* out) {
   int32_t n = 0;
   aTimerManager* m = application->timerManager;

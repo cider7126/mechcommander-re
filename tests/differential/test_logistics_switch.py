@@ -34,7 +34,7 @@ SETUP_PURCHASE = (0x00709de0, 0x0070a8f0, 0x0070aaa0, 0x0070a7c0)
 UPDATE_DISPLAY, QPC, QPF, MISSION_PATH = 0x0061e2e0, 0x0077a0ac, 0x0077a0a0, 0x0079433c
 PICTURES = (0x1138, 0x1144, 0x1150, 0x1158, 0x115c, 0x1164, 0x1168, 0x1170)
 SIGS = {
-    'probe_s13_hooks': ([], None), 'probe_s13_make': ([], None), 'probe_s13_pic': ([I32, S], None),
+    'probe_s13_hooks': ([], None), 'probe_s13_make': ([], None), 'probe_s13_wipe': ([I32], None), 'probe_s13_pic': ([I32, S], None),
     'probe_s13_ports': ([S, S], None), 'probe_s13_missionname': ([S], None), 'probe_s13_set': ([I32, I32], None),
     'probe_s13_call': ([I32, I32, I32], None), 'probe_s13_dump': ([ctypes.POINTER(I32)], I32),
     'probe_s13_pixels': ([I32, S], I32), 'probe_s13_timers': ([I32, ctypes.POINTER(I32)], I32), 'probe_s13_free': ([I32], None),
@@ -172,6 +172,10 @@ class Switch(tbs.Screen):
         for port in (self.from_port, self.to_port):
             o.call(tbr.LPORT_INIT, ecx=port, stack_args=(0x1ab, 0x16c, u(-1)))
         p.probe_s13_make()
+        for k, scr in ((1, self.purchase), (2, self.lab), (3, self.main)):  # the screens' buffers start as unwritten heap on both sides
+            lport = o.r32(scr + 0x4ac)
+            o.write(o.r32(o.r32(lport + 0xc)), bytes(s32(o.r32(lport + 4)) * s32(o.r32(lport + 8))))
+            p.probe_s13_wipe(k)
         self.vslot(self.main, VT_ADD_CHILD, self.netwin)
         pane = o.r32(self.fs + 0x4d8)
         for scr in (self.purchase, self.lab):
