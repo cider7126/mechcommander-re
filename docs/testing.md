@@ -278,7 +278,12 @@ commands are test tooling of the rebuild's own, with nothing like them in the or
 - `STEP steady` (MC1-312) puts the clocks play reads on the frame count: the scenario's `timeGetTime` and the
   display's tick count, 100/3 ms a frame. `STEP seed N` sets the game's random seed. With the sound off as well (a
   write folder's `system.cfg` without `[UseSound]` and `[UseMusic]`: the music and the radio draw random numbers at
-  sound's real-time moments), two runs of a script play the same.
+  sound's real-time moments), two runs of a script play the same. `0 seed N` (MC1-418, a seed at step 0) takes the
+  place of the wall clock the game seeds its random numbers with at start (`RealWinMain` 0x00610be0: `_time` then
+  `_srand`, through `gameHooks.startSeed`). The mission's load screen draws its noise (`UpdateDisplay`, 0x61e522 and
+  0x61e567) into the screen buffer, and the battlefield leaves a few pixels of it that it never draws over (over water
+  in mis0103: 2 pixels at 854x480; 6 in mis0101). The original does the same, so without a start seed those pixels
+  follow the second the run started; runs started in the same second share them.
 - `STEP state` prints the turn, the clocks, the pause, the mouse buttons and the cursor's place in the frame (`mouse X Y`,
   MC1-313), then the selection and the selected units' places.
 - `STEP skipmovies` (MC1-303, at any step) presses Escape once at the start of each movie, as a player skipping it

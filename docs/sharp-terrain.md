@@ -135,8 +135,9 @@ seed, and compares every frame from 460 to 2000:
   heap differs for a few frames after the screenshot. An earlier mask over every 8-byte window, not only aligned
   ones, let fragments of host addresses through (the mission file's heap);
 - the game's own 8-bit frame is the same, but for pixels where a control's differs too. Two single pixels over
-  water change with the wall clock at the start (runs started together share them). Their source is not traced
-  (MC1-418 may share it).
+  water change with the wall clock at the start (runs started together share them): they are the load screen's noise,
+  seeded from the wall clock, in pixels the battlefield never draws over, as in the original (MC1-418; a script's
+  `0 seed N` fixes them, docs/testing.md).
 
 What the test found on the way:
 
@@ -151,5 +152,4 @@ What the test found on the way:
 
 ## Open
 
-- The two wall-clock pixels in the 8-bit frame.
 - While paused, the battlefield is today's (the shade changes every pixel). The replay could take the same shade.

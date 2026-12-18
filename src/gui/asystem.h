@@ -262,6 +262,8 @@ struct GameHooks {
   int32_t (*startMultiplayerGame)(char* address) = StartMultiplayerGame;
   // globalLogPtr 0x00808634
   bool (*logisticsUp)() = logisticsIsUp;  // globalLogPtr != 0
+  // _time 0x00760435 at 0x00610c7d
+  uint32_t (*startSeed)() = nullptr;
 };
 extern GameHooks gameHooks;
 

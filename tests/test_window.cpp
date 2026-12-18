@@ -4712,6 +4712,48 @@ TEST(mcg_sharp_ground_plays_the_same) {
   std::printf("  off: %s\n  on: %s\n", off.sharp.c_str(), on.sharp.c_str());
 }
 
+// MC1-418: the same script run twice draws the same frames. The first campaign's first mission at 1920x1080, the sound
+// off, the steady clocks, lockstep and a seed at step 0 (in place of the wall clock RealWinMain seeds with: the load
+// screen's noise stays in pixels the battlefield never draws over, docs/testing.md). The runs start apart (a run takes
+// several seconds); each game frame shot is the same byte for byte.
+TEST(mcg_the_same_script_draws_the_same_frames) {
+  const std::vector<uint8_t> prefs = windowedPrefs();
+  std::ifstream systemIn(install() + "/system.cfg", std::ios::binary);
+  std::string system((std::istreambuf_iterator<char>(systemIn)), std::istreambuf_iterator<char>());
+  for (const char* block : {"[UseSound]", "[UseMusic]"}) {
+    const size_t at = system.find(block);
+    EXPECT(at != std::string::npos);
+    if (at != std::string::npos) system.replace(at + 1, 3, "Not");
+  }
+  const fs::path root = fs::path(MCG_TEST_TMP) / "mcg_same_frames";
+  const auto play = [&](const std::string& name) {
+    const fs::path write = root / name;
+    fs::remove_all(write);
+    fs::create_directories(write);
+    std::ofstream(write / "prefs.cfg", std::ios::binary).write(reinterpret_cast<const char*>(prefs.data()),
+                                                               std::streamsize(prefs.size()));
+    std::ofstream(write / "system.cfg", std::ios::binary) << system;
+    std::ofstream(write / "s.txt") << "0 seed 7\n1 steady\n1 lockstep\n2 seed 7\n400 drag 287 150 607 400\n450 click 527 300\n"
+                                   << "300 shot\n900 shot\n902 quit\n";
+    int status = 0;
+    const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() +
+                                           "' --mission mis0101 --resolution 1920x1080 --script '" + (write / "s.txt").string() + "'",
+                                       status);
+    EXPECT(status == 0 && fs::exists(write / "scrn0002.tga"));
+    if (!fs::exists(write / "scrn0002.tga")) std::printf("  %s: %s\n", name.c_str(), out.substr(out.size() > 1500 ? out.size() - 1500 : 0).c_str());
+    return std::vector<std::vector<uint8_t>>{readAll((write / "scrn0001.tga").string()), readAll((write / "scrn0002.tga").string())};
+  };
+  const auto first = play("first");
+  const auto second = play("second");
+  for (size_t s = 0; s < first.size(); ++s) {
+    EXPECT(first[s].size() == 18 + 768 + 854 * 480 && first[s].size() == second[s].size());
+    int32_t differ = 0;
+    for (size_t i = 0; i < first[s].size() && i < second[s].size(); ++i) differ += first[s][i] != second[s][i];
+    std::printf("  shot %zu: %d bytes differ\n", s + 1, differ);
+    EXPECT(differ == 0);
+  }
+}
+
 // MC1-415: with the sharp ground on, what the game draws over the battlefield after its list still shows, and the
 // mouse picks the same cell. The first campaign's first mission at 1920x1080, zoomed out, a mech's name tag and the
 // cursor over it: each of their pixels (the tag's green text, the cursor's white) is in the same place in the picture

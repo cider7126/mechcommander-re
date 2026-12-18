@@ -152,7 +152,7 @@ HeapList* globalHeapList = nullptr;  // 0x007d8fb0
 // MCX.EXE 2.99.7.2601 @ 0x00610be0 ?RealWinMain@@YAHPAUHINSTANCE__@@0PADH@Z (RealWinMain)
 int RealWinMain(void* instance, void* previous, char* commandLine, int show) {
   // FIX (A): docs/fixes.md (RealWinMain).
-  crt_srand(uint32_t(std::time(nullptr)));
+  crt_srand(gameHooks.startSeed ? gameHooks.startSeed() : uint32_t(std::time(nullptr)));  // FIX (A): docs/fixes.md (GameHooks)
   if (previous) GeneralMsg("An instance of this application is already running.");
   globalHeapList = new HeapList;
   setPath(savePath, "c:\\Program Files\\Honor Bound\\");

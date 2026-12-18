@@ -89,6 +89,7 @@ struct ScriptStep {
 };
 std::vector<ScriptStep> script;
 int32_t scriptHeld = 0;
+int64_t startSeed = -1;
 int32_t outputShots = 0;
 int32_t scriptWaited = 0;
 int32_t scriptReport[4] = {-1, -1, -1, -1};
@@ -688,6 +689,10 @@ int run_app(const AppOptions& options) {
       moviePeek = ::display.peekMessage, movieEscaped = nullptr;  // MC1-303: docs/testing.md (skipmovies)
       ::display.peekMessage = peekPastMovies;
     }
+    startSeed = -1;
+    for (const ScriptStep& s : script)
+      if (s.frame == 0 && s.command == "seed") startSeed = int64_t(uint32_t(s.a));  // MC1-418: docs/testing.md
+    if (startSeed >= 0) gameHooks.startSeed = [] { return uint32_t(startSeed); };
     if (framesToRun > 0 || !startMission.empty() || !script.empty()) {
       gameHooks.userInit = userInitLimited;
       gameHooks.userDestroy = userDestroyLimited;
