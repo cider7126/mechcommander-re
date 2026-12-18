@@ -42,10 +42,11 @@ TEB = 0x2e000000     # a thread block for fs:[0], the SEH chain MSVC code links 
 # x87 control words: all exceptions masked, round to nearest; precision 24, 53 or 64 bits.
 CW = {'24': 0x007f, '53': 0x027f, '64': 0x037f}
 
-# The exe's fsin and fcos (184, each 2 bytes). Unicorn answers them with the host's sin and cos; a real x87 reduces the
+# The exe's fsin and fcos (183, each 2 bytes). Unicorn answers them with the host's sin and cos; a real x87 reduces the
 # angle by its own 66-bit pi, so these answer as src/crt/x87trig.h does (docs/fixes.md, crtSin; MC1-399). Each is
 # written over with ud2 and answered from the invalid-instruction hook: a code hook per site slowed every test about
-# 3x (MC1-421).
+# 3x (MC1-421). 0x700058 disassembles as fcos but is data: entry 4 of processCheatCode's jump table (0x700048, read at
+# 0x6ffcc7), 0x006fffd9 (MC1-443).
 TRIG_SITES = (
     0x63be0b, 0x63be14, 0x63db79, 0x63dba2, 0x63edc1, 0x63ee12, 0x63f384, 0x63f3cd, 0x63f4e7, 0x63f530,
     0x6404c2, 0x6404c9, 0x650fbf, 0x65105b, 0x65179c, 0x6517c7, 0x6521f2, 0x6521fd, 0x65220e, 0x652231,
@@ -64,7 +65,7 @@ TRIG_SITES = (
     0x69bcbc, 0x69be64, 0x69be69, 0x69beba, 0x69bebf, 0x69cadf, 0x69caf1, 0x69cf1d, 0x69cf28, 0x69cf39,
     0x69cf5c, 0x69e199, 0x69e1a4, 0x69e1b5, 0x69e1d8, 0x69ee32, 0x69ee3a, 0x6ad5c1, 0x6ad5c6, 0x6ae0c4,
     0x6ae0c9, 0x6ae350, 0x6ae355, 0x6ae6cc, 0x6ae6d1, 0x6aeaf9, 0x6aeb0e, 0x6aeb1d, 0x6aeb28, 0x6aec7c,
-    0x6aec81, 0x6af4cb, 0x6af4d0, 0x6b8fd8, 0x6b8fdd, 0x6c75d3, 0x6c75d8, 0x700058, 0x73763b, 0x737646,
+    0x6aec81, 0x6af4cb, 0x6af4d0, 0x6b8fd8, 0x6b8fdd, 0x6c75d3, 0x6c75d8, 0x73763b, 0x737646,
     0x73a95f, 0x73a983, 0x73bc56, 0x73bc7b,
 )
 HALF_PI_X87 = Fraction(0xC90FDAA22168C234C, 1 << 67)
