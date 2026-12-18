@@ -30,12 +30,13 @@ import test_logistics_pilots as tp  # noqa: E402
 import test_logistics_switch as sw  # noqa: E402
 from winfiles import fst_entries  # noqa: E402
 from heaps import s32  # noqa: E402
-from original import Original, finish  # noqa: E402
+from original import finish  # noqa: E402
 from test_widgets import Fail, u  # noqa: E402
 
 I32, S = ctypes.c_int32, ctypes.c_char_p
 LOAD_CAMPAIGN = 0x006f4de0
 LOAD_QUICK = 0x006f48c0
+LOAD_COUNT = 4_000_000_000  # instruction budget of both loaders' calls: File::readLine 0x6460e0 and FitIniFile::findNextBlockStart 0x6490f0 
 FIT_CTOR, FIT_OPEN, FIT_DTOR_SLOT = 0x00649090, 0x00649ed0, 0
 SOLO, LAST_STATE, MISSION_NAME, CUR_PLANET, SAVE_PATH, OBJECT_PATH, WARRIOR_PATH = (
     0x0080865c, 0x00808640, 0x007a54ac, 0x00807fe8, 0x007aa828, 0x007942ec, 0x007aa924)
@@ -585,7 +586,7 @@ class Campaign(sw.Switch):
         fit = o.alloc(0x400)
         o.call(FIT_CTOR, ecx=fit)
         o.call(FIT_OPEN, ecx=fit, stack_args=(self.cstr(str(path)), 1, 0x32))
-        o.call(LOAD_QUICK, ecx=lg, stack_args=(fit,))
+        o.call(LOAD_QUICK, ecx=lg, stack_args=(fit,), count=LOAD_COUNT)
         p.probe_c14_quick(str(path).encode())
         self.seen['quick'] += 1
         self.mp_world(False, 0, 1, b'Alpha', r)
@@ -659,7 +660,7 @@ class Campaign(sw.Switch):
         self.recs = []
         p.probe_c14_str(4, NAME.encode())
         p.probe_c14_str(5, b'.pkk')
-        want = s32(o.call(LOAD_CAMPAIGN, ecx=lg, stack_args=(self.cstr(NAME), self.cstr('.pkk'), from_start, keep)))
+        want = s32(o.call(LOAD_CAMPAIGN, ecx=lg, stack_args=(self.cstr(NAME), self.cstr('.pkk'), from_start, keep), count=LOAD_COUNT))
         got = p.probe_c14_call(from_start, keep)
         if want != got:
             self.fail(f'{what}: the original gave {want}, the port {got}')
@@ -696,7 +697,6 @@ def main():
     t.long_descriptions = not pinned  # (the pinned case is the old stream: round 5 is where the texts' free blocks tie)
     if pinned:
         t.pinned_brief = brief_0401(t.probe)
-    Original.call.__defaults__ = (0, 0, (), 4_000_000_000)  # (the original's loadCampaign and loadQuickStart take more than 50 million instructions on the long descriptions: its readLine takes a line 254 bytes at a time and every description seek reads the file from the top)
     try:
         for rnd in range(rounds):
             if not t.make_round(r, rnd):

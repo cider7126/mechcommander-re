@@ -846,6 +846,12 @@ there (their conditions are heap leftovers in the original). The multiplayer bra
 test (the session screen and network objects are not in its world); `gui_logistics_l14_guards` runs it under ASan with a home
 team of no players and a missing file.
 
+**Slow on long descriptions (MC1-436).** `File::readLine` (0x006460e0) takes a line longer than the 0xfe buffer
+`FitIniFile::findNextBlockStart` (0x006490f0) gives it in 254-byte pieces, and each description seek in `loadCampaign` and
+`loadQuickStart` (0x006f48c0) scans the file from its top, so a 1020 to 1100 character `DescString` costs the original
+more than 50 million instructions. The port does the same work; the differential test gives those two calls a 4 billion
+instruction budget (`LOAD_COUNT` in `test_logistics_campaign.py`).
+
 ## L16: the mech lab's inventory blocks (MC1-248)
 
 The three block classes the lab's inventory pane holds are ported in `src/logistics/invblock.cpp`: `InventoryBlock` (the
