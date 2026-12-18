@@ -357,6 +357,19 @@ PROBE int32_t probe_lab_dump(int32_t* out, int32_t room) {
   return int32_t(v.size());
 }
 
+// The survival check's child crashes on purpose: its fault ends the process quietly (no crash report, no dialog).
+#if defined(_WIN32)
+#include <windows.h>
+PROBE void probe_die_quietly() { SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX); }
+#else
+#include <csignal>
+#include <unistd.h>
+static void quietExit(int) { _exit(139); }
+PROBE void probe_die_quietly() {
+  for (int sig : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP}) std::signal(sig, quietExit);
+}
+#endif
+
 PROBE int32_t probe_lab_op(int32_t op, int32_t a, int32_t b, int32_t c) {
   Logistics logistics;
   switch (op) {

@@ -42,6 +42,7 @@ SIGNATURES = {
     'probe_lab_world': ([ctypes.POINTER(I32), S, I32], None),
     'probe_lab_dump': ([ctypes.POINTER(I32), I32], I32),
     'probe_lab_op': ([I32] * 4, I32),
+    'probe_die_quietly': ([], None),
     'probe_lab_port': ([I32, I32, P], I32),
     'probe_lab_port_read': ([I32, P, I32], I32),
     'probe_lab_shapes': ([I32, I32, P, I32], None),
@@ -279,6 +280,7 @@ class Lab(tp.Panes):
         pid = os.fork()
         if pid == 0:
             signal.alarm(6)
+            self.probe.probe_die_quietly()
             try:
                 self.build_port(w)
                 for h in history + [(op, a, b)]:
@@ -439,6 +441,7 @@ def survive():
     """The child of survives() without fork: the world and the calls from stdin, run on the port alone."""
     job = json.loads(sys.stdin.read())
     t = Lab()
+    t.probe.probe_die_quietly()
     t.build_port(job['w'])
     for h in job['ops']:
         t.probe.probe_lab_op(h[0], h[1], h[2], 0)
