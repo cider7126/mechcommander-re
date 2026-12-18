@@ -6,6 +6,12 @@ modern Windows, macOS and Linux, from your own copy of the game.
 **Website:** [reverse-engineered.com](https://reverse-engineered.com/), with the other BattleTech games and their
 launcher, which installs and updates this one too.
 
+| | |
+|---|---|
+| ![A lance of mechs at a base's tents and barracks, firing lasers and a PPC at enemy vehicles charging up the road](docs/screenshots/mcg-battle.jpg) | ![A bridge blown up beside a coastal base, the player's two mechs on the road by the depot](docs/screenshots/mcg-bridge.jpg) |
+| ![The mission briefing: the operation's map with its numbered objectives, a mech and its pilot deployed in Force Group 1 within the drop weight](docs/screenshots/mcg-briefing.jpg) | ![Purchasing: the battalion inventory of mechs for sale, each with its weight, armor, speed, weapons and cost](docs/screenshots/mcg-purchasing.jpg) |
+| ![The Mech Bay: three mechs with their pilots, armor and weapon loadouts, ready to refit and repair](docs/screenshots/mcg-mech-bay.jpg) | ![Desperate Measures: enemy mechs firing lasers at the player's lance on a burned forest road](docs/screenshots/mcg-desperate-measures.jpg) |
+
 It is not an emulator and not a patched copy of the original. The original program was decompiled and ported function
 by function into C++, with many of its functions checked against the original, running side by side in an emulator,
 and a thin SDL 3 layer standing in for DirectX and Windows. The aim is for the game to play as the original did: its rules, its quirks and
