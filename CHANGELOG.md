@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0
+
+- Smoother pixels by default: the Scale4x filter now redraws the game's pixel edges smoothly when the picture is
+  enlarged. `--pixel-filter none` (`pixel_filter = none` in `mcg.cfg`) gives the original's sharp pixels back, and
+  RESET SETTINGS puts Scale4x back.
+- Full screen is now a borderless window the size of your desktop, instead of switching the display's mode, so
+  switching to another program and back is instant. In full screen the pointer stays on the game's screen while the game
+  has focus, and the game starts on the screen it was last on (the main display if that screen is gone).
+- The setup recognizes more copies of the game.
+- Fixed a crash when the game quits, and a crash in the logistics inventory when an item with no entries left gets a
+  new one (the original read from an entry that wasn't there).
+- Leaving a mission closes its results screen and frees what the mission held in the original's order.
+- More of the game is checked against the original's code: the multiplayer code (314 functions), the terrain, and every
+  branch of the campaign's logistics screens the tests can reach.
+
 ## 1.0.0
 
 The first release of MechCommander Gold Rebuild: MechCommander Gold (the 1998 game with the Desperate Measures

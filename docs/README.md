@@ -35,7 +35,7 @@ plain words for players.
   of every place the game assumes a 640x480 screen, with addresses: the plan for the battlefield, the mission
   interface and the logistics screens.
 - `screen.md`: full screen as the desktop's borderless window, the pointer held on the game's screen, and the screen the game starts on (ours).
-- `pixel-filter.md`: the pixel filter upgrade (ours, off by default): the setting, where it runs in the display, the
+- `pixel-filter.md`: the pixel filter upgrade (ours, Scale4x on by default since 1.1.0): the setting, where it runs in the display, the
   scalers and their sources, the checks.
 - `full-color.md`: the full color blend upgrade (ours, off by default): the setting, the side record, what is left alone.
 - `startup.md`: HonorB.cpp: the real start and shutdown (`systemInit`, `userInit`, `userDestroy`), the CD check and `killTheGame`.
