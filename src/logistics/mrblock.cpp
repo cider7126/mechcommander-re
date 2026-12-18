@@ -1120,7 +1120,7 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
   lportValue = view;
   view->init(width(), height(), -1);
   VFX_pane_wipe(view->frame(), 0xff);
-  const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * double(barLen - 2));
+  const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * double(barLen));
   line(view, barX + 1, 9, barX + barLen, 9, 0xed);
   line(view, barX, 10, barX + barLen, 10, 0xce);
   line(view, barX, 11, barX + barLen, 11, 0xce);

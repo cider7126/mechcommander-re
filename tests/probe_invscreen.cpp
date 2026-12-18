@@ -1214,6 +1214,13 @@ PROBE void probe_l20_skills(int32_t warrior, const uint8_t* skills) { std::memcp
 
 PROBE void probe_l20_deployed(int32_t slot, int32_t value) { logFields.deployedMech[slot][0] = value; }
 
+PROBE void probe_l20_warrior(int32_t warrior, int32_t rank, float health) {
+  ivbWarriors[size_t(warrior)]->rank = rank;
+  ivbWarriors[size_t(warrior)]->health = health;
+}
+
+PROBE void probe_l20_free(int32_t mech, float tons) { ivbMechs[size_t(mech)]->freeTonnage = tons; }
+
 // The mech's object in the briefing: a spy under a spy.
 PROBE void probe_l20_spy(int32_t mech) {
   auto* parent = new SpyObject;

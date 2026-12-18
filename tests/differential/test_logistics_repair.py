@@ -6,12 +6,13 @@ drawInventory and RefitItemCallback against the original x86 running the real fu
     python3 -I tests/differential/test_logistics_repair.py [rounds] [seed]
 
 Each round makes the lab and purchase screens, mechs with random part bytes (armor and internal structure, name variants, pilots,
-battle value, pilot modifier), inventories (random items, copies and hit marks), a master table of 256 random components, the
-logistics' pictures, shape tables and lookaside tables, and a real repair block per mech (the sliders' set-up routines of the story
-after are stood in for on both sides, writing the same numbers). Then it draws: the whole block at a row or on a port of its own, each
-part of it on the lab's pane or on a port, with the mech selected or not, the lab on screen or not, and the refit callback. After
-each: the calls to later stories' routines, every block's numbers, the mechs' weights, battle value and inventories, the lab pane's
-and the ports' pixels, the screens' pixels and the logistics heap.
+battle value, pilot modifier, a fifth with every armor and internal part whole, a fifth with the armor whole, chassis values past
+the bar's cap of 18010), inventories (random items, copies and hit marks), a master table of 256 random components, the logistics'
+pictures, shape tables and lookaside tables, and a real repair block per mech (the sliders' set-up routines of the story after are
+stood in for on both sides, writing the same numbers). Then it draws: the whole block at a row or on a port of its own, each part of
+it on the lab's pane or on a port, with the mech selected or not, the lab on screen or not, and the refit callback. After each: the
+calls to later stories' routines, every block's numbers, the mechs' weights, battle value and inventories, the lab pane's and the
+ports' pixels, the screens' pixels and the logistics heap.
 
 Left out: a mech with no engine item and a slider number other than 0 to 2 (the original stops or reads the stack; the port goes
 on, FIX (A)); gui_logistics_l19_guards under the address sanitizer.
@@ -97,6 +98,11 @@ class L19(l17.L17):
         pr = random.Random(2501)
         for i in range(256):
             self.masters[i * 0x84 + 0x65] = pr.randrange(i + 1, 256) if i < 255 else 0
+        # the cases added after the world was settled draw from their own stream (the shared one builds the same worlds)
+        self.xr = random.Random(2502)
+        for i in self.xr.sample(range(256), 12):
+            if struct.unpack_from('<i', self.masters, i * 0x84 + 8)[0] in (1, 10):
+                struct.pack_into('<i', self.masters, i * 0x84 + 8, 0x12)
         o.write(o.r32(MASTER_LIST), bytes(self.masters))
         p.probe_l17_masters(256, bytes(self.masters))
         p.probe_l19_setup()
@@ -132,14 +138,17 @@ class L19(l17.L17):
         self.mitems = {}
         for i, a in enumerate(self.mechs):
             part = bytearray(r.randrange(256) for _ in range(0x170))
+            full, armor_full = self.xr.random() < 0.2, self.xr.random() < 0.2
             for k in range(8):
                 maximum = r.randrange(1, 200)
                 part[0x100 + 2 * k - 0xc8] = maximum
-                part[0x101 + 2 * k - 0xc8] = r.choice([0, maximum, r.randrange(0, maximum + 1), r.randrange(0, 256), maximum // 2])
+                pick = r.choice([0, maximum, r.randrange(0, maximum + 1), r.randrange(0, 256), maximum // 2])
+                part[0x101 + 2 * k - 0xc8] = maximum if full else pick
             for k in range(11):
                 maximum = r.randrange(1, 80)
                 part[0xc9 + 2 * k - 0xc8] = maximum
-                part[0xca + 2 * k - 0xc8] = r.choice([0, maximum, r.randrange(0, maximum + 1), maximum // 2, maximum // 4])
+                pick = r.choice([0, maximum, r.randrange(0, maximum + 1), maximum // 2, maximum // 4])
+                part[0xca + 2 * k - 0xc8] = maximum if full or armor_full else pick
             variant, pilot, warrior = r.randrange(0, 3), r.choice([-1, 0, 1, 3]), r.choice([0, 1])
             br, modifier = r.choice([0, 100, 5000, 18010, 18011, 20000, r.randrange(0, 25000)]), r.choice([0, 0, -250, -600, -3000, -10, -1, 1, 5, 100, 400, 3000, 16000, 20000])
             name_index = r.choice(NAMES)
@@ -151,6 +160,7 @@ class L19(l17.L17):
             weight = r.choice([0.0, 10.0, 22.5, 55.0, 80.0])
             wt = r.choice([0.0, 2.5, 8.0, 12.0])
             chassis = r.randrange(0, 900)
+            chassis = self.xr.choice([chassis] * 3 + [18010, 30000])
             o.write(a + 0xa8, struct.pack('<f', weight)), o.write(a + 0xb0, struct.pack('<f', wt)), o.u32(a + 0x238, chassis)
             o.u32(a + 0x78, 0)
             p.probe_l17_mechfields(i, weight, wt, 0, chassis, name_index)

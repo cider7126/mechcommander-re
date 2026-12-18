@@ -12,14 +12,20 @@ index or neither, the briefing screen (a port of its own, the box it shows), the
 stats on every copy of every item. Then it calls the routines in random order on random blocks: the bars and sliders on the lab's
 pane or a port, the pilots, the weapon lists made again, sorted after the lists are shuffled, read by line and by index, armor and
 internal structure repaired by random points (or all of it), the lists drawn on the pane or on the briefing screen (the network game
-on or off, the mech's box shown or not), the mech undeployed (the remove message and the spies' calls logged), and the item picked up
-for the drag icon. After each: the calls logged, the lists and hit marks of every block, every mech's parts, condition and
-deployed flag, the deployed slots, the block panes', the lab pane's, the ports', the briefing screen's and the drag icon's pixels,
-the screens' pixels and the logistics heap.
+on or off, the mech's box shown or not), the mech undeployed (the remove message and the spies' calls logged), and the item picked
+up for the drag icon (four a round, the copy picked up the last of its list now and then). The pilots carry ranks past 3 and health
+of 0 or below; the mechs a free tonnage of their weapons' or more. Each round ends with the corners: each location the only one
+damaged and a point repaired, the engine hit more than 3 times, every inventory on the briefing screen and on its card with the
+tonnage bar part full, the inventories in the network game in the shown briefing box and another, the mech undeployed from a slot
+after one that is not its own with the network game on and off, and every block's bar and pilot on the lab's pane and on a port.
+After each: the calls logged, the lists and hit marks of every block, every mech's parts, condition and deployed flag, the deployed
+slots, the block panes', the lab pane's, the ports', the briefing screen's and the drag icon's pixels, the screens' pixels and the
+logistics heap.
 
-Left out: an item with fewer stats than copies (the original reads the null stat), a warrior that is not there for the pilot
-stats (the original reads null; the port goes on, FIX (A)), a mech with no engine item for the engine slider (FIX (A)), a
-weapon item whose partner is not in the inventory picked up; gui_logistics_l20_guards under the address sanitizer.
+Left out: an item with fewer stats than copies (the original reads the null stat), a warrior that is not there for the pilot stats
+(the original reads null; the port goes on, FIX (A)), a mech with no engine item for the engine slider (FIX (A)), a weapon of form 8
+or 9 picked up (its partner leaves with it; test_logistics_repair3.py's handleEvent picks them up) and the engine picked up (the
+engine slider's case); gui_logistics_l20_guards under the address sanitizer.
 """
 import ctypes
 import os
@@ -52,7 +58,8 @@ SIGS = {
     'probe_l20_spy': ([I32], None), 'probe_l20_list': ([I32, I32, PI32, I32, PI32], None),
     'probe_l20_call': ([I32] * 5 + [PI32], I32), 'probe_l20_dump': ([PI32], I32), 'probe_l20_order': ([I32] * 4, None),
     'probe_l20_drag': ([I32] * 5 + [PI32], I32), 'probe_l20_icon_read': ([P, I32], I32), 'probe_l20_addstat': ([I32] * 4, None),
-    'probe_l20_pane_read': ([I32, P, I32], I32),
+    'probe_l20_pane_read': ([I32, P, I32], I32), 'probe_l20_warrior': ([I32, I32, ctypes.c_float], None),
+    'probe_l20_free': ([I32, ctypes.c_float], None),
 }
 
 
@@ -105,6 +112,12 @@ class L20(l19.L19):
             skills = bytes(r.choice([0, 1, 20, 50, 75, 100, r.randrange(0, 101)]) for _ in range(4))
             o.write(pilot + 0x4c, skills)
             p.probe_l20_skills(k, skills)
+            rank = r.choice([0, 1, 2, 3, 4, 9])
+            health = struct.unpack('<f', o.read(pilot + 0x74, 4))[0]
+            if r.random() < 0.3:
+                health = r.choice([0.0, -1.0, 0.9])
+            o.u32(pilot + 0x34, rank), o.write(pilot + 0x74, struct.pack('<f', health))
+            p.probe_l20_warrior(k, rank, health)
         lst = o.r32(lg + 0x1c0)
         self.bnodes = []
         node = o.r32(lst)
@@ -116,6 +129,10 @@ class L20(l19.L19):
         o.u32(MPLAYER, 0)
         p.probe_l20_mplayer(0)
         for i, a in enumerate(self.mechs):
+            weapons = struct.unpack('<f', o.read(a + 0xb0, 4))[0]
+            free = r.choice([weapons, weapons * 2, 40.0, 1000.0]) if weapons else r.choice([40.0, 1000.0])
+            o.write(a + 0xac, struct.pack('<f', free))
+            p.probe_l20_free(i, free)
             # a copy of an item without its stat is never made by the game
             for at, item in enumerate(self.mech_items(a)):
                 count = s32(o.r32(item + 0x2c))
@@ -345,7 +362,11 @@ class L20(l19.L19):
         elif roll < 0.5:
             self.op(0, k, dest=dest)
         elif roll < 0.58:
-            self.op(r.choice([4, 6, 7, 17, 16, 15]), k, dest=dest)
+            op = r.choice([4, 6, 7, 17, 16, 15])
+            if op == 16 and r.random() < 0.5:
+                o.u32(self.lab + 0x4cc, a)
+                p.probe_ivb_select(i)
+            self.op(op, k, dest=dest)
         elif roll < 0.62:
             if self.modes[i] != 'nullw':
                 self.op(5, k, dest=dest)
@@ -371,13 +392,15 @@ class L20(l19.L19):
             items = []
             for at, item in enumerate(self.mech_items(a)):
                 form = struct.unpack_from('<i', self.masters, o.read(item, 1)[0] * 0x84 + 8)[0]
-                if form not in (8, 9) and o.r32(item + 0x38):
+                # the copy picked up leaves the mech: never the engine's (the engine slider's left-out case)
+                if form not in (4, 8, 9) and o.r32(item + 0x38):
                     items.append((at, item))
-            if items and self.round_drags < 2:
+            if items and self.round_drags < 4:
                 self.round_drags += 1
                 at, item = r.choice(items)
                 stats = list(self.item_stats(item))
-                stat = r.choice(stats)
+                # the copy picked up is the last of its item's list now and then (the search for it walks the whole list)
+                stat = stats[-1] if r.random() < 0.4 else r.choice(stats)
                 self.drag(k, at, o.r32(stat + 0x14), r.randrange(0, 640), r.randrange(0, 480))
                 self.op(8, k)
 
@@ -392,10 +415,82 @@ class L20(l19.L19):
             self.op(r.choice([12, 12, 13]), r.randrange(len(self.blocks)), r.randrange(1, 60))
             self.seen['repairs'] += 1
         self.check(f'round {rnd}: repaired')
-        for step in range(r.randrange(25, 60)):
+        for step in range(r.randrange(120, 200)):
             self.step(r, rnd, step)
             self.check(f'round {rnd} step {step}')
+        self.corners(r, rnd)
         self.seen['rounds'] += 1
+
+    def corners(self, r, rnd):
+        o, p = self.o, self.probe
+        k = r.randrange(len(self.blocks))
+        block, bid, i = self.blocks[k]
+        a = self.mechs[i]
+        # each location the only one damaged, then a point repaired: the repair goes to it
+        for base, count, first, op in ((0x100, 8, 0, 13), (0xc9, 11, 1, 12)):
+            for loc in range(first, count):
+                for n in range(count):
+                    whole = o.read(a + base + 2 * n, 1)[0]
+                    now = 0 if n == loc else whole
+                    o.write(a + base + 2 * n + 1, bytes([now]))
+                    p.probe_l19_part(i, base + 2 * n + 1, now)
+                self.op(op, k, 1)
+                self.check(f'round {rnd}: location {loc} at {base:#x} repaired')
+        # the engine hit more than 3 times
+        for at, item in enumerate(self.mech_items(a)):
+            if o.read(item, 1)[0] in self.four:
+                for n, stat in enumerate(self.item_stats(item)):
+                    hit = r.choice([4, 9, 200])
+                    o.write(stat + 1, bytes([hit]))
+                    p.probe_l19_hit(i, at, n, hit)
+                self.op(1, k, -1)
+                self.check(f'round {rnd}: the engine slider past 3 hits')
+                break
+        # each inventory on the briefing screen and on its card, the weapons' tonnage bar drawn
+        o.u32(MPLAYER, 0)
+        p.probe_l20_mplayer(0)
+        for kk, (_, _, j) in enumerate(self.blocks):
+            weapons = struct.unpack('<f', o.read(self.mechs[j] + 0xb0, 4))[0]
+            if weapons > 0:
+                free = weapons / r.choice([0.5, 0.75, 0.9])
+                o.write(self.mechs[j] + 0xac, struct.pack('<f', free))
+                p.probe_l20_free(j, free)
+            for scroll in (1, 0):
+                self.op(14, kk, scroll)
+                self.check(f'round {rnd}: block {kk}\'s inventory, scroll pane {scroll}')
+        # the network game: the inventory of a mech in the shown briefing box, and in another
+        o.u32(MPLAYER, 0x1000)
+        p.probe_l20_mplayer(1)
+        for kk, (_, _, j) in enumerate(self.blocks):
+            for mark in (1, 2):
+                o.u32(self.mechs[j] + 0x90, [0, 0x5000, 0x1234][mark])
+                p.probe_l20_mechbox(j, mark)
+                self.op(14, kk, r.choice([0, 1]))
+            o.u32(self.mechs[j] + 0x90, 0)
+            p.probe_l20_mechbox(j, 0)
+        self.check(f'round {rnd}: the inventories in the network game')
+        # the mech undeployed from its slot, with the network game on and off
+        for mp in (1, 0):
+            o.u32(MPLAYER, 0x1000 if mp else 0)
+            p.probe_l20_mplayer(mp)
+            slot = r.randrange(1, 12)
+            value = s32(o.r32(block + 0x4bc))
+            for n, v in ((0, value + 1), (slot, value)):
+                o.u32(self.logistics + 0x2a0 + 8 * n, u(v))
+                p.probe_l20_deployed(n, v)
+            warrior = o.r32(a + 0x250)
+            o.u32(a + 0x78, 1)
+            p.probe_l20_pilot(i, s32(o.r32(a + 0xb4)), self.pilots.index(warrior) if warrior else -1, s32(o.r32(a + 0x84)), 1)
+            self.op(15, k)
+            self.check(f'round {rnd}: undeployed from slot {slot}, the network game {mp}')
+        # the bar and every block's pilot on the lab's pane and on a port
+        for kk, (_, _, j) in enumerate(self.blocks):
+            for op in (0, 4, 5, 6) if self.modes[j] != 'nullw' else (0, 4, 6):
+                for dest in (-1, 0):
+                    self.op(op, kk, dest=dest)
+            self.check(f'round {rnd}: block {kk}\'s bar and pilot on the pane and a port')
+        o.u32(MPLAYER, 0x1000 if self.mp else 0)
+        p.probe_l20_mplayer(self.mp)
 
 
 def main():
