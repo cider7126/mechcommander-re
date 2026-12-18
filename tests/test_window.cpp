@@ -1890,7 +1890,7 @@ TEST(mcg_campaign_plays_into_mission_2) {
 // mechs sent across the map twice) and a scripted win, headless in a process of its own: no assert, no error file, status
 // 0, and each mission's saves in the write folder. `play` is the steps each mission is played before the win.
 // `extra` is the briefing's added width (MC1-346): the begin button is that much further right.
-std::string campaignScript(int play, int extra = 0) {
+std::string campaignScript(int play, int extra = 0, int missions = 3, bool visit = false) {
   std::ostringstream s;
   int t = 600;
   s << t << " shot\n";
@@ -1900,7 +1900,16 @@ std::string campaignScript(int play, int extra = 0) {
   const int icons[3][2] = {{28, 440}, {68, 440}, {108, 440}};
   const int first[3][2] = {{470, 340}, {500, 300}, {440, 380}};
   const int second[3][2] = {{400, 150}, {550, 200}, {350, 350}};
-  for (int mission = 0; mission < 3; mission++) {
+  for (int mission = 0; mission < missions; mission++) {
+    if (visit && mission == 3) {  // mission 4's briefing: Purchasing, the Mech Bay, back to the briefing (nothing changed)
+      const int visits[3][2] = {{60, 62}, {60, 80}, {60, 43}};
+      for (const auto& click : visits) {
+        s << t << " click " << click[0] << ' ' << click[1] << "\n";
+        t += 150;
+        s << t << " shot\n";
+        t += 60;
+      }
+    }
     s << t << " drag 90 375 260 60\n";
     t += 40;
     s << t << " drag 45 375 315 60\n";
@@ -1952,11 +1961,14 @@ std::string campaignScript(int play, int extra = 0) {
   return s.str();
 }
 
-void playThreeMissions(int play, const char* folder) {
+// `missions` missions from the main menu; with `visit`, mission 4's briefing visits Purchasing and the Mech Bay (three
+// more shots) before the lance is deployed. Per mission: the deployment, its first step, two later ones, the results
+// and the next briefing (six shots, then three more once), and two `state` lines.
+void playMissions(int play, const char* folder, int missions, bool visit) {
   const fs::path write = fs::path(MCG_TEST_TMP) / folder;
   fs::remove_all(write);
   fs::create_directories(write);
-  { std::ofstream(write / "campaign.txt") << campaignScript(play); }
+  { std::ofstream(write / "campaign.txt") << campaignScript(play, 0, missions, visit); }
   int status = 0;
   const std::string out = runProgram("--game '" + install() + "' --write-dir '" + write.string() + "' --script '" +
                                          (write / "campaign.txt").string() + "'",
@@ -1965,10 +1977,17 @@ void playThreeMissions(int play, const char* folder) {
   EXPECT(out.find("ssert") == std::string::npos && out.find("Fatal") == std::string::npos);
   EXPECT(!fs::exists(write / "default.err"));
   const fs::path saves = write / "data" / "savegame";
-  for (const char* name : {"MIS0101.pkk", "MIS0102.pkk", "MIS0103.pkk", "start1.pkk", "start2.pkk", "start3.pkk"})
+  for (int mission = 1; mission <= missions; mission++) {
+    char name[32];
+    std::snprintf(name, sizeof name, "MIS01%02d.pkk", mission);
     EXPECT(fs::exists(saves / name));
+    std::snprintf(name, sizeof name, "start%d.pkk", mission);
+    EXPECT(fs::exists(saves / name));
+  }
+  const int visitShots = visit ? 3 : 0;
+  const int shots = 1 + 6 * missions + visitShots;
   std::vector<std::vector<uint8_t>> shot;
-  for (int i = 1; i <= 19; i++) {
+  for (int i = 1; i <= shots; i++) {
     char name[32];
     std::snprintf(name, sizeof name, "scrn%04d.tga", i);
     shot.push_back(readAll((write / name).string()));
@@ -1980,16 +1999,18 @@ void playThreeMissions(int play, const char* folder) {
   std::vector<std::string> places;
   for (size_t at = out.find("\n  part "); at != std::string::npos; at = out.find("\n  part ", at + 1))
     places.push_back(out.substr(at + 1, out.find('\n', at + 1) - at - 1));
-  EXPECT(places.size() == 6);
-  if (places.size() == 6)
-    for (size_t mission = 0; mission < 3; mission++) EXPECT(places[2 * mission] != places[2 * mission + 1]);
-  for (int mission = 0; mission < 3; mission++) {
-    const int base = 1 + 6 * mission;  // the deployment, the mission's first step, two later ones, the results, the next briefing
+  EXPECT(places.size() == size_t(2 * missions));
+  if (places.size() == size_t(2 * missions))
+    for (int mission = 0; mission < missions; mission++) EXPECT(places[size_t(2 * mission)] != places[size_t(2 * mission) + 1]);
+  for (int mission = 0; mission < missions; mission++) {
+    const int base = 1 + 6 * mission + (visit && mission >= 3 ? visitShots : 0);  // the deployment, then the steps
     EXPECT(whole(base) != whole(base + 1));
     EXPECT(whole(base + 1) != whole(base + 4) && whole(base + 4) != whole(base + 5));
     EXPECT(whole(base + 1) != whole(base + 2));
   }
 }
+
+void playThreeMissions(int play, const char* folder) { playMissions(play, folder, 3, false); }
 
 // MC1-296: the game closed with the mission results screen up (a win, then the program's quit): it ends with status 0 and
 // no error file. The results screen is a child of the screen window until the mission's destroy closes it (docs/fixes.md).
@@ -2011,6 +2032,11 @@ TEST(mcg_quits_from_the_results_screen) {
 TEST(mcg_campaign_plays_missions_1_to_3) { playThreeMissions(600, "mcg_campaign_three"); }
 
 TEST(mcg_campaign_plays_missions_1_to_3_all) { playThreeMissions(2400, "mcg_campaign_three_all"); }
+
+// MC1-300: on from the third mission's results through missions 4 to 6, with a visit to Purchasing and the Mech Bay in mission 4's briefing.
+TEST(mcg_campaign_plays_missions_1_to_6) { playMissions(600, "mcg_campaign_six", 6, true); }
+
+TEST(mcg_campaign_plays_missions_1_to_6_all) { playMissions(2400, "mcg_campaign_six_all", 6, true); }
 
 TEST(mcg_mission_start_draws_frame_1) {
   const fs::path write = fs::path(MCG_TEST_TMP) / "mcg_mission";
