@@ -55,6 +55,7 @@ UNNAMED = (0x10e8, 0x10ec, 0x1100, 0x1104, 0x1108, 0x110c, 0x1110, 0x1114, 0x111
 SHAPES = ((0x510, 24), (0x570, 35), (0x5fc, 24), (0x65c, 35))
 SIGNATURES = {
     'probe_li_setup': ([ctypes.c_void_p, I32, I32, S, S, S, S, I32, I32, I32], None),
+    'probe_li_preset_empty': ([S], None),
     'probe_ar_fatal_hooks': ([], None), 'probe_ar_fatals': ([S], I32), 'probe_ar_fatal_report': ([I32, S, I32], I32),
     'probe_li_run': ([I32], None), 'probe_li_dump': ([ctypes.POINTER(I32)], I32),
     'probe_load_strings': ([S], I32), 'probe_cloadstring': ([ctypes.c_uint32, ctypes.c_void_p, I32], I32),
@@ -282,8 +283,8 @@ class Init(ts.Screens):
 
     def run_round(self, r, rnd):
         o, p = self.o, self.probe
-        demo, name_mode = r.random() < 0.25, r.randrange(2)
-        lobby, player, turn = r.random() < 0.5 and not demo, r.random() < 0.7, 0 if r.random() < 0.8 else 3
+        demo, name_mode = r.random() < (0.4 if rnd % 2 else 0.25), r.randrange(2)
+        lobby, player, turn = r.random() < (0.7 if rnd % 2 else 0.5) and not demo, r.random() < 0.7, 0 if r.random() < 0.8 else 3
         self.name_mode = name_mode
         art = (self.art_dir.name + '/').encode()
         o.write(0x007ab080, art + b'\0')
@@ -297,6 +298,11 @@ class Init(ts.Screens):
         o.u32(TURN, turn)
         o.u32(EMPTY_FILE, 0)
         self.probe.probe_li_setup(self.lheap[1], int(demo), name_mode, art, b'objects/', b'missions/', b's/', int(lobby), int(player), turn)
+        if r.random() < 0.35:  # EmptyFile already set (a second init): the string load is skipped on both sides
+            text = o.alloc(8)
+            o.write(text, b'xyz\0')
+            o.u32(EMPTY_FILE, text)
+            self.probe.probe_li_preset_empty(b'xyz')
         self.probe.probe_ar_fatals(ctypes.create_string_buffer(512))
         self.start_original()
         what = f'round {rnd}'

@@ -836,6 +836,7 @@ PROBE void probe_s13_set(int32_t what, int32_t value) {
       if (s13Chat->parent != nullptr) s13Chat->parent->removeChild(s13Chat);
       if (value != 0) fsScreen->addChild(s13Chat);
       break;
+    case 16: logFields.lobbyScreen = value != 0 ? &s13Session : nullptr; break;  // +0x18a4
     default: break;
   }
 }
@@ -1206,6 +1207,22 @@ PROBE void probe_c15_set(int32_t what, int32_t value) {
     case 0: logFields.idTable = value != 0 ? static_cast<const uint32_t*>(::operator new(16)) : nullptr; break;
     case 1: events.screenWindow = value != 0 ? s13Main : nullptr; break;
     case 2: logFields.sessionScreen = nullptr; break;
+    case 10: logFields.ticker = nullptr; break;
+    case 11: logFields.chatWindow = nullptr; break;
+    case 12: logFields.transitionFrom = nullptr; break;
+    case 13: logFields.transitionTo = nullptr; break;
+    case 14: logFields.mainPicture = nullptr; break;
+    case 15: logFields.mainHover = nullptr; break;
+    case 16: logFields.mainPictureMP = nullptr; break;
+    case 17: logFields.mainHoverMP = nullptr; break;
+    case 18: logFields.briefingPicture = nullptr; break;
+    case 19: logFields.briefingCurrent = nullptr; break;
+    case 20: logFields.purchasePicture = nullptr; break;
+    case 21: logFields.purchaseHover = nullptr; break;
+    case 22: logFields.purchaseCurrent = nullptr; break;
+    case 23: logFields.repairPicture = nullptr; break;
+    case 24: logFields.repairHover = nullptr; break;
+    case 25: logFields.repairCurrent = nullptr; break;
     default: break;
   }
 }

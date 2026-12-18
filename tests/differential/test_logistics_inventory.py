@@ -355,6 +355,8 @@ def run_round(t, r, rnd, calls):
             t.seen['removes'] += 1
         elif x < 0.7:
             q = r.choice([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20])
+            if count == 0 and r.random() < 0.4:
+                q = 5  # getIndexFromMasterID on an empty list (0x006e826d)
             if not sane and q in (3, 4, 7, 8, 9, 12, 13):
                 continue
             if count == 0 and q in (7, 8, 9, 12, 13):

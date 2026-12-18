@@ -471,6 +471,8 @@ class Menu(ts.Screens):
         o, lg = self.o, self.logistics_at()
         nw_b, nw_a = r.randrange(0, 4), r.randrange(0, 3)
         nm = max(r.randrange(0, 4), nw_b)
+        if r.random() < 0.2:  # 0x6ffce8
+            nw_b = nm = 0
         spec = [nm]
         self.cblocks = []
         mech_list = self.zeroed(16)
@@ -779,6 +781,9 @@ def cheat_round(t, r, rnd):
         t.cset(0, 0)
         t.cset(1, 1)
         t.cset(2, 0)
+    for case in (0, 1):  # 0x6ffce8, 0x6ffd80: repair and inventory on every round's world, empty lists included
+        for key in [999] + rows[case]:
+            t.cheat_key(key, f'cheat round {rnd}: case {case} key {key}')
 
 
 def main():

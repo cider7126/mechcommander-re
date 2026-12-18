@@ -376,8 +376,13 @@ class Switch(tbs.Screen):
             keep = r.choice((0, 1))
             self.chat_parent(False)
             self.chat_on(False)
+            lobby = r.random() < 0.7  # 0x6f1b93
+            o.u32(lg + 0x18a4, self.session if lobby else 0)
+            p.probe_s13_set(16, int(lobby))
             o.call(MAIN, ecx=lg, stack_args=(keep,))
             p.probe_s13_call(1, keep, 0)
+            o.u32(lg + 0x18a4, self.session)
+            p.probe_s13_set(16, 1)
             self.seen['mains'] += 1
         elif roll < 0.34:
             slide = r.choice((0, 0, 1, -1))

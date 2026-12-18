@@ -1765,6 +1765,11 @@ of the third kind and no commander (-1) crashes the original.
 - The move cursor's arrow points from the middle of your chosen units toward the mouse, in 32 directions.
 - An unused cheat, "Test3", is left in the game: it would swap every weapon of each unit on the bar for one kind
   (with 333 shots of its ammo for units that carry ammo, an ammo-free weapon for the others). Nothing calls it.
+- The logistics screens' cheat codes have an eighth effect that no code can reach: it would give a pilot called
+  "rooster" (or named Scott) the best skills, full health and a top rank. The game checks the keys typed against only
+  seven codes, so this one never fires (0x6ffdc3; `recheck.tsv`, MC1-439).
+- A "mission jump" in the logistics cheat code (typing a number to start a later mission) can't be used either: it waits
+  on a flag the game never sets (0x808654).
 
 ## Keys and clicks (MC1-216)
 

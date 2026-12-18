@@ -382,6 +382,42 @@ PROBE int32_t probe_lab_op(int32_t op, int32_t a, int32_t b, int32_t c) {
     case 6: logFields.requiredAssigned = a; return 0;
     case 7: logistics.addReorderPilotIndexes(logFields.mechsA->head); return 0;
     case 8: logistics.removeReorderPilotIndexes(logFields.mechsA->head, a); return 0;
+    case 10:
+    case 11: {  // CompareLogMechIDs, CompareLogVehicleIDs on two nodes whose ids (fileName + 4) are a and b
+      alignas(8) static unsigned char first[sizeof(LogMech) > sizeof(LogVehicle) ? sizeof(LogMech) : sizeof(LogVehicle)];
+      alignas(8) static unsigned char second[sizeof first];
+      std::memset(first, 0, sizeof first);
+      std::memset(second, 0, sizeof second);
+      LogMech* x = reinterpret_cast<LogMech*>(first);
+      LogMech* y = reinterpret_cast<LogMech*>(second);
+      std::memcpy(reinterpret_cast<LogVehicle*>(first)->fileName + 4, &a, 4);
+      std::memcpy(reinterpret_cast<LogVehicle*>(second)->fileName + 4, &b, 4);
+      LogMech* cells[2] = {x, y};
+      return op == 10 ? CompareLogMechIDs(&cells[0], &cells[1]) : CompareLogVehicleIDs(&cells[0], &cells[1]);
+    }
+    case 9: {  // reIndexInventory: a items, the ones in the bits of b with no copies, the list indexes running the other way round
+      LogInventoryItem items[8] = {};
+      alignas(8) static unsigned char blocks[8][sizeof(CompInventoryBlock)];
+      alignas(8) static unsigned char storage[sizeof(InventoryList)];
+      std::memset(blocks, 0, sizeof blocks);
+      InventoryList* list = ::new (storage) InventoryList();
+      for (int32_t i = 0; i < a; ++i) {
+        items[i].count = ((b >> i) & 1) != 0 ? 0 : 3;
+        items[i].inventory = reinterpret_cast<CompInventoryBlock*>(blocks[i]);
+        items[i].inventory->listIndex = a - 1 - i;
+        items[i].inventory->index = 77;
+        items[i].next = i + 1 < a ? &items[i + 1] : nullptr;
+      }
+      list->head = a > 0 ? &items[0] : nullptr;
+      list->count = a;
+      InventoryList* before = logFields.inventory;
+      logFields.inventory = list;
+      int32_t result = logistics.reIndexInventory();
+      logFields.inventory = before;
+      uint32_t hash = uint32_t(result);
+      for (int32_t i = 0; i < a; ++i) hash = hash * 31 + uint32_t(items[i].inventory->index);
+      return int32_t(hash);
+    }
     default: return -99;
   }
 }
@@ -1035,6 +1071,30 @@ PROBE int32_t probe_pil_vehicle_op(int32_t h, int32_t op, int32_t a, int32_t b, 
     case 13: return x != nullptr ? (x->curTonnage = float(b), 0) : -9;
     case 14: return list->replaceVehicle(nullptr, 0);
     case 15: return x != nullptr ? (x->baseCost = b, 0) : -9;
+    case 19:
+      if (x == nullptr) return -9;
+      if (x->inventory != nullptr) x->inventory->count = 0;
+      return 0;
+    case 18: {
+      std::vector<uint8_t> buffer(4096, 0);
+      const int32_t result = list->getBinaryData(uint32_t(a), buffer.data());
+      uint32_t hash = 0x811c9dc5;
+      for (uint8_t byte : buffer) hash = (hash ^ byte) * 0x01000193;
+      return int32_t((uint32_t(result) & 0xff) ^ hash);
+    }
+    case 17:
+      if (x == nullptr) return -9;
+      switch (b) {
+        case 0x18: x->name = nullptr; break;  // deleteVehicle's null tests (0x006fc400)
+        case 0x28: x->icon = nullptr; break;
+        case 0x44: x->description = nullptr; break;
+        case 0x8c: x->inventory = nullptr; break;
+        case 0x90: x->briefingBox = nullptr; break;
+        case 0xc0: x->repairBlock = nullptr; break;
+        case 0xc4: x->block = nullptr; break;
+        default: return -8;
+      }
+      return 0;
     case 16: {
       FitIniFile file;
       if (file.open(io, FileMode::READ, 0x32) != 0) return -1;
@@ -1484,6 +1544,12 @@ PROBE void probe_li_setup(UserHeap* heap, int32_t demo, int32_t nameMode, const 
   }
   delete liPrep;
   liPrep = new InitPrep;
+}
+
+PROBE void probe_li_preset_empty(const char* text) {  // EmptyFile already set when init starts (0x006edce6)
+  static char kept[16];
+  std::snprintf(kept, sizeof kept, "%s", text);
+  EmptyFile = kept;
 }
 
 PROBE void probe_nm_real(int32_t on) { liRealNet = on != 0; }

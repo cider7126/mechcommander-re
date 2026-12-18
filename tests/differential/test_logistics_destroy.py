@@ -38,6 +38,7 @@ SIGS = {
 }
 UNNAMED = (0x10e8, 0x10ec, 0x1100, 0x1104, 0x1108, 0x110c, 0x1110, 0x1114, 0x1118, 0x111c, 0x1120, 0x1124, 0x1128, 0x112c,
            0x1140, 0x114c, 0x1154)
+CLEARABLE = ((10, 0x0), (11, 0x50c)) + tuple((12 + i, off) for i, off in enumerate((0x1130, 0x1134, 0x1138, 0x113c, 0x1144, 0x1148, 0x1150, 0x1158, 0x115c, 0x1160, 0x1164, 0x1168, 0x116c, 0x1170)))
 ARRAYS = ((0, 0x510, 24), (1, 0x570, 35), (2, 0x5fc, 24), (3, 0x65c, 35))
 SCREENS = ((0, 0x4bc), (1, 0x4c4), (2, 0x4d0), (3, 0x18ac), (4, 0x18b0), (5, 0x4d4), (6, 0x4d8), (7, 0x4dc), (8, 0x4c0),
            (9, 0x4c8))
@@ -156,6 +157,10 @@ class Destroy(tcm.Campaign):
         o.u32(lg + 0x18a4, 0)
         self.fill(r)
         self.switches(r)
+        for which, off in CLEARABLE:  # what the campaign always leaves, taken away before some calls (the null side of each test)
+            if r.random() < 0.3:
+                o.u32(lg + off, 0)
+                p.probe_c15_set(which, 0)
         # The ticker, chat window and network window hang off no screen when destroy deletes them (as drop14 leaves them).
         self.chat_parent(False)
         for obj in (self.ticker, self.chat):

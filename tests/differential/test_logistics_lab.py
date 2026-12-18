@@ -33,6 +33,8 @@ I32, P, S = ctypes.c_int32, ctypes.c_void_p, ctypes.c_char_p
 GLOBAL_LOG = 0x00808634
 SET_PILOT, REORDER_MECHS, REORDER_VEHICLES, REORDER_WARRIORS = 0x006fae20, 0x006faf10, 0x006fb080, 0x006fb1f0
 SHIFT_PILOTS, REQUIRED_ASSIGNED, DARKEN = 0x006fb3e0, 0x006fb420, 0x006fd090
+REINDEX_INVENTORY = 0x006fd200
+COMPARE_MECH_IDS, COMPARE_VEHICLE_IDS = 0x006e7920, 0x006e7950
 ADD_REORDER, REMOVE_REORDER = 0x006fd8d0, 0x006fd900
 SKILL_BAR_PILOT, SKILL_BAR_VALUE, MECH_BODY, VEHICLE_BODY = 0x0071b6d0, 0x0071b700, 0x006d49e0, 0x006d8780
 PILOT_STATS, PILOT_HEALTH, CLEAR_PILOT, PILOT_MODIFIER = 0x0071b3e0, 0x0071b940, 0x0071b300, 0x006eaee0
@@ -107,13 +109,17 @@ class Lab(tp.Panes):
     # --- the world ---
     def make_world(self, r):
         nm, nv, nw = r.randrange(0, 7), r.randrange(0, 7), r.randrange(0, 7)
+        crowded = r.random() < 0.35  # more of every list, most of the mechs and vehicles required, two names: the reorder's ties, requiredAssigned's walks
+        if crowded:
+            nm, nv, nw = r.randrange(2, 9), r.randrange(2, 9), r.randrange(6, 15)
+        need = 0.6 if crowded else 0.2
         mechs = [dict(id=r.randrange(0, 100), type=r.randrange(0, 3), field30=r.randrange(0, 2), deployed=r.choice([0, 0, 1]),
-                      field78=r.choice([0, 1]), required=r.choice([0, 0, 0, 1]), pilot=r.randrange(-1, max(nw, 1)),
+                      field78=r.choice([0, 1]), required=int(r.random() < need), pilot=r.randrange(-1, max(nw, 1)),
                       sortKey=r.randrange(0, 8), list=r.randrange(0, 2), index=r.randrange(0, 9),
                       part=[r.choice([0, 1, 5, 20, 100, 255, r.randrange(256)]) for _ in range(0x50)]) for _ in range(nm)]
         vehicles = [dict(id=r.randrange(0, 50), type=r.randrange(0, 3), tonnage=r.choice([20.0, 35.0, 50.0, 80.0, r.randrange(5, 100) * 1.0]),
                          field30=r.randrange(0, 4), deployed=r.choice([0, 0, 1]), field78=r.choice([0, 1]),
-                         required=r.choice([0, 0, 0, 0, 0, 1]), list=r.randrange(0, 2), index=r.randrange(0, 9),
+                         required=int(r.random() < need), list=r.randrange(0, 2), index=r.randrange(0, 9),
                          part=[r.choice([0, 1, 5, 20, 100, 255, r.randrange(256)]) for _ in range(0x20)]) for _ in range(nv)]
         steps = [0, 1, 25, 26, 50, 51, 75, 76, 99, 100]
         for m in mechs:
@@ -126,10 +132,14 @@ class Lab(tp.Panes):
             for loc in range(16):
                 if r.random() < 0.5:
                     m['part'][0xb + loc], m['part'][0x10 + loc] = 100, r.choice(steps)
-        names = [''.join(r.choice('ABC') for _ in range(r.randrange(1, 4))) for _ in range(4)]
+        names = [''.join(r.choice('ABC') for _ in range(r.randrange(1, 4))) for _ in range(3 if crowded else 4)]
         warriors = [dict(rank=r.randrange(0, 5), name=r.randrange(0, len(names)), field8c=r.choice([0, 0, 1]),
                          list=r.randrange(0, 2), index=r.randrange(0, 9),
                          skills=[r.randrange(-3, 90) for _ in range(16)]) for _ in range(nw)]
+        nwb = sum(1 for x in warriors if x['list'] == 1)  # setPilot looks the pilot up in the second list of warriors
+        for m in mechs:
+            if m['pilot'] >= nwb and r.random() < 0.8:
+                m['pilot'] = r.randrange(-1, max(nwb, 1))
         return dict(mechs=mechs, vehicles=vehicles, warriors=warriors, names=names)
 
     def flat(self, w):
@@ -304,6 +314,34 @@ class Lab(tp.Panes):
             o.call(SHIFT_PILOTS, ecx=lg, stack_args=(u(a), u(b)))
         elif op == 5:
             return s32(o.call(REQUIRED_ASSIGNED, ecx=lg))
+        elif op in (10, 11):  # CompareLogMechIDs, CompareLogVehicleIDs: two nodes holding the ids at +0x8
+            nodes = [o.alloc(0x20), o.alloc(0x20)]
+            for n, v in zip(nodes, (a, b)):
+                o.write(n, bytes(0x20))
+                o.u32(n + 8, u(v))
+            cells = [o.alloc(4), o.alloc(4)]
+            for c, n in zip(cells, nodes):
+                o.u32(c, n)
+            return s32(o.call(COMPARE_MECH_IDS if op == 10 else COMPARE_VEHICLE_IDS, stack_args=(cells[0], cells[1])))
+        elif op == 9:  # reIndexInventory on a list built here
+            items = [(o.alloc(0x48), o.alloc(0x508)) for _ in range(a)]
+            lst = o.alloc(12)
+            o.write(lst, bytes(12))
+            for i, (item, blk) in enumerate(items):
+                o.write(item, bytes(0x48))
+                o.write(blk, bytes(0x508))
+                o.u32(item + 0x2c, 0 if (b >> i) & 1 else 3)
+                o.u32(item + 0x40, blk)
+                o.u32(item + 0x44, items[i + 1][0] if i + 1 < a else 0)
+                o.u32(blk + 0x504, a - 1 - i)
+                o.u32(blk + 0x4c0, 77)
+            o.u32(lst, items[0][0] if a else 0)
+            o.u32(lst + 4, a)
+            o.u32(lg + 0x214, lst)
+            h = s32(o.call(REINDEX_INVENTORY, ecx=lg)) & 0xffffffff
+            for item, blk in items:
+                h = (h * 31 + o.r32(blk + 0x4c0)) & 0xffffffff
+            return s32(h)
         elif op == 6:
             o.u32(lg + 0x18f4, u(a))
         elif op == 7:
@@ -321,9 +359,13 @@ class Lab(tp.Panes):
         history = []
         for step in range(r.randrange(4, 10)):
             what = f'round {rnd} call {step}'
-            op = r.choice([0, 0, 1, 2, 3, 4, 5, 5, 5, 6, 7, 8, 1, 2, 3])
+            op = r.choice([0, 0, 1, 2, 3, 4, 5, 5, 5, 6, 7, 8, 1, 2, 3, 9, 10, 11])
             a, b = r.randrange(-1, 7), r.randrange(-1, 7)
             if op == 0:
+                if r.random() < 0.3:
+                    b = -1  # setPilot's clear
+                elif r.random() < 0.6:
+                    b = r.randrange(0, max(sum(1 for x in w['warriors'] if x['list'] == 1), 1))
                 if b == -1 and r.random() < 0.5:
                     a = r.randrange(0, 7)
                 if not w['mechs'] or not w['warriors']:
@@ -332,6 +374,10 @@ class Lab(tp.Panes):
                 a, b = r.randrange(-1, 5), r.randrange(-2, 3)
             if op == 6:
                 a = r.choice([0, 0, 0, 1])
+            if op == 9:
+                a, b = r.randrange(0, 9), r.randrange(0, 256)
+            if op in (10, 11):
+                a, b = r.randrange(-3, 4), r.randrange(-3, 4)
             if not self.survives(w, history, op, a, b):
                 self.seen['skipped'] += 1
                 continue
@@ -340,8 +386,8 @@ class Lab(tp.Panes):
             want = self.orig_op(op, a, b)
             got = self.probe.probe_lab_op(op, a, b, 0)
             history.append((op, a, b))
-            if op == 5 and want != got:
-                self.fail(f'{what}: requiredAssigned: original {want}, port {got}')
+            if op in (5, 9, 10, 11) and want != got:
+                self.fail(f'{what}: {"requiredAssigned" if op == 5 else "reIndexInventory" if op == 9 else "the id comparator"}: original {want}, port {got}')
             self.lab_check(what)
             self.compare_heap(self.lheap, 'logisticsHeap', what)
         return w

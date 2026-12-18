@@ -55,8 +55,20 @@ WARRIOR_NULLABLE = (0x14, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x40, 0x128)  # deleteWa
 # the count; the FIT header line must hold no 0 byte, so the count is <= 0 (this one) or at least 0x01010101. (The
 # header's 11-byte read ends at this '\r': the second '\r' starts an empty line, so [Other] starts its own.)
 BINARY_WARRIOR = b'\x80\x80\x80\x80FITini\r\r\n[Other]\r\nl x = 1\r\nFITend\r\n'
+# addVehicle's saved-vehicles read (0x006fb779) on a file with no General block takes the first long as the count: the same
+# bytes, count <= 0 (a count past 0x01010101 is the only other one a FIT header line allows, and it reads that many records).
+BINARY_VEHICLE = BINARY_WARRIOR
+
+
+def fnv(data):
+    h = 0x811c9dc5
+    for b in data:
+        h = ((h ^ b) * 0x01000193) & 0xffffffff
+    return h
+VEHICLE_NULLABLE = (0x18, 0x28, 0x44, 0x8c, 0x90, 0xc0, 0xc4)  # deleteVehicle's null tests (0x006fc400)
 V_NEW, V_CTOR, V_DELETE, V_DESTROY = 0x006fb530, 0x006fb520, 0x006fb550, 0x006fb570
 V_INDEX, V_ADD_NAME, V_REPLACE, V_ADD_PAK = 0x006fb5a0, 0x006fb5d0, 0x006fb670, 0x006fb680
+V_BINARY = 0x006fc5b0
 V_REMOVE_INDEX, V_REMOVE, V_INFO, V_COUNT, V_SIZE, V_SAVE = 0x006fc380, 0x006fc3c0, 0x006fc520, 0x006fc560, 0x006fc570, 0x006fc660
 V_COST, V_LOAD_DESC, V_ADD_FIT = 0x006eaf90, 0x006fd470, 0x006fb710
 FIT_CTOR, FIT_OPEN, FIT_CLOSE = 0x00649090, 0x00649ed0, 0x00649f50
@@ -248,6 +260,7 @@ class Pilots(tm.Mechs):
             self.vnames.append(f'v{k}')
         if getattr(self, 'more_cases', False):
             (self.dir / 'wbin.fit').write_bytes(BINARY_WARRIOR)
+            (self.dir / 'vbin.fit').write_bytes(BINARY_VEHICLE)
         for name, make in (('wp.pak', self.warrior_text), ('vp.pak', self.vehicle_text)):
             pak = p.probe_pak_new()
             p.probe_pak_create(pak, name.encode())
@@ -575,6 +588,23 @@ class Pilots(tm.Mechs):
                 want = 0
             else:
                 want = -9
+        elif op == 18:  # getBinaryData(a, buffer): the result and the 4096 bytes it was given
+            buf = o.alloc(4096)
+            o.write(buf, bytes(4096))
+            r_ = o.call(V_BINARY, ecx=lst, stack_args=(u(a), buf))
+            want = s32((r_ & 0xff) ^ fnv(bytes(o.read(buf, 4096))))
+        elif op == 19:  # the item count of the vehicle's inventory cleared: getBinaryData's empty-list path
+            if x and o.r32(x + 0x8c):
+                o.u32(o.r32(x + 0x8c) + 4, 0)
+                want = 0
+            else:
+                want = -9
+        elif op == 17:
+            if x:
+                o.u32(x + b, 0)
+                want = 0
+            else:
+                want = -9
         elif op == 16:
             fit = o.alloc(0x70)
             o.call(FIT_CTOR, ecx=fit)
@@ -719,12 +749,29 @@ def warrior_round(t, r, rnd):
 def vehicle_round(t, r, rnd):
     handles = [t.new_list(1) for _ in range(r.randrange(1, 3))]
     n = 0
+    more = getattr(t, 'more_cases', False)
     for step in range(r.randrange(40, 90)):
         h = r.choice(handles)
         what = f'round {rnd} vehicle call {step}'
         count = s32(t.o.r32(t.lists[1][h] + 4))
         x = r.random()
-        if x < 0.3 or count == 0:
+        if more and count < 8 and r.random() < 0.03:
+            t.run_vehicle_op(h, 16, 0, r.choice((0, 1)), r.choice((0, 1)), name=b'vbin.fit', what=f'{what}: addVehicle of a file with no General block')
+            t.seen['adds'] += 1
+        elif more and r.random() < 0.05:
+            a = r.randrange(0, count + 2)
+            if a < count:  # (a vehicle with items: the original's InventoryList::getBinaryData copies onto its own frame, FIX (A), so the count goes to 0 first)
+                t.run_vehicle_op(h, 19, a, what=f'{what}: inventory count cleared')
+            t.run_vehicle_op(h, 18, a, what=f'{what}: getBinaryData')
+            t.seen['queries'] += 1
+        elif more and count and r.random() < 0.06:
+            a = r.randrange(0, count)
+            for b in VEHICLE_NULLABLE:
+                if r.random() < 0.5:
+                    t.run_vehicle_op(h, 17, a, b, what=f'{what}: +{b:#x} cleared before the removal')
+            t.run_vehicle_op(h, r.choice((2, 3)), a, what=f'{what}: removeVehicle of a vehicle with cleared pointers')
+            t.seen['removes'] += 1
+        elif x < 0.3 or count == 0:
             if count >= 8:
                 continue
             y = r.random()
@@ -754,7 +801,7 @@ def vehicle_round(t, r, rnd):
         elif x < 0.87:
             t.run_vehicle_op(h, 13, r.randrange(0, count), r.choice((5, 20, 35, 55, 100)), what=f'{what}: tonnage')
         elif x < 0.95:
-            t.run_vehicle_op(h, 10, r.randrange(0, count), r.randrange(-1, tm.N), what=f'{what}: loadDescription')
+            t.run_vehicle_op(h, 10, r.randrange(0, count), r.randrange(-1, tm.N + (4 if more else 0)), what=f'{what}: loadDescription')
             t.seen['descriptions'] += 1
         else:
             t.run_vehicle_op(h, 14, what=f'{what}: replaceVehicle')
