@@ -861,6 +861,8 @@ void dumpVehicle(LogVehicle* x, std::vector<int32_t>& v) {
 }  // namespace
 
 // The components' resource points; the file names of the packet files; the mechs' pilots (reorder's).
+PROBE void probe_pil_mech_count(int32_t n) { pilMechList.count = n; }
+
 PROBE void probe_pil_setup(int32_t n, const int32_t* rp, const char* pak, int32_t mechCount, const int32_t* pilots) {
   for (int32_t i = 0; i < n; ++i) invMasters[size_t(i)].resourcePoints = rp[i];
   std::strcpy(objectPakName, pak);
@@ -980,6 +982,14 @@ PROBE int32_t probe_pil_warrior_op(int32_t h, int32_t op, int32_t a, int32_t b, 
         case 0x94: w->sold = c; break;
         case 0x78: w->status = c; break;
         case 0x70: w->wounds = float(c); break;
+        case 0x14: if (c != 0) return -8; w->name = nullptr; break;  // deleteWarrior's null tests (0x006ea690)
+        case 0x1c: if (c != 0) return -8; w->callsign = nullptr; break;
+        case 0x20: if (c != 0) return -8; w->picture = nullptr; break;
+        case 0x24: if (c != 0) return -8; w->video = nullptr; break;
+        case 0x28: if (c != 0) return -8; w->audio = nullptr; break;
+        case 0x2c: if (c != 0) return -8; w->brain = nullptr; break;
+        case 0x40: if (c != 0) return -8; w->description = nullptr; break;
+        case 0x128: if (c != 0) return -8; w->block = nullptr; break;
         default: return -8;
       }
       return 0;

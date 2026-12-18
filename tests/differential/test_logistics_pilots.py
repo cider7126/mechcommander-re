@@ -49,6 +49,12 @@ W_PROFILE, W_BRAIN, W_GET_ID, W_SAVE, W_INFO, W_INDEX = 0x006ea800, 0x006ea850, 
 W_EXISTS, W_DEPLOYED, W_REORDER, W_LOAD_DESC, W_RANK = 0x006eaaa0, 0x006eac50, 0x006eac90, 0x006fd300, 0x006fd290
 SKILL_WEIGHTINGS = 0x007932dc
 NAN_RNG = random.Random(7)
+WARRIOR_RANK_SCALE = 0x007932ec
+WARRIOR_NULLABLE = (0x14, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x40, 0x128)  # deleteWarrior's null tests (0x006ea690)
+# A file FitIniFile opens with no General block: addWarrior's saved-pilots read (0x006e9726) takes its first long as
+# the count; the FIT header line must hold no 0 byte, so the count is <= 0 (this one) or at least 0x01010101. (The
+# header's 11-byte read ends at this '\r': the second '\r' starts an empty line, so [Other] starts its own.)
+BINARY_WARRIOR = b'\x80\x80\x80\x80FITini\r\r\n[Other]\r\nl x = 1\r\nFITend\r\n'
 V_NEW, V_CTOR, V_DELETE, V_DESTROY = 0x006fb530, 0x006fb520, 0x006fb550, 0x006fb570
 V_INDEX, V_ADD_NAME, V_REPLACE, V_ADD_PAK = 0x006fb5a0, 0x006fb5d0, 0x006fb670, 0x006fb680
 V_REMOVE_INDEX, V_REMOVE, V_INFO, V_COUNT, V_SIZE, V_SAVE = 0x006fc380, 0x006fc3c0, 0x006fc520, 0x006fc560, 0x006fc570, 0x006fc660
@@ -63,6 +69,7 @@ CALLSIGNS = ['Ace', 'Bear', 'Cat', 'Dingo', 'Eagle', 'Fox', 'Gnat', 'Hawk', 'Ibi
 SIGNATURES = {
     'probe_br_lab': ([I32], None),
     'probe_pil_setup': ([I32, ctypes.POINTER(I32), S, I32, ctypes.POINTER(I32)], None),
+    'probe_pil_mech_count': ([I32], None),
     'probe_pil_new_list': ([I32], I32), 'probe_pil_open_pak': ([S], I32), 'probe_pil_clear': ([], None),
     'probe_pil_dump': ([I32, I32, ctypes.POINTER(I32), I32], I32),
     'probe_pil_warrior_op': ([I32] * 5 + [P], I32), 'probe_pil_vehicle_op': ([I32] * 6 + [P], I32),
@@ -142,6 +149,7 @@ class Pilots(tm.Mechs):
         o.u32(ml, nodes[0] if nodes else 0)
         o.u32(ml + 4, self.nmech)
         o.u32(lg + 0x1c4, ml)
+        self.mech_list = ml
         self.fake_mechs = nodes
         p.probe_pil_setup(0, (I32 * 1)(0), b'obj.pak', self.nmech, (I32 * max(1, self.nmech))(*pilots))
         self.write_profiles(r)
@@ -187,6 +195,19 @@ class Pilots(tm.Mechs):
         lines += ['[Status]', f'c Wounds = {r.choice((0, 0, 1, 2, 3, 4, 5, 6, 7, -2))}']
         return 'FITini\r\n' + '\r\n'.join(lines) + '\r\nFITend\r\n'
 
+    @staticmethod
+    def no_gunnery(text):
+        """The warrior's OriginalSkills block, Piloting and Gunnery left out (in place of any it had)."""
+        lines = text.split('\r\n')
+        out, skip = [], False
+        for line in lines:
+            if line.startswith('['):
+                skip = line == '[OriginalSkills]'
+            if not skip:
+                out.append(line)
+        at = out.index('[Status]')
+        return '\r\n'.join(out[:at] + ['[OriginalSkills]', 'c Jumping = 8', 'c Sensors = 9'] + out[at:])
+
     def vehicle_text(self, r):
         n_other, n_weapons, n_ammo = r.choice((0, 1, 3, 5)), r.choice((0, 1, 2, 4)), r.choice((0, 0, 1, 3))
         lines = ['[Header]', 'st FileType = "GroundVehicleProfile"', '[General]', f'l NameIndex = {r.randrange(0, 24)}',
@@ -225,12 +246,17 @@ class Pilots(tm.Mechs):
             self.wnames.append(f'w{k}')
             (self.dir / f'v{k}.fit').write_bytes(self.vehicle_text(r).encode('latin-1'))
             self.vnames.append(f'v{k}')
+        if getattr(self, 'more_cases', False):
+            (self.dir / 'wbin.fit').write_bytes(BINARY_WARRIOR)
         for name, make in (('wp.pak', self.warrior_text), ('vp.pak', self.vehicle_text)):
             pak = p.probe_pak_new()
             p.probe_pak_create(pak, name.encode())
             p.probe_pak_reserve(pak, 8, 0)
             for c in range(8):
-                text = make(r).encode('latin-1')
+                text = make(r)
+                if name == 'wp.pak' and c == 7 and getattr(self, 'more_cases', False):  # replaceWarrior 0x6e93e8, 0x6e9437
+                    text = self.no_gunnery(text)
+                text = text.encode('latin-1')
                 p.probe_pak_write(pak, c, text, len(text), 0)
             p.probe_pak_close(pak)
             p.probe_pak_delete(pak)
@@ -383,6 +409,10 @@ class Pilots(tm.Mechs):
             i += 1
             if not outer < n - 1:
                 return True
+
+    def rank_scale(self, s):
+        self.o.write(WARRIOR_RANK_SCALE, struct.pack('<4f', *s))
+        ctypes.memmove(ctypes.addressof(ctypes.c_float.in_dll(self.probe, 'WarriorRankScale')), struct.pack('<4f', *s), 16)
 
     def weightings(self, w):
         self.o.write(SKILL_WEIGHTINGS, struct.pack('<4f', w, w, w, w))
@@ -571,7 +601,30 @@ def warrior_round(t, r, rnd):
         what = f'round {rnd} warrior call {step}'
         count = s32(t.o.r32(t.lists[0][h] + 4))
         x = r.random()
-        if x < 0.25 or count == 0:
+        more = getattr(t, 'more_cases', False)
+        if more and count == 0 and r.random() < 0.3:
+            ops = (2, 5, 6, 7, 9, 10, 11, 15, 16, 17, 18, 19, 20)
+            t.empty_calls = getattr(t, 'empty_calls', 0) + 1
+            op = ops[t.empty_calls % len(ops)]  # (each in turn: one call on an empty list each)
+            t.run_warrior_op(h, op, 0 if op == 6 else r.randrange(0, 3), r.choice((0, 1)), name=b'Nobody',  # (6: an index past 0 walks from a null head on both)
+                             what=f'{what}: {op} on an empty list')
+            t.seen['queries'] += 1
+        elif more and count and r.random() < 0.03:
+            c = bytes(t.text_at(t.o.r32(t.node_at(0, h, r.randrange(0, count)) + 0x1c), 40))
+            near = c[:1] + (b'q' if c[1:2] != b'q' else b'r') + c[2:]  # its first letter, then another (0x006eaac8)
+            t.run_warrior_op(h, 17, name=near, what=f'{what}: exists {near!r}, near a callsign')
+            t.seen['queries'] += 1
+        elif more and count < 8 and r.random() < 0.03:
+            t.run_warrior_op(h, 0, 0, r.choice((0, 1)), name=b'wbin', what=f'{what}: addWarrior of a file with no General block')
+            t.seen['adds'] += 1
+        elif more and count and r.random() < 0.06:
+            a = r.randrange(0, count)
+            for b in WARRIOR_NULLABLE:
+                if r.random() < 0.5:
+                    t.run_warrior_op(h, 23, a, b, 0, what=f'{what}: +{b:#x} cleared before the removal')
+            t.run_warrior_op(h, 6, a, what=f'{what}: removeWarriorAtIndex of a warrior with cleared pointers')
+            t.seen['removes'] += 1
+        elif x < 0.25 or count == 0:
             if count >= 8:
                 continue
             y = r.random()
@@ -629,10 +682,15 @@ def warrior_round(t, r, rnd):
                 t.seen['descriptions'] += 1
         elif x < 0.94:
             zero = NAN_RNG.random() < 0.3
+            low = more and not zero and r.random() < 0.3
             if zero:
                 t.weightings(0.0)
+            if low:  # every scale below the mean: the scan ends with the rank as it was (0x006fd2ed)
+                t.rank_scale((10.0, 20.0, 30.0, 40.0))
             t.run_warrior_op(h, 22, r.randrange(0, count), r.randrange(-30, 120), r.randrange(-30, 120),
                              what=f'{what}: calcRank' + (' (no weightings: 0/0)' if zero else ''))
+            if low:
+                t.rank_scale((60.0, 75.0, 85.0, 999.0))
             if zero:
                 t.weightings(1.0)
                 t.seen['nan_ranks'] += 1
@@ -642,6 +700,14 @@ def warrior_round(t, r, rnd):
             t.seen['reorders'] += 1
         t.check(0, h, what, heap=(n % 4 == 0))
         n += 1
+    if getattr(t, 'more_cases', False) and t.nmech and not getattr(t, 'no_mechs_done', False):  # reorder, no mechs (0x006ead18)
+        t.no_mechs_done = True
+        t.o.u32(t.mech_list + 4, 0)
+        t.probe.probe_pil_mech_count(0)
+        t.run_warrior_op(handles[0], 19, what=f'round {rnd}: reorder with no mechs')
+        t.check(0, handles[0], f'round {rnd}: reordered with no mechs')
+        t.o.u32(t.mech_list + 4, t.nmech)
+        t.probe.probe_pil_mech_count(t.nmech)
     for h in handles:
         t.run_warrior_op(h, 19, what=f'round {rnd}: reorder')
         t.check(0, h, f'round {rnd}: reordered')
@@ -716,6 +782,7 @@ def main():
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 20
     r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 236)
     t = Pilots()
+    t.more_cases = t.long_descriptions = True  # (only this test: the tests that import it keep their streams)
     calls = 0
     try:
         for rnd in range(rounds):
