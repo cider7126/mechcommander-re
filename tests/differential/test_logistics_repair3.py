@@ -2,21 +2,31 @@
 original x86 running the real function, on test_logistics_repair2.py's world (every mech has a real repair block made by the
 original's init; the lab, the ticker, the lists and the screens are the invblock test's).
 
-    python3 -I tests/differential/test_logistics_repair3.py [rounds] [seed]   (three rounds fill the original's logistics heap)
+    python3 -I tests/differential/test_logistics_repair3.py [rounds] [seed]   (eight rounds of 200 to 300 steps by default)
 
 Each round makes that world, then plays gestures on random blocks: a press (left down or right down) somewhere on the block (the
 pilot's picture, the mech's picture, a slider's handle, the repair and refit buttons, the weapon list), some moves (the mouse over
 the list, the mech's picture or off both: the info panel; the sliders dragged; the drag icon), and a release (left or right up)
 inside or outside the lab's list. Also keys (the parent's forwarding), the tooltip rectangles, the network game on or off, the
-screen the logistics shows, another mech selected, and random resource points. What the original's calls into the dialogs,
-RepairScreen (selectMech, removeMechFromList), the sounds, the pilots' speech and UpdateDisplay do is logged, and after every event
-the log, the drag globals, the resource points, the grabbed object, the drag icon, the mechs, the lists, the ticker's text, every
-pixel and the logistics heap are compared.
+screen the logistics shows, another mech selected, and random resource points. A quarter of the gestures are corners: presses on
+the list's scroll bar and at each bound handleEvent tests (and one past it), pilots dragged and dropped on the lab's list, its
+edges or another block, the sliders with the engine hit 0 to 3 times and the points short of a repair, the mech deployed and the
+network game turned on after the press, and objectDrag's lastY set to a slider it doesn't name. The world adds blocks with a
+parent (toggled), mechs with no box or a box with no parent, mechs with descriptions and mechs in the deployment slots. What the
+original's calls into the dialogs, RepairScreen (selectMech, removeMechFromList), the sounds, the pilots' speech and UpdateDisplay
+do is logged, and after every event the log, the drag globals, the resource points, the grabbed object, the drag icon, the mechs,
+the lists, the ticker's text, every pixel and the logistics heap are compared.
 
 World rules: every weapon of two parts has its partner in its mech's list (the original takes the partner's count below zero and
-overruns the weapon lists), the shop lists every part a mech carries (the original reads the null shop item), a pilot with nobody
-behind it is not given (the original reads the null warrior). A round ends where the original still reads a null or overruns a weapon list (counted as
-abandoned); gui_logistics_l21_guards (ASan) has the port's guards for those.
+overruns the weapon lists) and no partner is an engine (the weapon picked up takes the engine's item, and drawButtons reads the
+freed engine stat), the shop lists every part a mech carries (the original reads the null shop item), a pilot with nobody behind
+it is not given and no pilot is given to two mechs (the original reads the null warrior), a mech given a pilot from the list has
+no warrior of its own (dropping the pilot leaves pilot -1, and 0x71b3e0 names pilot-1.tga), no pilot ranks past 3 (a mech
+dropped on the pane redraws the pilots' inventory blocks, whose rank text past 3 is the original's uninitialized stack,
+0x006d6080), a mech with no box or a box with no parent is in no deployment slot (undeployMech reads null, 0x7162f9), and no
+press on a block's list in the network game (the test's mechs are not in the network game's list, so setInventory returns at
+0x71c8ff and the lists go stale after a pick-up). A round ends where the original still reads a null or overruns a weapon list
+(counted as abandoned); gui_logistics_l21_guards (ASan) has the port's guards for those.
 """
 import collections
 import ctypes
@@ -55,7 +65,14 @@ ORDER, MASTER_ID, GLOBAL_BLOCK = 0x0080868c, 0x0080868d, 0x00808694
 SIGS = {
     'probe_l21_setup': ([], None), 'probe_l21_reset': ([I32], None), 'probe_l21_points': ([I32], None), 'probe_l21_costs': ([I32] * 3, None), 'probe_l21_desc': ([S, S], None),
     'probe_l21_event': ([I32] * 5, None), 'probe_l21_dump': ([PI32], I32), 'probe_l21_ticker': ([S], I32),
+    'probe_l21_parent': ([I32, I32], None), 'probe_l21_box': ([I32, I32], None), 'probe_l21_mechdesc': ([I32, I32], None),
+    'probe_l21_lasty': ([I32], None), 'probe_l21_engine_min': ([I32, I32], None),
 }
+MECH_DESC = 0x006ed790
+# 0x716350's compares, block-relative, each side of each
+EDGE_X = [-1, 0, 1, 99, 100, 101, 0xe6, 0xe7, 0xe8, 0xe9, 0xea, 0xeb, 299, 300, 301]
+EDGE_Y = [-1, 0, 2, 3, 0x12, 0x13, 0x16, 0x17, 0x26, 0x27, 0x1c, 0x1d, 0x35, 0x36, 0x3d, 0x3e, 0x4a, 0x4b, 0x52, 0x53, 0x5f, 0x60,
+          0x67, 0x68, 0x6c, 0x6d, 0x6e, 0x6f, 0x70, 0x71]
 TIPS = [(1, 0x1c, 0x6a, 0x6c), (0x72, 5, 0x7a, 0x6a), (0x88, 2, 0xd2, 5), (0xea, 3, 299, 0x12), (0xea, 0x17, 299, 0x26),
         (0xea, 0x37, 299, 0x3f), (0xea, 0x4c, 299, 0x54), (0xea, 0x61, 299, 0x69), (0x134, 6, 0x195, 0xf), (0x134, 0x11, 0x195, 0x69),
         (0x81, 6, 0xe6, 0x6c)]
@@ -63,6 +80,7 @@ TIPS = [(1, 0x1c, 0x6a, 0x6c), (0x72, 5, 0x7a, 0x6a), (0x88, 2, 0xd2, 5), (0xea,
 
 class L21(l20.L20):
     LENGTHS = {**l20.L20.LENGTHS, 47: 2, 48: 1, 81: 2, 82: 1}
+    HIGH_RANKS = False
 
     def __init__(self):
         super().__init__()
@@ -72,11 +90,24 @@ class L21(l20.L20):
             fn = getattr(p, name)
             fn.argtypes, fn.restype = args, res
         p.probe_l21_setup()
+        # no two-part weapon's partner is an engine: picking the weapon up takes its partner's item off the mech (0x71ee40 calls
+        # removeItem 0x6e80a0), and drawButtons then reads the block's engine stat (+0x580) from the freed item
+        form = lambda m: struct.unpack_from('<i', self.masters, m * 0x84 + 8)[0]  # noqa: E731
+        for m in range(255):
+            at = m * 0x84 + 0x65
+            if form(m) in (8, 9) and form(self.masters[at]) == 4:
+                self.masters[at] = next((n for n in range(self.masters[at] + 1, 256) if form(n) != 4), 0)
+        o.write(o.r32(l20.l19.MASTER_LIST), bytes(self.masters))
+        p.probe_l17_masters(256, bytes(self.masters))
         os.chdir(self.art_dir.name)
         lines = ['FITini']
+        self.long_desc = []
         for k in range(256):
             if made_desc.random() < 0.8:
-                lines += ['', f'[Desc{k}]', 'st DescString="%s"' % ''.join(made_desc.choice('abc xyz') for _ in range(made_desc.randrange(0, 40)))]
+                text = ''.join(made_desc.choice('abc xyz') for _ in range(made_desc.randrange(0, 40)))
+                lines += ['', f'[Desc{k}]', 'st DescString="%s"' % text]
+                if len(text) >= 12:
+                    self.long_desc.append(k)
         (Path(self.art_dir.name) / 'desc.fit').write_bytes(('\r\n'.join(lines + ['FITend']) + '\r\n').encode())
         o.write(0x007942ec, b'\0')
         o.write(0x00797804, b'desc.fit\0')
@@ -165,6 +196,31 @@ class L21(l20.L20):
         o.write(button, bytes(0x500))
         o.u32(button, self.button_vt)
         o.u32(self.reusable_dlg + 0x4dc, button)
+        if not hasattr(self, 'parent_obj'):
+            self.parent_obj = o.alloc(0x500)
+            o.write(self.parent_obj, bytes(0x500))
+            o.call(l20.bl.tw.OBJ_CTOR, ecx=self.parent_obj)
+        self.parented = False
+        boxless = set()
+        for i, a in enumerate(self.mechs):
+            if r.random() < 0.1:
+                mode = r.choice([0, 1])
+                o.u32(a + 0x24c if mode == 0 else o.r32(a + 0x24c) + 0x474, 0)
+                p.probe_l21_box(i, mode)
+                boxless.add(i)
+            if r.random() < 0.5:
+                # a description of 12 characters or more: a shorter one's block is under 16 bytes, heap_overrun's sign
+                index = r.choice(self.long_desc)
+                o.u32(a + 0x40, index)
+                o.call(MECH_DESC, ecx=a, stack_args=(0,))
+                p.probe_l21_mechdesc(i, index)
+        # a mech with no box, or a box with no parent, undeployed from its slot: the original reads null (0x7162f9)
+        rows = [i for _, _, i in self.blocks if i not in boxless] or [-1]
+        free = [v for v in rows if v >= 0]
+        for n in range(12):
+            v = free.pop(r.randrange(len(free))) if free and r.random() < 0.3 else -1
+            o.u32(lg + 0x2a0 + 8 * n, u(v))
+            p.probe_l20_deployed(n, v)
         self.reset(r)
 
     def reset(self, r):
@@ -187,10 +243,16 @@ class L21(l20.L20):
         b_index = [self.pilots.index(n) for n in self.bnodes]
         mode = r.choice(['none', 'warrior', 'list', 'list'] if b_index else ['none', 'warrior'])
         pilot, warrior, field84 = -1, r.randrange(len(self.pilots)), 0
+        # one mech to a pilot, as the lab assigns them: a pilot shared by two mechs leaves one pointing past the list after the
+        # other's pilot is dropped (0x6fb3e0 shifts both), and the original reads the null warrior
+        taken = {s32(self.o.r32(m + 0xb4)) for j, m in enumerate(self.mechs) if j != i}
+        left = [n for n in range(len(b_index)) if n not in taken]
         if mode == 'warrior':
-            field84, warrior, pilot = 0, r.randrange(len(self.pilots)), r.choice([-1] + list(range(len(b_index))))
+            field84, warrior, pilot = 0, r.randrange(len(self.pilots)), r.choice([-1] + left)
         elif mode == 'list':
-            field84, pilot, warrior = 1, r.randrange(len(b_index)), r.randrange(len(self.pilots))
+            if left:
+                # no warrior of its own: a list pilot dropped leaves pilot -1 with field84 1, and 0x71b3e0 then names pilot-1.tga
+                field84, pilot, warrior = 1, r.choice(left), -1
         deployed = r.choice([0, 1])
         o.u32(a + 0xb4, u(pilot)), o.u32(a + 0x250, self.pilots[warrior] if warrior >= 0 else 0), o.u32(a + 0x84, field84)
         o.u32(a + 0x78, deployed)
@@ -226,6 +288,12 @@ class L21(l20.L20):
         block, bid, _ = self.blocks[k]
         gx, gy = self.gxy(block)
         x, y = (lx + gx, ly + gy) if absolute is None else absolute
+        if self.mp and typ in (1, 3):
+            # the test's mechs are not in the network game's list, so setInventory returns at 0x71c8ff and a pick-up there
+            # leaves the block's lists stale: the next move over the list reads past them (0x71c0cf)
+            bx, by, bw, bh = self.list_box(block)
+            if bx < x < bx + bw and by < y < by + bh:
+                return
         ev = o.alloc(0x28)
         o.write(ev, bytes(0x28))
         o.u32(ev, typ), o.u32(ev + 0x14, u(x)), o.u32(ev + 0x18, u(y))
@@ -309,6 +377,9 @@ class L21(l20.L20):
         if r.random() < 0.92:
             self.o.u32(self.lab + 0x4cc, self.mechs[self.blocks[k][2]])
             self.probe.probe_ivb_select(self.blocks[k][2])
+        if r.random() < 0.25:
+            self.scenario(r, k)
+            return
         press = r.choice([1, 3])
         lx, ly = self.points_at(r, k)
         mode = r.random()
@@ -338,8 +409,127 @@ class L21(l20.L20):
             self.event(r.choice([k, k, k, r.randrange(len(self.blocks))]), r.choice([6, 4, 6]), lx, ly)
             self.seen['drops'] += 1
 
+    def set_mp(self, v):
+        self.mp = v
+        self.o.u32(l20.MPLAYER, 0x1000 if v else 0)
+        self.probe.probe_l20_mplayer(v)
+
+    def set_deployed(self, i, v):
+        o = self.o
+        a = self.mechs[i]
+        o.u32(a + 0x78, v)
+        warrior = o.r32(a + 0x250)
+        index = self.pilots.index(warrior) if warrior in self.pilots else -1
+        self.probe.probe_l20_pilot(i, s32(o.r32(a + 0xb4)), index, o.r32(a + 0x84), v)
+
+    def set_points(self, v):
+        self.points = v
+        self.o.u32(bl.RESOURCE, v)
+        self.probe.probe_l21_points(v)
+
+    def pane_point(self, r):
+        pane = self.o.r32(self.lab + 0x4c4)
+        x, y = self.gxy(pane)
+        w, h = s32(self.vslot(pane, 0xc)), s32(self.vslot(pane, 0x10))
+        return (r.choice([x - 1, x, x + 1, x + w - 0xe, x + w - 0xd, x + w - 0xc, x + w // 2]),
+                r.choice([y - 1, y, y + 1, y + h - 1, y + h, y + h + 1, y + h // 2]))
+
+    def drop(self, r, k, lx, ly):
+        typ = r.choice([4, 6, 6])
+        where = r.choice(['here', 'pane', 'pane', 'other'])
+        if where == 'pane':
+            self.event(k, typ, 0, 0, absolute=self.pane_point(r))
+        elif where == 'other':
+            j = r.randrange(len(self.blocks))
+            self.event(j, typ, *self.points_at(r, j))
+        else:
+            self.event(k, typ, lx, ly)
+        self.seen['drops'] += 1
+
+    def scenario(self, r, k):
+        o, p = self.o, self.probe
+        block, bid, i = self.blocks[k]
+        a = self.mechs[i]
+        what = r.choice(['bar', 'bar', 'edge', 'edge', 'pilot', 'pilot', 'slider', 'slider', 'repair'])
+        deploy = r.random() < 0.3
+        mp = self.mp
+        lx, ly, press = 0, 0, r.choice([1, 3])
+        if what in ('slider', 'repair'):
+            for at, item in enumerate(self.mech_items(a)):
+                if o.read(item, 1)[0] in self.four:
+                    for n, stat in enumerate(self.item_stats(item)):
+                        hit = r.choice([0, 1, 2, 3])
+                        o.write(stat + 1, bytes([hit]))
+                        p.probe_l19_hit(i, at, n, hit)
+                    # +0x57c: the slider's left end, set by init (0x715f20) from the hits then
+                    least = r.choice([0x127, 0x113, 0xff, 0xeb])
+                    o.u32(block + 0x57c, least)
+                    p.probe_l21_engine_min(bid, least)
+                    try:
+                        self.op(1, k, -1)
+                    except UcError:
+                        raise WorldBroke()
+                    break
+            cost = s32(o.r32(self.logistics + r.choice([0x494, 0x498, 0x49c])))
+            self.set_points(r.choice([0, cost - 1, cost, 2 * cost + 1, 3 * cost, 100000]))
+        if what == 'bar':
+            box = self.list_box(block)
+            gx, gy = self.gxy(block)
+            lx = box[0] - gx + box[2] - r.randrange(0, 15)
+            ly = box[1] - gy + r.choice([-2, -1, 0, 1, box[3] // 2, box[3] - 1, box[3], box[3] + 1, box[3] + 2])
+            # the strip forwards to the list's scroll bar (0x71687d), which takes only the left button, on the selected mech
+            press = 1 if r.random() < 0.8 else 3
+            if r.random() < 0.8:
+                o.u32(self.lab + 0x4cc, a)
+                p.probe_ivb_select(i)
+        elif what == 'edge':
+            sliders = [s32(o.r32(block + off)) for off in (0x508, 0x540, 0x578)]
+            lx = r.choice(EDGE_X + [s + d for s in sliders for d in (-3, -2, 6, 7)])
+            ly = r.choice([-2, -1]) if r.random() < 0.3 else r.choice(EDGE_Y + [0x71, 0x72] * 3)
+        elif what == 'pilot':
+            lx, ly = r.randrange(1, 100), r.choice([r.randrange(0x1d, 0x6d), 0x6c, 0x6d, 0x6e])
+            press = r.choice([1, 3, 3])
+        elif what == 'slider':
+            n = r.choice([0, 1, 2, 2])
+            slider = s32(o.r32(block + (0x508, 0x540, 0x578)[n]))
+            lx, ly, press = slider + r.randrange(-1, 5), (0x36, 0x4b, 0x60)[n] + r.randrange(0, 6), 1
+        else:
+            lx, ly, press = r.randrange(0xea, 300), r.choice([r.randrange(0x17, 0x27), r.randrange(3, 0x13)]), 1
+        if deploy:
+            self.set_deployed(i, 1)
+        self.event(k, press, lx, ly)
+        self.seen['presses'] += 1
+        if deploy:
+            self.set_mp(1)
+        if what == 'slider' and r.random() < 0.15:
+            v = r.choice([3, -1])
+            o.u32(G['lastY'], u(v))
+            p.probe_l21_lasty(v)
+        for _ in range(r.choice([0, 1, 2, 3])):
+            if what == 'slider':
+                lx = r.randrange(0xd0, 0x135)
+            else:
+                lx, ly = lx + r.randrange(-20, 21), ly + r.randrange(-20, 21)
+            self.event(k, 7, lx, ly)
+            self.seen['moves'] += 1
+        if what == 'pilot' and r.random() < 0.2:
+            self.assign(i, r)
+        self.drop(r, k, lx, ly)
+        if deploy:
+            self.set_mp(mp)
+
     def step(self, r, rnd, step):
         o, p = self.o, self.probe
+        extra = r.random()
+        if extra < 0.03:
+            self.parented = not self.parented
+            for block, bid, _ in self.blocks:
+                o.u32(block + 0x474, self.parent_obj if self.parented else 0)
+                p.probe_l21_parent(bid, int(self.parented))
+        elif extra < 0.05:
+            v = r.choice([0, 1, 2, 3, -1])
+            o.u32(G['lastY'], u(v))
+            p.probe_l21_lasty(v)
         roll = r.random()
         if roll < 0.04:
             self.mp = 1 - self.mp
@@ -377,7 +567,7 @@ class L21(l20.L20):
             self.new_dest(r, r.choice([0x19a, 0x1b0]), r.choice([0x70, 0x80]))
         self.select(r)
         self.check(f'round {rnd}: built')
-        for step in range(r.randrange(40, 90)):
+        for step in range(r.randrange(200, 300)):
             self.step(r, rnd, step)
         self.compare_heap(self.lheap, 'logisticsHeap', f'round {rnd}: the end')
         self.seen['heaps'] += 1
@@ -420,7 +610,7 @@ class L21(l20.L20):
         super().check(what)
 
     def compare_heap(self, pair, name, what):
-        # test_widgets' compare, but past an 8-byte free sliver (the end of the used part) the memory is the heap's untouched, stale tail
+        # test_widgets' compare, but past an 8-byte free sliver or the top's zero header the memory is the heap's untouched, stale tail
         orig, port = self.fields(pair)
         if orig != port:
             self.fail(f'{what}: {name}\'s fields: original {orig}, port {port}')
@@ -432,6 +622,8 @@ class L21(l20.L20):
         while at < end:
             n = r32(at)
             if n & ~1 == 0:
+                tail = at + 4 - base
+                a[tail:] = c[tail:] = bytes(len(a) - tail)
                 break
             skip = 8 if n & 1 else 16
             if n == 8:
@@ -448,7 +640,7 @@ class L21(l20.L20):
 
 
 def main():
-    rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 8
     r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 252)
     seen = collections.Counter()
     coverage = collections.Counter()

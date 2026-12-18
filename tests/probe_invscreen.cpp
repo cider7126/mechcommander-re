@@ -1609,6 +1609,28 @@ PROBE void probe_l21_costs(int32_t armor, int32_t internal, int32_t engine) {
 
 PROBE void probe_l21_points(int32_t points) { ResourcePoints = points; }
 
+// the blocks' parent: an object at 0,0 with no children (on 0: none)
+PROBE void probe_l21_parent(int32_t block, int32_t on) {
+  static aObject* parent = new aObject;
+  ivBlocks[size_t(block)]->parent = on != 0 ? parent : nullptr;
+}
+
+// the mech's box: 0 none, 1 no parent
+PROBE void probe_l21_box(int32_t mech, int32_t mode) {
+  LogMech* m = ivbMechs[size_t(mech)];
+  if (mode == 0) m->field24c = nullptr;
+  else static_cast<aObject*>(m->field24c)->parent = nullptr;
+}
+
+PROBE void probe_l21_mechdesc(int32_t mech, int32_t index) {
+  ivbMechs[size_t(mech)]->descIndex = index;
+  ivbMechs[size_t(mech)]->loadDescription(0);
+}
+
+PROBE void probe_l21_lasty(int32_t value) { objectDrag.lastY = value; }
+
+PROBE void probe_l21_engine_min(int32_t block, int32_t value) { static_cast<MechRepairBlock*>(ivBlocks[size_t(block)])->field57c = value; }
+
 PROBE void probe_l21_event(int32_t block, int32_t type, int32_t x, int32_t y, int32_t key) {
   aEvent event;
   event.type = type;

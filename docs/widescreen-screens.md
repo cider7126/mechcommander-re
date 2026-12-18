@@ -68,7 +68,10 @@ descriptions' ports are E wider, so the text wraps wider. The mech bay card foll
 picture area keeps its width, REFIT ALL, REPAIR ALL and the ARMOR, INTERNAL and ENGINES bars start where they did and are E/2
 longer (`stretchColumns` repeats the button's column 61, the art is cut there; `lsrupm00` has its second cut at 292, E/2 at
 each of the two), the sliders' positions scale over the longer bar (hit tests and drag convert back to the original
-61 columns), and the payload list starts E/2 on and runs to the new right end with its scroll bar. The pane
+61 columns), and the payload list starts E/2 on and runs to the new right end with its scroll bar. On the card,
+the weapons' tonnage bar (`MechRepairBlock::setInventory`) is E/2 longer too, 53 + E/2, and its fill is the tonnage ratio
+times that length where the original multiplies by 53.0 (0x0071d243), so a full bar reaches the longer outline's end; with
+the upgrade off the length is 53, the original's. The pane
 (`lsrbk01.tga`, 412x462) is E wider with half the extra at each end (black columns), so its emblem stays in the middle; its
 width, scroll bar and the screens' two hit rectangles at x 0x270 follow. Checked headless at 1920x1080: the pilots tab
 is empty at the start of a campaign (nothing for sale), and the bay holds no vehicles then, so neither shows a card.

@@ -65,6 +65,7 @@ SIGS = {
 
 class L20(l19.L19):
     LENGTHS = {**l19.L19.LENGTHS, 70: 3, 71: 1, 72: 2}
+    HIGH_RANKS = True
 
     def __init__(self):
         super().__init__()
@@ -113,6 +114,8 @@ class L20(l19.L19):
             o.write(pilot + 0x4c, skills)
             p.probe_l20_skills(k, skills)
             rank = r.choice([0, 1, 2, 3, 4, 9])
+            if not self.HIGH_RANKS:
+                rank &= 3
             health = struct.unpack('<f', o.read(pilot + 0x74, 4))[0]
             if r.random() < 0.3:
                 health = r.choice([0.0, -1.0, 0.9])

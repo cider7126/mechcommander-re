@@ -4765,6 +4765,86 @@ TEST(gui_logistics_l20_guards) {
   if (!hadApplication) application = nullptr;
 }
 
+// MC1-405: the mech bay card's weapons' tonnage bar (MechRepairBlock::setInventory, 0x0071c8b0) at 16:9 (extra 214) and 4:3:
+// its fill is the tonnage ratio times the bar's length, 53 + extra/2, so half the tonnage fills half the longer bar
+// (docs/widescreen-screens.md); at 4:3 the length is the original's 53 (0x0071d243).
+TEST(gui_logistics_l20_wide_bar) {
+  Gui g;
+  const std::string dir = std::string(MCG_TEST_TMP) + "/gui_logistics_l20_wide_bar/";
+  writeBar(dir, 20);
+  setWriteFolder(dir);
+  const LogisticsFields savedFields = logFields;
+  const AssertHooks savedAssert = assertHooks;
+  const MechRepairHooks savedHooks = mechRepairHooks;
+  const GuiFonts savedFonts = guiFonts;
+  assertHooks.showDialog = [](const char*, uint32_t) { assertState.errorReturn = ERROR_RETURN_IGNORE; };
+  char savedArt[sizeof artPath];
+  std::memcpy(savedArt, artPath, sizeof artPath);
+  artPath[0] = 0;
+  const std::filesystem::path savedDir = std::filesystem::current_path();
+  std::filesystem::current_path(dir);
+  logisticsHeap = new UserHeap;
+  EXPECT(logisticsHeap->init(0x400000, "LogisticsHeap") == 0);
+  const bool hadApplication = application != nullptr;
+  if (!hadApplication) application = new aSystem;
+  logFields = LogisticsFields();
+  static aFont font;
+  aFont** slots = &guiFonts.systemFont;
+  for (int32_t k = 0; k < 27; ++k) slots[k] = &font;
+  MasterComponent* const savedMasters = MasterComponentList;
+  const int32_t savedCount = NumMasterComponents;
+  static MasterComponent masters[1];
+  std::memset(static_cast<void*>(masters), 0, sizeof masters);
+  masters[0].form = 2;
+  MasterComponentList = masters;
+  NumMasterComponents = 1;
+  mechRepairHooks = MechRepairHooks();
+
+  auto* lab = new LogInvScreen;
+  lab->lObject::init(0, 0, 0x280, 0x1e0, nullptr, nullptr);
+  lab->pane = new ScrollPane;
+  lab->pane->init(0xe0, 0x120, 0, 0, static_cast<lPort*>(nullptr));
+  logFields.labScreen = lab;
+  logFields.currentScreen = lab;
+  logFields.warriorsB = new LogWarriorList;
+
+  auto* mech = new LogMech();
+  mech->inventory = new InventoryList;
+  mech->nameIndex = 1;
+  mech->pilot = -1;
+  mech->weaponTonnage = 1.0f;
+  mech->freeTonnage = 2.0f;
+  for (const int32_t extra : {214, 0}) {
+    upgrades::widescreen::setPanelExtra(extra);
+    auto* block = new MechRepairBlock;
+    block->init(mech);
+    block->row = 0;
+    auto* shown = new lPort;
+    shown->init(0x19a + extra + 8, 0x80, -1);
+    VFX_pane_wipe(shown->frame(), 0x77);
+    lab->pane->setDisplayPort(shown, 0, 0);
+    block->setInventory(nullptr);
+    const int32_t barX = 0x15e + extra / 2;
+    const int32_t fill = (0x35 + extra / 2) / 2;
+    const uint8_t* at = shown->bitmap()->buffer + 10 * shown->width();
+    EXPECT(at[barX + fill] == 0xe4);
+    EXPECT(at[barX + fill + 2] == 0x10);
+    EXPECT(at[barX + fill + 3] == 0xce);
+  }
+  upgrades::widescreen::setPanelExtra(-1);
+
+  mechRepairHooks = savedHooks;
+  guiFonts = savedFonts;
+  MasterComponentList = savedMasters;
+  NumMasterComponents = savedCount;
+  logFields = savedFields;
+  assertHooks = savedAssert;
+  std::memcpy(artPath, savedArt, sizeof artPath);
+  std::filesystem::current_path(savedDir);
+  logisticsHeap = nullptr;
+  if (!hadApplication) application = nullptr;
+}
+
 // MC1-253: the vehicle repair block and the repair screen on wild input (ASan): armor above its maximum and with a maximum of
 // 0, inventory items with no stats and with more hits than stats, a block drawn on its own port and in the list, the lists
 // grown and shrunk and the selection moved with nothing selected.

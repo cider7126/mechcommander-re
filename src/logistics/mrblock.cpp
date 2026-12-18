@@ -1053,7 +1053,7 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
   } else {
     barX = 0x169 + upgrades::widescreen::panelExtra();
   }
-  const int32_t barLen = 0x35 + (card ? barExtra() : 0);
+  const int32_t barLen = 0x35 + (card ? barExtra() : 0);  // UPGRADE (widescreen): docs/widescreen-screens.md
   lPort* list = newPort();
   int32_t lines = 0;
   for (LogInventoryItem* item = mech->inventory->head; item != nullptr; item = item->next) {
@@ -1120,6 +1120,7 @@ void MechRepairBlock::setInventory(ScrollPane* scroll) {
   lportValue = view;
   view->init(width(), height(), -1);
   VFX_pane_wipe(view->frame(), 0xff);
+  // 0x0071d243: * 53.0; UPGRADE (widescreen): docs/widescreen-screens.md
   const int32_t bar = crt_ftol(double(mech->weaponTonnage) / double(mech->freeTonnage) * double(barLen));
   line(view, barX + 1, 9, barX + barLen, 9, 0xed);
   line(view, barX, 10, barX + barLen, 10, 0xce);
