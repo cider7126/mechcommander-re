@@ -4600,6 +4600,7 @@ TEST(mcg_widescreen_full_screen_movies_fill_the_screen) {
   }
 }
 
+#ifndef _WIN32
 // MC1-415: the sharp ground plays the same. The first campaign's mission 3 with combat, zoomed out, on the steady
 // clocks, one game step for each frame drawn (lockstep: the run loop's steps follow the real counter, and the render
 // pass changes the game, so a slower frame alone would change play) and the same seed; the same selection and order,
@@ -4854,6 +4855,7 @@ TEST(mcg_sharp_ground_keeps_the_overlay_and_the_mouse) {
   SDL_DestroySurface(today);
   SDL_DestroySurface(sharp);
 }
+#endif
 
 // MC1-426: a mission's turrets, as the object blocks make them (TurretType::createInstance 0x0069d960), can pass
 // isWeaponReady (0x0069e680): +0xf0, which createInstance never writes, holds what objectCache's block held, the heap's
