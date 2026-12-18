@@ -38,7 +38,7 @@ The MechCommander Gold game, rebuilt to run natively. It holds none of the origi
 Licenses: the licenses folder. Source and issues: https://github.com/telltaleatheist/mechcommander-re
 """
 FILES_RECORD = "rebuild-files.sha256"
-FILES_MANIFEST = "extern/re-setup-kit/tools/files_manifest.py"
+FILES_MANIFEST = "extern/re-kit/tools/files_manifest.py"
 MSVC_RUNTIME = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 FIRST_RUN_FRAMES = 90
 
@@ -182,7 +182,7 @@ def stage_common(root, build, sdl, stage):
     shutil.copy2(root / "data/setup/badge.png", stage / "data/setup/badge.png")
     notices = stage / "licenses"
     notices.mkdir()
-    kit = root / "extern/re-setup-kit"
+    kit = root / "extern/re-kit"
     for name, source in [("LICENSE", root / "LICENSE"), ("SDL-LICENSE.txt", sdl / "LICENSE.txt"),
                          ("hidapi-LICENSE-bsd.txt", sdl / "src/hidapi/LICENSE-bsd.txt"),
                          ("enet-LICENSE", root / "third_party/enet/LICENSE"),
@@ -544,7 +544,7 @@ def appimage(root, stage, output, label, tools, game, sdl):
 
 APP_NAME = "MechCommander Gold Rebuild"
 BUNDLE_ID = "io.github.mechcommanderre.mcg"
-SIGNER = "extern/re-setup-kit/tools/macos/sign_notarize.sh"
+SIGNER = "extern/re-kit/tools/macos/sign_notarize.sh"
 
 
 def developer_id():

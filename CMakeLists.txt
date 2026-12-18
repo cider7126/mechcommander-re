@@ -84,14 +84,15 @@ endif()
 set(REKIT_LIBARCHIVE_INCLUDE "${LIBARCHIVE_INCLUDE}" CACHE PATH "" FORCE)
 set(REKIT_LIBARCHIVE_LIB "${LIBARCHIVE_LIB}" CACHE FILEPATH "" FORCE)
 
-# The shared setup kit (extern/re-setup-kit, a submodule; its DESIGN.md): finding the player's copy in a folder or
+# The shared setup kit (extern/re-kit, a submodule; its DESIGN.md): finding the player's copy in a folder or
 # an archive, and the launcher's contract (--status, --setup). Added after SDL so rekit_sdl is built on it.
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/extern/re-setup-kit/CMakeLists.txt")
-  message(FATAL_ERROR "extern/re-setup-kit is missing: git submodule update --init")
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/extern/re-kit/CMakeLists.txt")
+  message(FATAL_ERROR "extern/re-kit is missing: git submodule update --init")
 endif()
-add_subdirectory(extern/re-setup-kit "${CMAKE_BINARY_DIR}/re-setup-kit")
+add_subdirectory(extern/re-kit "${CMAKE_BINARY_DIR}/re-kit")
 if(WIN32 AND LIBARCHIVE_LIB MATCHES "\\.(a|lib)$")
   target_link_libraries(rekit PUBLIC bcrypt)  # a static libarchive's BCryptGenRandom
+  target_link_libraries(rekit_core PUBLIC bcrypt)
 endif()
 
 # Our warnings, for our code only (set after SDL and the kit, which keep their own).
@@ -418,7 +419,7 @@ target_link_libraries(mcgexitheld PRIVATE mcgcore)
 add_dependencies(mcgtests mcgexitheld)
 target_compile_definitions(mcgtests PRIVATE MCG_EXIT_HELD_PATH="$<TARGET_FILE:mcgexitheld>")
 target_include_directories(mcgtests PRIVATE tests)
-target_link_libraries(mcgtests PRIVATE mcgpaklib rekit_test_build)  # (mcgcore through mcgpaklib) the kit's test build: never the real /Applications
+target_link_libraries(mcgtests PRIVATE mcgpaklib rekit_test_build rekit_core)  # (mcgcore through mcgpaklib) the kit's test build: never the real /Applications
 target_compile_definitions(mcgtests PRIVATE MCG_GAME_DIR="${MCG_GAME_DIR}" MCG_TEST_TMP_ROOT="${CMAKE_BINARY_DIR}")
 add_test(NAME mcgtests COMMAND mcgtests)
 
@@ -486,7 +487,8 @@ if(TARGET SDL3::SDL3)
     src/frontend/sdl/compact.cpp
   )
   target_include_directories(mcgsdl PUBLIC src)
-  target_link_libraries(mcgsdl PUBLIC mcgcore mcgpaklib rekit_sdl SDL3::SDL3 enet)
+  # BT-127/BT-86: the kit's core and its disc module only (the disc's files are loose: no cabinets, no CD audio).
+  target_link_libraries(mcgsdl PUBLIC mcgcore mcgpaklib rekit_sdl_core rekit_disc SDL3::SDL3 enet)
   if(APPLE)
     target_link_libraries(mcgsdl PUBLIC objc "-framework AppKit")  # NSCursor (docs/fixes.md, display)
   endif()
@@ -514,7 +516,7 @@ if(TARGET SDL3::SDL3)
     tests/test_setup.cpp
     tests/test_dpobject.cpp
   )
-  target_include_directories(mcgsdltests PRIVATE tests extern/re-setup-kit/tests extern/re-setup-kit/third_party)
+  target_include_directories(mcgsdltests PRIVATE tests extern/re-kit/tests extern/re-kit/third_party)
   target_link_libraries(mcgsdltests PRIVATE mcgsdl rekit_test_build)
   target_compile_definitions(mcgsdltests PRIVATE MCG_WATCH_REAL_FOLDERS MCG_GAME_DIR="${MCG_GAME_DIR}" MCG_TEST_TMP_ROOT="${CMAKE_BINARY_DIR}"
     MCG_PROGRAM="$<TARGET_FILE:mcg>" MCG_PAK_PROGRAM="$<TARGET_FILE:mcgpak>" MCG_SDLTESTS_PROGRAM="$<TARGET_FILE:mcgsdltests>")

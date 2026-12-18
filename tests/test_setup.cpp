@@ -19,6 +19,7 @@
 #include "frontend/sdl/setup.h"
 #include "mcgpak.h"
 #include "own_home.h"
+#include "rekit/disc_images.h"
 #include "rekit/hash.h"
 #include "rekit/files.h"
 #include "rekit/search.h"
@@ -37,6 +38,8 @@ namespace fs = std::filesystem;
 namespace S = sdlfe::setup;
 
 namespace {
+// The disc module as mcg's main registers it (rekit_core plus rekit_disc): these tests call find_source directly.
+const bool kDiscImages = (rekit::register_disc_images(), true);
 
 fs::path scratch(const char* name) {
   const fs::path d = fs::path(MCG_TEST_TMP) / name;

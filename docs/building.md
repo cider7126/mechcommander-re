@@ -10,7 +10,7 @@ cmake --build build
 ctest --test-dir build
 ```
 
-The setup kit is a submodule (`extern/re-setup-kit`): in a clone made without `--recurse-submodules`, run
+The setup kit is a submodule (`extern/re-kit`): in a clone made without `--recurse-submodules`, run
 `git submodule update --init` first.
 
 ## SDL 3

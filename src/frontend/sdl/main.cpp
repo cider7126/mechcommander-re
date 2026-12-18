@@ -12,6 +12,8 @@
 #include "frontend/sdl/app.h"
 #include "frontend/sdl/launcher.h"
 #include "frontend/sdl/setup.h"
+#include "rekit/disc_images.h"
+#include "rekit/family.h"
 #include "upgrades/filter/filter.h"
 #include "upgrades/sharp/sharp.h"
 #include "upgrades/widescreen/widescreen.h"
@@ -85,6 +87,8 @@ int number(int argc, char** argv, int& i, int min) {
 }
 
 int main(int argc, char** argv) {
+  rekit::use_family(rekit::kBattleTechFamily);  // BT-86: before the launcher's and setup's answers (rekit/family.h)
+  rekit::register_disc_images();                // rekit_core plus rekit_disc (rekit/disc_images.h)
   {
     const std::vector<std::string> args(argv + 1, argv + argc);
     if (sdlfe::launcher::serves(args)) return sdlfe::launcher::answer(args);

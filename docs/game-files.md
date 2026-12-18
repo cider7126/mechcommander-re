@@ -84,7 +84,7 @@ Read from `SETUP/SETUP.INS` (its strings and write calls; the installer hasn't b
 
 ## Setup: the rebuild's own install (ours, MC1-303)
 
-The program sets itself up from the player's copy with the setup kit (`extern/re-setup-kit`, its DESIGN.md "The
+The program sets itself up from the player's copy with the setup kit (`extern/re-kit`, its DESIGN.md "The
 recipe"), in `src/frontend/sdl/setup.cpp`. Nothing of it is the original's.
 
 - **Finding the copy:** `MCX.EXE` is the clue for an installed copy and for the disc alike, judged a Windows program

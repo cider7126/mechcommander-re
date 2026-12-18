@@ -1,5 +1,5 @@
 #!/bin/bash
-# The setup's archive libraries (re-setup-kit reads the player's download
+# The setup's archive libraries (re-kit reads the player's download
 # through them): libarchive 3.7.9 with zlib 1.3.1 and liblzma (xz 5.8.1),
 # static and position-independent, linked into the program, so packages carry
 # no more libraries. From their official release sources, each pinned by its

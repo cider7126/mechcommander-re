@@ -2,7 +2,7 @@
 
 `mcg --status` and `mcg --update --to <tag>` answer the launcher before anything else starts: no window, no sound.
 The code is `src/frontend/sdl/launcher.{h,cpp}`; `main.cpp` hands the arguments over first. The contract itself is the
-setup kit's (`extern/re-setup-kit/DESIGN.md`, The launcher contract); this page says what mcg supplies.
+setup kit's (`extern/re-kit/DESIGN.md`, The launcher contract); this page says what mcg supplies.
 
 ## Names
 
@@ -37,5 +37,5 @@ kind is sent (`counts_on` is false): the game has no switch for it yet.
 
 ## The files record
 
-A package carries `rebuild-files.sha256` at the top of its files (`extern/re-setup-kit/tools/files_manifest.py`, run
+A package carries `rebuild-files.sha256` at the top of its files (`extern/re-kit/tools/files_manifest.py`, run
 before sealing: the packaging story, MC1-306); CHECK MY FILES (`rekit::check_files`) compares a copy with it.

@@ -68,4 +68,4 @@ plain words for players.
 - `src/upgrades/`: anything the original didn't have, optional and off by default.
 - `tests/`: the tests (`testing.md`); `tests/differential/`, the checks against the original's code.
 - `tools/`: the test ledger and the analysis tools.
-- `extern/re-setup-kit/`: the shared setup kit (a submodule), which finds and imports the player's copy.
+- `extern/re-kit/`: the shared setup kit (a submodule), which finds and imports the player's copy.

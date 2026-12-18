@@ -1,6 +1,6 @@
 # The setup menu in the game (MC1-322)
 
-The shared setup kit's menu (`extern/re-setup-kit`, its `rekit::sdl::GameMenu`, the kit's docs/plan-in-game-menu.md)
+The shared setup kit's menu (`extern/re-kit`, its `rekit::sdl::GameMenu`, the kit's docs/plan-in-game-menu.md)
 opens over the running game with Shift+Alt+F1 (Cmd+Shift+F1 on the Mac), as in the other BattleTech rebuilds. Its
 pages: GAME FILES (the copy in use, CHANGE restarts into the setup), DISPLAY, UPDATES, REPORT A PROBLEM, CHECK MY
 FILES, RESET SETTINGS and the player's folder. Esc goes back to the game. The hint naming the keys shows in a corner
