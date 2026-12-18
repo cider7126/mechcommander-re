@@ -19,6 +19,9 @@
 #include "Lib/writefolder.h"
 #include "check.h"
 #include "testnames.h"
+#if defined(MCG_WATCH_REAL_FOLDERS)
+#include "own_home.h"
+#endif
 
 namespace check {
 std::vector<Test>& registry() {
@@ -138,6 +141,13 @@ int main(int argc, char** argv) {
     }
     std::_Exit(3);
   });
+#if defined(MCG_WATCH_REAL_FOLDERS)
+  // The player's real folders (the family's, and this game's under the user-data folder, with and without the family
+  // folder above it), noted before any test runs: a test that makes or changes one fails the run (MC1-438).
+  std::vector<rekit_test::RealPlace> real = rekit_test::watch({"MechCommander Gold Rebuild"});
+  if (const std::string base = rekit_test::real_user_data_base(); !base.empty())
+    real.push_back(rekit_test::look(std::filesystem::path(base) / "MechCommander Gold Rebuild", true));
+#endif
   size_t ran = 0;
   for (const check::Test& t : check::registry()) {
     if (!wanted(t.name)) continue;
@@ -152,6 +162,12 @@ int main(int argc, char** argv) {
     t.fn();
     std::printf("%s %s\n", check::failures == before ? "ok  " : "FAIL", t.name);
   }
+#if defined(MCG_WATCH_REAL_FOLDERS)
+  for (const std::string& what : rekit_test::changed(real)) {
+    std::printf("FAILED a real folder: %s\n", what.c_str());
+    ++check::failures;
+  }
+#endif
   std::printf("%zu tests, %d failed checks\n", ran, check::failures);
   return check::failures == 0 ? 0 : 1;
 }

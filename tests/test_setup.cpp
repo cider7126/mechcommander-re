@@ -18,6 +18,7 @@
 #include "frontend/sdl/compact.h"
 #include "frontend/sdl/setup.h"
 #include "mcgpak.h"
+#include "own_home.h"
 #include "rekit/hash.h"
 #include "rekit/files.h"
 #include "rekit/search.h"
@@ -564,14 +565,24 @@ TEST(mcg_plain_start_with_no_files_opens_the_setup) {
 TEST(mcg_status_without_a_write_dir_writes_nothing) {
   const fs::path d = scratch("setup_status_writes_nothing");
   fs::create_directories(d / "home");
-  const std::string env = "HOME='" + (d / "home").string() + "' XDG_DATA_HOME='" + (d / "home/share").string() +
-                          "' APPDATA='" + (d / "home/appdata").string() + "'";
+  const rekit_test::UserFolders folders(d / "home");
+  EXPECT(folders.ok());
+  if (!folders.ok()) {
+    std::printf("%s\n", folders.why().c_str());
+    return;
+  }
+  std::string env;
+  for (const auto& [name, value] : folders.env()) env += name + "='" + value + "' ";
   int status = -1;
   const std::string out = runIn(d, env, "--status", status);
   EXPECT(status == 0 && out.find("\"state\": \"missing\"") != std::string::npos);
   EXPECT(out.find("MechCommander Gold Rebuild") != std::string::npos && out.find((d / "home").string()) != std::string::npos);
-  EXPECT(fs::is_empty(d / "home"));
-  if (!fs::is_empty(d / "home")) std::printf("%s\n", out.c_str());
+  // The helper made the folders themselves; the program made nothing in them: no file, no folder of its own.
+  size_t made = 0;
+  for (const auto& e : fs::recursive_directory_iterator(d / "home"))
+    if (!e.is_directory() || e.path().filename() == "MechCommander Gold Rebuild") ++made;
+  EXPECT(made == 0);
+  if (made != 0) std::printf("%s\n", out.c_str());
 }
 
 TEST(mcg_setup_from_the_players_copy_reaches_the_main_menu) {
