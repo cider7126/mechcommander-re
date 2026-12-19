@@ -14,6 +14,7 @@
 #include "Lib/aError.h"
 #include "Object/mover.h"
 #include "Object/warrior.h"
+#include "Vfx/canvas.h"
 #include "Vfx/vfx.h"
 #include "gui/afont.h"
 #include "gui/aport.h"
@@ -440,6 +441,7 @@ void Logistics::initInventory(InitPrep& p) {
 
 // MCX.EXE 2.99.7.2601 @ 0x006ef3b8 (Logistics::init, section L: the mech and vehicle shapes)
 void Logistics::initShapes(InitPrep& p) {
+  // FIX (A): VFX reads only registered shape tables (docs/sprites.md). Logistics::destroy releases them.
   File* file = new File;
   for (int32_t i = 0; i < 0x18; ++i) {
     std::sprintf(p.buf, "%smechrep%02d.shp", artPath, i);
@@ -451,6 +453,7 @@ void Logistics::initShapes(InitPrep& p) {
     Assert(block != nullptr, 0, "Not enough memory for mechrep buffer", nullptr);
     uint32_t got = uint32_t(file->read(static_cast<uint8_t*>(block), int32_t(length)));
     Assert(got == length, 0, "unexpected mechrep size", nullptr);
+    if (got == length) sprites::registerTable(block, length);
     file->close();
     std::sprintf(p.buf, "%smi%02d.shp", artPath, i);
     r = uint32_t(file->open(p.buf, READ, 0x32));
@@ -461,6 +464,7 @@ void Logistics::initShapes(InitPrep& p) {
     Assert(block != nullptr, 0, "Not enough memory for mechrep buffer", nullptr);
     got = uint32_t(file->read(static_cast<uint8_t*>(block), int32_t(length)));
     Assert(got == length, 0, "unexpected mechicon size", nullptr);
+    if (got == length) sprites::registerTable(block, length);
     file->close();
   }
   for (int32_t i = 0; i < 0x23; ++i) {
@@ -472,6 +476,7 @@ void Logistics::initShapes(InitPrep& p) {
       Assert(block != nullptr, 0, "Not enough memory for mechrep buffer", nullptr);
       uint32_t got = uint32_t(file->read(static_cast<uint8_t*>(block), int32_t(length)));
       Assert(got == length, 0, "unexpected vhclrep size", nullptr);
+      if (got == length) sprites::registerTable(block, length);
       file->close();
       std::sprintf(p.buf, "%svi1%02d.shp", artPath, i);
       if (file->open(p.buf, READ, 0x32) == 0) {
@@ -481,6 +486,7 @@ void Logistics::initShapes(InitPrep& p) {
         Assert(block != nullptr, 0, "Not enough memory for mechrep buffer", nullptr);
         got = uint32_t(file->read(static_cast<uint8_t*>(block), int32_t(length)));
         Assert(got == length, 0, "unexpected vhclrep size", nullptr);
+        if (got == length) sprites::registerTable(block, length);
         file->close();
       } else {
         logFields.vehicleShapes[i] = nullptr;
@@ -502,8 +508,9 @@ void Logistics::initTables(InitPrep& p) {
   } marks[10] = {{0xe8, 0xe8}, {0xe8, 0xf2}, {0xe8, 0xeb}, {0xe8, 0xef}, {0xe8, 0x13},
                  {0xe6, 0xe6}, {0xe6, 0xf1}, {0xe6, 0xf4}, {0xe6, 0xed}, {0xe6, 0x13}};
   for (int32_t t = 0; t < 10; ++t) {
-    std::memset(logFields.colorTable[t], 0xff, 0x100);
-    logFields.colorTable[t][marks[t].index] = marks[t].value;
+    uint8_t* table = logFields.colorTable(t);
+    std::memset(table, 0xff, 0x100);
+    table[marks[t].index] = marks[t].value;
   }
 }
 

@@ -711,7 +711,7 @@ text, a frame when it is the selected mech, then the pilot's figures (L20 hooks)
 pane's display port at the block's row and ends with the inventory list (`setInventory`, L20, and `drawInventory`), dimmed when it
 is not the selected mech. Every part draws in two ways: a null port means "the lab pane at my row", a given port means a block of
 its own (row 0, a few pixels' different x). The damage diagram shades each of the eight armor and eight structure locations by the
-share left (over 75, 50, 25, anything, none) through the logistics' five lookaside tables. The battle value bar is the rating over
+share left (over 75, 50, 25, anything, none) through five lookaside tables per layer. The battle value bar is the rating over
 18010 times 80 pixels with the pilot's modifier added (green, up) or taken off (down). `RefitItemCallback` takes the mech's hurt
 weapons and ammunition off it and gives back their weight (the partner of a two-part weapon too), then redraws.
 
@@ -980,6 +980,13 @@ scratch locals, named by their frame offsets in `loginit.h`), and `MyGetUserName
 | M `initTables` | 0x006ef6ed | the ten 256-byte color tables |
 | N `initPictures` | 0x006ef7d5 | the pictures of the screens' buttons |
 | O `initGameSys` | 0x006f00cf | gamesys.fit (pilot skills, rank scale, multiplayer colors), then the screen to show: the main screen, or the lobby's ready room |
+
+`initShapes` registers each complete shape file with VFX. `Logistics::destroy` forgets each table before freeing its buffer.
+`gui_logistics_shape_registration` loads synthetic files, draws their pixels and checks the registry after destruction.
+
+`initTables` fills the same tables the repair and purchase screens use. The first five at +0x6e8 translate internal
+structure pixels (0xe8) and the next five at +0xbe8 translate armor pixels (0xe6). `gui_logistics_damage_diagram_colors`
+draws mech and vehicle diagrams after initialization and checks the pixels at all five damage levels.
 
 What stays a hook (`LogInitHooks`, docs/fixes.md): the repair, purchase and session screens (`RepairScreen::init`
 0x00707410, `PurchaseScreen::init` 0x007064c0 and the session screen's constructor; their stories), the nine event routines of

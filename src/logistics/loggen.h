@@ -73,13 +73,14 @@ struct LogisticsFields {
   void* shapes510[24] = {};              // +0x510 (freed by Logistics::destroy)
   void* shapes570[35] = {};              // +0x570 (freed by Logistics::destroy)
   void* mechShapes[24] = {};             // +0x5fc
-  uint8_t colorTable[10][0x100] = {};    // +0x6e8 (Logistics::init: ten tables of 0xff, one entry each set)
   void* vehicleShapes[35] = {};          // +0x65c
   // Logistics::destroy's ports no other function here reads: +0x10e8, +0x10ec, +0x1100, +0x1104, +0x1108, +0x110c, +0x1110,
   // +0x1114, +0x1118, +0x111c, +0x1120, +0x1124, +0x1128, +0x112c, +0x1140, +0x114c, +0x1154
   lPort* unnamedPorts[17] = {};
   uint8_t lookasideInternal[5][256] = {};  // +0x6e8 (MechRepairBlock::drawDamageDiagram's shape tables)
   uint8_t lookasideArmor[5][256] = {};     // +0xbe8
+  // Logistics::initTables (0x006ef6ed) fills ten consecutive tables starting at +0x6e8.
+  uint8_t* colorTable(int32_t i) { return i < 5 ? lookasideInternal[i] : lookasideArmor[i - 5]; }
   aObject* screen4bc = nullptr;          // +0x4bc
   aObject* screen4c4 = nullptr;          // +0x4c4
   aObject* screen4d0 = nullptr;          // +0x4d0

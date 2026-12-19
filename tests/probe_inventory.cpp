@@ -1651,7 +1651,7 @@ PROBE int32_t probe_li_dump(int32_t* out) {
                       f.inventoryPort[0], f.inventoryPort[1], f.inventoryPort[2], f.inventoryPort[3]})
     liPort(v, port);
   for (lPort* port : f.unnamedPorts) liPort(v, port);
-  for (int32_t t = 0; t < 10; ++t) v.push_back(liHash(f.colorTable[t], 0x100));
+  for (int32_t t = 0; t < 10; ++t) v.push_back(liHash(f.colorTable(t), 0x100));
   for (void** table : {f.shapes510, f.shapes570, f.mechShapes, f.vehicleShapes}) {
     const int32_t n = table == f.shapes570 || table == f.vehicleShapes ? 35 : 24;
     for (int32_t k = 0; k < n; ++k) v.push_back(table[k] != nullptr ? liHash(static_cast<const uint8_t*>(table[k]), 32) : -1);

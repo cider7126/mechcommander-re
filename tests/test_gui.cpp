@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 #include <filesystem>
@@ -51,7 +52,11 @@
 #include "logistics/logbri.h"
 #include "logistics/loggen.h"
 #include "logistics/logdlg.h"
+#include "logistics/loginit.h"
 #include "logistics/logistics.h"
+#include "Vfx/canvas.h"
+#include "Vfx/sprites.h"
+#include "Vfx/vfx.h"
 #include "logistics/logpur.h"
 #include "logistics/purchase.h"
 #include "logistics/logscenario.h"
@@ -708,6 +713,134 @@ aEvent at(int32_t type, int32_t x, int32_t y) {
   return e;
 }
 }  // namespace
+
+TEST(gui_logistics_damage_diagram_colors) {
+  Gui g;
+  const LogisticsFields savedFields = logFields;
+  logFields = LogisticsFields{};
+  uint8_t savedTranslation[256];
+  std::memcpy(savedTranslation, VFX_shape_xlat, sizeof savedTranslation);
+  UserHeap* savedHeap = logisticsHeap;
+  UserHeap heap;
+  EXPECT(heap.init(0x100000, "LogisticsHeap") == 0);
+  logisticsHeap = &heap;
+  {
+    Logistics logistics;
+    InitPrep prep;
+    logistics.initTables(prep);
+
+    // One pixel per frame at x = frame number. Mechs use frames 0..7 and 11..18, vehicles use 0..4.
+    uint8_t shapes[8 + 19 * (8 + 27)] = {'1', '.', '1', '0', 19};
+    for (uint8_t i = 0; i < 19; ++i) {
+      const uint32_t offset = 8 + 19 * 8 + i * 27;
+      std::memcpy(shapes + 8 + i * 8, &offset, sizeof offset);
+      shapes[offset + 8] = shapes[offset + 16] = i;
+      shapes[offset + 24] = 2;
+      shapes[offset + 25] = i < 11 ? 0xe8 : 0xe6;
+    }
+    sprites::TableHold hold;
+    hold.hold(shapes, sizeof shapes);
+    logFields.shapes510[0] = logFields.shapes570[0] = shapes;
+
+    LogMech mech{};
+    LogVehicle vehicle{};
+    const uint8_t health[] = {100, 75, 50, 25, 0};
+    for (int i = 0; i < 5; ++i) {
+      mech.part[1 + 2 * i] = mech.part[0x38 + 2 * i] = vehicle.maxArmor[i] = 100;
+      mech.part[2 + 2 * i] = mech.part[0x39 + 2 * i] = vehicle.curArmor[i] = health[i];
+    }
+    MechRepairBlock mechBlock;
+    mechBlock.mech = &mech;
+    VehicleRepairBlock vehicleBlock;
+    vehicleBlock.vehicle = &vehicle;
+    lPort port;
+    EXPECT(port.init(220, 112, -1) == 0);
+    VFX_pane_wipe(port.frame(), 0x10);
+    mechBlock.drawDamageDiagram(&port);
+    vehicleBlock.drawDamageDiagram(&port);
+
+    const uint8_t internal[] = {0xe8, 0xf2, 0xeb, 0xef, 0x13};
+    const uint8_t armor[] = {0xe6, 0xf1, 0xf4, 0xed, 0x13};
+    const uint8_t* pixels = port.bitmap()->buffer;
+    const uint8_t* diagram = pixels + 8 * port.width() + 0x8e;
+    for (int i = 0; i < 5; ++i) {
+      EXPECT(diagram[i] == internal[i]);
+      EXPECT(diagram[11 + i] == armor[i]);
+      EXPECT(pixels[i] == internal[i]);
+    }
+  }
+  logisticsHeap = savedHeap;
+  std::memcpy(VFX_shape_xlat, savedTranslation, sizeof savedTranslation);
+  logFields = savedFields;
+}
+
+TEST(gui_logistics_shape_registration) {
+  Gui g;
+  const LogisticsFields savedFields = logFields;
+  UserHeap* const savedHeap = logisticsHeap;
+  const char* const savedEmpty = EmptyFile;
+  const LogHoverTip savedTip = logHoverTip;
+  aObject* const savedCurrent = application->currentObject();
+  logFields = LogisticsFields{};
+  const auto savedDir = std::filesystem::current_path();
+  const auto dir = std::filesystem::path(MCG_TEST_TMP) / "gui_logistics_shape_registration";
+  std::filesystem::create_directories(dir);
+  std::filesystem::current_path(dir);
+  char savedArt[sizeof artPath];
+  std::memcpy(savedArt, artPath, sizeof artPath);
+  artPath[0] = 0;
+
+  // One frame at offset 16, a 24-byte header, a one-pixel run and the row terminator.
+  auto writeShape = [](const char* pattern, int index, uint8_t color) {
+    char name[32];
+    std::snprintf(name, sizeof name, pattern, index);
+    uint8_t data[43] = {'1', '.', '1', '0', 1, 0, 0, 0, 16};
+    data[40] = 2;
+    data[41] = color;
+    std::ofstream(name, std::ios::binary).write(reinterpret_cast<const char*>(data), sizeof data);
+  };
+  for (int i = 0; i < 24; ++i) {
+    writeShape("mechrep%02d.shp", i, 11);
+    writeShape("mi%02d.shp", i, 22);
+  }
+  writeShape("vr1%02d.shp", 0, 33);
+  writeShape("vi1%02d.shp", 0, 44);
+  writeShape("vr1%02d.shp", 1, 55);  // Repair only. Index 2 has neither file.
+
+  Logistics logistics;
+  InitPrep prep;
+  const auto before = sprites::registeredTables();
+  logisticsHeap = new UserHeap;
+  EXPECT(logisticsHeap->init(0x100000, "LogisticsHeap") == 0);
+  logistics.initShapes(prep);
+  auto checkShape = [](void* table, uint8_t color) {
+    EXPECT(table != nullptr);
+    EXPECT(sprites::tableAt(table).size == 43);
+    uint8_t pixel = 0xff;
+    WINDOW window{&pixel, 0, 0, nullptr, nullptr};
+    PANE pane{&window, 0, 0, 0, 0};
+    AG_shape_draw(&pane, table, 0, 0, 0);
+    EXPECT(pixel == color);
+  };
+  checkShape(logFields.shapes510[0], 11);
+  checkShape(logFields.mechShapes[23], 22);
+  checkShape(logFields.shapes570[0], 33);
+  checkShape(logFields.vehicleShapes[0], 44);
+  checkShape(logFields.shapes570[1], 55);
+  EXPECT(logFields.vehicleShapes[1] == nullptr);
+  EXPECT(logFields.shapes570[2] == nullptr && logFields.vehicleShapes[2] == nullptr);
+  EXPECT(sprites::registeredTables() == before + 51);
+  logistics.destroy();
+  EXPECT(sprites::registeredTables() == before);
+
+  logisticsHeap = savedHeap;
+  EmptyFile = savedEmpty;
+  logHoverTip = savedTip;
+  application->setCurrentObject(savedCurrent);
+  std::memcpy(artPath, savedArt, sizeof artPath);
+  std::filesystem::current_path(savedDir);
+  logFields = savedFields;
+}
 
 // The logistics objects' and the scroll pane's crashes and overruns the original has, guarded (FIX (A),
 // docs/fixes.md): an lObject given a port drawn, displayed and filled; a picture file too short or its name too long;

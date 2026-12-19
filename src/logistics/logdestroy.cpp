@@ -1,4 +1,5 @@
 #include "Lib/Heap.h"
+#include "Vfx/canvas.h"
 #include "gui/asystem.h"
 #include "gui/events.h"
 #include "logistics/logbri.h"
@@ -11,6 +12,12 @@
 #include "Sound/soundsys.h"
 
 namespace {
+void freeShape(void*& slot) {
+  sprites::forgetTable(slot);
+  logisticsHeap->free(slot);
+  slot = nullptr;
+}
+
 void freeText(const char*& slot) {
   logisticsHeap->free(const_cast<char*>(slot));
   slot = nullptr;
@@ -69,16 +76,12 @@ void Logistics::destroy() {
                        &logFields.blankInfo[0], &logFields.blankInfo[1], &logFields.blankInfo[2], &logFields.blankInfo[3]})
     deletePort(*port);
   for (int32_t i = 0; i < 24; ++i) {
-    logisticsHeap->free(logFields.shapes510[i]);
-    logFields.shapes510[i] = nullptr;
-    logisticsHeap->free(logFields.mechShapes[i]);
-    logFields.mechShapes[i] = nullptr;
+    freeShape(logFields.shapes510[i]);
+    freeShape(logFields.mechShapes[i]);
   }
   for (int32_t i = 0; i < 35; ++i) {
-    logisticsHeap->free(logFields.shapes570[i]);
-    logFields.shapes570[i] = nullptr;
-    logisticsHeap->free(logFields.vehicleShapes[i]);
-    logFields.vehicleShapes[i] = nullptr;
+    freeShape(logFields.shapes570[i]);
+    freeShape(logFields.vehicleShapes[i]);
   }
   deletePort(u[P1100]);
   deletePort(u[P1104]);
