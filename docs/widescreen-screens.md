@@ -54,8 +54,9 @@ behind the widescreen switch and a row in `docs/fixes.md`; variant A touches non
 The briefing (MC1-346), at `640 + panelExtra()` wide (E = 214 at 16:9): the map's quad and its drop markers move right by E/2
 (the map sits in the middle of its wider field, black either side); the begin button's art and its two hit rectangles, the
 clock and RP boxes in `RepairScreen::display` (0x209, 0x244 right edge, 0x24c, 0x254) and the unit panel (`BriefingBox`,
-427 wide at 0xd3,0x16f) move or grow by E: its background `lsbbkm00.tga`/`lsbbkv00.tga` (427x111) is widened by a band
-(columns 194 to 209, cut at 239) like the screens', its payload list (scroll pane x 0x143) and the list's scroll bar,
+427 wide at 0xd3,0x16f) move or grow by E. Both 427x111 unit backgrounds insert columns at x = 239. The mech panel
+(`lsbbkm00.tga`) repeats columns 194–208. Those columns cross the VEHICLE PAYLOAD lettering on the vehicle panel
+(`lsbbkv00.tga`), so it repeats the blank strip at 230–244 instead. The payload list (scroll pane x 0x143), its scroll bar,
 the weight bar (x 0x16c to 0x1a2) and the vehicle's damage diagram all move E right, and the transition's two ports are
 E wider (the slide runs the port's whole width, not 427 columns). The hit rectangle at 0x006dc727 (the unit panel's) runs to 0x27f + E.
 

@@ -227,6 +227,23 @@ TEST(widescreen_default_follows_the_desktop) {
   ws::settings() = saved;
 }
 
+TEST(widescreen_vehicle_briefing_preserves_payload_heading) {
+  // The vehicle panel has lettering to the left of the cut and a damage diagram to the right.
+  std::vector<uint8_t> panel(427 * 111, 0x10);
+  for (int y = 8; y < 14; ++y)
+    for (int x = 142; x < 216; ++x) panel[y * 427 + x] = 0xe3;
+  panel[8 * 427 + 292] = 0xe8;
+  for (int extra : {214, 224}) {
+    std::vector<uint8_t> out;
+    EXPECT(ws::widenPanel("lsbbkv00.tga", panel.data(), 427, 111, extra, out));
+    std::vector<uint8_t> expected((427 + extra) * 111, 0x10);
+    for (int y = 0; y < 111; ++y)
+      for (int x = 0; x < 427; ++x)
+        expected[y * (427 + extra) + x + (x < 239 ? 0 : extra)] = panel[y * 427 + x];
+    EXPECT(out == expected);
+  }
+}
+
 // MC1-345: the four screens' backgrounds widened. A picture whose pixel is its own column (low byte) and row (high
 // byte, folded) shows where every pixel went: left of the cut unchanged, the new columns the band forward then reversed
 // (the mock-ups' recipe, tools/widescreen_screens.py), the rest moved right by the extra. Other names, sizes and an
@@ -268,17 +285,21 @@ TEST(widescreen_panel_background_is_widened_by_its_bands) {
       EXPECT(wrong == 0);
     }
   }
-  // The briefing's unit panel pictures (427x111), cut at 239 with the band 194 to 209.
+  // The briefing's unit panels share the cut at 239 but use different 15-column bands.
   std::vector<uint8_t> small(427 * 111);
   for (size_t i = 0; i < small.size(); ++i) small[i] = uint8_t(i * 31 + i / 427);
-  for (const char* file : {"logart\\lsbbkm00.tga", "lsbbkv00.tga"}) {
+  struct Panel {
+    const char* file;
+    int32_t band;
+  };
+  for (const auto& [file, band] : {Panel{"logart\\lsbbkm00.tga", 194}, Panel{"lsbbkv00.tga", 230}}) {
     std::vector<uint8_t> out;
     EXPECT(ws::widenPanel(file, small.data(), 427, 111, 214, out) && out.size() == size_t(427 + 214) * 111);
     int32_t wrong = 0;
     for (int32_t y = 0; y < 111 && out.size() == size_t(427 + 214) * 111; ++y)
       for (int32_t x = 0; x < 427 + 214; ++x) {
         const int32_t k = (x - 239) % 30;
-        const int32_t from = x < 239 ? x : x < 239 + 214 ? 194 + (k < 15 ? k : 29 - k) : x - 214;
+        const int32_t from = x < 239 ? x : x < 239 + 214 ? band + (k < 15 ? k : 29 - k) : x - 214;
         wrong += out[size_t(y) * 641 + x] != small[size_t(y) * 427 + from];
       }
     EXPECT(wrong == 0);

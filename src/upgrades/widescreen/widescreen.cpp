@@ -121,7 +121,7 @@ const std::vector<PanelFile>& panelFiles() {
       {"lsrbk00.tga", 640, 480, {{0, 16, 420, 380, 410}, {16, 480, 438, 398, 410}}},
       // the briefing's unit panel (and the vehicle's), cut at the same place as the screen's bottom rows (450 - 211)
       {"lsbbkm00.tga", 427, 111, {{0, 111, 239, 194, 209}}},
-      {"lsbbkv00.tga", 427, 111, {{0, 111, 239, 194, 209}}},
+      {"lsbbkv00.tga", 427, 111, {{0, 111, 239, 230, 245}}},
       // the cards of the purchasing and mech bay screens (MC1-347): the head rows cut at 151, the stone below at 130 (148
       // for the pilot, whose RANK label sits past 140), so the right-hand column and the component list move right
       {"lspbim00.tga", 413, 112, {{0, 27, 151, 112, 147}, {27, 112, 130, 90, 130}}},
