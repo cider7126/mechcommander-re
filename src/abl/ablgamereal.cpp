@@ -82,6 +82,9 @@ MoverGroup* commanderGroup(int32_t commander, int32_t group) {
 }  // namespace
 
 void installGameHooks() {
+  ablGameState.actualTime = [] {
+    return events.actualTime;
+  };
   AblGameHooks& h = ablGameHooks;
   h.networkGame = [] { return events.MPlayer != nullptr ? 1 : 0; };
   h.groupMovers = [](int32_t commander, int32_t group, GameObject** list) -> int32_t {

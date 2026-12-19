@@ -412,6 +412,7 @@ add_executable(mcgtests
   tests/test_abl_getsalvage.cpp
   tests/test_abl_debugger.cpp
   tests/test_abl_pilots.cpp
+  tests/test_abl_game_hooks.cpp
   tests/test_mcgpak.cpp
 )
 add_executable(mcgexitheld tests/exit_held_table.cpp)
